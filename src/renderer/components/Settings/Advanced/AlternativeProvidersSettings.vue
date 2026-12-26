@@ -290,7 +290,7 @@ import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
 
 import { debounce, randomArrayItem, showToast } from '../../../helpers/utils'
-import { getInvidiousInstanceCredentials, normalizeYatteeServerUrl, splitInvidiousInstanceCredentials, usesInvidiousInstance } from '../../../../apiBackends'
+import { getInvidiousInstanceCredentials, normalizeServerUrl, splitInvidiousInstanceCredentials, usesInvidiousInstance } from '../../../../apiBackends'
 import { checkYatteeServer, createYatteeAuthorization } from '../../../helpers/api/yattee'
 import { capacitorHttpFetch } from '../../../helpers/api/capacitor-http'
 
@@ -400,7 +400,7 @@ async function testYatteeConnection() {
 
   try {
     const result = await checkYatteeServer(
-      normalizeYatteeServerUrl(yatteeServerUrl.value),
+      normalizeServerUrl(yatteeServerUrl.value),
       createYatteeAuthorization(yatteeUsername.value, yatteePassword.value),
       // Like the API requests, the check uses native HTTP on mobile, but the player uses the WebView
       IS_CAPACITOR

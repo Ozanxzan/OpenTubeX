@@ -1,6 +1,6 @@
 import * as baseHandlers from '../datastores/handlers/base.js'
 import { createDefaultSettings } from '../settingsDefaults.js'
-import { normalizeYatteeServerUrl } from '../apiBackends.js'
+import { normalizeServerUrl } from '../apiBackends.js'
 
 // The defaults the Electron renderer shows, which always supports the local API.
 const DEFAULT_SETTINGS = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
@@ -48,7 +48,7 @@ export async function readSettings(keys) {
 /** The API server the user configured, which may run on a private network */
 export async function getConfiguredApiServerUrl() {
   if (await readSetting('backendPreference') === 'yattee') {
-    return normalizeYatteeServerUrl(await readSetting('yatteeServerUrl'))
+    return normalizeServerUrl(await readSetting('yatteeServerUrl'))
   }
   return await readSetting('defaultInvidiousInstance')
 }

@@ -26,12 +26,18 @@ test('normalizes selected Invidious URLs before constructing image proxies', () 
     ['https://invidious.test/', 'https://invidious.test/', 'https://invidious.test'],
     ['https://INVIDIOUS.test:443/proxy/', 'https://INVIDIOUS.test:443/proxy/', 'https://invidious.test/proxy'],
     // Credentials are their own setting, so the address never shows them
-    ['https://user:password@invidious.test/proxy/', 'https://invidious.test/proxy', 'https://invidious.test/proxy']
+    ['https://user:password@invidious.test/proxy/', 'https://invidious.test/proxy', 'https://invidious.test/proxy'],
+    // A pasted query or hash would swallow the API path appended to it
+    ['https://invidious.test/proxy/?token=secret#top', 'https://invidious.test/proxy/?token=secret#top', 'https://invidious.test/proxy'],
+    // Another protocol is shown as typed, but requests go nowhere with it
+    ['ftp://invidious.test/proxy', 'ftp://invidious.test/proxy', ''],
+    ['javascript:alert(1)', 'javascript:alert(1)', '']
   ]) {
     const state = {}
     mutations.setCurrentInvidiousInstance(state, input)
     assert.equal(state.currentInvidiousInstance, current)
     assert.equal(state.currentInvidiousInstanceUrl, expected)
+    if (expected === '') continue
     const { youtubeImageUrlToInvidious } = createInvidiousFeedParsers(() => state.currentInvidiousInstanceUrl)
     assert.equal(youtubeImageUrlToInvidious('https://yt3.ggpht.com/banner'), `${expected}/ggpht/banner`)
     // comment authors can have avatars on yt4, which must not be requested from Google directly
@@ -52,6 +58,20 @@ test('splits decoded credentials off instance URLs however they are written', ()
       credentials: { instance, username, password }
     }, input)
   }
+  assert.deepEqual(apiBackends.splitInvidiousInstanceCredentials('https://user:pass@invidious.test/proxy/?token=secret#top'), {
+    instance: 'https://invidious.test/proxy',
+    credentials: { instance: 'https://invidious.test/proxy', username: 'user', password: 'pass' }
+  })
+  // Credentials of an address requests cannot use are kept, but match no
+  // request address, so they are never sent.
+  const ftp = apiBackends.splitInvidiousInstanceCredentials('ftp://user:pass@invidious.test/?x=1')
+  assert.deepEqual(ftp, {
+    instance: 'ftp://invidious.test',
+    credentials: { instance: 'ftp://invidious.test', username: 'user', password: 'pass' }
+  })
+  const ftpState = {}
+  mutations.setCurrentInvidiousInstance(ftpState, ftp.instance)
+  assert.equal(authorization(ftpState, ftp.credentials), null)
   for (const input of ['https://invidious.test/watch@later', 'invidious', '', null]) {
     assert.deepEqual(apiBackends.splitInvidiousInstanceCredentials(input), { instance: input, credentials: null })
   }

@@ -408,3 +408,34 @@ test('searches the server the user chose, and SepiaSearch instead of hosts it mu
   await peertube.search(fetcher, 'open movie', 'videos', null, undefined, { server: '192.168.1.2' })
   assert.deepEqual(requests.map(request => request.url.origin), ['https://video.example.org', 'https://sepiasearch.org'])
 })
+
+test('a result page must be that result on an instance, and offsets do not restart', async () => {
+  const { fetcher, requests } = fakeFetch({
+    'https://sepiasearch.org/api/v1/search/videos': url => ({
+      total: 100,
+      data: [
+        video({ url: 'https://evil.example.test/phish' }),
+        video({ uuid: OTHER_UUID, shortUUID: 'bBcDeFgHiJkLmNoPqRsTuV', url: `https://video.example.org/w/${SHORT_UUID}` }),
+        // A short UUID in another case is another video; a UUID's case is not
+        video({ uuid: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', shortUUID: 'cCdDeEfFgGhHjJkKmMnNpP', url: 'https://video.example.org/w/CCdDeEfFgGhHjJkKmMnNpP' }),
+        video({ uuid: 'aaaaaaaa-bbbb-4ccc-8ddd-ffffffffffff', shortUUID: 'dDeEfFgGhHjJkKmMnNpPqQ', url: 'https://video.example.org/videos/watch/AAAAAAAA-BBBB-4CCC-8DDD-FFFFFFFFFFFF' })
+      ]
+    })
+  })
+
+  const page = await peertube.search(fetcher, 'video', 'videos', null)
+  assert.deepEqual(page.results.map(({ item }) => item.url), [
+    `https://video.example.org/w/${SHORT_UUID}`,
+    'https://video.example.org/w/bBcDeFgHiJkLmNoPqRsTuV',
+    'https://video.example.org/w/cCdDeEfFgGhHjJkKmMnNpP',
+    'https://video.example.org/videos/watch/AAAAAAAA-BBBB-4CCC-8DDD-FFFFFFFFFFFF'
+  ])
+
+  // A large offset continues there instead of showing the first page again
+  await peertube.search(fetcher, 'video', 'videos', '10000000')
+  assert.equal(requests.at(-1).url.searchParams.get('start'), '10000000')
+
+  const before = requests.length
+  assert.deepEqual(await peertube.search(fetcher, 'video', 'videos', 'not-an-offset'), { results: [], continuation: null })
+  assert.equal(requests.length, before)
+})

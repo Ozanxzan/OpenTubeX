@@ -53,6 +53,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 
 import store from '../../../store/index'
+import { normalizeServerUrl } from '../../../../apiBackends'
 
 /** @type {import('vue').ComputedRef<string>} */
 const deArrowThumbnailGeneratorUrl = computed(() => store.getters.getDeArrowThumbnailGeneratorUrl)
@@ -63,9 +64,11 @@ const deArrowThumbnailGeneratorUrlRef = useTemplateRef('deArrowThumbnailGenerato
  * @param {string} value
  */
 function handleUpdateDeArrowThumbnailGeneratorUrl(value) {
-  const cleanValue = value
-    .replace(/\/+$/, '')
-    .replace(/\/api$/, '')
+  const cleanValue = normalizeServerUrl(value).replace(/\/api$/, '')
+  if (cleanValue === '' && value.trim() !== '') {
+    deArrowThumbnailGeneratorUrlRef.value?.setText(deArrowThumbnailGeneratorUrl.value)
+    return
+  }
   store.dispatch('updateDeArrowThumbnailGeneratorUrl', cleanValue)
 
   if (cleanValue !== value) {

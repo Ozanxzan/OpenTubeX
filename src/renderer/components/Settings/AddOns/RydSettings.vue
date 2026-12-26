@@ -16,6 +16,7 @@
     >
       <FtFlexBox>
         <FtInput
+          ref="returnYoutubeDislikesUrlInput"
           :icon="['fas', 'link']"
           :label="$t('Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url')"
           placeholder="https://ryd-proxy.kavin.rocks"
@@ -26,6 +27,7 @@
           :value="returnYoutubeDislikesUrl"
           setting-key="returnYouTubeDislikesUrl"
           @input="handleUpdateReturnYouTubeDislikesUrl"
+          @blur="handleReturnYouTubeDislikesUrlBlur"
         />
       </FtFlexBox>
     </FtAdvancedSettings>
@@ -33,7 +35,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
@@ -43,6 +45,7 @@ import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 
 import store from '../../../store/index'
 import { getRYDInstances } from '../../../helpers/returnyoutubedislike'
+import { normalizeServerUrl } from '../../../../apiBackends'
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useReturnYoutubeDislikes = computed(() => store.getters.getUseReturnYouTubeDislikes)
@@ -52,13 +55,22 @@ const returnYoutubeDislikesUrl = computed(() => store.getters.getReturnYouTubeDi
 
 const returnYoutubeDislikesInstances = getRYDInstances()
 
+const returnYoutubeDislikesUrlInputRef = useTemplateRef('returnYoutubeDislikesUrlInput')
+
 /**
  * @param {string} value
  */
 function handleUpdateReturnYouTubeDislikesUrl(value) {
-  const cleaned = value
-    .replace(/\/$/, '')
-    .replace(/\/votes$/i, '')
+  const cleaned = normalizeServerUrl(value).replace(/\/votes$/i, '')
+  // While typing, an address that is not HTTP(S) yet keeps the saved server.
+  if (cleaned === '' && value.trim() !== '') return
   store.dispatch('updateReturnYouTubeDislikesUrl', cleaned)
+}
+
+/** @param {string} value */
+function handleReturnYouTubeDislikesUrlBlur(value) {
+  if (normalizeServerUrl(value) === '' && value.trim() !== '') {
+    returnYoutubeDislikesUrlInputRef.value?.setText(returnYoutubeDislikesUrl.value)
+  }
 }
 </script>

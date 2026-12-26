@@ -37,10 +37,11 @@ export function usesInvidiousInstance(backend, fallback) {
 }
 
 /**
+ * A custom server's base URL, such as a Yattee, SponsorBlock or DeArrow one.
  * @param {unknown} value
- * @returns {string} the server URL without credentials or a trailing slash, or an empty string if it is invalid
+ * @returns {string} the server URL without credentials, query, hash or a trailing slash, or an empty string if it is no HTTP(S) URL
  */
-export function normalizeYatteeServerUrl(value) {
+export function normalizeServerUrl(value) {
   if (typeof value !== 'string' || value.trim() === '') return ''
 
   try {
@@ -74,19 +75,22 @@ function decodeCredential(value) {
 
 /**
  * The address that requests to an Invidious instance go to: the URL without
- * credentials or a trailing slash, or the value as it is if it is no URL.
+ * credentials, query, hash or a trailing slash, an empty string for a URL
+ * that is not HTTP(S), or the value as it is if it is no URL. A query or hash
+ * would swallow the API path appended to it, and another protocol must not
+ * receive the instance's credentials.
  * @param {string} value
  * @returns {string}
  */
 export function normalizeInvidiousInstanceUrl(value) {
+  let url
   try {
-    const url = new URL(value)
-    url.username = ''
-    url.password = ''
-    return url.toString().replace(/\/+$/, '')
+    url = new URL(value)
   } catch {
     return value
   }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
+  return normalizeServerUrl(value)
 }
 
 /**
@@ -108,7 +112,16 @@ export function splitInvidiousInstanceCredentials(value) {
   // URL percent-encodes credentials, but servers compare the raw values
   const username = decodeCredential(url.username)
   const password = decodeCredential(url.password)
-  const instance = normalizeInvidiousInstanceUrl(url.toString())
+  // An address requests cannot use, such as an FTP one, keeps its cleaned
+  // form and its credentials, which then match no request address.
+  let instance = normalizeInvidiousInstanceUrl(url.toString())
+  if (instance === '') {
+    url.username = ''
+    url.password = ''
+    url.search = ''
+    url.hash = ''
+    instance = url.toString().replace(/\/+$/, '')
+  }
   return { instance, credentials: { instance, username, password } }
 }
 

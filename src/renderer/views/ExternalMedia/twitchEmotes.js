@@ -1,5 +1,6 @@
 // @ts-check
 import { getTwitchEmoteImage } from '../../../twitchChannelEmotes.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 /**
  * @typedef {{ name: string, src: string, srcset: string, zeroWidth?: boolean, provider?: EmoteProvider }} Emote
@@ -42,8 +43,8 @@ export function getTwitchReplayEmotes(fragments) {
   const ranges = []
   let position = 0
   for (const fragment of fragments) {
-    const length = Array.from(fragment.text ?? '').length
-    const id = fragment.emote?.emoteID
+    const length = Array.from(typeof fragment?.text === 'string' ? fragment.text : '').length
+    const id = fragment?.emote?.emoteID
     if (length > 0 && typeof id === 'string' && TWITCH_EMOTE_ID.test(id)) {
       ranges.push({ id, start: position, end: position + length - 1 })
     }
@@ -282,9 +283,12 @@ export function loadEmotes(fetcher, provider, channelId) {
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
-    if (response.status === 404 && channelId !== null) return []
-    if (!response.ok) throw new Error(`${provider} emotes returned HTTP ${response.status}`)
-    return (channelId === null ? source.parseGlobal : source.parseChannel)(await response.json())
+    if ((response.status === 404 && channelId !== null) || !response.ok) {
+      try { await response.body?.cancel() } catch { /* Already gone */ }
+      if (response.status === 404 && channelId !== null) return []
+      throw new Error(`${provider} emotes returned HTTP ${response.status}`)
+    }
+    return (channelId === null ? source.parseGlobal : source.parseChannel)(JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)))
   })()
   emoteCache.set(key, { time: Date.now(), emotes })
   // A failed request is tried again the next time chat opens.

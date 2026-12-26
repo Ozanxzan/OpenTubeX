@@ -332,3 +332,26 @@ test('reads the profile a chat user card shows, and the colors /color takes', ()
   assert.equal(parseTwitchChatColor('#12345'), null)
   assert.equal(parseTwitchChatColor('rainbow'), null)
 })
+
+test('replay pages skip broken fragments and edges instead of failing', () => {
+  const page = parseTwitchReplayPage({
+    data: {
+      video: {
+        comments: {
+          pageInfo: { hasNextPage: true },
+          edges: [null, {
+            cursor: 42,
+            node: {
+              id: 'm1',
+              contentOffsetSeconds: 1,
+              commenter: { login: 'Viewer', displayName: { name: 'Viewer' } },
+              message: { fragments: [null, { text: 42 }, { text: 'hi' }] }
+            }
+          }]
+        }
+      }
+    }
+  })
+  assert.deepEqual(page.messages.map(({ name, text }) => [name, text]), [['viewer', 'hi']])
+  assert.equal(page.cursor, null)
+})

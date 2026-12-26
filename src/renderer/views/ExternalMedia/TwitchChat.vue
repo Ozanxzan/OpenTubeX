@@ -2544,6 +2544,8 @@ function connect() {
   // ROOMSTATE has no verified-accounts flag, so each connection asks for it.
   loadVerifiedOnly()
   connection.addEventListener('open', () => {
+    // A connection replaced before it opened must not join or clear errors
+    if (socket !== connection) return
     if (signedIn) {
       connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership\r\n')
       connection.send(`PASS oauth:${signedIn.accessToken}\r\n`)
@@ -2557,6 +2559,9 @@ function connect() {
     errorMessage.value = ''
   })
   connection.addEventListener('message', event => {
+    // Lines still arriving on a replaced connection are that channel's past,
+    // and only text frames carry them
+    if (socket !== connection || typeof event.data !== 'string') return
     let presenceChanged = false
     for (const line of event.data.split('\r\n')) {
       if (line.startsWith('PING ')) connection.send(`PONG ${line.slice(5)}\r\n`)
@@ -2613,6 +2618,8 @@ function connect() {
       }
       presenceChanged = true
     }
+    // Who left long ago in a stream that runs for days is forgotten first
+    while (chatLeft.size > 1000) chatLeft.delete(chatLeft.values().next().value)
     // Twitch sends who joins and leaves in batches, which update the suggestions once each.
     if (presenceChanged && socket === connection) presenceVersion.value++
   })
@@ -2623,6 +2630,7 @@ function connect() {
     if (!stopped) retryTimer = setTimeout(connect, 5000)
   })
   connection.addEventListener('error', () => {
+    if (socket !== connection) return
     errorMessage.value = t('Video["Live Chat is unavailable for this stream. It may have been disabled by the uploader."]')
   })
 }
@@ -2641,6 +2649,7 @@ function handleChatCommand(command, signedIn) {
     const id = command.tags.id
     if (!id || confirmedIds.has(id)) return
     confirmedIds.add(id)
+    while (confirmedIds.size > 1000) confirmedIds.delete(confirmedIds.values().next().value)
     const sent = settlePendingMessage()
     if (sent !== null) {
       queueLiveMessage({

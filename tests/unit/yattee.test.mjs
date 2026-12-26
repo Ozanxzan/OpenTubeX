@@ -18,7 +18,7 @@ import {
   normalizeYatteeVideo,
   resolveYatteeUrl
 } from '../../src/renderer/helpers/api/yattee.js'
-import { normalizeYatteeServerUrl } from '../../src/apiBackends.js'
+import { normalizeServerUrl } from '../../src/apiBackends.js'
 
 const server = 'https://yattee.example/server'
 const upstream = 'https://rr1---sn-test.googlevideo.com/videoplayback?expire=2000000000&itag=140&dur=30.000&xtags=lang%3Den%3Aacont%3Doriginal'
@@ -32,10 +32,13 @@ function relayUrl(base, exp = 1900000000) {
 }
 
 test('server URLs are normalized without credentials, queries or trailing slashes', () => {
-  assert.equal(normalizeYatteeServerUrl(' https://user:secret@yattee.example/path/?a=1#x '), 'https://yattee.example/path')
-  assert.equal(normalizeYatteeServerUrl('http://192.168.1.5:8085///'), 'http://192.168.1.5:8085')
+  assert.equal(normalizeServerUrl(' https://user:secret@yattee.example/path/?a=1#x '), 'https://yattee.example/path')
+  assert.equal(normalizeServerUrl('http://192.168.1.5:8085///'), 'http://192.168.1.5:8085')
+  // A path, a port and an IPv6 host are a server's address, not noise
+  assert.equal(normalizeServerUrl('http://[::1]:8080/sponsorblock/'), 'http://[::1]:8080/sponsorblock')
+  assert.equal(normalizeServerUrl('https://user:secret@server.example:8443/api/'), 'https://server.example:8443/api')
   for (const invalid of ['', 'yattee.example', 'ftp://yattee.example', 'not a url']) {
-    assert.equal(normalizeYatteeServerUrl(invalid), '')
+    assert.equal(normalizeServerUrl(invalid), '')
   }
 })
 

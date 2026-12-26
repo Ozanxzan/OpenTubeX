@@ -52,7 +52,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -101,6 +101,8 @@ const loading = ref(false)
 /** What failed the last page, and whether it was a later one */
 const error = shallowRef(/** @type {{ cause: unknown, more: boolean } | null} */ (null))
 let generation = 0
+/** @type {AbortController | null} */
+let loadController = null
 
 /** The filters, and the options the user chose for the platform's searches, such as the server that searches PeerTube */
 const searchOptions = computed(() => ({
@@ -116,6 +118,10 @@ const searchKey = computed(() => JSON.stringify([props.platform.id, props.query,
  */
 async function search(more) {
   const current = ++generation
+  // A search that moved on stops asking the platform, not only showing
+  loadController?.abort()
+  const controller = new AbortController()
+  loadController = controller
   loading.value = true
   error.value = null
   if (!more) {
@@ -123,7 +129,7 @@ async function search(more) {
     continuation.value = null
   }
   try {
-    const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null, undefined, searchOptions.value)
+    const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null, controller.signal, searchOptions.value)
     if (current !== generation) return
     results.value = more ? appendPlatformResults(results.value, page.results) : page.results
     continuation.value = page.continuation
@@ -143,6 +149,7 @@ function loadMore() {
 }
 
 watch(searchKey, () => search(false), { immediate: true })
+onBeforeUnmount(() => loadController?.abort())
 </script>
 
 <style scoped src="./PlatformSearchResults.css" />

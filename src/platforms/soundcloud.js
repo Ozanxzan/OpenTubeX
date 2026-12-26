@@ -1,7 +1,7 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
 import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
-import { platformFetch } from './request.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, readLimitedText } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
 /**
@@ -241,11 +241,16 @@ function get(fetcher, url, signal) {
 async function scrapeClientId(fetcher) {
   const response = await get(fetcher, `${WEB_URL}/`)
   if (!response.ok) throw new Error(`SoundCloud returned HTTP ${response.status}`)
-  const scripts = [...(await response.text()).matchAll(SCRIPT_PATTERN)].map(match => match[1]).reverse()
-  for (const script of new Set(scripts)) {
+  const scripts = [...(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)).matchAll(SCRIPT_PATTERN)].map(match => match[1]).reverse()
+  // The later scripts hold it; a page naming endless scripts must not keep
+  // the lookup going through all of them
+  for (const script of [...new Set(scripts)].slice(0, 20)) {
     const scriptResponse = await get(fetcher, script).catch(() => null)
-    if (!scriptResponse?.ok) continue
-    const match = CLIENT_ID_PATTERN.exec(await scriptResponse.text())
+    if (!scriptResponse?.ok) {
+      try { await scriptResponse?.body?.cancel() } catch { /* Already gone */ }
+      continue
+    }
+    const match = CLIENT_ID_PATTERN.exec(await readLimitedText(scriptResponse, MAX_PLATFORM_RESPONSE_BYTES).catch(() => ''))
     if (match) return match[1]
   }
   throw new Error('SoundCloud client ID not found')
@@ -293,10 +298,22 @@ async function api(fetcher, url, signal) {
   }
   const id = await getClientId(fetcher)
   let response = await attempt(id)
-  if (response.status === 401 || response.status === 403) response = await attempt(await getClientId(fetcher, id))
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`SoundCloud returned HTTP ${response.status}`)
-  return response.json()
+  if (response.status === 401 || response.status === 403) {
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    response = await attempt(await getClientId(fetcher, id))
+  }
+  if (response.status === 404 || !response.ok) {
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    if (response.status === 404) return null
+    throw new Error(`SoundCloud returned HTTP ${response.status}`)
+  }
+  try {
+    return JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
+  } catch (error) {
+    // A cancelled, timed out or oversized body read is not malformed data
+    if (error?.name === 'AbortError' || error?.name === 'TimeoutError' || error?.name === 'ResponseTooLargeError') throw error
+    throw new Error('SoundCloud returned no data', { cause: error })
+  }
 }
 
 /**
@@ -342,7 +359,12 @@ async function listPage(fetcher, pathname, params, continuation, signal) {
     const data = object(await api(fetcher, url, signal))
     const collection = Array.isArray(data.collection) ? data.collection : []
     const results = collection.map(parseResult).filter(result => result !== null)
-    const next = nextPageUrl(data.next_href, pathname)
+    let next = nextPageUrl(data.next_href, pathname)
+    // A next page that doesn't move past this one would load it again and
+    // again; some lists page by a cursor in the offset instead of a number
+    const offset = /^\d+$/.test(url.searchParams.get('offset') ?? '') ? Number(url.searchParams.get('offset')) : 0
+    const nextOffset = next?.searchParams.get('offset')
+    if (next && (next.href === url.href || (nextOffset != null && /^\d+$/.test(nextOffset) && Number(nextOffset) <= offset))) next = null
     if (results.length > 0 || !next || request === MAX_REQUESTS_PER_PAGE) return { results, continuation: next ? next.href : null }
     url = next
   }

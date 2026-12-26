@@ -6,6 +6,13 @@ import { withRequestTimeout } from '../sharedUtils.js'
  */
 
 export const PLATFORM_REQUEST_TIMEOUT_MS = 15_000
+/**
+ * The largest response a platform page or list may be. The biggest lists the
+ * platforms send whole, such as a conference's talks or a collection's
+ * videos, are a few megabytes; an instance anyone can run must not be able
+ * to exhaust the app's memory with an endless answer.
+ */
+export const MAX_PLATFORM_RESPONSE_BYTES = 16 * 1024 * 1024
 
 /**
  * Requests a platform without cookies or a referrer, unless `init` asks for
@@ -35,15 +42,18 @@ export function platformFetch(fetch, url, init = {}, signal) {
  * @returns {Promise<any>} the text, or the JSON object or array
  */
 export async function readPlatformResponse(response, platform, { as = 'json', nullOn404 = true } = {}) {
-  if (nullOn404 && response.status === 404) return null
-  if (!response.ok) throw new Error(`${platform} returned HTTP ${response.status}`)
-  if (as === 'text') return response.text()
+  if ((nullOn404 && response.status === 404) || !response.ok) {
+    // The body of a failed answer is never read
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    if (nullOn404 && response.status === 404) return null
+    throw new Error(`${platform} returned HTTP ${response.status}`)
+  }
+  const text = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
+  if (as === 'text') return text
   let data
   try {
-    data = await response.json()
-  } catch (error) {
-    // A cancelled or timed out body read is not malformed data
-    if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error
+    data = JSON.parse(text)
+  } catch {
     data = null
   }
   if (!data || typeof data !== 'object') throw new Error(`${platform} returned no data`)
@@ -78,7 +88,7 @@ export class ResponseTooLargeError extends Error {
  * @throws {ResponseTooLargeError} once the response is larger
  */
 export async function readLimitedText(response, maxBytes) {
-  if (Number(response.headers.get('content-length')) > maxBytes) {
+  if (Number(response.headers?.get('content-length')) > maxBytes) {
     await response.body?.cancel()
     throw new ResponseTooLargeError()
   }
@@ -104,9 +114,16 @@ export async function readTextPrefix(response, maxBytes) {
  *   the body turned out larger, which is then cancelled
  */
 async function readUpTo(response, maxBytes) {
-  if (response.body === null) return { text: '', complete: true }
+  if (!response.body) return { text: '', complete: true }
   const reader = response.body.getReader()
-  const decoder = new TextDecoder()
+  // As response.text() does, so a page in another charset keeps its text
+  const charset = /charset=([^;\s]+)/i.exec(response.headers?.get('content-type') ?? '')?.[1].replaceAll(/["']/g, '')
+  let decoder
+  try {
+    decoder = new TextDecoder(charset)
+  } catch {
+    decoder = new TextDecoder()
+  }
   let text = ''
   let bytes = 0
   try {

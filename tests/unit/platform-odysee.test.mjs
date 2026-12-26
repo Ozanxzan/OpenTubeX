@@ -241,3 +241,11 @@ test('searches videos and channels in the order Lighthouse ranks them', async ()
   assert.deepEqual(await odysee.search(fetch, '  ', 'videos', null), { results: [], continuation: null })
   assert.equal(requests.length, 4)
 })
+
+test('a stream without a title or name still has a title', async () => {
+  const items = [streamClaim(claimId(1), { title: '' }, { name: undefined })]
+  const { fetch } = fakeFetch(() => ({ result: { items, page: 1, total_pages: 1 } }))
+  const channel = { platform: 'odysee', id: CHANNEL_ID, name: 'The Creator', url: 'https://odysee.com/@Creator:a' }
+  const page = await odysee.getChannelPage(fetch, channel, 'videos', null)
+  assert.equal(page.results[0].item.title, 'The Creator')
+})

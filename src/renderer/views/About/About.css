@@ -157,7 +157,8 @@
    The license link beside a link is not a .link itself. */
 @media (any-pointer: coarse), (width <= 680px) {
   .link,
-  .license a {
+  .license a,
+  .commit a {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--phone-touch-target, 48px);

@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events'
 import { createCastMediaServer, resolveCastMediaAddresses } from '../../src/main/castMediaServer.js'
 import { applyTwitchPlaylistOrigin } from '../../src/twitchPlaylistOrigin.js'
 import { isInvidiousInstanceUrl } from '../../src/main/invidiousAuthorization.js'
-import { normalizeYatteeServerUrl } from '../../src/apiBackends.js'
+import { normalizeServerUrl } from '../../src/apiBackends.js'
 
 /**
  * handleTrusted and onTrusted from src/main/ipc.js, registering into `handlers`
@@ -61,7 +61,7 @@ async function fixture(defaultInstance = 'http://192.168.1.2:3000', settings = {
     console,
     isOpenTubeXUrl: url => url === 'app://opentubex/index.html',
     readSetting: async id => id in settings ? settings[id] : defaultInstance,
-    normalizeYatteeServerUrl,
+    normalizeServerUrl,
     invidiousAuthorizations: new Map(),
     resolveCastMediaAddresses,
     applyTwitchPlaylistOrigin,

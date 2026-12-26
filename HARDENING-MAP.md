@@ -42,8 +42,8 @@ total sesuai aturan 7.
 | --- | --- | --- |
 | player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: download/caption/live chat/manifest; playback live SABR dan relay audio se-itage butuh browser/HP)
 | ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
-| settings-about | `views/Settings/`, `views/About/`, komponen setting | sedang dikerjakan pekerja 1 2026-12-26 (ronde 6, penyelesaian sisa)
-| platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sedang dikerjakan pekerja 2 2026-12-26 (ronde 6, penyelesaian sisa)
+| settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: URL instance/add-on, locale picker, cleanup, dialog restore, Escape, sentuh; section async dan merge playlist snapshot dicatat)
+| platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: cap respons, URL PeerTube, pagination, chat Twitch, abort, sentuh; verifikasi live platform dan sisa kecil dicatat)
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
@@ -340,3 +340,31 @@ caption generasi sesudah addTextTrack dan signature JSON, poller error
 falsy, select Subscriptions 44px tinggi, cache normalisasi FtSelect,
 emote search kembali ke atas, playlist dropdown autofocus halaman
 pertama dan scroll clamp wrapper. Test peninjau 31+27 lulus.
+
+### 2026-12-26 ronde 6, commit ronde ini
+
+Pekerja 1 (settings-about): URL instance Invidious buang query/hash dan
+tolak non-HTTP(S), URL add-on SponsorBlock/DeArrow/RYD sama, pemilih
+locale invalid menampilkan locale aktif tanpa menimpa tersimpan, cleanup
+subscriptions profil utama tidak lagi snapshot, dialog restore tidak
+balapan impor dan tidak macet tak terlihat, Escape pencarian Settings
+membersihkan query dulu, target sentuh About/breadcrumb. Dibiarkan:
+section Settings async (optimasi, risiko pencarian/fokus) dan impor
+playlist existing snapshot (merge lapisan data). import-preview 2 gagal
+terbukti pre-existing di HEAD.
+
+Pekerja 2 (platform-lain): cap respons platform 16 MiB, URL PeerTube
+harus bentuk halaman objek itu, pagination Bilibili/media.ccc/PeerTube/
+SoundCloud/Twitch berhenti benar, chat replay Twitch tahan fragment
+rusak, entitas uppercase, judul Odysee selalu string, follower/tag
+Twitch divalidasi, merged search retry loading, request basi diabort,
+socket Twitch lama tidak menulis state dan set dibatasi, URL
+berkredensial ditolak, target sentuh coarse 48px. Sisa kecil dan
+verifikasi live platform dicatat di laporan ronde.
+
+Peninjau ronde 6: PeerTube shortUUID case-sensitive, target sentuh
+68px karena padding tanpa border-box, restore backup/Takeout bisa
+konkuren dan data tertahan, Escape IME, entitas &Lt; salah peta, cap
+respons mengubah charset, tag Twitch dipotong sebelum saring, body
+error tidak dibatalkan. Test peninjau 122 lulus, import-preview
+17/19 pre-existing.

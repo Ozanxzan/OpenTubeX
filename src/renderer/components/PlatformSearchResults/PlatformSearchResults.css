@@ -28,3 +28,10 @@
 .getNextPage:active {
   border-radius: var(--shape-corner-medium);
 }
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .getNextPage {
+    block-size: var(--phone-touch-target, 48px);
+    line-height: var(--phone-touch-target, 48px);
+  }
+}

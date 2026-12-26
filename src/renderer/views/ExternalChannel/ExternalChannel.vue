@@ -168,7 +168,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowReactive, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowReactive, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -243,6 +243,8 @@ const pages = shallowReactive({})
 const page = computed(() => pages[currentTab.value] ?? { results: [], continuation: null, loading: true, error: false, cause: null, loaded: false })
 
 let loadGeneration = 0
+/** @type {AbortController | null} */
+let loadController = null
 /** The load of the shown channel, which its remembered pages keep */
 let channelLoad = startChannelLoad()
 /** The shown channel, kept for its requests, which can finish after the route moved on */
@@ -250,6 +252,9 @@ let channelKey = { platform: '', id: '' }
 
 async function loadChannel() {
   const generation = ++loadGeneration
+  // The previous channel's requests stop, not only their results
+  loadController?.abort()
+  loadController = new AbortController()
   isLoading.value = true
   notFound.value = false
   channelError.value = null
@@ -280,7 +285,7 @@ async function loadChannel() {
     return
   }
   try {
-    const result = await platform.value.getChannelWithPage(getPlatformFetch(platform.value.id), channelId.value, tab)
+    const result = await platform.value.getChannelWithPage(getPlatformFetch(platform.value.id), channelId.value, tab, loadController.signal)
     if (generation !== loadGeneration) return
     channel.value = result?.channel ?? null
     notFound.value = result === null
@@ -335,7 +340,7 @@ async function loadPage(tab, more = false, firstPage = undefined) {
   current.error = false
   current.cause = null
   try {
-    const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, more ? current.continuation : null))
+    const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, more ? current.continuation : null, loadController?.signal))
     if (generation !== loadGeneration) return
     current.results = more ? appendPlatformResults(current.results, result.results) : result.results
     current.continuation = result.continuation
@@ -406,6 +411,7 @@ useTabLifecycle({
 
 // Only another channel needs loading, not another tab of it
 watch([() => route.query.platform, () => route.query.id], loadChannel, { immediate: true })
+onBeforeUnmount(() => loadController?.abort())
 </script>
 
 <style scoped src="./ExternalChannel.css" />

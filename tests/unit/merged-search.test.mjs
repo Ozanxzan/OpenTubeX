@@ -90,6 +90,8 @@ test('a source that fails leaves the others alone, and continues where it failed
   merged.request('b').answer([2])
   await settle()
   merged.search.retry('a')
+  // The retry shows as loading, so the list doesn't offer another page meanwhile
+  assert.deepEqual([merged.state.loading, merged.state.pending], [true, ['a']])
   assert.equal(merged.request('a').continuation, null)
   merged.request('a').answer([1])
   await settle()

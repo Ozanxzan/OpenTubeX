@@ -25,6 +25,7 @@ test('reads only pages of the site on its default port', () => {
 
 test('decodes character references and removes tags that removing others joins', () => {
   assert.equal(decodeEntities('Tom &amp; Jerry &#39;&#x1F600;&apos; &copy; & &#xD800;'), "Tom & Jerry '\u{1F600}' &copy; & &#xD800;")
+  assert.equal(decodeEntities('&AMP; &LT; &QUOT;x&QUOT; &Lt;'), '& < "x" &Lt;')
   assert.equal(removeAll('<scr<script></script>ipt>alert(1)</script>ok', /<(script)\b[\s\S]*?<\/\1\s*>/gi), 'ok')
 })
 
@@ -34,11 +35,32 @@ test('platform requests keep the cancellation of both signals and report it as c
   let requestSignal
   const fetch = async (_url, init) => {
     requestSignal = init.signal
-    return { ok: true, status: 200, json: () => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })) }
+    // A body that never ends, as a real fetch ties it to the signal
+    return new Response(new ReadableStream({
+      start(controller) {
+        init.signal.addEventListener('abort', () => controller.error(init.signal.reason), { once: true })
+      }
+    }))
   }
   const request = platformRequest(fetch, 'https://example.com', { platform: 'Example', init: { signal: initController.signal }, signal: callerController.signal })
   await Promise.resolve()
   initController.abort()
   await assert.rejects(request, { name: 'AbortError' })
   assert.equal(requestSignal.aborted, true)
+})
+
+test('platform responses are bounded and malformed JSON is no data', async () => {
+  const oversized = async () => new Response(' '.repeat(16 * 1024 * 1024 + 1))
+  await assert.rejects(
+    platformRequest(oversized, 'https://example.com', { platform: 'Example' }),
+    { name: 'ResponseTooLargeError' }
+  )
+  // A page in another charset keeps its text, as response.text() reads it
+  const latin1 = async () => new Response(new Uint8Array([0x63, 0x61, 0x66, 0xe9]), { headers: { 'content-type': 'text/html; charset=iso-8859-1' } })
+  assert.equal(await platformRequest(latin1, 'https://example.com', { platform: 'Example', as: 'text' }), 'café')
+  const malformed = async () => new Response('not json')
+  await assert.rejects(
+    platformRequest(malformed, 'https://example.com', { platform: 'Example' }),
+    { message: 'Example returned no data' }
+  )
 })

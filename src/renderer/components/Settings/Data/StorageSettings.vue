@@ -1149,7 +1149,12 @@ async function removeSubscriptionsAndProfiles() {
   await store.dispatch('updateActiveProfile', MAIN_PROFILE_ID)
   const cleanupResults = await Promise.all(profileList.value.filter(profile => profile.separate !== true).map(profile => {
     if (profile._id === MAIN_PROFILE_ID) {
-      return store.dispatch('updateProfile', { ...profile, subscriptions: [] })
+      // Only the channels go, as in a separate profile: details saved
+      // meanwhile stay, and their automatic download rules are removed too.
+      return store.dispatch('removeChannelFromProfiles', {
+        channelIds: profile.subscriptions.map(channel => channel.id),
+        profileIds: [MAIN_PROFILE_ID],
+      })
     }
     return store.dispatch('removeProfile', profile._id)
   }))

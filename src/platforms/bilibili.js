@@ -501,7 +501,8 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
         authorAvatar: image(entry.face, AVATAR_SIZE)
       }))
     : [])
-  return { results, continuation: entries.length > 0 ? String(page + 1) : null }
+  // A short page is the last one; the app search names no page count for videos
+  return { results, continuation: entries.length >= PAGE_SIZE ? String(page + 1) : null }
 }
 
 /**

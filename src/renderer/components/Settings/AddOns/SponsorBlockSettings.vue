@@ -213,6 +213,7 @@ import { useSetting } from '../../../composables/useSetting'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels.js'
 import { colorPalettes, getColorPalette, isHexColor, STANDARD_COLOR_PALETTE } from '../../../helpers/colors'
+import { normalizeServerUrl } from '../../../../apiBackends'
 
 const { t } = useI18n()
 const showGeneratedSponsorBlockUserId = ref(false)
@@ -367,6 +368,12 @@ function handleCopyGeneratedSponsorBlockUserId() {
  */
 function handleUpdateSponsorBlockUrl(value) {
   const cleanValue = cleanupUrl(value)
+  // No HTTP(S) address, such as a pasted query or another protocol: keep the
+  // saved server instead of sending requests to a relative address.
+  if (cleanValue === '' && value.trim() !== '') {
+    sponsorBlockUrlInputRef.value?.setText(sponsorBlockUrl.value)
+    return
+  }
   store.dispatch('updateSponsorBlockUrl', cleanValue)
 
   if (cleanValue !== value) {
@@ -390,9 +397,7 @@ function handleChannelsExists() {
  * @param {string} url
  */
 function cleanupUrl(url) {
-  return url
-    .replace(/\/+$/, '')
-    .replace(/\/api$/, '')
+  return normalizeServerUrl(url).replace(/\/api$/, '')
 }
 
 /**

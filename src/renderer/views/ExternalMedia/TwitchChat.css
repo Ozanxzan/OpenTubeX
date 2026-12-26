@@ -510,3 +510,29 @@
     inset-inline-end: 46px;
   }
 }
+
+/* The chat's own controls are as large to tap as the rest of the app's. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .liveChatActionButton,
+  .liveChatDockAction {
+    box-sizing: border-box;
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+
+  .twitchChatSuggestion {
+    box-sizing: border-box;
+    align-items: center;
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .twitchSharedChatSummary {
+    box-sizing: border-box;
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .twitchChatTranslateLanguage :deep(.select-text) {
+    box-sizing: border-box;
+    block-size: var(--phone-touch-target, 48px);
+  }
+}

@@ -313,3 +313,10 @@ test('searches tracks, channels and sets', async () => {
   assert.deepEqual(await soundcloud.search(fetcher, '  ', 'tracks', null), { results: [], continuation: null })
   assert.equal(requests.length, count)
 })
+
+test('a next page that does not move past this one ends the list', async () => {
+  const { fetcher } = fakeSoundCloud({
+    '/search/tracks': () => ({ collection: [track(5)], next_href: `${API}/search/tracks?q=night&offset=0&limit=20` })
+  })
+  assert.equal((await soundcloud.search(fetcher, 'night', 'tracks', null)).continuation, null)
+})

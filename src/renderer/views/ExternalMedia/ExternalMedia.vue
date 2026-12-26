@@ -1470,7 +1470,8 @@ onMounted(() => {
 function safeWebUrl(value) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
+    // Metadata must not plant credentials in an image or link it names
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : ''
   } catch {
     return ''
   }

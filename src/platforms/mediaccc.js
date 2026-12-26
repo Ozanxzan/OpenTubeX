@@ -239,9 +239,13 @@ const mediaccc = {
     url.searchParams.set('page', String(page))
     const response = await request(fetch, url.href, signal)
     const events = Array.isArray(response?.data.events) ? response.data.events : []
-    const total = Number.parseInt(response?.headers.get('total') ?? '', 10)
-    const perPage = Number.parseInt(response?.headers.get('per-page') ?? '', 10) || SEARCH_PAGE_SIZE
-    const hasMore = events.length > 0 && (Number.isNaN(total) ? events.length >= perPage : page * perPage < total)
+    const headerCount = name => {
+      const value = response?.headers.get(name) ?? ''
+      return /^\d{1,9}$/.test(value) ? Number(value) : null
+    }
+    const total = headerCount('total')
+    const perPage = headerCount('per-page') || SEARCH_PAGE_SIZE
+    const hasMore = events.length > 0 && (total === null ? events.length >= perPage : page * perPage < total)
     return {
       results: events.flatMap(event => {
         const item = parseEvent(event, null)

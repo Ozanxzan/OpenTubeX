@@ -100,7 +100,7 @@ function toPlatformChannel(user) {
     ...(channel.avatar ? { avatar: channel.avatar } : {}),
     ...(banner ? { banner } : {}),
     ...(description ? { description } : {}),
-    ...(Number.isFinite(followerCount) ? { followerCount } : {})
+    ...(Number.isFinite(followerCount) && followerCount >= 0 ? { followerCount } : {})
   }
 }
 
@@ -184,7 +184,7 @@ function twitchSort(options, sort) {
  */
 function streamOptions({ sort, languages = [], tags = [] }) {
   const broadcasterLanguages = twitchLanguages(languages)
-  const freeformTags = tags.map(tag => tag.trim()).filter(tag => tag && tag.length <= MAX_TAG_LENGTH)
+  const freeformTags = (Array.isArray(tags) ? tags : []).map(tag => typeof tag === 'string' ? tag.trim() : '').filter(tag => tag && tag.length <= MAX_TAG_LENGTH).slice(0, 20)
   return {
     sort: twitchSort(STREAM_FILTERS, sort),
     ...(broadcasterLanguages.length > 0 ? { broadcasterLanguages } : {}),
@@ -447,7 +447,7 @@ const twitch = {
       return owner ? withAuthorAvatar(parseTwitchVideo(entry, owner), owner).map(itemResult) : []
     })
     // The cursor keeps coming at the end, so a short page is the last one
-    const cursor = typeof found?.cursor === 'string' && items.length >= PAGE_SIZE ? found.cursor : null
+    const cursor = typeof found?.cursor === 'string' && CURSOR_PATTERN.test(found.cursor) && items.length >= PAGE_SIZE ? found.cursor : null
     return { results, continuation: cursor }
   },
 

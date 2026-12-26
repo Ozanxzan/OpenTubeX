@@ -240,7 +240,7 @@
         <FtSelect
           hide-label
           :placeholder="t('Settings.General Settings.Locale Preference')"
-          :value="currentLocale"
+          :value="displayedLocale"
           setting-key="currentLocale"
           :select-names="localeNames"
           :select-values="LOCALE_VALUES"
@@ -593,8 +593,15 @@ const localeNames = computed(() => [
 
 const currentLocale = useSetting('currentLocale')
 
+// An imported or synced locale this build doesn't offer resolves to the
+// active one; show that instead of an empty picker. The saved value stays,
+// so a build that offers it can still use it.
+const displayedLocale = computed(() => (
+  LOCALE_VALUES.includes(currentLocale.value) ? currentLocale.value : locale.value
+))
+
 const aiTranslationCompletionsDisabled = computed(() => {
-  const selectedLocale = currentLocale.value === 'system' ? locale.value : currentLocale.value
+  const selectedLocale = displayedLocale.value === 'system' ? locale.value : displayedLocale.value
   const localeIndex = allLocales.indexOf(selectedLocale)
   return localeTranslationPercentages.value[localeIndex] === 100
 })

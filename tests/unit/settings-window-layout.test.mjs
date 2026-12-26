@@ -86,6 +86,10 @@ for (const [desktop, nested] of [[false, true], [true, true]]) {
     const handle = vm.runInNewContext(`${componentFunction('handleSettingsEscape')}; handleSettingsEscape`, {
       isInDesktopView: ref(desktop),
       showBackButton: ref(nested),
+      settingsSearchQuery: ref(''),
+      isComposingKey: () => false,
+      handleSettingsSearch: () => actions.push('clear-search'),
+      settingsSearchInputRef: { value: { focus: () => actions.push('focus-search') } },
       goBack: () => actions.push('back'),
       closeSettings: () => actions.push('close'),
     })
@@ -93,6 +97,30 @@ for (const [desktop, nested] of [[false, true], [true, true]]) {
     assert.deepEqual(actions, [!desktop && nested ? 'back' : 'close'])
   })
 }
+
+test('Escape in the settings search clears it instead of closing the window', () => {
+  const actions = []
+  const handle = vm.runInNewContext(`${componentFunction('handleSettingsEscape')}; handleSettingsEscape`, {
+    isInDesktopView: ref(true),
+    showBackButton: ref(false),
+    settingsSearchQuery: ref('theme'),
+    isComposingKey: event => event.isComposing === true,
+    handleSettingsSearch: value => actions.push(`search:${value}`),
+    settingsSearchInputRef: { value: { focus: () => actions.push('focus-search') } },
+    goBack: () => actions.push('back'),
+    closeSettings: () => actions.push('close'),
+  })
+  const event = selector => ({
+    target: { closest: candidate => candidate.includes(selector) ? {} : null },
+    preventDefault() {},
+    stopPropagation() {},
+  })
+  handle(event('.settingsSearch'))
+  handle(event('.settingsSearchResults'))
+  // Escape that cancels an IME composition leaves the search alone
+  handle({ ...event('.settingsSearch'), isComposing: true })
+  assert.deepEqual(actions, ['search:', 'focus-search', 'search:', 'focus-search'])
+})
 
 test('activity navigation focuses its new target even when a previous highlight remains', async () => {
   const focused = []

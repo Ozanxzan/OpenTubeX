@@ -142,7 +142,7 @@ test('filters the streams of a category, leaving out languages and tags Twitch d
   await twitch.getCategory(fetcher, 'chess', 'live', {
     sort: 'started',
     languages: ['de', 'yue', 'ase', 'other', 'xx'],
-    tags: [' Deutsch ', '', 'a'.repeat(26)]
+    tags: [...Array(20).fill(''), ' Deutsch ', 'a'.repeat(26)]
   })
   assert.deepEqual(requests[0].variables.options, {
     sort: 'RECENT',
@@ -298,4 +298,10 @@ test('the platform modules come in the order of the metadata that routes.js has 
   const { getLoadedPlatform, PLATFORM_METADATA } = await import('../../src/platforms/routes.js')
   assert.deepEqual(PLATFORMS.map(p => p.id), PLATFORM_METADATA.map(p => p.id))
   assert.equal(getLoadedPlatform('twitch'), twitch)
+})
+
+test('search does not hand out a cursor the next page would reject', async () => {
+  const items = Array.from({ length: 20 }, (_, index) => game({ slug: `game-${index}` }))
+  const { fetcher } = answer(() => ({ data: { searchFor: { games: { cursor: 'not a cursor!', items } } } }))
+  assert.equal((await twitch.search(fetcher, 'chess', 'categories', null)).continuation, null)
 })

@@ -144,6 +144,8 @@ export function createMergedSearch({ sources, signal, onChange }) {
     retry(id) {
       const index = states.findIndex(state => state.source.id === id && state.error !== null)
       if (index === -1) return
+      // Like a page load, so the list shows it loading and loadMore waits
+      loading = true
       loadPage(index)
       publish()
     }

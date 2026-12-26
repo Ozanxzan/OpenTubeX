@@ -539,14 +539,16 @@ export function parseTwitchRoomId(line) {
 export function parseTwitchReplayPage(payload) {
   const comments = payload?.data?.video?.comments
   if (!comments || !Array.isArray(comments.edges)) throw new Error('Twitch chat replay is unavailable')
-  const messages = comments.edges.flatMap(({ node }) => {
-    if (!node?.id || !Number.isFinite(node.contentOffsetSeconds)) return []
+  const messages = comments.edges.flatMap(edge => {
+    const node = edge?.node
+    if (typeof node?.id !== 'string' || !node.id || !Number.isFinite(node.contentOffsetSeconds) || node.contentOffsetSeconds < 0) return []
     const fragments = Array.isArray(node.message?.fragments) ? node.message.fragments : []
+    const login = typeof node.commenter?.login === 'string' ? node.commenter.login.toLowerCase() : ''
     return [{
       id: node.id,
-      login: typeof node.commenter?.login === 'string' ? node.commenter.login.toLowerCase() : '',
-      name: node.commenter?.displayName || node.commenter?.login || '',
-      text: fragments.map(fragment => fragment.text ?? '').join(''),
+      login,
+      name: typeof node.commenter?.displayName === 'string' && node.commenter.displayName ? node.commenter.displayName : login,
+      text: fragments.map(fragment => typeof fragment?.text === 'string' ? fragment.text : '').join(''),
       color: /^#[\da-f]{6}$/i.test(node.message?.userColor ?? '') ? node.message.userColor : '',
       offset: node.contentOffsetSeconds,
       emotes: getTwitchReplayEmotes(fragments),
@@ -557,7 +559,7 @@ export function parseTwitchReplayPage(payload) {
   return {
     messages,
     channelId: typeof channelId === 'string' && /^\d{1,20}$/.test(channelId) ? channelId : null,
-    cursor: comments.pageInfo?.hasNextPage ? comments.edges.at(-1)?.cursor ?? null : null
+    cursor: comments.pageInfo?.hasNextPage && typeof comments.edges.at(-1)?.cursor === 'string' ? comments.edges.at(-1).cursor : null
   }
 }
 
@@ -590,14 +592,14 @@ export function parseTwitchRecentMessages(body) {
     // Moderators removed the deleted ones.
     if (typeof node?.id !== 'string' || !node.id || typeof login !== 'string' || !login || !Number.isFinite(timestamp) || node.deletedAt) return []
     const fragments = Array.isArray(node.content?.fragments) ? node.content.fragments : []
-    const text = typeof node.content?.text === 'string' ? node.content.text : fragments.map(fragment => fragment?.text ?? '').join('')
+    const text = typeof node.content?.text === 'string' ? node.content.text : fragments.map(fragment => typeof fragment?.text === 'string' ? fragment.text : '').join('')
     const parent = node.parentMessage
     const parentLogin = parent?.sender?.login
     const reply = typeof parent?.id === 'string' && parent.id && typeof parentLogin === 'string' && parentLogin
       ? {
           id: parent.id,
           login: parentLogin.toLowerCase(),
-          name: parent.sender.displayName || parentLogin,
+          name: typeof parent.sender.displayName === 'string' && parent.sender.displayName ? parent.sender.displayName : parentLogin,
           text: typeof parent.content?.text === 'string' ? parent.content.text : '',
           threadId: typeof node.threadParentMessage?.id === 'string' && node.threadParentMessage.id ? node.threadParentMessage.id : parent.id
         }
@@ -607,7 +609,7 @@ export function parseTwitchRecentMessages(body) {
     return [{
       id: node.id,
       login: login.toLowerCase(),
-      name: node.sender.displayName || login,
+      name: typeof node.sender.displayName === 'string' && node.sender.displayName ? node.sender.displayName : login,
       text,
       ...(reply ? { reply } : {}),
       ...(typeof sourceRoomId === 'string' && ROOM_ID.test(sourceRoomId) ? { sourceRoomId } : {}),

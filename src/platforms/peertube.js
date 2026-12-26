@@ -90,7 +90,44 @@ function peerTubeUrl(value) {
  * @param {unknown} path
  */
 function pathUrl(host, path) {
-  return typeof path === 'string' && path.startsWith('/') ? `https://${host}${path}` : ''
+  return typeof path === 'string' && /^\/(?!\/)[^\s\\]*$/.test(path) ? `https://${host}${path}` : ''
+}
+
+/**
+ * The page of a channel, video or playlist in a response, which must be that
+ * page on an instance: a search index or instance naming another site, or a
+ * different page of one, would send the user and yt-dlp there under the
+ * title and channel of the result.
+ * @param {unknown} value
+ * @param {RegExp} path the page's path, naming its channel or ID
+ * @returns {string} the URL, or empty for other values
+ */
+function pageUrl(value, path) {
+  const url = peerTubeUrl(value)
+  if (!url) return ''
+  try {
+    return path.test(decodeURIComponent(new URL(url).pathname)) ? url : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * @param {string} value
+ */
+function escapeRegExp(value) {
+  return value.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * A video or playlist ID as a page path names it. Short UUIDs are base58, so
+ * their case names a different video; a UUID's hex case doesn't.
+ * @param {string} id
+ */
+function idPattern(id) {
+  return UUID_PATTERN.test(id)
+    ? id.replaceAll(/[a-f]/gi, letter => `[${letter.toLowerCase()}${letter.toUpperCase()}]`)
+    : escapeRegExp(id)
 }
 
 /**
@@ -196,7 +233,7 @@ function parseChannel(data, host, id) {
     platform: PLATFORM,
     id,
     name: text(data.displayName) || parsed.name,
-    url: peerTubeUrl(data.url) || `https://${parsed.host}/c/${encodeURIComponent(parsed.name)}`
+    url: pageUrl(data.url, new RegExp(`^/(?:c|video-channels)/${escapeRegExp(parsed.name)}(?:@${escapeRegExp(parsed.host)})?/?$`, 'i')) || `https://${parsed.host}/c/${encodeURIComponent(parsed.name)}`
   }
   const avatar = pickImage(imageList(data.avatars, data.avatar), AVATAR_WIDTH, host)
   const banner = pickImage(imageList(data.banners, data.banner), BANNER_WIDTH, host)
@@ -224,7 +261,7 @@ function parseVideo(video, host) {
   const item = {
     platform: PLATFORM,
     id: uuid || shortUUID,
-    url: peerTubeUrl(video.url) || `https://${host}/w/${shortUUID || uuid}`,
+    url: pageUrl(video.url, new RegExp(`^/(?:w|videos/(?:watch|embed))/(?:${[uuid, shortUUID].filter(Boolean).map(idPattern).join('|')})/?$`)) || `https://${host}/w/${shortUUID || uuid}`,
     title: text(video.name) || author,
     author,
     channelId: apiChannelId(video.channel) ?? '',
@@ -258,7 +295,7 @@ function parsePlaylist(data, host) {
   const playlist = {
     platform: PLATFORM,
     id: `${uuid || shortUUID}@${host}`,
-    url: peerTubeUrl(data.url) || `https://${host}/w/p/${shortUUID || uuid}`,
+    url: pageUrl(data.url, new RegExp(`^/(?:w/p|video-playlists|videos/watch/playlist)/(?:${[uuid, shortUUID].filter(Boolean).map(idPattern).join('|')})/?$`)) || `https://${host}/w/p/${shortUUID || uuid}`,
     title: text(data.displayName),
     author: text(data.videoChannel?.displayName) || text(data.ownerAccount?.displayName),
     channelId: apiChannelId(data.videoChannel) ?? '',
@@ -305,7 +342,10 @@ function channelResult(data, host) {
  * @param {string | null} continuation
  */
 function offset(continuation) {
-  return typeof continuation === 'string' && /^\d{1,7}$/.test(continuation) ? Number(continuation) : 0
+  if (continuation === null) return 0
+  // A continuation this module didn't make must not restart the list, which
+  // would show its first page again as a later one
+  return typeof continuation === 'string' && /^\d{1,15}$/.test(continuation) ? Number(continuation) : null
 }
 
 /**
@@ -429,7 +469,8 @@ async function getChannel(fetch, id, signal) {
  */
 async function getChannelPage(fetch, channel, tab, continuation, signal) {
   const parsed = splitId(channel.id, isName)
-  return parsed ? loadChannelPage(fetch, parsed, tab, offset(continuation), signal) : emptyPage()
+  const start = offset(continuation)
+  return parsed && start !== null ? loadChannelPage(fetch, parsed, tab, start, signal) : emptyPage()
 }
 
 /**
@@ -525,6 +566,7 @@ async function search(fetch, query, type, continuation, signal, options) {
   const terms = query.trim()
   if (!endpoint || !terms) return emptyPage()
   const start = offset(continuation)
+  if (start === null) return emptyPage()
   const server = peerTubeSearchServer(options?.server) ?? DEFAULT_SEARCH_SERVER
   const data = await request(fetch, withParams(`https://${server}/api/v1/search/${endpoint}`, {
     search: terms,
@@ -552,6 +594,7 @@ async function getPlaylist(fetch, id, continuation, signal) {
   if (!parsed) return { playlist: null, page: emptyPage() }
   const { name: key, host } = parsed
   const start = offset(continuation)
+  if (start === null) return { playlist: null, page: emptyPage() }
   const base = `https://${host}/api/v1/video-playlists/${encodeURIComponent(key)}`
   const [data, elements] = await Promise.all([
     request(fetch, base, signal),

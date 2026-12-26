@@ -144,3 +144,12 @@ test('searches conferences by title, acronym and path, newest first', async () =
   assert.deepEqual(await ids('exc23'), ['exc23'])
   assert.deepEqual(await ids('meetups'), ['other'])
 })
+
+test('talk search ignores pagination headers that are not counts', async () => {
+  const { fetch } = fakeFetch(() => Response.json(
+    { events: [event(1)] },
+    { headers: { total: '100', 'per-page': '-5' } }
+  ))
+  // The fifth page of 25 ends a total of 100; a negative page size never would
+  assert.equal((await mediaccc.search(fetch, 'talk', 'videos', '5')).continuation, null)
+})

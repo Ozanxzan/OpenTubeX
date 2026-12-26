@@ -23,13 +23,13 @@
             variant="filled"
             :label="t('Settings.Data Settings.Export backup')"
             :icon="['fas', 'export']"
-            :disabled="backupBusy"
+            :disabled="backupBusy || takeoutBusy"
             @click="openBackupExport"
           />
           <FtButton
             :label="t('Settings.Data Settings.Import backup')"
             :icon="['fas', 'import']"
-            :disabled="backupBusy"
+            :disabled="backupBusy || takeoutBusy"
             @click="selectUnifiedBackup"
           />
         </div>
@@ -49,7 +49,7 @@
           <FtButton
             :label="t('Settings.Data Settings.Import YouTube Takeout ZIP')"
             :icon="['fas', 'import']"
-            :disabled="takeoutBusy"
+            :disabled="backupBusy || takeoutBusy"
             @click="selectTakeoutZip"
           />
         </div>
@@ -86,6 +86,7 @@
             :label="t('Settings.Data Settings.Import')"
             :aria-label="item.importLabel"
             :icon="['fas', 'import']"
+            :disabled="backupBusy || takeoutBusy"
             @click="item.import"
           />
           <FtButton
@@ -93,6 +94,7 @@
             :label="t('Settings.Data Settings.Export')"
             :aria-label="item.exportLabel"
             :icon="['fas', 'export']"
+            :disabled="backupBusy || takeoutBusy"
             @click="item.export"
           />
         </div>
@@ -125,7 +127,7 @@
         <FtButton
           :label="t('Settings.Data Settings.Export selected data')"
           :icon="['fas', 'export']"
-          :disabled="backupBusy || selectedExportSections.length === 0"
+          :disabled="backupBusy || takeoutBusy || selectedExportSections.length === 0"
           @click="exportUnifiedBackup"
         />
       </div>
@@ -475,13 +477,17 @@ function openBackupExport() {
   showBackupExport.value = true
 }
 
-function closeBackupImport() {
+function closeBackupImport(finished = false) {
   showBackupImport.value = false
+  // Backing out while a restore runs doesn't cancel it, and its result
+  // still closes this dialog; keep its data until then.
+  if (backupBusy.value && !finished) return
   backupData.value = null
   backupPreview.value = []
 }
 
 async function exportUnifiedBackup() {
+  if (backupBusy.value || takeoutBusy.value) return
   backupBusy.value = true
   try {
     const selected = [...selectedExportSections.value]
@@ -518,7 +524,7 @@ function zipReadErrorMessage(error) {
 }
 
 async function selectUnifiedBackup() {
-  if (backupBusy.value) return
+  if (backupBusy.value || takeoutBusy.value) return
   backupBusy.value = true
   try {
     const file = await platformFiles.pickFile({
@@ -610,11 +616,13 @@ async function importNewPipeBackup() {
       checkImportScope(scope)
       await runImport('searchHistory', importResult(data.searchHistory))
     }
-    closeBackupImport()
+    closeBackupImport(true)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
   } finally {
     backupBusy.value = false
+    // Backed out of while it ran: its data has no dialog to return to.
+    if (!showBackupImport.value) closeBackupImport(true)
   }
 }
 
@@ -658,7 +666,7 @@ async function importUnifiedBackup() {
       }
     }
     const compaction = await compactAllDatastores().catch(() => false)
-    closeBackupImport()
+    closeBackupImport(true)
     showToast({ message: t('Settings.Data Settings.Backup imported'), icon: ['fas', 'check'] })
     if (compaction !== true && (!Array.isArray(compaction) || compaction.some(result => result.status === 'rejected'))) {
       showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
@@ -667,6 +675,8 @@ async function importUnifiedBackup() {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
   } finally {
     backupBusy.value = false
+    // Backed out of while it ran: its data has no dialog to return to.
+    if (!showBackupImport.value) closeBackupImport(true)
   }
 }
 
@@ -681,8 +691,9 @@ const takeoutPreviewReady = computed(() => selectedTakeoutTypes.value.length > 0
 const takeoutTypes = computed(() => [...new Set(takeoutEntries.value.map(entry => entry.type))])
 const takeoutLabels = computed(() => takeoutTypes.value.map(type => importSectionLabels.value[type]))
 
-function closeTakeoutImport() {
+function closeTakeoutImport(finished = false) {
   showTakeoutImport.value = false
+  if (takeoutBusy.value && !finished) return
   takeoutFile.value = null
   takeoutEntries.value = []
   takeoutPreview.value = []
@@ -690,7 +701,7 @@ function closeTakeoutImport() {
 }
 
 async function selectTakeoutZip() {
-  if (takeoutBusy.value) return
+  if (backupBusy.value || takeoutBusy.value) return
   takeoutBusy.value = true
   try {
     const file = await platformFiles.pickFile({
@@ -737,6 +748,7 @@ async function previewSelectedTakeoutData() {
     showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
+    if (!showTakeoutImport.value) closeTakeoutImport(true)
   }
 }
 
@@ -775,11 +787,12 @@ async function importSelectedTakeoutData() {
     if (importedPlaylistCount > 0 && !failedPlaylists) {
       showPlaylistsImportedToast(importedPlaylistCount, importedPlaylistCount)
     }
-    closeTakeoutImport()
+    closeTakeoutImport(true)
   } catch (error) {
     showToast({ message: zipReadErrorMessage(error), icon: ['fas', 'circle-exclamation'] })
   } finally {
     takeoutBusy.value = false
+    if (!showTakeoutImport.value) closeTakeoutImport(true)
   }
 }
 

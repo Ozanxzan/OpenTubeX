@@ -214,3 +214,10 @@
 .twitchRewardInput {
   inline-size: 100%;
 }
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .twitchRewardsAction {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+}

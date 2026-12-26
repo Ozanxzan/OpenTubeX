@@ -206,7 +206,8 @@ test('searches videos and channels in the app\'s search', async () => {
   assert.deepEqual(videos.results.map(({ item }) => [item.id, item.title, item.duration, item.channelId, item.thumbnail]), [
     [bvid(0), 'A match', 3723, '123456', 'https://i0.hdslb.com/bfs/archive/0.jpg@480w_270h_1c.webp']
   ])
-  assert.equal(videos.continuation, '2')
+  // A short page is the last one, so no empty page is requested after it
+  assert.equal(videos.continuation, null)
 
   const channels = await bilibili.search(fetch, 'example', 'channels', null)
   assert.equal(requests[1].url.searchParams.get('type'), '2')

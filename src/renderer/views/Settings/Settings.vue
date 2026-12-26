@@ -2065,10 +2065,20 @@ function restoreSettingsWindow() {
 }
 
 function handleSettingsEscape(event) {
+  // Escape while composing cancels the composition first.
+  if (isComposingKey(event)) return
   // Popups in the window, such as icon button dropdowns, close themselves.
   if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer')) return
   event.preventDefault()
   event.stopPropagation()
+  // Escape in the search first clears it, as in a search field, instead of
+  // closing the whole window over the results.
+  if (settingsSearchQuery.value !== '' &&
+    event.target.closest('.settingsSearch, .settingsSearchResults')) {
+    handleSettingsSearch('')
+    settingsSearchInputRef.value?.focus()
+    return
+  }
   if (!isInDesktopView.value && showBackButton.value) goBack()
   else closeSettings()
 }

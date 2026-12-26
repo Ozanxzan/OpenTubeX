@@ -1,6 +1,6 @@
 import { base64EncodeUtf8, createStaticDataURL, fetchWithTimeout, randomArrayItem } from '../../helpers/utils'
 import { createYatteeAuthorization } from '../../helpers/api/yatteeAuthorization'
-import { getInvidiousInstanceCredentials, normalizeInvidiousInstanceUrl, normalizeYatteeServerUrl, splitInvidiousInstanceCredentials } from '../../../apiBackends'
+import { getInvidiousInstanceCredentials, normalizeInvidiousInstanceUrl, normalizeServerUrl, splitInvidiousInstanceCredentials } from '../../../apiBackends'
 
 const state = {
   currentInvidiousInstance: '',
@@ -30,7 +30,7 @@ const getters = {
   /** The server that Invidious-compatible API requests go to. */
   getApiServerUrl(state, _getters, rootState) {
     return rootState.settings.backendPreference === 'yattee'
-      ? normalizeYatteeServerUrl(rootState.settings.yatteeServerUrl)
+      ? normalizeServerUrl(rootState.settings.yatteeServerUrl)
       : state.currentInvidiousInstanceUrl
   },
 

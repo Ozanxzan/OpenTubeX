@@ -170,12 +170,13 @@ function parseItem(claim, now) {
   // Scheduled uploads stay hidden until their release when the creator asks for it
   if (isUpcoming && claimTags.includes(SCHEDULED_HIDDEN_TAG)) return null
   const duration = count(value.video?.duration) ?? count(value.audio?.duration)
+  const by = author(content.signing_channel)
   return {
     platform: 'odysee',
     id: content.claim_id,
     url,
-    title: text(value.title) || content.name,
-    ...author(content.signing_channel),
+    title: text(value.title) || (typeof content.name === 'string' ? content.name : '') || by.author || content.claim_id,
+    ...by,
     thumbnail: httpsUrl(value.thumbnail?.url),
     published: released === null ? null : released * 1000,
     ...(duration === undefined ? {} : { duration }),
