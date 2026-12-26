@@ -713,3 +713,12 @@ Pekerja 2: guard Ctrl/Alt/Meta Arrow A-B repeat dan dock fullscreen.
 Peninjau: aturan avatar Rumble terakhir menang seperti cascade CSS.
 Lint, typecheck, dan test wilayah 12 lulus. Sisa chapters/collaborators/
 rewards Twitch raksasa, menuFocus modifier.
+
+### 2026-12-26 ronde 37, commit ronde ini
+
+Pekerja 1: chapter Twitch cap 500 per video, pembacaan berhenti di cap.
+Pekerja 2: judul fullscreen tidak menelan Ctrl/Alt/Meta Enter/Space;
+moveMenuFocus terbukti bukan celah, guard Shaka di hulu.
+Peninjau: tanpa regresi produksi, test diperkuat.
+Lint, typecheck, dan test wilayah 12 lulus. Sisa collaborators/rewards
+Twitch raksasa, muted segments dan judul chapter tanpa cap.

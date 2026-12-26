@@ -14,6 +14,8 @@ import {
 const BATCH_SIZE = 20
 const VIDEOS_PER_CHANNEL = 10
 const CLIPS_PER_CHANNEL = 5
+/** Chapters per video, like the podcast chapter cap. A stream would have to change category every few minutes for days to reach it, and every card builds its chapter menu items eagerly. */
+const MAX_VIDEO_CHAPTERS = 500
 
 const CLIP_SLUG_PATTERN = /^[\w-]{1,100}$/
 
@@ -316,7 +318,11 @@ function chapters(video) {
   const length = count(video.lengthSeconds)
   /** @type {import('./platforms/types.js').PlatformChapter[]} */
   const list = []
-  for (const moment of nodes(video.moments)) {
+  const edges = Array.isArray(video.moments?.edges) ? video.moments.edges : []
+  for (const edge of edges) {
+    if (list.length >= MAX_VIDEO_CHAPTERS) break
+    const moment = edge?.node
+    if (!moment) continue
     const milliseconds = count(moment.positionMilliseconds)
     const game = moment.details?.game
     const name = typeof game?.displayName === 'string' && game.displayName.trim() ? game.displayName : moment.description

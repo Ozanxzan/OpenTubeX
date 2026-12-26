@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchCollaborations } from '../../src/twitchFollows.js'
+import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchCollaborations, parseTwitchVideo } from '../../src/twitchFollows.js'
 
 function user(overrides = {}) {
   return {
@@ -330,4 +330,30 @@ test('loads the title, start, viewers, category and fellow streamers of a live s
   )
   assert.equal(await fetchTwitchStreamInfo(respond({ user: { id: '1001', stream: null } }), 'streamer'), null)
   assert.equal(await fetchTwitchStreamInfo(respond({ user: null }), 'streamer'), null)
+})
+
+test('keeps at most 500 chapters of a video and stops reading its markers there', () => {
+  const channel = { id: '1001', login: 'streamer', name: 'Streamer' }
+  // Markers that name no chapter or go backwards don't use up the cap
+  const edges = [
+    { node: { description: '', positionMilliseconds: 0 } },
+    ...Array.from({ length: 600 }, (_, index) => ({
+      node: { description: `Game ${index}`, positionMilliseconds: index * 60_000 }
+    }))
+  ]
+  // A marker back at the start is skipped too, so Game 499 is the 500th chapter
+  edges.splice(2, 0, { node: { description: 'Backwards', positionMilliseconds: 0 } })
+  let readPastCap = 0
+  // The very next marker after the cap: reading even one marker too far trips this
+  edges.splice(502, 0, { get node() { readPastCap++; return { description: 'Past the cap', positionMilliseconds: 501 * 60_000 } } })
+
+  const [video] = parseTwitchVideo(
+    { id: '20', title: 'VOD', lengthSeconds: 600 * 60, moments: { edges } },
+    channel
+  )
+
+  assert.equal(video.chapters.length, 500)
+  assert.deepEqual(video.chapters[0], { title: 'Game 0', startSeconds: 0 })
+  assert.deepEqual(video.chapters.at(-1), { title: 'Game 499', startSeconds: 499 * 60 })
+  assert.equal(readPastCap, 0)
 })

@@ -150,7 +150,8 @@ export function useControlsSetup({
       }
       fullscreenTitle.getFullscreenTitleOverlay().addEventListener('click', toggleFullscreenMetadata)
       fullscreenTitle.getFullscreenTitleOverlay().addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') {
+        if ((event.key !== 'Enter' && event.key !== ' ') ||
+          event.ctrlKey || event.altKey || event.metaKey) {
           return
         }
         event.preventDefault()

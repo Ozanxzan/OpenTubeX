@@ -98,3 +98,36 @@ test('fullscreen dock resize handles leave Ctrl/Alt/Meta arrows alone', () => {
   assert.deepEqual(widths, [420, 420])
   assert.deepEqual(boundaries, [['chapters', 1.04], ['chapters', 1.04]])
 })
+
+test('fullscreen title leaves Ctrl/Alt/Meta Enter and Space to their shortcuts', () => {
+  let toggles = 0
+  const handlers = {}
+  const code = extract(
+    '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useControlsSetup.js',
+    "fullscreenTitle.getFullscreenTitleOverlay().addEventListener('click'",
+    '\n    }\n    controlsContainer.appendChild(fullscreenTitle.getFullscreenTitleOverlay())'
+  )
+  vm.runInNewContext(code, {
+    fullscreenTitle: {
+      getFullscreenTitleOverlay: () => ({
+        addEventListener: (type, listener) => { handlers[type] = listener },
+      }),
+    },
+    toggleFullscreenMetadata: () => { toggles++ },
+  })
+
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['Enter', ' ']) {
+      assert.equal(press(handlers.keydown, key, modifiers).defaultPrevented, false, `${key} ${JSON.stringify(modifiers)}`)
+    }
+  }
+  assert.equal(toggles, 0)
+
+  // Plain and Shift Enter/Space, and clicking, still toggle the metadata panel
+  press(handlers.keydown, 'Enter')
+  press(handlers.keydown, ' ', { shiftKey: true })
+  press(handlers.keydown, ' ')
+  press(handlers.keydown, 'Enter', { shiftKey: true })
+  handlers.click({})
+  assert.equal(toggles, 5)
+})
