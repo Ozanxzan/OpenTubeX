@@ -84,6 +84,25 @@ export function convertFreeTubeWatchHistory(rows) {
       console.error('Missing Keys: ', missingKeys, historyData)
       continue
     }
+    // A hand-edited export can hold any types. A record without a usable
+    // video ID or times would be stored as-is and break sorting, retention
+    // and the cache keyed by video ID, so it is skipped like a missing key.
+    const isValid = typeof historyObject.videoId === 'string' && historyObject.videoId !== '' &&
+      typeof historyObject.title === 'string' && typeof historyObject.author === 'string' &&
+      typeof historyObject.authorId === 'string' && typeof historyObject.type === 'string' &&
+      typeof historyObject.isLive === 'boolean' &&
+      (historyObject.lengthSeconds === null ||
+        (Number.isFinite(historyObject.lengthSeconds) && historyObject.lengthSeconds >= 0)) &&
+      Number.isFinite(historyObject.published) &&
+      Number.isFinite(historyObject.timeWatched) && historyObject.timeWatched >= 0 &&
+      Number.isFinite(historyObject.watchProgress) && historyObject.watchProgress >= 0 &&
+      (historyObject.description === undefined || historyObject.description === null ||
+        typeof historyObject.description === 'string')
+    if (!isValid) {
+      skipped++
+      console.error('Invalid history record:', historyData)
+      continue
+    }
     // FreeTube history export does not have this data if the video was marked as watched manually, setting default value
     historyObject.description = historyObject.description ?? ''
     historyItems.set(historyObject.videoId, historyObject)

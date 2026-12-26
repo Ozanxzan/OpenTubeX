@@ -141,20 +141,25 @@ export function createSettingWriteTracker(readSaved) {
      * @returns {Promise<T>}
      */
     track(settingId, write) {
-      const entry = writes.get(settingId) ?? { count: 0, apply: null }
+      const entry = writes.get(settingId) ?? { count: 0, apply: null, generation: 0 }
       writes.set(settingId, entry)
       entry.count++
+      entry.generation++
       const run = (async () => {
         try {
           return await write()
         } finally {
           try {
-            const apply = entry.count === 1 ? entry.apply : null
-            if (apply) {
+            // A newer write can start and finish while the saved value is
+            // read, which makes that read stale and the count 1 again, so
+            // read again until no write finished during the read. A write
+            // still running shows the saved value when it finishes instead.
+            while (entry.count === 1 && entry.apply) {
+              const apply = entry.apply
+              const generation = entry.generation
               const saved = await readSaved(settingId)
-              // Otherwise a newer write started and shows the saved value when
-              // it finishes, or a newer save arrived and was already shown.
-              if (entry.count === 1 && entry.apply === apply) {
+              if (entry.count !== 1 || entry.generation !== generation) continue
+              if (entry.apply === apply) {
                 entry.apply = null
                 apply(saved)
               }

@@ -141,6 +141,11 @@ test('keeps valid link titles, and reads them back from an export that older cli
   // A FreeTube record has no filters, link type, or title.
   assert.deepEqual(parseExportedSearchHistoryEntry({ _id: 'legacy query', lastUpdatedAt: 100 }), normalizeSearchHistoryEntry({ _id: 'legacy query', lastUpdatedAt: 100 }))
   assert.equal(parseExportedSearchHistoryEntry({ _id: 'no date' }), null)
+  // A time that is not a finite timestamp would never expire or sort right.
+  assert.equal(parseExportedSearchHistoryEntry({ _id: 'nan date', lastUpdatedAt: Number.NaN }), null)
+  assert.equal(parseExportedSearchHistoryEntry({ _id: 'negative date', lastUpdatedAt: -1 }), null)
+  // An empty query falls back to the ID, which a legacy record uses as its query.
+  assert.equal(parseExportedSearchHistoryEntry({ _id: 'legacy query', query: '', lastUpdatedAt: 100 }).query, 'legacy query')
   assert.equal(parseExportedSearchHistoryEntry(['not', 'a', 'record']), null)
 })
 

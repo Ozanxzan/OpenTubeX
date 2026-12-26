@@ -83,3 +83,17 @@ test('parses a movie recommendation with its channel from the avatar', () => {
   assert.equal(video.authorId, 'UC-sample-channel')
   assert.equal(video.lengthSeconds, 245)
 })
+
+for (const contentType of ['PLAYLIST', 'SHOW']) {
+  test(`preserves a ${contentType} card without a thumbnail or count badge`, () => {
+    const card = new YTNodes.LockupView(structuredClone(fixture))
+    card.content_type = contentType
+    delete card.content_image
+    const playlist = parseLockupView(card)
+    assert.equal(playlist.type, 'playlist')
+    assert.equal(playlist.playlistId, card.content_id)
+    assert.equal(playlist.thumbnail, '')
+    if (contentType === 'SHOW') assert.equal(playlist.itemCountText, '')
+    else assert.ok(Number.isNaN(playlist.videoCount))
+  })
+}

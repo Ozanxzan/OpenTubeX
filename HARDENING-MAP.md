@@ -33,8 +33,8 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 
 ## Peta wilayah
 
-Kemajuan: 0 dari 10 wilayah selesai 100% (4 wilayah dikeraskan sebagian
-ronde 1, 6 belum disentuh). Pengerasan lanjut sampai 100%, lalu berhenti
+Kemajuan: 0 dari 10 wilayah selesai 100% (6 wilayah dikeraskan sebagian
+ronde 1-2, 4 belum disentuh). Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
 | Wilayah | Cakupan | Status |
@@ -43,8 +43,8 @@ total sesuai aturan 7.
 | ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh chip; overflow diaudit tanpa temuan) |
 | settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh chip setting dan tautan About) |
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh tombol hapus tag dan chat Twitch) |
-| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | belum disentuh |
-| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | belum disentuh |
+| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
+| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | belum disentuh |
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | belum disentuh |
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | belum disentuh |
@@ -129,3 +129,71 @@ Belum terverifikasi ronde 1: playback live/SABR/Shaka di browser
 sungguhan, menu Download saat autoplay berganti video, audio multi-track
 se-itage yang sama, dan suite unit penuh (`node --test tests/unit/*.test.mjs`
 tidak selesai dalam 4 menit di VM, dihentikan; test wilayah 20/20 lulus).
+
+### 2026-12-26 ronde 2, commit ronde ini
+
+Pekerja 1 (data-storage):
+
+13. Setting write tracker menampilkan nilai basi bila write selesai
+    selama pembacaan saved value. Diperbaiki generation per setting dan
+    baca ulang.
+14. Unset last-viewed playlist melewati antrean history, save tertunda
+    bisa mengembalikan ID playlist terhapus. Kini seantre.
+15. Retensi search history bisa dihidupkan lagi save tertunda. Kini
+    lantai `removedBefore` per scope menolak entry di bawah cutoff.
+16. Backup/ekspor search history menerima waktu rusak/NaN dan ID kosong
+    di beberapa section. Kini divalidasi, legacy tanpa waktu tetap boleh.
+17. Impor history FreeTube menerima tipe rusak dan menyimpannya apa
+    adanya. Kini record tidak valid di-skip.
+18. Impor history LibreTube menerima ID dan teks non-string apa pun.
+    Kini ID diparse `parseYouTubeVideoId`, teks rusak jadi kosong.
+19. ZIP NewPipe tanpa batas ukuran, zip bomb bisa menghabiskan memori.
+    Kini batas database 256 MB, declared dan dekompresi dihitung.
+20. Restore data profil terpisah yang tidak bisa dipulihkan hilang
+    diam-diam di balik toast sukses. Kini restore berhenti dengan error
+    menyebut ID profil sebelum menulis.
+21. Mark penghapusan sync bertanggal masa depan jauh tidak pernah
+    kedaluwarsa. Skew masa depan kini dibatasi 1 hari.
+    Test wilayah inti 467 lulus, ESLint 18 file bersih.
+
+Pekerja 2 (search-feeds-api):
+
+22. Redirect Innertube tanpa skema membuat parsing deskripsi/komentar/
+    post crash, URL mentah masuk HTML. Kini dilengkapi https/origin,
+    hanya http/https/mailto, semua sisipan HTML di-escape.
+23. Lockup playlist/show tanpa thumbnail/badge crash satu halaman
+    feed/search. Kini optional chaining dan nilai kosong aman.
+24. ID Invidious/Yattee masuk path API tanpa encoding, hashtag `#`
+    memotong query dan `../` bisa pindah path dengan Authorization
+    instance. Kini satu segmen ter-encode, segmen titik dinetralkan.
+25. Param search Invidious tak dikenal terkirim sebagai teks
+    `undefined`/nilai ditolak instance. Kini divalidasi builder murni.
+26. Hashtag di-decode dua kali, `/hashtag/100%25` crash URIError.
+    Kini parameter router dipakai apa adanya.
+    Test wilayah luas 249 lulus, ESLint 6 file bersih.
+
+Peninjau ronde 2:
+
+27. Param search `constructor`/`toString` lolos sebagai fungsi bawaan
+    objek terkirim ke instance. Lookup kini hanya kunci milik sendiri.
+28. Merge sync bisa membatalkan retensi search history. `mergeSynced`
+    kini mencatat cutoff dan menyaring kept/added.
+29. Redirect host:port tanpa skema dibuang sebagai skema asing. Kini
+    dibaca `https://host:port/...`, `javascript:` tetap ditolak.
+30. Restore backup terlalu ketat: search legacy tanpa `query` menolak
+    seluruh arsip, dan seksi profil kosong ikut memblokir. Kini query
+    boleh absen dan hanya seksi berisi data yang memblokir; pesan error
+    menyebut profil harus separate.
+31. Impor search `query: ''` menyimpan query kosong yang cocok semua
+    saran. Kini jatuh ke `_id`.
+    Test peninjau 124 + 12 lulus, ESLint bersih.
+
+Diaudit tanpa temuan ronde 2: settings migrations, sync snapshot,
+secret settings, SQLite datastore inti, SearchPage race/pagination,
+Trending race, RSS parser, search continuation/correction.
+Belum terverifikasi: handle `%40` di instance sungguhan, rute hashtag
+di browser, suite unit penuh, sync-server utuh. Catatan dibiarkan:
+cache Popular tidak dikunci per instance, `normalizeInvidiousInstanceUrl`
+tidak membuang query/hash (wilayah settings), cleanup subscriptions
+profil utama dari snapshot, impor playlist existing dari snapshot,
+`compactAllDatastores` melewati profil terpisah.

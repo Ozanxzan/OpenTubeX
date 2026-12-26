@@ -284,7 +284,7 @@ import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
-import { BACKUP_SECTIONS } from '../../../helpers/unifiedBackup'
+import { BACKUP_SECTIONS, unrestorableBackupProfileIds } from '../../../helpers/unifiedBackup'
 import { readBackupData } from '../../../../datastores/backupReaders.js'
 import { runBackgroundJob } from '../../../helpers/background-jobs'
 import { isExternalMediaHistoryId, normalizeImportedPlaylistVideos } from '../../../helpers/externalMediaHistory'
@@ -629,6 +629,13 @@ async function importUnifiedBackup() {
   const selected = new Set(selectedBackupSections.value)
   const data = backupData.value
   try {
+    // Data of a separate profile that this device does not have, and that
+    // the restore does not create, would be skipped. Stop before writing
+    // anything instead of reporting a complete restore.
+    const unrestorable = unrestorableBackupProfileIds(data, selected, profileList.value)
+    if (unrestorable.length > 0) {
+      throw new Error(`These profiles must exist as separate profiles before their data can restore: ${unrestorable.join(', ')}`)
+    }
     // The datastore merges each record with the one stored when it is
     // written, so edits other windows save during the restore are kept.
     if (selected.has('profiles')) {
@@ -2433,8 +2440,11 @@ async function applyImportedSettings(importedSettings, authorizedRulesWrite) {
   // The profile they belong to was restored first, or is on this device.
   if (profileSettings !== null && typeof profileSettings === 'object' && !Array.isArray(profileSettings)) {
     for (const [profileId, settings] of Object.entries(profileSettings)) {
-      if (!store.getters.profileById(profileId)) continue
       total++
+      if (!store.getters.profileById(profileId)) {
+        failed++
+        continue
+      }
       if (await store.dispatch('restoreProfileSettings', { profileId, settings }) !== true) failed++
     }
   }

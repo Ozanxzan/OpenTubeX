@@ -38,6 +38,22 @@ test('search history retention removes only searches last used before the cutoff
   assert.deepEqual(remaining.map(entry => entry._id), ['recent', 'cutoff', 'legacy'])
   assert.deepEqual(await SearchHistory.find(), remaining)
   assert.equal(await SearchHistory.deleteOlderThan(10), null)
+  // A search made before the cutoff, such as a link that waited for its
+  // title, does not bring the expired search back.
+  assert.equal(await SearchHistory.upsert({ _id: 'old', query: 'old', lastUpdatedAt: 1 }), null)
+  assert.deepEqual((await SearchHistory.find()).map(entry => entry._id), ['recent', 'cutoff', 'legacy'])
+  // A sync that read the expired search before the retention ran, with no
+  // cutoff of its own, does not bring it back either.
+  await SearchHistory.mergeSynced({
+    entries: [
+      { _id: 'old', query: 'old', lastUpdatedAt: 1 },
+      { _id: 'synced', query: 'synced', lastUpdatedAt: 30 },
+    ],
+    removals: [],
+    clearedAt: -Infinity,
+    cutoff: null,
+  })
+  assert.deepEqual((await SearchHistory.find()).map(entry => entry.query), ['synced', 'recent', 'cutoff'])
 })
 
 test('a link keeps its title when it is saved again and when a backup restores it', async (t) => {

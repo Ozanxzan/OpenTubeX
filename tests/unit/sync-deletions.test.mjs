@@ -156,6 +156,8 @@ test('shared deletion marks expire, and new ones replace older marks of the same
   const day = 24 * 60 * 60 * 1000
   const marks = readSyncDeletionMarks([
     { key: 'history', at: now - 31 * day, ids: ['expired'] },
+    // Dated far in the future, a mark would never expire.
+    { key: 'history', at: now + 365 * day, ids: ['future'] },
     { key: 'history', at: now - day, ids: ['a', 'b'] },
     { key: 'history', at: now, ids: [1] },
   ], now)

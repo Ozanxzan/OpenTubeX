@@ -3,14 +3,16 @@
 // positions, local playlists, and searches. Its forks keep the format.
 // Entries of other services than YouTube are skipped.
 
-import { unzipSync } from 'fflate'
-
 import { hasReachedWatchedThreshold } from '../../../history.js'
 import { extractChannelIdFromUploaderUrl } from './libretube.js'
 import { historyRecord, parseYouTubeVideoId, spacedTimes } from './records.js'
 import { openSqliteDatabase } from '../sqlite-file-reader.js'
+import { readZipDirectory, readZipEntry } from '../zip-reader.js'
 
 const DATABASE_ENTRY = 'newpipe.db'
+// The same entry limit as the other backup readers. Without it a crafted
+// archive decompresses into memory without bound and crashes the tab.
+const MAX_DATABASE_SIZE = 256 * 1024 * 1024
 const YOUTUBE_SERVICE_ID = 0
 const LIVE_STREAM_TYPES = new Set(['LIVE_STREAM', 'AUDIO_LIVE_STREAM'])
 export const NEWPIPE_BACKUP_SECTIONS = /** @type {const} */ (['subscriptions', 'history', 'playlists', 'searchHistory'])
@@ -195,15 +197,33 @@ function getConverter(section) {
  */
 export async function readNewPipeBackup({ file, sections = NEWPIPE_BACKUP_SECTIONS }) {
   const converters = sections.map(getConverter)
-  const archive = new Uint8Array(await file.arrayBuffer())
-  let entries
+  let entry
   try {
-    entries = unzipSync(archive, { filter: entry => entry.name === DATABASE_ENTRY })
+    entry = (await readZipDirectory(file)).find(candidate => candidate.name === DATABASE_ENTRY)
   } catch {
     return null
   }
-  const database = entries[DATABASE_ENTRY]
-  if (database === undefined) return null
+  if (entry === undefined) return null
+  if (entry.size > MAX_DATABASE_SIZE) throw new Error('NewPipe backup database is too large')
+  const chunks = []
+  let size = 0
+  let failure
+  await readZipEntry(file, entry, chunk => {
+    size += chunk.length
+    // The declared size can lie, so the decompressed bytes count too.
+    if (size > MAX_DATABASE_SIZE) {
+      failure = new Error('NewPipe backup database is too large')
+      return false
+    }
+    chunks.push(chunk)
+  })
+  if (failure) throw failure
+  const database = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    database.set(chunk, offset)
+    offset += chunk.length
+  }
   const opened = openSqliteDatabase(database)
   return Object.fromEntries(sections.map((section, index) => [section, converters[index](opened)]))
 }

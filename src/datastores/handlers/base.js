@@ -771,24 +771,26 @@ class History {
   }
 
   static unsetLastViewedPlaylistForVideos(videoIds, lastViewedPlaylistId) {
-    return this.db.history.updateAsync(
+    // Queue with the history writes, so an earlier pending save cannot
+    // restore the playlist this removes.
+    return Settings.runSeenStateUpdate(() => this.db.history.updateAsync(
       {
         ...createIdQuery('videoId', videoIds),
         lastViewedPlaylistId: lastViewedPlaylistId
       },
       { $unset: { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: '' } },
       { multi: true }
-    )
+    ))
   }
 
   static unsetLastViewedPlaylists(lastViewedPlaylistIds) {
-    return this.db.history.updateAsync(
+    return Settings.runSeenStateUpdate(() => this.db.history.updateAsync(
       {
         lastViewedPlaylistId: { $in: lastViewedPlaylistIds }
       },
       { $unset: { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: '' } },
       { multi: true }
-    )
+    ))
   }
 
   static delete(videoId) {
@@ -1683,6 +1685,8 @@ class SearchHistory {
    * for sync merges that read the history before.
    */
   static removedKeyAt = new Map()
+  /** Searches last used before this were removed by the retention period. */
+  static removedBefore = -Infinity
 
   /**
    * Writes read the saved searches first, so they run one at a time and an
@@ -1700,6 +1704,7 @@ class SearchHistory {
 
   /** @returns {Promise<object | null>} the saved entry, or null when the history was cleared or the entry removed after the search */
   static async _upsert(searchHistoryEntry) {
+    if (searchHistoryEntry.lastUpdatedAt < this.removedBefore) return null
     const removedAt = Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(normalizeSearchHistoryEntry(searchHistoryEntry))) ?? -Infinity)
     if (searchHistoryEntry.lastUpdatedAt < removedAt) return null
 
@@ -1743,15 +1748,20 @@ class SearchHistory {
       const removedAt = new Map(removals.map(({ key, at }) => [key, at]))
       // Link saves still waiting for their title must not bring removed searches back.
       this.clearedAt = Math.max(this.clearedAt, clearedAt)
+      if (typeof cutoff === 'number' && Number.isFinite(cutoff)) {
+        this.removedBefore = Math.max(this.removedBefore, cutoff)
+      }
       for (const { key, at } of removals) this.removedKeyAt.set(key, Math.max(this.removedKeyAt.get(key) ?? -Infinity, at))
       const current = await this.db.searchHistory.findAsync({})
       const kept = current.filter(entry => {
         const lastUpdatedAt = entry.lastUpdatedAt
-        return lastUpdatedAt > clearedAt && (cutoff === null || lastUpdatedAt >= cutoff) &&
+        return lastUpdatedAt > clearedAt && (this.removedBefore === -Infinity || lastUpdatedAt >= this.removedBefore) &&
           lastUpdatedAt > (removedAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity)
       })
-      // Removals and clears made in any window after the sync read the marks
-      const added = entries.filter(entry => entry.lastUpdatedAt > Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity))
+      // Removals, clears and retention made in any window after the sync read
+      // the marks, so an expired search it read earlier stays removed
+      const added = entries.filter(entry => entry.lastUpdatedAt >= this.removedBefore &&
+        entry.lastUpdatedAt > Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity))
       // The sync merge already chose between equal copies, the same way on every device.
       const merged = mergeSearchHistoryEntries(kept, added, { preferImported: true })
       const byId = new Map(current.map(entry => [entry._id, entry]))
@@ -1780,6 +1790,11 @@ class SearchHistory {
    * @returns {Promise<object[] | null>} The remaining searches, or null when none were removed
    */
   static deleteOlderThan(cutoff) {
+    // A search made before the cutoff, such as a link that waited for its
+    // title, must not bring an expired search back after this removes it.
+    if (typeof cutoff === 'number' && Number.isFinite(cutoff)) {
+      this.removedBefore = Math.max(this.removedBefore, cutoff)
+    }
     return this.runWrite(async () => {
       const removed = await this.db.searchHistory.removeAsync({ lastUpdatedAt: { $lt: cutoff } }, { multi: true })
       return removed > 0 ? this.find() : null
@@ -2550,6 +2565,7 @@ function createScopedHandlers(scope) {
       static runWrite = createSerialQueue()
       static clearedAt = -Infinity
       static removedKeyAt = new Map()
+      static removedBefore = -Infinity
     },
     commentPins: class extends CommentPins {
       static db = scopedDb

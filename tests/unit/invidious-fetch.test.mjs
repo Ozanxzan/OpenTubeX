@@ -157,3 +157,35 @@ test('proxied video URLs keep the path of an instance served under one', () => {
     assert.equal(getProxyUrl(`${instance}/videoplayback?id=1&host=rr1.googlevideo.com`), `${instance}/videoplayback?id=1&host=rr1.googlevideo.com`)
   }
 })
+
+test('Invidious API IDs stay one path segment', () => {
+  const idSource = source.match(/export function encodeInvidiousApiId\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
+  const encodeInvidiousApiId = vm.runInNewContext(`${idSource}; encodeInvidiousApiId`)
+  assert.equal(encodeInvidiousApiId('dQw4w9WgXcQ'), 'dQw4w9WgXcQ')
+  assert.equal(encodeInvidiousApiId('@some.handle'), '%40some.handle')
+  assert.equal(encodeInvidiousApiId('foo#bar?x=1'), 'foo%23bar%3Fx%3D1')
+  assert.equal(encodeInvidiousApiId('../account'), '..%2Faccount')
+  assert.equal(encodeInvidiousApiId('..'), '..%2F')
+  assert.equal(new URL(`https://instance.example/api/v1/videos/${encodeInvidiousApiId('..')}`).pathname, '/api/v1/videos/..%2F')
+})
+
+test('Invidious search parameters drop values no instance knows', () => {
+  const paramsSource = source.match(/export function getInvidiousSearchParams\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
+  const getInvidiousSearchParams = vm.runInNewContext(`${paramsSource}; getInvidiousSearchParams`)
+  assert.deepEqual(
+    { ...getInvidiousSearchParams('cats', 2, { prioritize: 'popularity', time: 'week', duration: 'over_twenty_mins', type: 'video', features: ['hd', 'live'] }) },
+    { q: 'cats', page: 2, sort: 'views', date: 'week', duration: 'long', type: 'video', features: 'hd,live' }
+  )
+  // Settings from an address or the history, including sorts older versions offered
+  assert.deepEqual(
+    { ...getInvidiousSearchParams('cats', 1, { prioritize: 'date', time: 'banana', duration: 'banana', type: 'banana', features: ['hd', 'banana'] }) },
+    { q: 'cats', page: 1, sort: 'date', date: '', duration: '', type: 'all', features: 'hd' }
+  )
+  // Names every object carries are no sort or duration either
+  assert.deepEqual(
+    { ...getInvidiousSearchParams('cats', 1, { prioritize: 'constructor', duration: 'toString' }) },
+    { q: 'cats', page: 1, sort: 'relevance', date: '', duration: '', type: 'all', features: '' }
+  )
+  assert.equal(new URLSearchParams(getInvidiousSearchParams('cats', 1, {})).has('duration'), true)
+  assert.equal(new URLSearchParams(getInvidiousSearchParams('cats', 1, {})).get('duration'), '')
+})

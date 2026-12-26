@@ -21,6 +21,16 @@ test('LibreTube watch positions are read as milliseconds', () => {
     ],
   })
   assert.equal(skipped, 1)
+  // An entry without a usable video ID is skipped, and non-text details
+  // do not reach the saved record.
+  const invalid = convertLibreTubeWatchHistory({
+    watchHistory: [
+      { videoId: 'not a video', title: 'Bad ID', duration: 60 },
+      { videoId: 'ccccccccccc', title: { bad: true }, uploader: 42, duration: 60 },
+    ],
+  })
+  assert.equal(invalid.skipped, 1)
+  assert.deepEqual(invalid.records.map(({ videoId, title, author }) => [videoId, title, author]), [['ccccccccccc', '', '']])
   const [early, finished] = records
   assert.equal(early.watchProgress, 3.6)
   assert.equal(early.isWatched, false)

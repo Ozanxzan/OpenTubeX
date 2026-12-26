@@ -119,6 +119,27 @@ test('links endpoint runs even when their label has no punctuation', () => {
   assert.match(parsed, /^<linked>/)
 })
 
+test('reads redirect destinations without a scheme and escapes the ones with markup', () => {
+  const redirectRun = destination => ({
+    text: 'link',
+    endpoint: {
+      metadata: { page_type: 'WEB_PAGE_TYPE_UNKNOWN' },
+      payload: { url: `https://www.youtube.com/redirect?q=${encodeURIComponent(destination)}` }
+    }
+  })
+
+  // YouTube sends destinations such as these, which are not URLs on their own
+  assert.equal(parseLocalTextRuns([redirectRun('example.org/shop')]), 'https://example.org/shop')
+  // A port makes the host look like a scheme to the URL parser
+  assert.equal(parseLocalTextRuns([redirectRun('example.org:8080/shop')]), 'https://example.org:8080/shop')
+  assert.equal(parseLocalTextRuns([redirectRun('/shop')]), 'https://www.youtube.com/shop')
+  assert.equal(
+    parseLocalTextRuns([redirectRun('https://example.org/"><img src=https://tracker.example/p.gif>')]),
+    'https://example.org/&quot;&gt;&lt;img src=https://tracker.example/p.gif&gt;'
+  )
+  assert.equal(parseLocalTextRuns([redirectRun('javascript:alert(1)')]), 'link')
+})
+
 test('marks live-chat authors with a VERIFIED badge as verified', () => {
   const message = new YTNodes.LiveChatTextMessage({
     id: 'message-id',

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { strToU8, unzipSync, zipSync } from 'fflate'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
-import { BACKUP_SECTIONS, createUnifiedBackup, mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, readUnifiedBackup, validateBackupWatchStats } from '../../src/renderer/helpers/unifiedBackup.js'
+import { BACKUP_SECTIONS, createUnifiedBackup, mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, readUnifiedBackup, unrestorableBackupProfileIds, validateBackupWatchStats, validateUnifiedBackup } from '../../src/renderer/helpers/unifiedBackup.js'
 
 const data = {
   settings: { theme: 'dark' },
@@ -11,7 +11,7 @@ const data = {
   playlists: [{ _id: 'favorites', playlistName: 'Favorites', videos: [] }],
   // Saving progress can create a record without `timeWatched`.
   history: [{ videoId: 'abcdefghijk', timeWatched: 1 }, { videoId: 'lmnopqrstuv', watchProgress: 30 }],
-  searchHistory: [{ _id: 'search', query: 'music' }],
+  searchHistory: [{ _id: 'search', query: 'music', lastUpdatedAt: 1 }],
   watchStats: {
     records: [{ date: '2026-09-26', seconds: 42, historyEstimateApplied: true }],
     adjustment: { defaultSpeed: 1.5 },
@@ -137,7 +137,7 @@ test('rejects backup versions the importer cannot read', async () => {
 
 test('backups keep each separate profile’s data apart from the shared data', async () => {
   const profileData = {
-    separate: { history: [{ videoId: 'zyxwvutsrqp', timeWatched: 2 }], searchHistory: [{ _id: 'other', query: 'news' }] },
+    separate: { history: [{ videoId: 'zyxwvutsrqp', timeWatched: 2 }], searchHistory: [{ _id: 'other', query: 'news', lastUpdatedAt: 2 }] },
   }
   const result = await readUnifiedBackup(createUnifiedBackup({ ...data, profileData }))
   // Older versions refuse these archives instead of restoring part of them.
@@ -250,4 +250,44 @@ test('restored playlist options become a new local edit so sync keeps them', () 
     { ...backup, shuffleByDefault: true, removeWatchedVideosThreshold: 100, watchedThresholdUpdatedAt: 5 })
   assert.equal(restored.preferencesUpdatedAt, 20)
   assert.ok(restored.watchedThresholdUpdatedAt > 30)
+})
+
+test('a backup search with a time that is not a finite timestamp is invalid', () => {
+  // A legacy search without a time still restores, and one without a query,
+  // whose ID is the query.
+  validateUnifiedBackup({ searchHistory: [{ _id: 'search', query: 'music' }, { _id: 'music', lastUpdatedAt: 1 }] })
+  for (const lastUpdatedAt of ['tomorrow', Number.NaN, -1, null]) {
+    assert.throws(
+      () => validateUnifiedBackup({ searchHistory: [{ _id: 'search', query: 'music', lastUpdatedAt }] }),
+      /Invalid backup searchHistory/
+    )
+  }
+})
+
+test('separate profile data without its profile cannot restore', () => {
+  const backup = {
+    profiles: [{ _id: 'separate', name: 'Separate', separate: true, subscriptions: [] }],
+    profileData: { separate: { history: [{ videoId: 'abcdefghijk', timeWatched: 1 }] } },
+  }
+  const selected = new Set(['history'])
+  // The profile is not on this device and its section is not selected.
+  assert.deepEqual(unrestorableBackupProfileIds(backup, selected, []), ['separate'])
+  // Restoring the profile creates it as a separate one.
+  assert.deepEqual(unrestorableBackupProfileIds(backup, new Set(['profiles', 'history']), []), [])
+  // A profile that shares its data here keeps sharing it after the restore.
+  assert.deepEqual(
+    unrestorableBackupProfileIds(backup, new Set(['profiles', 'history']), [{ _id: 'separate' }]),
+    ['separate']
+  )
+  assert.deepEqual(
+    unrestorableBackupProfileIds(backup, selected, [{ _id: 'separate', separate: true }]),
+    []
+  )
+  // Nothing of the profile's data is selected.
+  assert.deepEqual(unrestorableBackupProfileIds(backup, new Set(['playlists']), []), [])
+  // A selected section that holds nothing loses nothing when skipped.
+  assert.deepEqual(
+    unrestorableBackupProfileIds({ profileData: { separate: { history: [], watchStats: { records: [], adjustment: null } } } }, new Set(['history', 'watchStats']), []),
+    []
+  )
 })

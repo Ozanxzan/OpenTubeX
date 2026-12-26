@@ -91,6 +91,13 @@ test('OpenTubeX history keeps only the keys history saves, and skips records tha
   assert.deepEqual([skipped, unknownKeys], [2, ['injected']])
   // Videos marked as watched by hand have no description
   assert.equal(convertFreeTubeWatchHistory([freeTubeRecord]).records[0].description, '')
+  // A hand-edited record with unusable types is skipped, not stored as-is
+  const invalid = convertFreeTubeWatchHistory([
+    { ...freeTubeRecord, videoId: { bad: true } },
+    { ...freeTubeRecord, videoId: 'ccccccccccc', timeWatched: 'tomorrow' },
+    { ...freeTubeRecord, videoId: 'ddddddddddd', watchProgress: Number.NaN },
+  ])
+  assert.deepEqual([invalid.records, invalid.skipped], [[], 3])
 })
 
 const component = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')

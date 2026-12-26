@@ -109,6 +109,17 @@ export function getProxyUrl(uri) {
 }
 
 /**
+ * IDs come from addresses and instance responses, so one must stay a single
+ * path segment instead of adding path, query or fragment parts of its own.
+ * @param {string} id
+ */
+export function encodeInvidiousApiId(id) {
+  // A lone dot segment resolves away in a URL, even encoded, so keep it
+  // from resolving; no real ID is a dot segment, and the server finds none
+  return id === '.' || id === '..' ? encodeURIComponent(`${id}/`) : encodeURIComponent(id)
+}
+
+/**
  * @param {string | URL} url
  * @param {AbortSignal} [signal]
  */
@@ -172,7 +183,7 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
 
   return new Promise((resolve, reject) => {
     // Yattee servers redirect paths with a trailing slash, using the wrong scheme behind TLS proxies
-    const path = isYattee && id === '' ? resource : resource + '/' + id
+    const path = isYattee && id === '' ? resource : resource + '/' + encodeInvidiousApiId(id)
     const requestUrl = instanceUrl + '/api/v1/' + path + (!isNullOrEmpty(subResource) ? `/${subResource}` : '') + '?' + new URLSearchParams(params).toString()
     invidiousFetch(requestUrl, signal)
       .catch((error) => {
@@ -299,8 +310,8 @@ async function yatteeGetChannelId(url, throwOnRequestFailure, signal) {
     const handle = /^\/(@[^/]+)(?:\/|$)/.exec(pathname)?.[1]
     if (!handle) return null
 
-    // Stays encoded, as a decoded slash would lead to another path on the server
-    const channel = await invidiousAPICall({ resource: 'channels', id: handle, doLogError: false, signal })
+    // The path keeps the handle encoded; the API call encodes it as one segment again
+    const channel = await invidiousAPICall({ resource: 'channels', id: decodeURIComponent(handle), doLogError: false, signal })
     return channel.authorId ?? null
   } catch (error) {
     if (signal?.aborted || (throwOnRequestFailure && isFailedChannelLookup(error))) throw error
@@ -927,33 +938,54 @@ export async function getInvidiousPopularFeed() {
 }
 
 /**
+ * The search parameters an instance takes. Settings from an address or the
+ * history can hold values no backend knows, which instances reject, and an
+ * unmapped duration would go out as the text "undefined".
+ * @param {string} query
+ * @param {number} page
+ * @param {any} searchSettings
+ */
+export function getInvidiousSearchParams(query, page, searchSettings) {
+  const durations = {
+    under_three_mins: 'short',
+    three_to_twenty_mins: 'medium',
+    over_twenty_mins: 'long',
+  }
+  const sorts = {
+    relevance: 'relevance',
+    popularity: 'views',
+    // Sorts older versions offered, which instances still take
+    date: 'date',
+    rating: 'rating',
+  }
+  const features = ['live', '4k', 'hd', 'subtitles', 'creative_commons', '360', 'vr180', '3d', 'hdr', 'location', 'purchased']
+
+  return {
+    q: query,
+    page,
+    // Own keys only, so a setting such as "constructor" finds no sort
+    sort: Object.hasOwn(sorts, searchSettings.prioritize) ? sorts[searchSettings.prioritize] : 'relevance',
+    date: ['today', 'week', 'month', 'year'].includes(searchSettings.time) ? searchSettings.time : '',
+    duration: Object.hasOwn(durations, searchSettings.duration) ? durations[searchSettings.duration] : '',
+    type: ['all', 'video', 'shorts', 'channel', 'playlist', 'movie'].includes(searchSettings.type) ? searchSettings.type : 'all',
+    features: (Array.isArray(searchSettings.features) ? searchSettings.features : [])
+      .filter(feature => features.includes(feature)).join(',')
+  }
+}
+
+/**
  * @param {string} query
  * @param {number} page
  * @param {any} searchSettings
  * @param {AbortSignal} [signal]
  */
 export async function getInvidiousSearchResults(query, page, searchSettings, signal) {
-  const DURATION_MAP = {
-    '': '',
-    under_three_mins: 'short',
-    three_to_twenty_mins: 'medium',
-    over_twenty_mins: 'long',
-  }
-
   /** @type {(InvidiousChannelObject | InvidiousPlaylistObject | InvidiousVideoType | InvidiousHashtagObject)[] | null} */
   let results = await invidiousAPICall({
     resource: 'search',
     id: '',
     signal,
-    params: {
-      q: query,
-      page,
-      sort: searchSettings.prioritize === 'popularity' ? 'views' : searchSettings.prioritize,
-      date: searchSettings.time,
-      duration: DURATION_MAP[searchSettings.duration],
-      type: searchSettings.type,
-      features: searchSettings.features.join(',')
-    }
+    params: getInvidiousSearchParams(query, page, searchSettings)
   })
 
   if (!results) {
@@ -1253,7 +1285,7 @@ export function mapInvidiousLegacyFormat(format) {
 
 export async function getInvidiousHistoryMetadata(videoId, signal) {
   const params = new URLSearchParams({ fields: 'videoId,title,author,authorId,description,lengthSeconds,published,liveNow,isUpcoming' })
-  const response = checkHistoryRepairResponse(await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${videoId}?${params}`, signal))
+  const response = checkHistoryRepairResponse(await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${encodeInvidiousApiId(videoId)}?${params}`, signal))
   return response.json()
 }
 
@@ -1263,7 +1295,7 @@ export async function getInvidiousHistoryMetadata(videoId, signal) {
  * @param {AbortSignal} [signal]
  */
 export async function getInvidiousVideoCategory(videoId, signal) {
-  const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${videoId}?fields=genre`, signal)
+  const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${encodeInvidiousApiId(videoId)}?fields=genre`, signal)
   if (!response.ok) throw new Error(`Category request failed with HTTP ${response.status}`)
   const { genre } = await response.json()
   if (typeof genre !== 'string') throw new Error('Video category unavailable')
@@ -1272,7 +1304,7 @@ export async function getInvidiousVideoCategory(videoId, signal) {
 
 /** Whether a video exists, and whether it is listed, see `classifyInvidiousAvailability`. */
 export async function getInvidiousVideoAvailability(videoId, signal) {
-  const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${videoId}?fields=videoId,isListed`, signal)
+  const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${encodeInvidiousApiId(videoId)}?fields=videoId,isListed`, signal)
   // Server and rate-limit failures say nothing about the video itself.
   if (!response.ok && ![403, 404, 410].includes(response.status)) {
     throw new Error(`Availability check failed with HTTP ${response.status}`)

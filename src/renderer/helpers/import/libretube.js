@@ -211,14 +211,15 @@ export function convertLibreTubeWatchHistory(backupData, now = Date.now()) {
   let skipped = 0
 
   backupData.watchHistory.forEach((item, index) => {
-    if (!isRecord(item) || typeof item.videoId !== 'string') {
+    const videoId = isRecord(item) ? parseYouTubeVideoId(item.videoId) : null
+    if (videoId === null) {
       skipped++
       return
     }
 
     const duration = toFiniteNumber(item.duration)
     const isLive = duration == null || duration <= 0
-    const watchPosition = watchPositionsByVideoId.get(item.videoId)
+    const watchPosition = watchPositionsByVideoId.get(videoId) ?? watchPositionsByVideoId.get(item.videoId)
     let watchProgress = duration != null && duration > 0 ? duration : 0
     let isWatched = true
 
@@ -230,10 +231,10 @@ export function convertLibreTubeWatchHistory(backupData, now = Date.now()) {
     }
 
     const timeWatched = timeWatchedAt(index)
-    historyItems.set(item.videoId, historyRecord({
-      videoId: item.videoId,
-      title: item.title ?? '',
-      author: item.uploader ?? '',
+    historyItems.set(videoId, historyRecord({
+      videoId,
+      title: typeof item.title === 'string' ? item.title : '',
+      author: typeof item.uploader === 'string' ? item.uploader : '',
       authorId: extractChannelIdFromUploaderUrl(item.uploaderUrl),
       // History page displays `published`; LibreTube does not store watch timestamps.
       published: timeWatched,

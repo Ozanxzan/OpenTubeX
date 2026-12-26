@@ -145,14 +145,15 @@ export function normalizeSearchHistoryEntry(entry) {
  */
 export function parseExportedSearchHistoryEntry(record) {
   if (record === null || typeof record !== 'object' || Array.isArray(record) ||
-    typeof record._id !== 'string' || typeof record.lastUpdatedAt !== 'number') {
+    typeof record._id !== 'string' || record._id === '' ||
+    !Number.isFinite(record.lastUpdatedAt) || record.lastUpdatedAt < 0) {
     return null
   }
 
   const { searchSettings } = record
   return normalizeSearchHistoryEntry({
     _id: record._id,
-    query: typeof record.query === 'string' ? record.query : record._id,
+    query: typeof record.query === 'string' && record.query !== '' ? record.query : record._id,
     lastUpdatedAt: record.lastUpdatedAt,
     searchSettings: searchSettings !== null && typeof searchSettings === 'object' && !Array.isArray(searchSettings)
       ? searchSettings

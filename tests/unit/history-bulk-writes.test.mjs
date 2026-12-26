@@ -102,3 +102,25 @@ test('restoring history merges into the saved records without dropping ones save
   assert.equal(saved.get('video-1').watchProgress, 50)
   assert.equal(saved.get('video-9').watchProgress, 42)
 })
+
+test('clearing the last viewed playlist waits for a pending history save', async (t) => {
+  const { db, History } = await loadDatastoreHandlers(t)
+  // The save is queued first, so clearing the deleted playlist must run
+  // after it instead of overtaking it and leaving the playlist on the record.
+  const save = History.upsert({
+    videoId: 'video',
+    title: 'Video',
+    lengthSeconds: 100,
+    watchProgress: 10,
+    timeWatched: 1,
+    lastViewedPlaylistId: 'deleted-list',
+    lastViewedPlaylistType: 'user',
+    lastViewedPlaylistItemId: 'item',
+  })
+  const clear = History.unsetLastViewedPlaylists(['deleted-list'])
+  await Promise.all([save, clear])
+
+  const stored = await db.history.findOneAsync({ videoId: 'video' })
+  assert.equal(stored.lastViewedPlaylistId, undefined)
+  assert.equal(stored.lastViewedPlaylistItemId, undefined)
+})

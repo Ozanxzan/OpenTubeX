@@ -106,3 +106,20 @@ test('ZIP files without a NewPipe database are no NewPipe backup', async () => {
   assert.equal(await readNewPipeBackup({ file: new Blob([zipSync({ 'other.json': strToU8('{}') })]), sections: ['history'] }), null)
   assert.equal(await readNewPipeBackup({ file: new Blob([strToU8('not a zip')]), sections: ['history'] }), null)
 })
+
+test('a NewPipe database over the size limit is refused before it is read', async () => {
+  const archive = zipSync({ 'newpipe.db': strToU8('not a database') })
+  // Declare a decompressed size over the limit in the central directory,
+  // as a crafted archive that expands without bound would.
+  const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength)
+  for (let offset = 0; offset + 4 <= archive.length; offset++) {
+    if (view.getUint32(offset, true) === 0x02014b50) {
+      view.setUint32(offset + 24, 256 * 1024 * 1024 + 1, true)
+      break
+    }
+  }
+  await assert.rejects(
+    readNewPipeBackup({ file: new Blob([archive]), sections: ['history'] }),
+    /too large/
+  )
+})

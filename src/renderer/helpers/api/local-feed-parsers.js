@@ -955,8 +955,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       case 'PLAYLIST':
       case 'PODCAST':
       case 'SHOW': {
-        const thumbnailOverlayBadgeView = lockupView.content_image.primary_thumbnail.overlays
-          .find(overlay => overlay.is(YTNodes.ThumbnailOverlayBadgeView))
+        const thumbnailOverlayBadgeView = lockupView.content_image?.primary_thumbnail?.overlays
+          ?.find(overlay => overlay.is(YTNodes.ThumbnailOverlayBadgeView))
 
         const playlistId = lockupView.content_id
 
@@ -986,12 +986,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           dataSource: 'local',
           playlistId,
           title: lockupView.metadata?.title?.text ?? '',
-          thumbnail: lockupView.content_image.primary_thumbnail.image[0].url,
+          thumbnail: lockupView.content_image?.primary_thumbnail?.image?.[0]?.url ?? '',
           channelName,
           channelId,
           ...verification,
-          videoCount: isShow ? undefined : extractNumberFromString(thumbnailOverlayBadgeView.badges[0].text),
-          ...(isShow ? { itemCountText: thumbnailOverlayBadgeView.badges[0].text } : {}),
+          videoCount: isShow ? undefined : extractNumberFromString(thumbnailOverlayBadgeView?.badges?.[0]?.text),
+          ...(isShow ? { itemCountText: thumbnailOverlayBadgeView?.badges?.[0]?.text ?? '' } : {}),
           isPodcast: lockupView.content_type === 'PODCAST',
           isAlbum: lockupView.content_type === 'ALBUM' || (thumbnailOverlayBadgeView?.badges.some(badge => badge.icon_name === 'music') ?? false),
           isCourse: lockupView.content_type === 'COURSE' || (thumbnailOverlayBadgeView?.badges.some(badge => badge.icon_name === 'COURSE') ?? false),
@@ -1317,7 +1317,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
    */
   function parseLocalYouTubeLink(run, text) {
     const url = `https://www.youtube.com${run.endpoint.metadata.url}`
-    return parseLocalIconLink(run, text, url, '•') ?? url
+    return parseLocalIconLink(run, text, url, '•') ?? escapeHTML(url)
   }
 
   /**
@@ -1357,13 +1357,13 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
               altText = 'Custom emoji'
             }
           } else {
-            altText = text
+            altText = run.text
           }
 
           // lazy load the emoji image so it doesn't delay rendering of the text
           // by defining a height and width, that space is reserved until the image is loaded
           // that way we avoid layout shifts when it loads
-          parsedRuns.push(`<img src="${emoji.image[0].url}" alt="${altText}" width="${emojiSize}" height="${emojiSize}" loading="lazy" style="vertical-align: middle">`)
+          parsedRuns.push(`<img src="${escapeHTML(emoji.image[0].url)}" alt="${escapeHTML(altText)}" width="${emojiSize}" height="${emojiSize}" loading="lazy" style="vertical-align: middle">`)
         }
       } else {
         const { bold, italics, strikethrough, endpoint } = run
@@ -1393,9 +1393,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                 // Note that in regex `\s` must be used since the text contain non-default space (the half-width space char when we press spacebar)
                 const spacesBefore = (spacesBeforeRegex.exec(text) || [''])[0]
                 const spacesAfter = (spacesAfterRegex.exec(text) || [''])[0]
-                parsedRuns.push(`${spacesBefore}<a href="https://www.youtube.com/channel/${endpoint.payload.browseId}">${linkText}</a>${spacesAfter}`)
+                parsedRuns.push(`${spacesBefore}<a href="https://www.youtube.com/channel/${escapeHTML(`${endpoint.payload.browseId}`)}">${linkText}</a>${spacesAfter}`)
               } else {
-                parsedRuns.push(`https://www.youtube.com${endpoint.metadata.url}`)
+                parsedRuns.push(escapeHTML(`https://www.youtube.com${endpoint.metadata.url}`))
               }
               break
             }
@@ -1404,15 +1404,51 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
               parsedRuns.push(parseLocalYouTubeLink(run, text))
               break
             case 'WEB_PAGE_TYPE_BROWSE':
-              parsedRuns.push(`<a href="https://www.youtube.com${endpoint.metadata.url}">${text}</a>`)
+              parsedRuns.push(`<a href="${escapeHTML(`https://www.youtube.com${endpoint.metadata.url}`)}">${text}</a>`)
               break
             case 'WEB_PAGE_TYPE_UNKNOWN':
             default: {
-              const url = new URL((endpoint.dialog?.type === 'ConfirmDialog' && endpoint.dialog.confirm_button.endpoint.payload.url) || endpoint.payload.url)
+              const rawUrl = (endpoint.dialog?.type === 'ConfirmDialog' && endpoint.dialog.confirm_button.endpoint.payload.url) || endpoint.payload.url
+              if (typeof rawUrl !== 'string' || rawUrl === '') {
+                parsedRuns.push(text)
+                break
+              }
+              let url
+              try {
+                url = new URL(rawUrl, 'https://www.youtube.com')
+              } catch {
+                parsedRuns.push(text)
+                break
+              }
               if (url.hostname === 'www.youtube.com' && url.pathname === '/redirect' && url.searchParams.has('q')) {
                 // remove utm tracking parameters
                 const realURLStr = url.searchParams.get('q')
-                const realURL = new URL(realURLStr)
+                let realURL
+                let schemeless = false
+                try {
+                  realURL = new URL(realURLStr)
+                } catch {
+                  schemeless = true
+                }
+                // YouTube also sends destinations without a scheme, such as
+                // example.org/shop and paths on itself, such as /shop. One
+                // with a port, example.org:8080/shop, parses as a scheme
+                // named after its host instead of failing.
+                if (schemeless || /^[\w-]+(?:\.[\w-]+)*:\d+(?:[/?#]|$)/.test(realURLStr)) {
+                  schemeless = true
+                  try {
+                    realURL = realURLStr.startsWith('/')
+                      ? new URL(realURLStr, 'https://www.youtube.com')
+                      : new URL(`https://${realURLStr}`)
+                  } catch {
+                    parsedRuns.push(text)
+                    break
+                  }
+                }
+                if (!['http:', 'https:', 'mailto:'].includes(realURL.protocol)) {
+                  parsedRuns.push(text)
+                  break
+                }
                 let urlChanged = false
 
                 TRACKING_PARAM_NAMES.forEach((paramName) => {
@@ -1424,11 +1460,11 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
                 // `searchParams.delete` changes query string unnecessarily
                 // Using original unless there is any change
-                const cleanedUrl = urlChanged ? realURL.toString() : realURLStr
-                parsedRuns.push(parseLocalIconLink(run, text, cleanedUrl, '/') ?? cleanedUrl)
+                const cleanedUrl = urlChanged || schemeless ? realURL.toString() : realURLStr
+                parsedRuns.push(parseLocalIconLink(run, text, cleanedUrl, '/') ?? escapeHTML(cleanedUrl))
               } else {
                 // this is probably a special YouTube URL like http://www.youtube.com/approachingnirvana
-                parsedRuns.push(parseLocalIconLink(run, text, endpoint.payload.url, '/') ?? endpoint.payload.url)
+                parsedRuns.push(parseLocalIconLink(run, text, rawUrl, '/') ?? escapeHTML(rawUrl))
               }
               break
             }

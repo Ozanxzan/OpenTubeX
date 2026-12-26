@@ -175,6 +175,33 @@ export function createUnifiedBackup(data) {
   return new Blob([archive], { type: 'application/zip' })
 }
 
+/**
+ * The separate profiles whose selected data a restore cannot write: their
+ * profile neither exists as a separate one nor is restored as one, so the
+ * data would be skipped while the restore reports success.
+ * @param {object} data a backup's sections, with `profileData` by profile ID
+ * @param {Set<string>} selected the sections being restored
+ * @param {{ _id: string, separate?: boolean }[]} profiles the profiles on this device
+ * @returns {string[]}
+ */
+export function unrestorableBackupProfileIds(data, selected, profiles) {
+  // A selected section that holds nothing loses nothing when it is skipped
+  const holdsData = (section, value) => Array.isArray(value)
+    ? value.length > 0
+    : section === 'watchStats'
+      ? value?.records?.length > 0 || value?.adjustment != null
+      : value != null
+  return Object.entries(data.profileData ?? {}).flatMap(([profileId, sections]) => {
+    if (!Object.entries(sections).some(([section, value]) => selected.has(section) && holdsData(section, value))) return []
+    const existing = profiles.find(profile => profile._id === profileId)
+    if (existing?.separate === true) return []
+    const restored = selected.has('profiles')
+      ? data.profiles?.find(profile => profile._id === profileId)
+      : undefined
+    return !existing && restored?.separate === true ? [] : [profileId]
+  })
+}
+
 export async function readUnifiedBackup(file) {
   if (file.size > MAX_ARCHIVE_SIZE) throw new Error('Backup archive is too large')
   const entries = new Map()
@@ -255,10 +282,13 @@ export function validateUnifiedBackup(data) {
   const sections = {
     // A separate profile whose ID can't name its datastores would silently share the others' data.
     profiles: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' &&
-      (record.separate !== true || record._id === MAIN_PROFILE_ID || isValidSeparateProfileId(record._id)) && (record._id === MAIN_PROFILE_ID ? record.name === null || typeof record.name === 'string' : typeof record.name === 'string' && record.name !== '') && Array.isArray(record.subscriptions) && record.subscriptions.every(channel => isRecord(channel) && typeof channel.id === 'string'),
-    playlists: record => isRecord(record) && typeof record._id === 'string' && typeof record.playlistName === 'string' && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && typeof video.videoId === 'string'),
-    history: record => isRecord(record) && typeof record.videoId === 'string' && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
-    searchHistory: record => isRecord(record) && typeof record._id === 'string' && typeof record.query === 'string',
+      (record.separate !== true || record._id === MAIN_PROFILE_ID || isValidSeparateProfileId(record._id)) && (record._id === MAIN_PROFILE_ID ? record.name === null || typeof record.name === 'string' : typeof record.name === 'string' && record.name !== '') && Array.isArray(record.subscriptions) && record.subscriptions.every(channel => isRecord(channel) && typeof channel.id === 'string' && channel.id !== ''),
+    playlists: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && typeof record.playlistName === 'string' && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && typeof video.videoId === 'string' && video.videoId !== ''),
+    history: record => isRecord(record) && typeof record.videoId === 'string' && record.videoId !== '' && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
+    // A legacy search can have no time and no query, its ID is the query,
+    // but a time or query that is there must be usable, or the search never
+    // expires and sorts unpredictably.
+    searchHistory: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && (record.query === undefined || (typeof record.query === 'string' && record.query !== '')) && (record.lastUpdatedAt === undefined || (Number.isFinite(record.lastUpdatedAt) && record.lastUpdatedAt >= 0)),
     commentPins: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && Array.isArray(record.commentIds) && record.commentIds.every(commentId => typeof commentId === 'string'),
   }
   for (const [section, valid] of Object.entries(sections)) {

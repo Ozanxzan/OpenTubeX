@@ -286,6 +286,33 @@ test('a setting saved by another window during this window\'s write shows the la
   assert.equal(valueSavedWithoutEditTime, false)
 })
 
+test('a write that finishes while the saved value is read does not show the stale read', async () => {
+  let saved = 'dark'
+  let shown = 'dark'
+  const reading = deferred()
+  const release = deferred()
+  let reads = 0
+  const settingWrites = createSettingWriteTracker(async () => {
+    const value = saved
+    if (++reads === 1) {
+      reading.resolve()
+      await release.promise
+    }
+    return value
+  })
+
+  const first = settingWrites.track('theme', async () => { saved = shown = 'light' })
+  settingWrites.savedElsewhere('theme', value => { shown = value })
+  await reading.promise
+  // This write starts and finishes during the first write's read of the
+  // saved value, so that read holds the value before it.
+  await settingWrites.track('theme', async () => { saved = shown = 'black' })
+  release.resolve()
+  await first
+
+  assert.equal(shown, 'black')
+})
+
 test('the last locale change wins when an earlier locale finishes loading later', async () => {
   const loads = new Map()
   const i18n = { global: { locale: { value: 'en-US' } } }

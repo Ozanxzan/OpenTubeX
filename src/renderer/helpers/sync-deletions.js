@@ -411,6 +411,9 @@ export const SYNC_DELETION_MARKS_COLLECTION = 'syncDeletions'
 
 // Every device that syncs within this time sees a deletion without asking.
 const SYNC_DELETION_MARK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+// A device whose clock runs ahead dates its marks in the future. Past this,
+// the date is not a clock difference, and the mark would never expire.
+const SYNC_DELETION_MARK_MAX_SKEW_MS = 24 * 60 * 60 * 1000
 
 /**
  * @typedef {object} SyncDeletionMark
@@ -427,7 +430,8 @@ const SYNC_DELETION_MARK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 export function readSyncDeletionMarks(data, now = Date.now()) {
   if (!Array.isArray(data)) return []
   return data.filter(mark => mark && typeof mark.key === 'string' && Number.isFinite(mark.at) &&
-    now - mark.at < SYNC_DELETION_MARK_MAX_AGE_MS && Array.isArray(mark.ids) &&
+    now - mark.at < SYNC_DELETION_MARK_MAX_AGE_MS && mark.at - now <= SYNC_DELETION_MARK_MAX_SKEW_MS &&
+    Array.isArray(mark.ids) &&
     mark.ids.every(id => typeof id === 'string'))
 }
 

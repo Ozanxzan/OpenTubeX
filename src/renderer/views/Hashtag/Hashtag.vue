@@ -277,8 +277,10 @@ function resetData() {
 async function getHashtag() {
   const generation = ++requestGeneration
   // Hashtag pages only exist in lowercase, querying them with the casing used in
-  // a video description (e.g. `#ShiorinSketch`) returns no videos at all
-  hashtag.value = decodeURIComponent(route.params.hashtag).toLowerCase()
+  // a video description (e.g. `#ShiorinSketch`) returns no videos at all.
+  // The router already decoded the parameter, so decoding again would throw
+  // on a hashtag ending in "%" and turn a literal "%20" into a space.
+  hashtag.value = route.params.hashtag.toLowerCase()
   if (process.env.SUPPORTS_LOCAL_API && backendPreference.value === 'local') {
     await getLocalHashtag(generation)
   } else {
