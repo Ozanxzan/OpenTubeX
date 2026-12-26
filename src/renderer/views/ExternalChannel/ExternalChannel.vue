@@ -320,8 +320,10 @@ function showChannel(shown, tab, pageRoute) {
  * Keeps the loaded tabs for going back to the channel.
  */
 function rememberLoadedPages() {
-  const loaded = Object.entries(pages).flatMap(([tab, { results, continuation, loaded }]) =>
-    loaded ? [[tab, { results, continuation }]] : [])
+  // The pause goes with the pages, or coming back asks for a repeated
+  // continuation once more before pausing again.
+  const loaded = Object.entries(pages).flatMap(([tab, { results, continuation, emptyPages, loaded }]) =>
+    loaded ? [[tab, { results, continuation, emptyPages }]] : [])
   rememberChannel(channelKey.platform, channelKey.id, channel.value, Object.fromEntries(loaded), channelLoad)
 }
 
@@ -339,8 +341,9 @@ async function loadPage(tab, more = false, firstPage = undefined) {
   current.loading = true
   current.error = false
   current.cause = null
+  const requestedContinuation = more ? current.continuation : null
   try {
-    const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, more ? current.continuation : null, loadController?.signal))
+    const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, requestedContinuation, loadController?.signal))
     if (generation !== loadGeneration) return
     const shownBefore = more ? current.results.length : 0
     current.results = more ? appendPlatformResults(current.results, result.results) : result.results
@@ -349,6 +352,10 @@ async function loadPage(tab, more = false, firstPage = undefined) {
     // in a row it waits for the button, like PlatformSearchResults.
     current.emptyPages = current.results.length > shownBefore ? 0 : (current.emptyPages ?? 0) + 1
     current.continuation = result.continuation
+    // A repeated continuation asks for the same page again, and the wrapper
+    // only rechecks a changed one, so wait for the button instead of
+    // leaving its loader up with no way to ask again.
+    if (current.continuation !== null && current.continuation === requestedContinuation) current.emptyPages = MAX_EMPTY_PAGES
     current.loaded = true
     rememberLoadedPages()
   } catch (error) {

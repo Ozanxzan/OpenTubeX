@@ -350,13 +350,14 @@ export function repairInvidiousManifest(periods) {
         /** @type {string | undefined} */
         const baseUrl = representation.children
           .find((child) => typeof child !== 'string' && child.tagName === 'BaseURL')
-          ?.children[0]
+          ?.children.filter((child) => typeof child === 'string').join('')
 
         // Proxied manifests can use relative URLs, and only the query matters here.
-        // A malformed one from the instance must not fail the whole manifest.
+        // A malformed one from the instance must not fail the whole manifest,
+        // including a BaseURL that holds an element instead of its text.
         let url = null
         try {
-          url = baseUrl ? new URL(baseUrl.replaceAll('&amp;', '&'), 'http://localhost') : null
+          url = typeof baseUrl === 'string' ? new URL(baseUrl.replaceAll('&amp;', '&'), 'http://localhost') : null
         } catch {}
         if (url) {
           if (url.searchParams.has('xtags')) {

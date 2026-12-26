@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-11, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-12, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -463,3 +463,17 @@ dan PlatformSearchResults, visual browser/HP, purge cache.
 Lint penuh lulus; unit penuh 6300 lulus, 3 gagal pre-existing di file
 tidak disentuh ronde ini (intl-formatter-caches, setting-update-queue,
 youtube-takeout-zip).
+
+### 2026-12-26 ronde 12, commit ronde ini
+
+Pekerja 1: continuation berulang ExternalChannel/PlatformSearchResults
+pause + tombol; SRT pecahan detik pendek di-pad milidetik; menu
+Download MIME lowercase; manifest BaseURL elemen tidak crash.
+Pekerja 2: target sentuh coarse 48px transkrip, Retry All, Settings,
+customizer, checkbox ikon-saja, FtRefreshWidget embedded; sisa
+dibiarkan FtTooltip, TopNav desktop sentuh, TabOrganizer.
+Peninjau: dialog SRT tidak ikut berubah, BaseURL elemen+teks label
+tetap terbaca, cache ExternalChannel menyimpan jeda, border-box target
+48px, alignment select-all, kolom nama tema, trim container/quality.
+Lint berurutan lulus (stylelint tanpa cache, cache EPERM); test wilayah
+pekerja+peninjau lulus. Sisa visual browser/HP.

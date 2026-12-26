@@ -238,3 +238,18 @@ h3 {
     margin-inline-start: 0;
   }
 }
+
+/* The remove column already reserves 48px and the edit buttons sit in grid
+   rows whose text wraps anywhere, so both can take a full touch height. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .removeEngine :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .engineEditButton {
+    box-sizing: border-box;
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}

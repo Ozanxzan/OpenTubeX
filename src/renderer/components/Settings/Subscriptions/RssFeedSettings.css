@@ -214,3 +214,17 @@
     translate: -250%;
   }
 }
+
+/* The phone sort button ends the controls row; the search field flexes. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .listControls :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  /* Row checkboxes center their box in the 48px label, 15px further in. */
+  .selectionBar {
+    padding-inline-start: 24px;
+  }
+}

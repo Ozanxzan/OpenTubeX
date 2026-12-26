@@ -21,9 +21,9 @@ function extensionOf(format) {
   // The container comes from the instance; only a media extension may
   // reach the file name, never path separators, header characters, or
   // a disguise like exe or html.
-  const container = String(format.container ?? '').toLowerCase()
+  const container = String(format.container ?? '').trim().toLowerCase()
   if (CONTAINER_EXTENSIONS.has(container)) return container
-  const mime = String(format.type ?? format.mimeType ?? '').split(';')[0].trim()
+  const mime = String(format.type ?? format.mimeType ?? '').split(';')[0].trim().toLowerCase()
   return {
     'video/mp4': 'mp4',
     'video/webm': 'webm',
@@ -34,13 +34,14 @@ function extensionOf(format) {
 }
 
 function mimeOf(format) {
-  return String(format.type ?? format.mimeType ?? '')
+  // MIME types are case-insensitive, and an instance may not lowercase them.
+  return String(format.type ?? format.mimeType ?? '').trim().toLowerCase()
 }
 
 function qualityOf(format) {
-  if (format.qualityLabel) return format.qualityLabel
+  if (format.qualityLabel) return String(format.qualityLabel).trim()
   if (format.height) return `${format.height}p`
-  return format.quality ?? ''
+  return format.quality ? String(format.quality).trim() : ''
 }
 
 // Best first means tallest, then smoothest, then fattest. Itag order is
@@ -134,7 +135,8 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
   // download twice in the menu, like the audio and video rows below.
   const combinedByItag = new Map()
   for (const format of formatStreams) {
-    const candidate = option(format, `${qualityOf(format)} video+audio ${extensionOf(format).toUpperCase()}`)
+    const quality = qualityOf(format)
+    const candidate = option(format, `${quality ? `${quality} ` : ''}video+audio ${extensionOf(format).toUpperCase()}`)
     if (!candidate) continue
     const kept = combinedByItag.get(candidate.itag)
     if (!kept || byQualityDesc(candidate, kept) < 0) combinedByItag.set(candidate.itag, candidate)

@@ -223,3 +223,19 @@ h3 {
     display: contents;
   }
 }
+
+/* Table rows grow with their buttons and the label column gives way in
+   narrow containers, so the shortcut and reset buttons can take a full
+   touch height without overlapping the next row. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .shortcutButton {
+    box-sizing: border-box;
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .resetShortcutButton :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}

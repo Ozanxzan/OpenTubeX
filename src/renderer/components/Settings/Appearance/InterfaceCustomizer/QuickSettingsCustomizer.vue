@@ -544,4 +544,23 @@ function resetQuickSettings() {
 .emptyState {
   margin-block: 16px;
 }
+
+/* Rows are at least 56px tall with a flexible label column, so the drag
+   handle and the move/remove buttons can take a full touch target. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .sectionHeader,
+  .selectedSetting {
+    grid-template-columns: var(--phone-touch-target, 48px) 24px minmax(0, 1fr) auto;
+  }
+
+  .dragHandle {
+    inline-size: var(--phone-touch-target, 48px);
+  }
+
+  .settingActions :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}
 </style>

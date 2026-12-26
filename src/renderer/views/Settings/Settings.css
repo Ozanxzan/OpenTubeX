@@ -1106,8 +1106,9 @@
   .settingsBreadcrumbParent {
     min-block-size: 48px;
 
-    /* A parent shrunk to its icon still needs a tappable width. */
-    min-inline-size: 44px;
+    /* A parent shrunk to its icon still needs a tappable width; the current
+       page's label ellipsizes to make room. */
+    min-inline-size: var(--phone-touch-target, 48px);
   }
 
   /* Compact tiles stay large enough to tap, and narrow ones show the whole location. */

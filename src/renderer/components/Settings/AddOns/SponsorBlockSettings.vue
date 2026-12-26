@@ -513,4 +513,14 @@ watch([sponsorBlockChannelWhitelist, showSponsorBlockChannels, backendOptions, u
   justify-content: center;
   gap: 6px;
 }
+
+/* The generated ID wraps anywhere beside the copy button, so the button can
+   take a full touch target instead of its 24px desktop size. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .generatedUserIdValueRow :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}
 </style>

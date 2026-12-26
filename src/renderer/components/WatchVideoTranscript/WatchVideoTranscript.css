@@ -267,9 +267,11 @@
   max-inline-size: calc(100% - 16px);
 }
 
-/* Copy, save and close end the transcript header; fitHeader() measures the
-   title against them and folds the header earlier when they grow. */
+/* Search, language, more, copy, save and close share the transcript header;
+   fitHeader() measures the title against them and folds the header earlier
+   when they grow, and the plain buttons sit in the same gapped flex row. */
 @media (any-pointer: coarse), (width <= 680px) {
+  .transcriptHeader .transcriptHeaderAction,
   .transcriptHeader :deep(.iconButton) {
     box-sizing: border-box;
     min-inline-size: var(--phone-touch-target, 48px);

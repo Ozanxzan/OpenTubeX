@@ -155,3 +155,25 @@ test('repeated itags list once, and a shared audio itag keeps the original track
   })
   assert.deepEqual(invidious.map(option => option.label), ['Audio 128 kbps M4A'])
 })
+
+test('an instance that does not lowercase MIME types still lists its formats', () => {
+  const options = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    formatStreams: [{ itag: 18, type: 'Video/MP4', container: ' MP4 ' }],
+    adaptiveFormats: [{ itag: '140', type: 'AUDIO/MP4', bitrate: '128000' }]
+  })
+  assert.deepEqual(options.map(option => option.label), [
+    'video+audio MP4',
+    'Audio 128 kbps M4A'
+  ])
+
+  const videoOnly = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    adaptiveFormats: [{ itag: '137', qualityLabel: ' 1080p ', type: 'VIDEO/WEBM' }]
+  })
+  assert.deepEqual(videoOnly.map(option => option.label), ['1080p video only (no audio) WEBM'])
+})

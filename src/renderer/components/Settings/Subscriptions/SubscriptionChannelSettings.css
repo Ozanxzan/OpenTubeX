@@ -219,3 +219,15 @@
     padding-inline: 12px;
   }
 }
+
+/* The identity row flexes beside the selection checkbox, so its 44px target
+   can grow to a full touch target. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .channelSelectionOption {
+    inline-size: var(--phone-touch-target, 48px);
+  }
+
+  .channelSelectionOption.pure-checkbox :deep(label) {
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}

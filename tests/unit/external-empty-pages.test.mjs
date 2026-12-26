@@ -7,10 +7,11 @@ import { ref, shallowRef } from 'vue'
 import { appendPlatformResults } from '../../src/platforms/results.js'
 
 // ExternalPlaylist, ExternalCategory and TwitchPage page automatically like
-// PlatformSearchResults: a page that adds nothing but keeps a continuation
-// must not be followed without end. After five empty pages in a row the
-// wrapper pauses (the template binds emptyPages >= MAX_EMPTY_PAGES) and the
-// next call is the button, which starts the count again.
+// PlatformSearchResults and ExternalChannel: a page that adds nothing but
+// keeps a continuation must not be followed without end. After five empty
+// pages in a row, or a continuation repeated exactly, the wrapper pauses
+// (the template binds emptyPages >= MAX_EMPTY_PAGES) and the next call is
+// the button, which starts the count again.
 
 function loadMoreOf(path, start) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -139,4 +140,97 @@ test('ExternalPlaylist pauses instead of spinning on a repeated continuation', a
   await context.loadMore()
   assert.equal(context.results.value.length, 1)
   assert.equal(context.emptyPages.value, 5)
+})
+
+/**
+ * The load-more code of a view whose loader is not called loadMore, sliced
+ * up to a marker after it.
+ * @param {string} path
+ * @param {string} start
+ * @param {string} end
+ */
+function loaderOf(path, start, end) {
+  const source = readFileSync(new URL(path, import.meta.url), 'utf8')
+  assert.match(source, /emptyPages >= MAX_EMPTY_PAGES|\(page\.emptyPages \?\? 0\) >= MAX_EMPTY_PAGES/, `${path} pauses automatic loading after empty pages`)
+  const from = source.indexOf(start)
+  const to = source.indexOf(end, from)
+  assert.ok(from !== -1 && to !== -1, `${start} is in ${path}`)
+  return source.slice(from, to)
+}
+
+test('PlatformSearchResults pauses instead of spinning on a repeated continuation', async () => {
+  const pages = [[], [item('1')]]
+  const context = {
+    generation: 0,
+    loadController: null,
+    loading: ref(false),
+    error: shallowRef(null),
+    results: shallowRef([]),
+    continuation: ref('next'),
+    emptyPages: ref(0),
+    MAX_EMPTY_PAGES: 5,
+    searchOptions: ref({}),
+    AbortController,
+    console,
+    appendPlatformResults,
+    getPlatformFetch: () => null,
+    useAutoLoadRevision: () => 0,
+    props: {
+      platform: { id: 'twitch', search: async () => ({ results: pages.shift(), continuation: 'next' }) },
+      query: 'query',
+      type: 'videos',
+    },
+  }
+  vm.runInNewContext(
+    loaderOf('../../src/renderer/components/PlatformSearchResults/PlatformSearchResults.vue', 'async function search(more) {', '\nwatch(searchKey'),
+    context
+  )
+
+  await context.search(true)
+  assert.equal(context.emptyPages.value, 5, 'a repeated continuation pauses automatic loading at once')
+
+  // The button asks again and gets the item, then pauses again rather than
+  // asking for the same page without end.
+  context.loadMore()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(context.results.value.length, 1)
+  assert.equal(context.emptyPages.value, 5)
+})
+
+test('ExternalChannel pauses instead of spinning on a repeated continuation', async () => {
+  const pages = [[], [item('1')]]
+  const context = {
+    loadGeneration: 0,
+    loadController: null,
+    channel: shallowRef({ id: 'channel' }),
+    currentTab: ref('videos'),
+    page: shallowRef({ continuation: 'next' }),
+    pages: { videos: { results: [], continuation: 'next', loading: false, error: false, cause: null, loaded: true, emptyPages: 0 } },
+    console,
+    appendPlatformResults,
+    getPlatformFetch: () => null,
+    channelKey: { platform: 'twitch', id: 'channel' },
+    channelLoad: {},
+    rememberChannel: (platform, id, channel, pages) => { context.remembered = pages },
+    shallowReactive: value => value,
+    useAutoLoadRevision: () => 0,
+    platform: { value: { id: 'twitch', getChannelPage: async () => ({ results: pages.shift(), continuation: 'next' }) } },
+  }
+  vm.runInNewContext(
+    loaderOf('../../src/renderer/views/ExternalChannel/ExternalChannel.vue', 'function rememberLoadedPages() {', '\n/**\n * @param {string} tab\n */\nfunction changeTab'),
+    context
+  )
+
+  await context.loadPage('videos', true)
+  assert.equal(context.pages.videos.emptyPages, 5, 'a repeated continuation pauses automatic loading at once')
+
+  // The button asks again and gets the item, then pauses again rather than
+  // asking for the same page without end.
+  context.loadMore()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(context.pages.videos.results.length, 1)
+  assert.equal(context.pages.videos.emptyPages, 5)
+  // Coming back to the channel keeps the pause instead of asking again.
+  assert.equal(context.remembered.videos.emptyPages, 5)
+  assert.equal(context.remembered.videos.continuation, 'next')
 })

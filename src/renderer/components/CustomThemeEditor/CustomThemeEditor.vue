@@ -789,4 +789,18 @@ onBeforeUnmount(() => {
     max-inline-size: none;
   }
 }
+
+/* The theme name field flexes beside the file actions, so they can take a
+   full touch target. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .fileActions {
+    gap: 4px;
+  }
+
+  .fileActions :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}
 </style>

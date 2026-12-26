@@ -57,3 +57,28 @@ test('an invalid language or stream URL in an Invidious manifest does not fail p
   assert.equal(undetermined.attributes.label, 'UND')
   assert.equal(malformed.attributes.label, undefined)
 })
+
+test('a BaseURL holding an element instead of text does not fail the manifest', async () => {
+  const { repairInvidiousManifest } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  const adaptationSet = {
+    tagName: 'AdaptationSet',
+    attributes: { mimeType: 'audio/mp4', label: '128k' },
+    children: [{
+      tagName: 'Representation',
+      attributes: {},
+      children: [{
+        tagName: 'BaseURL',
+        attributes: {},
+        children: [{ tagName: 'SegmentURL', attributes: {}, children: [] }, 'https://example.com/audio?xtags=acont%3Doriginal%3Alang%3Den']
+      }]
+    }]
+  }
+
+  repairInvidiousManifest([{ tagName: 'Period', attributes: {}, children: [adaptationSet] }])
+
+  // The text beside the element still names the track.
+  assert.equal(adaptationSet.attributes.label, 'English original')
+  assert.equal(adaptationSet.attributes.lang, 'en')
+})

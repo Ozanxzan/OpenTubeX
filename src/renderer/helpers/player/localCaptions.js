@@ -12,7 +12,9 @@ const MIME_TYPES_BY_EXTENSION = Object.freeze({
 
 /**
  * Shaka's SRT parser only reads comma milliseconds and splits cues on empty lines,
- * other players also accept dot milliseconds and blank lines with spaces.
+ * other players also accept dot milliseconds and blank lines with spaces. A
+ * fraction shorter than three digits is also read as that many milliseconds,
+ * so `,50` would land at 50 ms instead of half a second.
  * @param {string} fileName
  * @param {string} text
  */
@@ -28,7 +30,12 @@ export function normalizeLocalCaptionText(fileName, text) {
       if (line.trim() === '') {
         return ''
       }
-      return line.includes('-->') ? line.replaceAll(/(?<!\d)(\d+:\d{2})\.(\d+)/g, '$1,$2') : line
+      // Only a timing line: dialogue can hold an arrow and a time of its own.
+      const pad = fraction => fraction ? `,${fraction.padEnd(3, '0').slice(0, 3)}` : ''
+      return line.replace(
+        /^(\s*\d+:\d{2}(?::\d{2})?)(?:[.,](\d+))?(\s*-->\s*\d+:\d{2}(?::\d{2})?)(?:[.,](\d+))?/,
+        (_, start, startFraction, arrow, endFraction) => `${start}${pad(startFraction)}${arrow}${pad(endFraction)}`
+      )
     })
     .join('\n')
 }

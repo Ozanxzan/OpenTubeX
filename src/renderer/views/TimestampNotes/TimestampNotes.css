@@ -346,3 +346,51 @@
   inline-size: min(600px, calc(100vi - 100px));
   max-inline-size: 100%;
 }
+
+/* The group header and note rows auto-size their first column and flex
+   their text column, so the icon-only checkboxes can take a full touch
+   target instead of the 18px width of their box. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .noteCheckbox :deep(label) {
+    inline-size: var(--phone-touch-target, 48px);
+  }
+
+  .noteCheckbox :deep(label::before) {
+    inset-inline-start: calc(50% - 9px);
+  }
+
+  .noteCheckbox :deep(label::after),
+  .noteCheckbox :deep(.checkboxStateLayer) {
+    inset-inline-start: 50%;
+  }
+}
+
+/* Note checkboxes center their box in the 48px label, so the select-all
+   box moves in to line up with them; where its own label shrinks to the
+   box, it takes the same 48px centered target instead. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .notesToolbar {
+    padding-inline-start: 23px;
+  }
+}
+
+@container (inline-size < 520px) {
+  @media (any-pointer: coarse), (width <= 680px) {
+    .notesToolbar {
+      padding-inline-start: 8px;
+    }
+
+    .selectAll :deep(label) {
+      inline-size: var(--phone-touch-target, 48px);
+    }
+
+    .selectAll :deep(label::before) {
+      inset-inline-start: calc(50% - 9px);
+    }
+
+    .selectAll :deep(label::after),
+    .selectAll :deep(.checkboxStateLayer) {
+      inset-inline-start: 50%;
+    }
+  }
+}

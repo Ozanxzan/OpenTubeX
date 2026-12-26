@@ -134,13 +134,18 @@ async function search(more) {
     continuation.value = null
     emptyPages.value = 0
   }
+  const requestedContinuation = more ? continuation.value : null
   try {
-    const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null, controller.signal, searchOptions.value)
+    const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, requestedContinuation, controller.signal, searchOptions.value)
     if (current !== generation) return
     const shownBefore = results.value.length
     results.value = more ? appendPlatformResults(results.value, page.results) : page.results
     emptyPages.value = results.value.length > shownBefore ? 0 : emptyPages.value + 1
     continuation.value = page.continuation
+    // A repeated continuation asks for the same page again, and the wrapper
+    // only rechecks a changed one, so wait for the button instead of
+    // leaving its loader up with no way to ask again.
+    if (continuation.value !== null && continuation.value === requestedContinuation) emptyPages.value = MAX_EMPTY_PAGES
   } catch (searchError) {
     if (current !== generation) return
     console.error('Failed to search', searchError)

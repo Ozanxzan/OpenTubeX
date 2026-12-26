@@ -182,3 +182,33 @@
   margin-block: 8px 0;
   margin-inline: 0;
 }
+
+/* The entry grid's fixed columns hold the drag handle and delete button, so
+   they grow with the buttons; the name fields keep the flexible column and
+   the name itself ellipsizes instead of pushing the edit button out. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .quickPlaybackSpeedEntry {
+    grid-template-columns: var(--phone-touch-target, 48px) minmax(0, 1fr) var(--phone-touch-target, 48px);
+  }
+
+  .quickPlaybackSpeedDragHandle {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+
+  .quickPlaybackSpeedIconButton :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .quickPlaybackSpeedName {
+    min-inline-size: 0;
+  }
+}
+
+@media (any-pointer: coarse) and (width > 680px) {
+  .quickPlaybackSpeedEntry {
+    grid-template-columns: var(--phone-touch-target, 48px) minmax(180px, 1fr) minmax(110px, 160px) var(--phone-touch-target, 48px);
+  }
+}

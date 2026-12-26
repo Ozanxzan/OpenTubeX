@@ -27,6 +27,19 @@ test('converts SRT timing and separators that Shaka cannot parse', () => {
   assert.equal(normalizeLocalCaptionText('movie.vtt', vtt), vtt)
 })
 
+test('pads a short SRT fraction to milliseconds instead of reading it as milliseconds', () => {
+  // Shaka reads `,50` as 50 ms, so half a second would land almost on the second.
+  assert.equal(
+    normalizeLocalCaptionText('movie.srt', '1\n00:00:01,50 --> 00:00:02.5\nHalf a second in\n\n2\n00:00:03,5 --> 00:00:04,2500\nAt 1,5 in the text\n'),
+    '1\n00:00:01,500 --> 00:00:02,500\nHalf a second in\n\n2\n00:00:03,500 --> 00:00:04,250\nAt 1,5 in the text\n'
+  )
+  // Dialogue holding an arrow and a time is not a timing line.
+  assert.equal(
+    normalizeLocalCaptionText('movie.srt', '1\n00:00:01,000 --> 00:00:02,000\nMeet at 12:30,5 --> then go\n'),
+    '1\n00:00:01,000 --> 00:00:02,000\nMeet at 12:30,5 --> then go\n'
+  )
+})
+
 test('rejects files that are not SRT or WebVTT subtitles', () => {
   for (const fileName of ['movie.ass', 'movie.txt', 'srt', 'movie.srt.zip']) {
     assert.equal(createLocalCaption(fileName, srt, []), null, fileName)

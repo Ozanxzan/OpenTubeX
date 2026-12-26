@@ -170,9 +170,13 @@
   }
 }
 
-/* The copy and close buttons end the banner header; its summary flexes. */
+/* The copy and close buttons end the banner header; its summary flexes.
+   Retry All joins them: its label wraps the summary instead of overlapping,
+   and icon-only in narrow boxes it still needs the full target. Doubled to
+   outrank its own minimum-size reset above. */
 @media (any-pointer: coarse), (width <= 680px) {
-  .channelErrorsHeader :deep(.iconButton) {
+  .channelErrorsHeader :deep(.iconButton),
+  .channelErrorsRetryAll.channelErrorsRetryAll {
     box-sizing: border-box;
     min-inline-size: var(--phone-touch-target, 48px);
     min-block-size: var(--phone-touch-target, 48px);
