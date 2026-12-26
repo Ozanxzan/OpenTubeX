@@ -929,8 +929,10 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
 const MINIMUM_NEW_VISIBLE_RESULTS = 10
 const MAX_PAGES_PER_LOAD = 5
 // Pages that filtering emptied still have a continuation, and automatic
-// loading asks for the next one as soon as it shows. After this many in a
-// row it waits for the button instead of paging without end.
+// loading asks for the next one as soon as it shows. That includes pages
+// whose results the watched and minimum-views filters all hide, which grow
+// the loaded list without showing anything. After this many in a row it
+// waits for the button instead of paging without end.
 let emptyPages = 0
 
 /**
@@ -966,10 +968,10 @@ async function loadMoreResults(visibleBefore) {
   try {
     for (let pages = 1; pages <= MAX_PAGES_PER_LOAD; pages++) {
       nextPageFailed.value = false
-      const shownBefore = shownResults.value.length
+      const visibleBeforePage = visibleResults.value.length
       await loadNextPage()
       if (requestId !== searchRequestId) break
-      emptyPages = shownResults.value.length > shownBefore ? 0 : emptyPages + 1
+      emptyPages = visibleResults.value.length > visibleBeforePage ? 0 : emptyPages + 1
       if (emptyPages >= MAX_PAGES_PER_LOAD && hasMoreResults.value) {
         nextPageFailed.value = true
         break

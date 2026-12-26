@@ -136,6 +136,7 @@ function startSearch() {
         : { results: [], continuation: null }
     })),
     signal,
+    isResultShown,
     onChange(next) {
       state.value = next
       // Users of an Invidious instance or Yattee server don't contact YouTube for it
@@ -177,6 +178,20 @@ const visibleResults = computed(() => {
     return [data === result.data ? result : { ...result, data }]
   })
 })
+
+/**
+ * Whether a result shows, for the merged search's empty-page pause: a page
+ * of YouTube videos the settings below all hide adds nothing on screen.
+ * @param {import('../../../platforms/mergedSearch').MixedSearchResult} result
+ */
+function isResultShown(result) {
+  if (result.kind !== 'youtube') return true
+  const [data] = applyVideoMetadata([result.data], metadata.value)
+  return withoutLowViewSearchResults(
+    withoutWatchedDiscoveryVideos([data], store.getters),
+    store.getters.getSearchMinimumViews
+  ).length > 0
+}
 
 const failedSources = computed(() => sources.value.flatMap(source => state.value.errors.has(source.id)
   ? [{ source, error: state.value.errors.get(source.id) }]

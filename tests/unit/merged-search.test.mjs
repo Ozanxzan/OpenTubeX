@@ -7,7 +7,7 @@ const item = (platform, id) => ({ kind: 'item', item: { platform, id } })
 const settle = async () => { for (let turn = 0; turn < 10; turn++) await Promise.resolve() }
 
 /** Sources whose requests the test answers */
-function setup(t, ids) {
+function setup(t, ids, options = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   t.mock.method(console, 'error', () => {})
   const controller = new AbortController()
@@ -21,6 +21,7 @@ function setup(t, ids) {
       })
     })),
     signal: controller.signal,
+    ...options,
     onChange: state => states.push(state)
   })
   return {
@@ -198,4 +199,22 @@ test('pauses automatic loading after empty pages, and the button pages on', asyn
   merged.request('a').answer([1])
   await settle()
   assert.deepEqual([merged.shown(), merged.state.hasMore, merged.state.paused], [['a1'], false, false])
+})
+
+test('pauses automatic loading after pages whose results are all hidden, and the button pages on', async t => {
+  // The caller hides results, such as watched or low-view YouTube videos,
+  // so a page can add results without showing any of them.
+  const merged = setup(t, ['a'], { isResultShown: result => result.item.id > 100 })
+  for (let page = 1; page <= 5; page++) {
+    merged.search.loadMore()
+    merged.request('a').answer([page], `page-${page + 1}`)
+    await settle()
+  }
+  assert.deepEqual([merged.state.hasMore, merged.state.paused], [true, true])
+
+  merged.search.loadMore()
+  assert.equal(merged.request('a').continuation, 'page-6')
+  merged.request('a').answer([101])
+  await settle()
+  assert.deepEqual([merged.state.hasMore, merged.state.paused], [false, false])
 })

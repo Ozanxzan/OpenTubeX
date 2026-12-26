@@ -51,8 +51,10 @@ function interleave(pages) {
  * @param {SearchSource[]} options.sources in the order that results of the same rank come in
  * @param {AbortSignal} options.signal ends the search
  * @param {(state: MergedSearchState) => void} options.onChange
+ * @param {(result: MixedSearchResult) => boolean} [options.isResultShown] whether the caller
+ *   shows the result; a page whose new results it all hides counts as empty
  */
-export function createMergedSearch({ sources, signal, onChange }) {
+export function createMergedSearch({ sources, signal, onChange, isResultShown = () => true }) {
   const states = sources.map(source => ({
     source,
     /** @type {any} undefined before the first page */
@@ -121,8 +123,10 @@ export function createMergedSearch({ sources, signal, onChange }) {
       // A page of results that already show adds nothing, like an empty
       // one: a source handing it back with a fresh continuation each time
       // would otherwise page without end, since progress keeps changing.
+      // The same goes for a page whose new results the caller all hides,
+      // such as watched or low-view videos.
       const shown = new Set([...results, ...[...arrived.values()].flat()].map(platformResultKey))
-      state.emptyPages = page.results.some(result => !shown.has(platformResultKey(result))) ? 0 : state.emptyPages + 1
+      state.emptyPages = page.results.some(result => !shown.has(platformResultKey(result)) && isResultShown(result)) ? 0 : state.emptyPages + 1
       if (page.results.length > 0) {
         // The wait for a failure to show ends before the results that follow could mix
         startsWait = arrived.size === 0

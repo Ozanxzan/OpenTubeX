@@ -1232,6 +1232,7 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
       cancelSelection: () => switcherCalls.push('cancel'),
       closeSearch: () => switcherCalls.push('search'),
       closeSwitcher: () => switcherCalls.push('close'),
+      isComposingKey: event => event.isComposing === true,
       trapTabKey: event => switcherCalls.push(`trap:${event.key}`),
       dialogRef: { value: null },
     }
@@ -1244,6 +1245,7 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
     switcher.handleDialogKeydown(event)
     assert.deepEqual(switcherCalls, ['trap:Escape'])
     assert.equal(event.defaultPrevented, false)
+    assert.equal(event.stopped, false)
   }
 
   const tutorialSource = read('src/renderer/components/FtTutorialOverlay/FtTutorialOverlay.vue')

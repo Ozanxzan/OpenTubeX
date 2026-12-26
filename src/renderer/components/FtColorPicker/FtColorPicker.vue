@@ -40,7 +40,7 @@
         :style="popoverStyle"
         role="dialog"
         :aria-label="label"
-        @keydown.esc.exact.stop="closePicker()"
+        @keydown.esc.exact.stop="handlePickerEscape"
       >
         <div class="pickerHeader">
           <strong class="pickerTitle">{{ label }}</strong>
@@ -189,7 +189,7 @@
                     spellcheck="false"
                     @focus="$event.target.select()"
                     @blur="commitHexInput"
-                    @keydown.enter.exact.prevent="commitHexInput"
+                    @keydown.enter.exact="handleHexEnter"
                   >
                   <button
                     type="button"
@@ -263,6 +263,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch 
 import { useI18n } from 'vue-i18n'
 
 import { remoteNavigation } from '../../helpers/gamepadInput'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getAnchoredViewportCorrection } from '../../helpers/anchoredPosition'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
@@ -438,6 +439,16 @@ function closePicker(apply = false, restoreFocus = true) {
   }
 }
 
+/**
+ * Escape cancels an IME composition in the hex field before it closes
+ * the picker; the template .stop still keeps it from closing what is
+ * behind the picker.
+ * @param {KeyboardEvent} event
+ */
+function handlePickerEscape(event) {
+  if (!isComposingKey(event)) closePicker()
+}
+
 function emitCurrentColor() {
   const color = formatHex(
     hsvToRgb(hue.value, saturation.value, value.value),
@@ -558,6 +569,17 @@ function adjustSaturationValue(event, axis) {
   event.preventDefault()
   emitCurrentColor()
   emit('change')
+}
+
+/**
+ * Enter confirms an IME composition in the hex field instead of
+ * committing it, so the preventDefault waits for the guard.
+ * @param {KeyboardEvent} event
+ */
+function handleHexEnter(event) {
+  if (isComposingKey(event)) return
+  event.preventDefault()
+  commitHexInput()
 }
 
 function commitHexInput() {

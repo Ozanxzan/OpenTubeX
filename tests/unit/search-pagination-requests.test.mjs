@@ -466,6 +466,13 @@ test('loads further pages when the minimum views hide most results, up to a limi
   assert.equal(exhausted.requests.length, 5, 'gives up after the page limit')
   assert.equal(exhausted.state.isLoadingMore.value, false)
   assert.equal(exhausted.state.hasMoreResults.value, true, 'the user can still load more')
+  assert.equal(exhausted.state.nextPageFailed.value, true,
+    'automatic loading pauses when filtering hides every new result, though the pages were not empty')
+
+  // The button pages on from where automatic loading paused.
+  await exhausted.nextPage()
+  assert.equal(exhausted.requests.length, 10)
+  assert.equal(exhausted.state.nextPageFailed.value, true)
 })
 
 test('the minimum views hide only videos with a known lower count', () => {
@@ -594,4 +601,31 @@ test('automatic loading pauses after empty pages, and the button pages on', asyn
   await search.nextPage()
   assert.deepEqual(search.state.shownResults.value.map(result => result.id), ['found'])
   assert.equal(search.state.nextPageFailed.value, false)
+})
+
+test('all-platforms search counts a page as empty only when its results are all hidden', () => {
+  const allPlatforms = readFileSync(
+    new URL('../../src/renderer/components/AllPlatformsSearchResults/AllPlatformsSearchResults.vue', import.meta.url), 'utf8')
+  // The merged search pauses on the predicate the list itself filters by
+  assert.match(allPlatforms, /\n {4}isResultShown,\n/)
+  const code = allPlatforms.slice(
+    allPlatforms.indexOf('function isResultShown'),
+    allPlatforms.indexOf('const failedSources')
+  )
+  const { isResultShown } = vm.runInNewContext(`${code}\n;({ isResultShown })`, {
+    applyVideoMetadata,
+    withoutLowViewSearchResults,
+    withoutWatchedDiscoveryVideos: (items, getters) => items.filter(item => !getters.watchedIds.has(item.videoId)),
+    store: { getters: { getSearchMinimumViews: 1000, watchedIds: new Set(['watched']) } },
+    metadata: { value: new Map([['filled', { viewCount: 5 }]]) }
+  })
+  const youtube = data => ({ kind: 'youtube', data: { type: 'video', ...data } })
+
+  assert.equal(isResultShown({ kind: 'item', item: {} }), true, 'other platforms always show')
+  assert.equal(isResultShown(youtube({ videoId: 'popular', viewCount: 5000 })), true)
+  assert.equal(isResultShown(youtube({ videoId: 'obscure', viewCount: 10 })), false, 'below the minimum views')
+  assert.equal(isResultShown(youtube({ videoId: 'watched', viewCount: 5000 })), false, 'watched and hidden')
+  assert.equal(isResultShown(youtube({ videoId: 'unknown', viewCount: null })), true, 'unknown views show')
+  assert.equal(isResultShown(youtube({ videoId: 'filled', viewCount: null })), false, 'metadata filled a low count')
+  assert.equal(isResultShown({ kind: 'youtube', data: { type: 'channel', id: 'channel' } }), true)
 })

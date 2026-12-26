@@ -625,6 +625,7 @@ import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../h
 import { DRAG_HOLD_DELAY, startPointerHold } from '../../helpers/pointerHold'
 import { getTabGridReorder } from './tabGridReorder'
 import { trapTabKey } from '../../helpers/focusTrap'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
@@ -1641,6 +1642,11 @@ function focusActiveTab(options) {
 
 function handleDialogKeydown(event) {
   if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+    // Escape cancels an IME composition in the search field before it
+    // closes the search or the switcher, and either way it stops here
+    // instead of also closing a layer behind the switcher.
+    event.stopPropagation()
+    if (isComposingKey(event)) return
     event.preventDefault()
     if (activeView.value === 'history' || activeView.value === 'closed') selectView('open', true)
     else if (selecting.value) cancelSelection()
