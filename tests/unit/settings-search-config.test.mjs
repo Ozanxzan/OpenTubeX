@@ -527,7 +527,10 @@ test('settings search ranks every matching setting and leaves out text that name
     { text: 'speed', match: true }
   ])
   // Prefers the start of a word, and keeps characters that normalizing splits.
-  assert.deepEqual(splitSettingsSearchLabel('Größe der Schrift', 'grosse', 'de-DE'), [{ text: 'Größe der Schrift', match: false }])
+  assert.deepEqual(splitSettingsSearchLabel('Größe der Schrift', 'grosse', 'de-DE'), [
+    { text: 'Größe', match: true },
+    { text: ' der Schrift', match: false }
+  ])
   assert.deepEqual(splitSettingsSearchLabel('Café cache', 'ca', 'en-US'), [
     { text: 'Ca', match: true },
     { text: 'fé cache', match: false }
@@ -535,5 +538,42 @@ test('settings search ranks every matching setting and leaves out text that name
   assert.deepEqual(splitSettingsSearchLabel('Thème', 'the', 'fr-FR'), [
     { text: 'Thè', match: true },
     { text: 'me', match: false }
+  ])
+})
+
+test('settings search folds accents in labels, keywords and descriptions', () => {
+  const sections = [{ type: 'general', title: 'General', description: '' }]
+  const index = new Map([['general', [
+    { label: 'Español' },
+    { label: 'Thème sombre' },
+    { label: 'Theme' },
+    { label: 'Größe der Schrift' },
+    { label: 'Downloads', details: 'Résumé of downloads', keywords: ['vidéo'] }
+  ]]])
+  const search = query => searchSettings(index, sections, query, 'en-US').map(({ match }) => match.label)
+
+  // Unaccented queries find accented labels, and the other way round,
+  // with exact matches still before ones the query only starts.
+  assert.deepEqual(search('espanol'), ['Español'])
+  assert.deepEqual(search('theme'), ['Theme', 'Thème sombre'])
+  assert.deepEqual(search('thème'), ['Theme', 'Thème sombre'])
+  assert.deepEqual(search('grosse'), ['Größe der Schrift'])
+  // Keywords and descriptions fold the same way.
+  assert.deepEqual(search('video'), ['Downloads'])
+  assert.deepEqual(search('resume'), ['Downloads'])
+
+  // The emphasized part covers the accented characters that matched,
+  // including a combining mark written apart from its letter.
+  assert.deepEqual(splitSettingsSearchLabel('Español', 'espanol', 'es-ES'), [
+    { text: 'Español', match: true }
+  ])
+  assert.deepEqual(splitSettingsSearchLabel('Cafe\u0301 cache', 'café', 'en-US'), [
+    { text: 'Cafe\u0301', match: true },
+    { text: ' cache', match: false }
+  ])
+  // A word-final Σ lowercases to ς in the whole label, as in the query,
+  // so an exact Greek match is emphasized too.
+  assert.deepEqual(splitSettingsSearchLabel('ΣΑΣ', 'σας', 'el'), [
+    { text: 'ΣΑΣ', match: true }
   ])
 })

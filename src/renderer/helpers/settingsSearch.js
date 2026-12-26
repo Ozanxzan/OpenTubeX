@@ -19,6 +19,7 @@ import { PLATFORM_METADATA } from '../../platforms/routes.js'
 import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
 import { hasTouchScreen } from './touchScreen.js'
 import { isMobileWeb } from './mobilePlayer.js'
+import { foldLatinLetters, normalizeSearchText } from './textSearch.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -989,12 +990,35 @@ export function splitSettingsSearchLabel(label, query, locale) {
   /** @type {number[]} */
   const ends = []
   let offset = 0
-  for (const character of label) {
-    const normalizedCharacter = character.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\s/g, ' ')
+  // Lowercase the whole label like normalizeSettingsSearchText, so a
+  // word-final Σ becomes ς as in the query instead of σ per character.
+  // Only the lengths come from each character; when context changes a
+  // length, as with a dotted I in Lithuanian, fall back to per character.
+  const characters = [...label]
+  const lowercaseCharacters = characters.map(character => character.toLocaleLowerCase(locale))
+  const lowercaseLabel = label.toLocaleLowerCase(locale)
+  const wholeLabelFits = lowercaseCharacters.reduce((sum, character) => sum + character.length, 0) === lowercaseLabel.length
+  let lowercaseOffset = 0
+  for (let index = 0; index < characters.length; index++) {
+    const character = characters[index]
+    const lowercaseCharacter = wholeLabelFits
+      ? lowercaseLabel.slice(lowercaseOffset, lowercaseOffset + lowercaseCharacters[index].length)
+      : lowercaseCharacters[index]
+    lowercaseOffset += lowercaseCharacters[index].length
+    // Fold accents like normalizeSettingsSearchText, so an unaccented query
+    // still finds and emphasizes the accented characters it matched.
+    const normalizedCharacter = foldLatinLetters(
+      lowercaseCharacter.normalize('NFKD').replaceAll(/\p{Mark}/gu, '').replaceAll(/\s/g, ' ')
+    )
     normalized += normalizedCharacter
     for (let i = 0; i < normalizedCharacter.length; i++) {
       starts.push(offset)
       ends.push(offset + character.length)
+    }
+    // A combining mark of its own folds away; keep it with the character
+    // before it, so a match never leaves it emphasized on its own.
+    if (normalizedCharacter === '' && ends.length > 0) {
+      ends[ends.length - 1] = offset + character.length
     }
     offset += character.length
   }
@@ -1032,7 +1056,9 @@ export function splitSettingsSearchLabel(label, query, locale) {
 }
 
 export function normalizeSettingsSearchText(value, locale) {
-  return value.toLocaleLowerCase(locale).normalize('NFKD').replaceAll(/\s+/g, ' ').trim()
+  // Fold accents like the other searches, so "espanol" finds "Español"
+  // and "thème" finds "Theme".
+  return normalizeSearchText(value, locale)
 }
 
 // Use the descriptive parent label for navigation; settingKey identifies the exact control.

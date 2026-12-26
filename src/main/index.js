@@ -553,18 +553,9 @@ function runApp() {
   setupWatchQueueIpc(watchQueues.update, resolveScope)
   baseHandlers.onScopeDataDeleted(scope => watchQueues.forget(scope))
 
-  if (process.platform === 'win32' && !isPortableBuild()) {
-    app.setUserTasks([
-      {
-        program: process.execPath,
-        arguments: '--new-window',
-        iconPath: process.execPath,
-        iconIndex: 0,
-        title: 'New Window',
-        description: 'Open New Window'
-      }
-    ])
-  }
+  // English until the translations load, like the tray and dock menus;
+  // translateTrayAndDock then replaces it and follows language changes.
+  setWindowsJumpList()
 
   // disable electron warning
   process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true'
@@ -2770,10 +2761,26 @@ function runApp() {
     }
   }
 
+  /** @param {(key: string) => string} [t] without one, the keys are the English labels */
+  function setWindowsJumpList(t = key => key) {
+    if (process.platform !== 'win32' || isPortableBuild()) return
+    app.setUserTasks([
+      {
+        program: process.execPath,
+        arguments: '--new-window',
+        iconPath: process.execPath,
+        iconIndex: 0,
+        title: t('New Window'),
+        description: t('Open New Window')
+      }
+    ])
+  }
+
   async function translateTrayAndDock() {
     const t = await getMainTranslator()
     tray.setTranslator(t)
     dockMedia.translate(t)
+    setWindowsJumpList(t)
   }
 
   // Zoom steps build on each other, so presses in quick succession all count.
