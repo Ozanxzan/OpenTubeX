@@ -128,6 +128,7 @@
             :aria-label="fullscreenDropdownTarget ? title : null"
             @keydown.esc.exact.stop="handleDropdownEscape"
             @keydown.space="stopPlainActivationKey"
+            @keyup.space="stopPlainActivationKey"
             @pointerdown.self.prevent
             @pointerdown.stop
             @touchstart.stop

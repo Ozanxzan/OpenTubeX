@@ -154,6 +154,7 @@
             :title="sponsorBlockFullVideoTitle"
             @click="sponsorBlockPromptOpen = true"
             @keydown.space.enter="stopPlainActivationKey"
+            @keyup.space="stopPlainActivationKey"
             @mousedown.middle.prevent
             @pointerleave="stopThumbnailPreviewOnLeave"
           >
@@ -313,6 +314,7 @@
             :class="{ alwaysVisible: deArrowTogglePinned || showDeArrowBadge, showingOriginal: deArrowTogglePinned }"
             @click="toggleDeArrow"
             @keydown.space="stopPlainActivationKey"
+            @keyup.space="stopPlainActivationKey"
           >
             <FtDeArrowLogo class="deArrowToggleIcon" />
           </button>

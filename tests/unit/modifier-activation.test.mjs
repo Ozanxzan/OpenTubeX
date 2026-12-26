@@ -829,6 +829,10 @@ const ESCAPE_FILES = [
   'src/renderer/views/ExternalMedia/TwitchUserCard.vue',
   'src/renderer/views/ExternalMedia/TwitchChat.vue',
   'src/renderer/views/Settings/Settings.vue',
+  // Round 70: Watch panels and menus that still closed on modified Escape.
+  'src/renderer/components/FtShakaVideoPlayer/overlays/FullscreenPanels.vue',
+  'src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue',
+  'src/renderer/components/WatchVideoTranscript/WatchVideoTranscript.vue',
 ]
 
 test('template Escape handlers only close on plain Escape', () => {
@@ -859,6 +863,11 @@ const PLAIN_ACTIVATION_FILES = [
   'src/renderer/components/PhoneDescriptionButton/PhoneDescriptionButton.vue',
   'src/renderer/components/PhonePlaylistButton/PhonePlaylistButton.vue',
   'src/renderer/components/PhoneQueueButton/PhoneQueueButton.vue',
+  // Round 70: Watch description, info, summary and panel sync controls.
+  'src/renderer/components/WatchPanelSyncButton/WatchPanelSyncButton.vue',
+  'src/renderer/components/WatchVideoDescription/WatchVideoDescription.vue',
+  'src/renderer/components/WatchVideoInfo/WatchVideoInfo.vue',
+  'src/renderer/components/WatchVideoSummary/WatchVideoSummary.vue',
 ]
 
 test('contained Space and Enter leave modified presses to shortcuts', () => {
@@ -903,4 +912,116 @@ test('contained Space and Enter leave modified presses to shortcuts', () => {
   const event = press(' ', { ctrlKey: true }, textTarget)
   assert.equal(event.stopped, false)
   assert.equal(event.defaultPrevented, false)
+})
+
+// Round 70: the TabOrganizer dialog closed on Ctrl/Alt/Meta/Shift+Escape
+// from its JS handler, where template handlers already use .exact.
+test('tab organizer dialog only closes on plain Escape', () => {
+  const source = read('src/renderer/components/TabOrganizer/TabOrganizer.vue')
+  const code = source.slice(
+    source.indexOf('function handleDialogKeydown'),
+    source.indexOf('function handleCreateGroupKeydown')
+  )
+  const calls = []
+  const api = vm.runInNewContext(`${code}\n;({ handleDialogKeydown })`, {
+    close: () => calls.push('close'),
+    trapTabKey: event => calls.push(`trap:${event.key}`),
+    dialogRef: { value: null },
+  })
+  const press = (key, modifiers = {}) => {
+    const event = keyEvent(key, modifiers)
+    api.handleDialogKeydown(event)
+    return event
+  }
+
+  assert.equal(press('Escape').defaultPrevented, true)
+  assert.deepEqual(calls, ['close'])
+
+  // Modified Escape is a shortcut: no close, no preventDefault.
+  for (const modifiers of [...MODIFIERS, { shiftKey: true }]) {
+    calls.length = 0
+    assert.equal(press('Escape', modifiers).defaultPrevented, false)
+    assert.deepEqual(calls, ['trap:Escape'])
+  }
+
+  // An IME still cancels its composition, and Tab still traps.
+  calls.length = 0
+  press('Escape', { isComposing: true })
+  press('Tab')
+  press('Tab', { shiftKey: true })
+  assert.deepEqual(calls, ['trap:Escape', 'trap:Tab', 'trap:Tab'])
+})
+
+// Round 70: the tab playback toggle stopped modified Space/Enter in JS and
+// the native button still clicked. It now shares the plain-activation
+// helper, including the Space keyup.
+test('tab playback toggle leaves modified Space and Enter to shortcuts', () => {
+  const source = read('src/renderer/components/TabBar/SortableTab.vue')
+  assert.match(source, /onKeydown: stopActivationKeys/)
+  assert.match(source, /onKeyup: stopSpaceKeyup/)
+
+  const helper = read('src/renderer/helpers/gamepadInput.js')
+  const helperCode = helper.slice(helper.indexOf('export function stopPlainActivationKey'))
+  const code = source.slice(
+    source.indexOf('function stopActivationKeys'),
+    source.indexOf('\n/**\n * Like browsers')
+  )
+  const api = vm.runInNewContext(
+    `${helperCode.replace('export ', '')}\n${code}\n;({ stopActivationKeys, stopSpaceKeyup })`
+  )
+  const buttonTarget = { closest: selector => (selector.includes('button') ? {} : null) }
+  const press = (handler, key, modifiers = {}) => {
+    const event = { ...keyEvent(key, modifiers), target: buttonTarget }
+    api[handler](event)
+    return event
+  }
+
+  for (const modifiers of [{}, { shiftKey: true }]) {
+    for (const key of [' ', 'Enter']) {
+      const event = press('stopActivationKeys', key, modifiers)
+      assert.equal(event.stopped, true, key)
+      assert.equal(event.defaultPrevented, false, key)
+    }
+  }
+  for (const modifiers of MODIFIERS) {
+    for (const key of [' ', 'Enter']) {
+      const event = press('stopActivationKeys', key, modifiers)
+      assert.equal(event.stopped, false, key)
+      assert.equal(event.defaultPrevented, true, key)
+    }
+  }
+
+  // Plain Space, then Ctrl before the keyup: no click, keyup propagates.
+  const keyup = press('stopSpaceKeyup', ' ', { ctrlKey: true })
+  assert.equal(keyup.stopped, false)
+  assert.equal(keyup.defaultPrevented, true)
+  assert.equal(press('stopSpaceKeyup', ' ').stopped, true)
+  assert.equal(press('stopSpaceKeyup', 'Enter').stopped, false)
+  assert.equal(press('stopActivationKeys', 'a').stopped, false)
+})
+
+// Round 70: these buttons and containers only guarded the Space keydown, so
+// plain Space followed by Ctrl before the keyup still fired the native
+// click. Each keydown site now pairs with the same helper on keyup, like
+// the comment and phone buttons already did.
+const KEYUP_ACTIVATION_FILES = [
+  'src/renderer/components/FtBlockedItem/FtBlockedItem.vue',
+  'src/renderer/components/FtPaidPromotionBadge/FtPaidPromotionBadge.vue',
+  'src/renderer/components/FtListVideo/FtListVideo.vue',
+  'src/renderer/components/FtIconButton/FtIconButton.vue',
+  'src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue',
+  'src/renderer/components/FtPrompt/FtPrompt.vue',
+  // Reviewer: the two Watch buttons converted this round had no keyup yet.
+  'src/renderer/components/WatchPanelSyncButton/WatchPanelSyncButton.vue',
+  'src/renderer/components/WatchVideoInfo/WatchVideoInfo.vue',
+]
+
+test('contained Space buttons also guard the Space keyup', () => {
+  for (const file of KEYUP_ACTIVATION_FILES) {
+    const source = read(file)
+    const keydowns = source.match(/@keydown\.(?:space|enter\.space|space\.enter)="stopPlainActivationKey"/g) ?? []
+    const keyups = source.match(/@keyup\.space="stopPlainActivationKey"/g) ?? []
+    assert.ok(keydowns.length > 0, file)
+    assert.equal(keyups.length, keydowns.length, file)
+  }
 })

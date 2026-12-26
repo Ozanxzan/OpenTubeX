@@ -7,7 +7,8 @@
       :class="{ themed }"
       type="button"
       @click="sync"
-      @keydown.space.stop
+      @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     >
       <FtIcon
         class="watchPanelSyncIcon"
@@ -22,6 +23,7 @@
 <script setup>
 import { onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 defineProps({
   visible: {

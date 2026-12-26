@@ -5,8 +5,8 @@
     :open="expanded"
   >
     <summary
-      @keydown.enter.space.stop
-      @keyup.enter.space.stop
+      @keydown.enter.space="stopPlainActivationKey"
+      @keyup.enter.space="stopPlainActivationKey"
     >
       <ft-icon
         v-if="phone"
@@ -42,6 +42,7 @@
 <script setup>
 import FtFixedBackground from '../FtFixedBackground/FtFixedBackground.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 defineProps({
   paragraphs: { type: Array, required: true },

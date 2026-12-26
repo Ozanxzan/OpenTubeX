@@ -23,7 +23,8 @@
               :aria-label="deArrowToggleTitle"
               :aria-pressed="showingOriginalTitle"
               @click="emit('toggle-original-title')"
-              @keydown.space.stop
+              @keydown.space="stopPlainActivationKey"
+              @keyup.space="stopPlainActivationKey"
             >
               <FtDeArrowLogo class="deArrowToggleIcon" />
             </button>
@@ -423,6 +424,7 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { ytDlp } from '../../helpers/ytDlp'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'

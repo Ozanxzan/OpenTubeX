@@ -18,6 +18,7 @@
       class="blockedItemReveal"
       @click.stop.prevent="reveal"
       @keydown.enter.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     >
       <span class="blockedItemLabel">
         <FtIcon

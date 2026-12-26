@@ -28,7 +28,7 @@
         <div
           class="transcriptHeaderActions"
           @focusout="handleHeaderActionsFocusout"
-          @keydown.esc="closeLanguageMenu"
+          @keydown.esc.exact="closeLanguageMenu"
         >
           <button
             type="button"

@@ -20,6 +20,7 @@
         @click.stop="handleClick"
         @keydown.enter.exact.stop="($event.target === $event.currentTarget) && hide()"
         @keydown.space="stopPlainActivationKey"
+        @keyup.space="stopPlainActivationKey"
         @keydown.left.right.capture="handleArrowKeys"
       >
         <FtCard

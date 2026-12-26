@@ -254,8 +254,8 @@
       class="descriptionStatus"
       :aria-expanded="isExpanded"
       @click="isExpanded ? collapseDescription() : expandDescription()"
-      @keydown.space.stop
-      @keyup.space.stop
+      @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     >
       <span>{{ isExpanded ? t('Description.Collapse Description') : t('Description.Expand Description') }}</span>
       <FtIcon
@@ -280,6 +280,7 @@ import { copyToClipboard } from '../../helpers/utils'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getDescriptionLinkIconHtml } from '../../helpers/descriptionLinkIcons'
 import { escapeHTML } from '../../helpers/feed-metadata'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { useTabContext } from '../../tabs/TabContext'
 import { useTextTranslation } from '../../composables/useTextTranslation'
 

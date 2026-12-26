@@ -14,6 +14,7 @@
       @closed="releaseMobileContextSheet"
       @keydown="handleMobileContextKeydown"
       @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     >
       <div class="mobileLinkActionsHeader">
         <button

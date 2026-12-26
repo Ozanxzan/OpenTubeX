@@ -1154,7 +1154,9 @@ function handleBackdropEscape(event) {
 }
 
 function handleDialogKeydown(event) {
-  if (event.key === 'Escape' && !event.isComposing) {
+  // Like the template handlers' .exact: modified Escape is a shortcut.
+  if (event.key === 'Escape' && !event.isComposing &&
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     close()
     return

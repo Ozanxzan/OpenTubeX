@@ -22,7 +22,7 @@
       <div
         ref="liveChatActionsRef"
         class="liveChatDockActions"
-        @keydown.esc="closeSettingsMenu"
+        @keydown.esc.exact="closeSettingsMenu"
       >
         <button
           type="button"
@@ -109,7 +109,7 @@
         <div
           ref="liveChatActionsRef"
           class="liveChatActions"
-          @keydown.esc="closeSettingsMenu"
+          @keydown.esc.exact="closeSettingsMenu"
         >
           <button
             type="button"

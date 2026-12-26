@@ -41,7 +41,7 @@
         @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'chapters')"
         @pointerdown.stop
         @wheel.stop
-        @keydown.esc.stop="closeOnEscape($event, closeChaptersOverlay)"
+        @keydown.esc.exact.stop="closeOnEscape($event, closeChaptersOverlay)"
       >
         <button
           v-if="fullscreenDockCanResize('chapters')"
@@ -117,7 +117,7 @@
       @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, name)"
       @pointerdown.stop
       @wheel.stop
-      @keydown.esc.stop="closeOnEscape($event, () => closeDockedPanel(name))"
+      @keydown.esc.exact.stop="closeOnEscape($event, () => closeDockedPanel(name))"
     >
       <button
         v-if="fullscreenDockCanResize(name)"

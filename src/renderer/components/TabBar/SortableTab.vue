@@ -132,6 +132,7 @@ import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import TabIcon from './TabIcon.vue'
 import TabTooltip from './TabTooltip.vue'
@@ -274,7 +275,8 @@ const playbackToggleAttributes = computed(() => canTogglePlayback.value
       onClick: togglePlayback,
       onPointerdown: stopPropagation,
       onMousedown: stopPropagation,
-      onKeydown: stopActivationKeys
+      onKeydown: stopActivationKeys,
+      onKeyup: stopSpaceKeyup
     }
   : {})
 
@@ -295,11 +297,20 @@ function stopPropagation(event) {
 
 /**
  * Keeps the active tab's player shortcuts from handling the keys that press
- * this button.
+ * this button. A modified press is a shortcut instead: it propagates and
+ * cannot click the button.
  * @param {KeyboardEvent} event
  */
 function stopActivationKeys(event) {
-  if (event.key === ' ' || event.key === 'Enter') event.stopPropagation()
+  if (event.key === ' ' || event.key === 'Enter') stopPlainActivationKey(event)
+}
+
+/**
+ * Plain Space followed by a modifier before the keyup must not click either.
+ * @param {KeyboardEvent} event
+ */
+function stopSpaceKeyup(event) {
+  if (event.key === ' ') stopPlainActivationKey(event)
 }
 
 /**

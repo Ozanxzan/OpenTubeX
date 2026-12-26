@@ -5,6 +5,7 @@
     @click.stop="openPaidPromotionHelp"
     @dblclick.stop
     @keydown.enter.space="stopPlainActivationKey"
+    @keyup.space="stopPlainActivationKey"
   >
     <ft-icon
       :icon="['fas', 'money-check-dollar']"
