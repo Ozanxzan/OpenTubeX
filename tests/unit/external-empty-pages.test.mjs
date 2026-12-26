@@ -6,8 +6,8 @@ import { ref, shallowRef } from 'vue'
 
 import { appendPlatformResults, platformResultKey } from '../../src/platforms/results.js'
 
-// ExternalPlaylist, ExternalCategory and TwitchPage page automatically like
-// PlatformSearchResults and ExternalChannel: a page that adds nothing but
+// ExternalPlaylist, ExternalCategory, TwitchPage and Hashtag page
+// automatically like PlatformSearchResults and ExternalChannel: a page that adds nothing but
 // keeps a continuation must not be followed without end. After five empty
 // pages in a row, or a continuation repeated exactly, the wrapper pauses
 // (the template binds emptyPages >= MAX_EMPTY_PAGES) and the next call is
@@ -277,4 +277,60 @@ test('ExternalChannel pauses instead of spinning on a repeated continuation', as
   // Coming back to the channel keeps the pause instead of asking again.
   assert.equal(context.remembered.videos.emptyPages, 5)
   assert.equal(context.remembered.videos.continuation, 'next')
+})
+
+test('Hashtag pauses automatic loading after empty or repeated pages', async () => {
+  // YouTube can return hashtag Shorts pages with only a continuation, and a
+  // page of repeats adds nothing new either: the sentinel stays in view, so
+  // automatic loading must pause instead of asking without end.
+  const pages = [[], [{ videoId: '1' }], [], [{ videoId: '1' }], [], [{ videoId: '2' }]]
+  const shorts = shallowRef([{ videoId: '1' }])
+  let switchDuringFetch = false
+  const context = {
+    isLoadingMore: ref(false),
+    nextPageFailed: ref(false),
+    emptyPages: ref(0),
+    MAX_EMPTY_PAGES: 5,
+    currentTab: ref('shorts'),
+    requestGeneration: 0,
+    apiUsed: ref('local'),
+    videos: shallowRef([]),
+    shorts,
+    hasMoreResults: ref(true),
+    shownIds: { videos: null, shorts: null },
+    process: { env: {} },
+    getLocalHashtagShortsMore: async () => {
+      shorts.value = shorts.value.concat(pages.shift())
+      if (switchDuringFetch) {
+        switchDuringFetch = false
+        context.currentTab.value = 'videos'
+      }
+    },
+    getLocalHashtagMore: async () => {},
+    getInvidiousHashtag: async () => {},
+    pageNumber: ref(1),
+  }
+  vm.runInNewContext(
+    loaderOf('../../src/renderer/views/Hashtag/Hashtag.vue', 'async function handleFetchMore() {', '\n</script>'),
+    context
+  )
+
+  for (let page = 0; page < 5; page++) await context.handleFetchMore()
+  assert.equal(context.emptyPages.value, 5, 'five pages adding nothing new pause automatic loading')
+
+  // The button asks again: the count restarts, and this page adds an item.
+  await context.handleFetchMore()
+  assert.equal(context.emptyPages.value, 0, 'a page that adds something resumes automatic loading')
+  assert.equal(shorts.value.length, 4, 'repeats still show')
+
+  // A page that lands after switching tabs still joins its tab's list, so a
+  // later page repeating only it counts as empty instead of looking new.
+  pages.push([{ videoId: '3' }], [{ videoId: '3' }])
+  switchDuringFetch = true
+  await context.handleFetchMore()
+  context.currentTab.value = 'shorts'
+  context.emptyPages.value = 0
+  await context.handleFetchMore()
+  assert.equal(context.emptyPages.value, 1, 'repeats of a page added while switched away count as empty')
+  assert.equal(shorts.value.length, 6, 'those repeats still show')
 })

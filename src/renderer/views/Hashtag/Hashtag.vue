@@ -111,7 +111,7 @@
           v-if="hasMoreResults"
           :key="`${currentTab}:${autoLoadRevision}`"
           :loading="isLoadingMore"
-          :paused="nextPageFailed"
+          :paused="nextPageFailed || emptyPages >= MAX_EMPTY_PAGES"
           @load-next-page="handleFetchMore"
         >
           <div
@@ -192,6 +192,15 @@ const isLoading = ref(true)
 const isLoadingMore = ref(false)
 // A failed continuation waits for the user to retry, so auto-loading cannot loop.
 const nextPageFailed = ref(false)
+// Pages that add nothing new, such as Shorts pages with only a continuation
+// or repeats of what is shown, leave the end of the list in view, so after
+// this many in a row automatic loading pauses for the button instead.
+const MAX_EMPTY_PAGES = 5
+const emptyPages = ref(0)
+/** IDs shown per tab, built on its first fetch-more, so telling a page of
+ * repeats from one with something new never rescans the whole list
+ * @type {{ videos: Set<string> | null, shorts: Set<string> | null }} */
+let shownIds = { videos: null, shorts: null }
 const hasMoreVideos = ref(false)
 const unsupported = ref(false)
 const loadFailed = ref(false)
@@ -275,6 +284,8 @@ function resetData() {
   pageNumber.value = 1
   isLoadingMore.value = false
   nextPageFailed.value = false
+  emptyPages.value = 0
+  shownIds = { videos: null, shorts: null }
   hasMoreVideos.value = false
 }
 
@@ -404,6 +415,7 @@ function focusTab(tab, event) {
 async function changeTab(tab) {
   currentTab.value = tab
   nextPageFailed.value = false
+  emptyPages.value = 0
   if (tab !== 'shorts' || shortsLoaded.value || isLoadingShorts.value) {
     return
   }
@@ -453,6 +465,11 @@ async function handleFetchMore() {
 
   const generation = requestGeneration
   const tab = currentTab.value
+  // Only the button can ask again once paused, and it starts the count again
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
+  const tabItems = tab === 'shorts' ? shorts : videos
+  const shownBefore = tabItems.value.length
+  const ids = shownIds[tab] ??= new Set(tabItems.value.map(item => item.videoId))
   isLoadingMore.value = true
   nextPageFailed.value = false
   try {
@@ -462,6 +479,17 @@ async function handleFetchMore() {
       await getLocalHashtagMore(generation)
     } else if (apiUsed.value === 'invidious') {
       await getInvidiousHashtag(generation, pageNumber.value)
+    }
+    if (generation === requestGeneration && !nextPageFailed.value) {
+      // A page that lands after switching tabs still joins its own tab's
+      // list, so its IDs are recorded even though its empty count is not:
+      // repeats of it must not look new when the tab is shown again.
+      const added = tabItems.value.slice(shownBefore)
+      const addsNew = added.some(item => !ids.has(item.videoId))
+      for (const item of added) ids.add(item.videoId)
+      if (currentTab.value === tab) {
+        emptyPages.value = addsNew || !hasMoreResults.value ? 0 : emptyPages.value + 1
+      }
     }
   } finally {
     if (generation === requestGeneration) {

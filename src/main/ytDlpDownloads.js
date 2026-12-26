@@ -172,6 +172,8 @@ const POSTPROCESSOR_NAME_REGEX = /^[A-Za-z0-9]{1,40}$/
 const MAX_OUTPUT_LINE_LENGTH = 300
 const MAX_LOG_LINE_LENGTH = 2000
 const MAX_LOG_LINES = 1000
+// The five stderr lines kept for error reporting, each capped like a log line, joined
+const MAX_ERROR_MESSAGE_LENGTH = MAX_LOG_LINE_LENGTH * 5 + 4
 // Logs stay in memory until the app quits, so only the latest downloads keep theirs
 const MAX_LOGGED_DOWNLOADS = 50
 const STOP_UNANSWERED_MS = 10_000
@@ -680,12 +682,36 @@ function loadDownloadRecords() {
           // Saved records keep fields the loader does not validate, so a
           // destinations list can hold non-paths, which crash the row's path
           // display and count as missing files, or repeats, which count a
-          // file's size twice. Only each distinct path stays.
+          // file's size twice. Only each distinct path stays. The same goes
+          // for the subtitle files removing a download deletes, the files
+          // whose authors and playback the row reads, and the error message
+          // it renders, which a damaged record can hold at any length.
           ...('destinations' in record
             ? {
                 destinations: Array.isArray(record.destinations)
                   ? [...new Set(record.destinations.filter(path => typeof path === 'string' && path !== ''))]
                   : []
+              }
+            : {}),
+          ...('subtitleFiles' in record
+            ? {
+                subtitleFiles: Array.isArray(record.subtitleFiles)
+                  ? [...new Set(record.subtitleFiles.filter(path => typeof path === 'string' && path !== ''))]
+                  : []
+              }
+            : {}),
+          ...('files' in record
+            ? {
+                files: Array.isArray(record.files)
+                  ? record.files.filter(file => file !== null && typeof file === 'object' && !Array.isArray(file))
+                  : []
+              }
+            : {}),
+          ...('errorMessage' in record
+            ? {
+                errorMessage: typeof record.errorMessage === 'string'
+                  ? record.errorMessage.slice(0, MAX_ERROR_MESSAGE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+                  : null
               }
             : {}),
         }
@@ -1706,14 +1732,16 @@ async function startYtDlpDownload(
       handleStdoutLine(part, line)
     }
     // Progress sentinels would hide the actual error, and yt-dlp prints none
-    // when it is killed.
-    if (line.length > 0 && !line.startsWith('__OPENTUBEX_')) stderrLines.push(line)
+    // when it is killed. Server text can reach stderr, so each kept line is
+    // capped like a log line before it can become the saved error message.
+    const keptLine = line.startsWith('__OPENTUBEX_') ? '' : cleanOutputLine(line, MAX_LOG_LINE_LENGTH)
+    if (keptLine.length > 0) stderrLines.push(keptLine)
     // only keep the last few lines for error reporting
     if (stderrLines.length > 5) {
       stderrLines.splice(0, stderrLines.length - 5)
     }
     if (line.startsWith('ERROR:')) {
-      errorLines.push(line)
+      errorLines.push(keptLine)
       if (errorLines.length > 5) errorLines.shift()
     }
   }

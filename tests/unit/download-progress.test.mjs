@@ -264,6 +264,8 @@ test('stderr progress is decoded across chunks and keeps diagnostic history boun
     handleStdoutLine: (_, line) => lines.push(line),
     stderrLines,
     errorLines: [],
+    cleanOutputLine,
+    MAX_LOG_LINE_LENGTH: 2000,
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA__:',
     FINAL_PATH_PREFIX: '__OPENTUBEX_FILE__:',
     FINAL_SUBTITLES_PREFIX: '__OPENTUBEX_SUBTITLES__:',
@@ -321,6 +323,8 @@ function finishDownload({ code, payload, destinations, stderr, subtitleFormat = 
     stderr,
     stderrLines: [],
     errorLines: [],
+    cleanOutputLine,
+    MAX_LOG_LINE_LENGTH: 2000,
     status,
     payload,
     subtitleFormat,
@@ -368,6 +372,22 @@ test('a playlist without any saved file and a failed single video still fail', (
   const video = finishDownload({ code: 1, payload: {}, destinations: ['/downloads/Video [aaaaaaaaaaa].mp4'], stderr: [membersOnlyError] })
   assert.equal(video.status.status, 'failed')
   assert.equal(video.status.errorMessage, membersOnlyError)
+})
+
+test('a huge stderr line is capped before it becomes the saved error message', () => {
+  // Server text can reach stderr, so one line without a cap would be saved
+  // in the history and rendered in the row at whatever length it arrived
+  const { status } = finishDownload({
+    code: 1,
+    payload: {},
+    destinations: [],
+    stderr: [`ERROR: ${'x'.repeat(5000)}`, ...Array(4).fill('y'.repeat(5000))],
+  })
+  assert.equal(status.status, 'failed')
+  const lines = status.errorMessage.split('\n')
+  assert.equal(lines.length, 5)
+  assert.ok(lines.every(line => line.length === 2000 && line.endsWith('…')))
+  assert.ok(lines[0].startsWith('ERROR: '))
 })
 
 test('a killed download reports that it stopped instead of its progress sentinels', () => {
@@ -490,6 +510,8 @@ test('the row names what yt-dlp does between and after transfers', () => {
 test('output lines drop terminal control sequences and are shortened', () => {
   assert.equal(cleanOutputLine('\x1b[0;31mERROR:\x1b[0m failed\r', 300), 'ERROR: failed')
   assert.equal(cleanOutputLine('a'.repeat(400), 300).length, 300)
+  // A character cut in half at the cap must not leave a lone surrogate behind
+  assert.equal(cleanOutputLine(`${'a'.repeat(298)}😀${'b'.repeat(10)}`, 300), `${'a'.repeat(298)}…`)
   assert.equal(downloadedStream('NA', 'NA'), undefined)
 })
 

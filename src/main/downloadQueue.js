@@ -126,7 +126,7 @@ export function formatDownloadEta(seconds) {
 export function cleanOutputLine(line, maxLength) {
   // eslint-disable-next-line no-control-regex
   const cleaned = line.replaceAll(/\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]/g, '').trimEnd()
-  return cleaned.length > maxLength ? `${cleaned.slice(0, maxLength - 1)}…` : cleaned
+  return cleaned.length > maxLength ? `${cleaned.slice(0, maxLength - 1).replace(/[\uD800-\uDBFF]$/, '')}…` : cleaned
 }
 
 /**

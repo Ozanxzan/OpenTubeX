@@ -65,7 +65,26 @@ const nonListDestinationsRecord = {
   destination: corruptDestinationsFile,
   destinations: 123,
 }
-await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord, replacedRecord, corruptDestinationsRecord, nonListDestinationsRecord]))
+// Saved records whose subtitle files, files, and error message hold values
+// of the wrong shape, as a hand-edited or damaged history can
+const corruptSubtitlesFile = join(userData, 'corrupt.en.vtt')
+const corruptFieldsRecord = {
+  id: 408,
+  title: 'Corrupt fields',
+  status: 'paused',
+  subtitleFiles: [corruptSubtitlesFile, 123, corruptSubtitlesFile, null, ''],
+  files: [{ videoId: 'aaaaaaaaaaa', path: corruptDestinationsFile }, null, 'broken', 42, ['broken']],
+  errorMessage: { code: 'broken' },
+}
+const nonListFieldsRecord = {
+  id: 409,
+  title: 'Non-list fields',
+  status: 'paused',
+  subtitleFiles: 123,
+  files: 'broken',
+  errorMessage: 'x'.repeat(20000),
+}
+await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord, replacedRecord, corruptDestinationsRecord, nonListDestinationsRecord, corruptFieldsRecord, nonListFieldsRecord]))
 
 const broadcasts = []
 const trashedPaths = []
@@ -186,6 +205,24 @@ test('a saved record with corrupt destinations lists its one file once', async (
   )
   assert.equal('destinations' in legacy, false)
   await downloads.handleYtDlpClearDownloads(event, [406, 407])
+})
+
+test('saved records with corrupt subtitle files, files, and error messages list normalized', async () => {
+  const [corrupt, nonList] = await downloads.handleYtDlpListDownloads(event, [408, 409])
+  // A non-path subtitle file or a repeat would be deleted or listed twice,
+  // a non-object file crashes the row's author and playback lookups, and a
+  // non-string error message renders as an object instead of text
+  assert.deepEqual(corrupt.subtitleFiles, [corruptSubtitlesFile])
+  assert.deepEqual(corrupt.files, [{ videoId: 'aaaaaaaaaaa', path: corruptDestinationsFile }])
+  assert.equal(corrupt.errorMessage, null)
+  // A subtitleFiles that is not a list would crash listing every download
+  // path, and the error message keeps at most the five capped stderr lines
+  // a failed download can save, joined
+  assert.deepEqual(nonList.subtitleFiles, [])
+  assert.deepEqual(nonList.files, [])
+  assert.equal(nonList.errorMessage.length, 5 * 2000 + 4)
+  const paths = await downloads.getYtDlpDownloadPaths()
+  assert.equal(paths.filter(path => path === corruptSubtitlesFile).length, 1)
 })
 
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {
