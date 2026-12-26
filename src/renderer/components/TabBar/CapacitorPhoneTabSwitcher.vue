@@ -148,7 +148,7 @@
                 :aria-selected="activeView === 'open'"
                 :tabindex="activeView === 'open' ? 0 : -1"
                 @click="selectView('open')"
-                @keydown.right.prevent="selectView('synced', true)"
+                @keydown.left.right="selectViewByKey($event, 'synced')"
               >
                 {{ t('Tab Organizer.Open Tab Count', { count: tabs.length }, tabs.length) }}
               </button>
@@ -161,7 +161,7 @@
                 :aria-selected="activeView === 'synced'"
                 :tabindex="activeView === 'synced' ? 0 : -1"
                 @click="selectView('synced')"
-                @keydown.left.prevent="selectView('open', true)"
+                @keydown.left.right="selectViewByKey($event, 'open')"
               >
                 {{ t('Settings.Sync Settings.Tabs From Other Devices') }}
               </button>
@@ -1081,6 +1081,13 @@ const headerTitle = computed(() => {
   if (activeView.value === 'closed') return t('Tab Organizer.Recently Closed')
   return activeView.value === 'history' ? t('Tab Organizer.Tab History') : t('Tab Organizer.Title')
 })
+
+function selectViewByKey(event, view) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  event.preventDefault()
+  selectView(view, true)
+}
 
 async function selectView(view, focus = false) {
   clearSelection()

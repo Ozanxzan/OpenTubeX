@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-25, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-26, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -609,4 +609,12 @@ Pekerja 1: setting focus/subscriptions/data fallback picker.
 Pekerja 2: avatar kartu unduh ukuran 96 bukan 512.
 Peninjau: nilai retensi/backup di atas default naik ke pilihan
 berikutnya, tidak menghapus lebih cepat.
+Lint dan test wilayah lulus.
+
+### 2026-12-26 ronde 26, commit ronde ini
+
+Pekerja 1: tab tidak menelan shortcut modifier, arah RTL benar.
+Pekerja 2: proxy membuang Clear-Site-Data dan
+Service-Worker-Allowed upstream Cloudflare dan Caddy.
+Peninjau: tanpa regresi.
 Lint dan test wilayah lulus.

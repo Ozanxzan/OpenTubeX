@@ -47,9 +47,9 @@
         :aria-selected="selectedView === view"
         :tabindex="selectedView === view ? 0 : -1"
         @click="selectView(view)"
-        @keydown.left.right.prevent="selectView(VIEWS.find(other => other !== view), true)"
-        @keydown.home.prevent="selectView(VIEWS[0], true)"
-        @keydown.end.prevent="selectView(VIEWS.at(-1), true)"
+        @keydown.left.right="selectViewByKey($event, VIEWS.find(other => other !== view))"
+        @keydown.home="selectViewByKey($event, VIEWS[0])"
+        @keydown.end="selectViewByKey($event, VIEWS.at(-1))"
       >
         <FtIcon
           :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
@@ -338,6 +338,17 @@ watch(() => missingAvatarIds.value.join('\n'), () => {
 }, { immediate: true })
 
 onBeforeUnmount(() => { unmounted = true })
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {string} view
+ */
+function selectViewByKey(event, view) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  event.preventDefault()
+  selectView(view, true)
+}
 
 /**
  * @param {string} view

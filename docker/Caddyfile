@@ -47,7 +47,11 @@
 
 	# Stream video straight from Invidious companion instead of through Invidious
 	handle /companion/* {
-		reverse_proxy companion:8282
+		reverse_proxy companion:8282 {
+			# Acts on this origin, not the upstream: see functions/_shared/upstream.js
+			header_down -Clear-Site-Data
+			header_down -Service-Worker-Allowed
+		}
 	}
 
 	# Invidious fails to proxy channel avatars that aren't under /ggpht/ytc/, so
@@ -55,11 +59,16 @@
 	handle_path /ggpht/* {
 		reverse_proxy https://yt3.ggpht.com {
 			header_up -*
+			header_down -Clear-Site-Data
+			header_down -Service-Worker-Allowed
 		}
 	}
 
 	handle {
-		reverse_proxy invidious:3000
+		reverse_proxy invidious:3000 {
+			header_down -Clear-Site-Data
+			header_down -Service-Worker-Allowed
+		}
 	}
 }
 

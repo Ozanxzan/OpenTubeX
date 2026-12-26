@@ -72,9 +72,9 @@
           :aria-selected="activeTab === 'customization'"
           :tabindex="activeTab === 'customization' ? 0 : -1"
           @click="activateTab('customization')"
-          @keydown.left.right.prevent="activateTab('subscriptions', true)"
-          @keydown.home.prevent="activateTab('customization', true)"
-          @keydown.end.prevent="activateTab('subscriptions', true)"
+          @keydown.left.right="activateTabByKey($event, 'subscriptions')"
+          @keydown.home="activateTabByKey($event, 'customization')"
+          @keydown.end="activateTabByKey($event, 'subscriptions')"
         >
           <FtIcon
             :icon="['fas', 'palette']"
@@ -93,9 +93,9 @@
           :aria-selected="activeTab === 'subscriptions'"
           :tabindex="activeTab === 'subscriptions' ? 0 : -1"
           @click="activateTab('subscriptions')"
-          @keydown.left.right.prevent="activateTab('customization', true)"
-          @keydown.home.prevent="activateTab('customization', true)"
-          @keydown.end.prevent="activateTab('subscriptions', true)"
+          @keydown.left.right="activateTabByKey($event, 'customization')"
+          @keydown.home="activateTabByKey($event, 'customization')"
+          @keydown.end="activateTabByKey($event, 'subscriptions')"
         >
           <FtIcon
             :icon="['fas', 'users']"
@@ -254,6 +254,13 @@ function openSettingsForProfileWithId(profileId) {
   subscriptionQuery.value = ''
   openSettingsProfileId.value = profileId
   openSettingsProfile.value = getProfileById(profileId)
+}
+
+function activateTabByKey(event, tab) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  event.preventDefault()
+  activateTab(tab, true)
 }
 
 async function activateTab(tab, focus = false) {

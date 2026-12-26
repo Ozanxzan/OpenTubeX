@@ -406,14 +406,16 @@ function handleArrowKeys(event) {
   const promptButtons = getPromptButtons()
   const currentIndex = promptButtons.indexOf(event.target)
 
-  // Only react if a button was focused when the arrow key was pressed
-  if (currentIndex === -1) {
+  // Only react if a button was focused when the arrow key was pressed.
+  // Alt/Cmd+arrows navigate back and forward.
+  if (currentIndex === -1 || event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
 
   event.preventDefault()
 
-  const direction = (event.key === 'ArrowLeft') ? -1 : 1
+  const rtl = getComputedStyle(event.target).direction === 'rtl'
+  const direction = ((event.key === 'ArrowLeft') !== rtl) ? -1 : 1
   focusItem(currentIndex + direction, promptButtons)
   store.dispatch('showOutlines')
 }

@@ -234,6 +234,40 @@ test('the Invidious proxy keeps the upstream Vary alongside Origin', async () =>
   }
 })
 
+test('the Invidious proxy does not forward headers that act on this origin', async () => {
+  // Clear-Site-Data and Service-Worker-Allowed apply to the origin of the
+  // response URL. The proxy re-emits upstream and redirect-target responses
+  // on the app's own origin, so forwarding either would let an image or
+  // manifest response wipe the app's stored data or widen a worker's scope.
+  const { forwardToUpstream } = await loadUpstream()
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response('img', {
+    status: 200,
+    headers: {
+      'Clear-Site-Data': '"*"',
+      'Service-Worker-Allowed': '/',
+      'Content-Type': 'image/jpeg'
+    }
+  })
+  try {
+    const response = await forwardToUpstream(
+      new Request('https://example.test/vi/abc/default.jpg'),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' },
+      { followRedirects: true }
+    )
+    assert.equal(response.headers.get('Clear-Site-Data'), null)
+    assert.equal(response.headers.get('Service-Worker-Allowed'), null)
+    assert.equal(response.headers.get('Content-Type'), 'image/jpeg')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+
+  // The Docker host proxies the same upstreams, so it drops them too.
+  const caddyfile = await readFile(new URL('../../docker/Caddyfile', import.meta.url), 'utf8')
+  assert.equal(caddyfile.match(/header_down -Clear-Site-Data/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Service-Worker-Allowed/g)?.length, 3)
+})
+
 test('Cloudflare Pages and the Docker Caddyfile cache the build the same way', async () => {
   // Hashed files may be cached forever, but the fixed names that point at
   // the current build must revalidate on both hosts, or a returning

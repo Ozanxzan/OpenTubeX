@@ -365,10 +365,7 @@
                   :tabindex="activeSectionTab === tab.id ? 0 : -1"
                   :data-settings-tab="tab.id"
                   @click="activateSectionTab(tab.id, false, true)"
-                  @keydown.left.prevent="activateSectionTab(activeSettingsSection.tabs.at(index - 1).id, true, true)"
-                  @keydown.right.prevent="activateSectionTab(activeSettingsSection.tabs[(index + 1) % activeSettingsSection.tabs.length].id, true, true)"
-                  @keydown.home.prevent="activateSectionTab(activeSettingsSection.tabs[0].id, true, true)"
-                  @keydown.end.prevent="activateSectionTab(activeSettingsSection.tabs.at(-1).id, true, true)"
+                  @keydown.left.right.home.end="activateSectionTabByKey($event, index)"
                 >
                   <FtIcon
                     :icon="tab.icon"
@@ -605,6 +602,7 @@ import { getSettingsCategories, resolveSettingsSection } from '../../helpers/set
 import { useRootClass } from '../../helpers/rootClasses'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
 import { registerAndroidBackView } from '../../helpers/androidBackGesture'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { FtIcon } from '@opentubex/icons'
 import {
@@ -1645,6 +1643,19 @@ async function navigateToSection(sectionType) {
     })
   }
   return true
+}
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {number} index
+ */
+function activateSectionTabByKey(event, index) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  event.preventDefault()
+  const tabs = activeSettingsSection.value.tabs
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  activateSectionTab(tabs[getTabIndexForKey(event.key, index, tabs.length, rtl)].id, true, true)
 }
 
 /**

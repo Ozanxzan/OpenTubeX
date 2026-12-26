@@ -294,8 +294,8 @@ function openMoreMenu() {
  * @param {string | null} focusedGroupId
  */
 function switchGroup(event, focusedGroupId) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
 
   const ids = props.tabs.map(tab => tab.id)

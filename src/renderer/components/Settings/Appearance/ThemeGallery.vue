@@ -139,7 +139,7 @@
             :data-settings-subpage-tab="tab.id"
             :tabindex="tab.id === section.id ? 0 : -1"
             @click="editing = tab.id"
-            @keydown.left.right.prevent="switchTab"
+            @keydown.left.right="switchTab"
           >
             <FtIcon :icon="tab.icon" />
             <span class="themeTabText">
@@ -396,7 +396,10 @@ const section = computed(() => {
   }
 })
 
-async function switchTab() {
+async function switchTab(event) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  event.preventDefault()
   if (mode.value !== 'system') return
   editing.value = editing.value === 'light' ? 'dark' : 'light'
   await nextTick()

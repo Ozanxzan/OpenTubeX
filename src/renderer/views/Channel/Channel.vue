@@ -3325,7 +3325,7 @@ function handlePanelTabNavigation(event) {
   if (
     event.defaultPrevented ||
     (isTabPresented && !isTabPresented.value) ||
-    event.altKey ||
+    event.altKey || event.ctrlKey || event.metaKey ||
     (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
   ) {
     return
@@ -3356,7 +3356,8 @@ function handlePanelTabNavigation(event) {
     return
   }
 
-  const offset = event.key === 'ArrowLeft' ? -1 : 1
+  const rtl = getComputedStyle(document.body).direction === 'rtl'
+  const offset = ((event.key === 'ArrowLeft') !== rtl) ? -1 : 1
   const nextIndex = (currentIndex + offset + visibleTabs.length) % visibleTabs.length
 
   event.preventDefault()

@@ -214,6 +214,7 @@ import { useI18n } from 'vue-i18n'
 
 import { fixedTabWidthStyle } from '../../constants/tabWidth'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import store from '../../store/index'
 import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
@@ -304,15 +305,15 @@ const {
 
 function handleTabListKeydown(event) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
 
   const tabIds = tabs.value.map(tab => tab.id)
   const focusedTabId = event.target.closest('.capacitorTabletTab')
     ?.querySelector('[data-tab-id]')?.dataset.tabId
   const currentIndex = Math.max(0, tabIds.indexOf(selecting.value ? focusedTabId : activeTabId.value))
-  let targetIndex
-  if (event.key === 'Home') targetIndex = 0
-  else if (event.key === 'End') targetIndex = tabIds.length - 1
-  else targetIndex = (currentIndex + (event.key === 'ArrowLeft' ? -1 : 1) + tabIds.length) % tabIds.length
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const targetIndex = getTabIndexForKey(event.key, currentIndex, tabIds.length, rtl)
 
   const tabId = tabIds[targetIndex]
   if (!tabId) return

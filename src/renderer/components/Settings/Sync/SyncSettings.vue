@@ -40,7 +40,7 @@
           :tabindex="authMode === mode.id ? 0 : -1"
           :disabled="authenticating || oidcPending === 'login'"
           @click="authMode = mode.id"
-          @keydown.left.right.home.end.prevent="switchAuthMode"
+          @keydown.left.right.home.end="switchAuthMode"
         >
           <FtIcon
             :icon="mode.icon"
@@ -1060,6 +1060,9 @@ async function saveServerUrl() {
 }
 
 async function switchAuthMode(event) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  event.preventDefault()
   authMode.value = {
     Home: 'login',
     End: 'register',

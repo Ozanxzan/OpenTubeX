@@ -44,6 +44,10 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 
 // `fetch` already decoded the body, so the encoding headers no longer describe it.
 // `set-cookie` is dropped: the upstream's session cookies are not this origin's.
+// `clear-site-data` and `service-worker-allowed` act on the origin of the
+// response URL, which is this site, not the upstream or a redirect target:
+// forwarded, one image or manifest response could wipe the app's stored
+// data (localStorage, IndexedDB, service worker) or widen a worker's scope.
 const STRIPPED_RESPONSE_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -51,6 +55,8 @@ const STRIPPED_RESPONSE_HEADERS = new Set([
   'content-encoding',
   'content-length',
   'set-cookie',
+  'clear-site-data',
+  'service-worker-allowed',
 ])
 
 /**

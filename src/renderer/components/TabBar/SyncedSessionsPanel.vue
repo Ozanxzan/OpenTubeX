@@ -42,6 +42,7 @@ import { useI18n } from 'vue-i18n'
 
 import { useChannelTabAvatars } from '../../composables/useChannelTabAvatars'
 import { formatDeviceSessionLabel } from '../../helpers/sync-sessions'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import { showToast } from '../../helpers/utils'
 import store from '../../store/index'
 import { getSyncedTabPreview } from '../../tabs/tabPreview'
@@ -140,16 +141,13 @@ function deviceTabAttributes(session, index) {
 
 /** @param {KeyboardEvent} event */
 function handleDeviceTabKeydown(event, index) {
-  const target = {
-    ArrowLeft: index - 1,
-    ArrowRight: index + 1,
-    Home: 0,
-    End: props.sessions.length - 1,
-  }[event.key]
-  if (target === undefined) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const target = getTabIndexForKey(event.key, index, props.sessions.length, rtl)
+  if (target === null) return
   event.preventDefault()
-  const count = props.sessions.length
-  if (count > 0) selectSession(props.sessions[(target + count) % count], true)
+  selectSession(props.sessions[target], true)
 }
 
 async function selectSession(session, focus = false) {
