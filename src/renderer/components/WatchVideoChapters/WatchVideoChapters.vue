@@ -14,8 +14,8 @@
       @touchstart.passive="handleTouchStart"
       @touchmove.passive="handleTouchMove"
       @keydown="handleKeydown"
-      @keydown.arrow-up.stop.prevent="navigateChapters('up')"
-      @keydown.arrow-down.stop.prevent="navigateChapters('down')"
+      @keydown.arrow-up.exact.stop.prevent="navigateChapters('up')"
+      @keydown.arrow-down.exact.stop.prevent="navigateChapters('down')"
     >
       <div
         ref="chaptersContent"

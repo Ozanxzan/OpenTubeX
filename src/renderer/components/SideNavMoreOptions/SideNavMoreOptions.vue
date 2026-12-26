@@ -34,7 +34,7 @@
         :aria-label="$t('More')"
         @dismiss="closeMenu"
         @closed="releaseMenu"
-        @keydown.tab.prevent="moveFocus"
+        @keydown.tab="moveFocus"
       >
         <!-- Inside the dialog, as screen readers ignore what it covers. A
           plain live region, as pages own the status role. -->
@@ -279,7 +279,10 @@ async function movePinnedWithKeyboard(event, group, id) {
 }
 
 function moveFocus(event) {
-  if (!openMoreOptions.value || !sheetRef.value) return
+  // Ctrl/Alt/Meta+Tab switch tabs or windows; only plain and Shift+Tab
+  // cycle inside the sheet, as in trapTabKey.
+  if (!openMoreOptions.value || !sheetRef.value || event.ctrlKey || event.altKey || event.metaKey) return
+  event.preventDefault()
   const links = [...sheetRef.value.querySelectorAll('a[href], .pinnedGrip')]
   const index = links.indexOf(document.activeElement)
   const next = event.shiftKey ? (index <= 0 ? links.length - 1 : index - 1) : (index + 1) % links.length

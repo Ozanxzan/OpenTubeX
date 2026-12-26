@@ -68,6 +68,16 @@ test('computed and list fields are searched, and edited records are searched aga
   assert.deepEqual(search([video], 'evening'), [])
   video.title = 'Evening show'
   assert.deepEqual(search([video], 'evening'), [video])
+  // A list field edited in place is searched again, not from the cached text
+  const tagged = { tags: ['alpha'] }
+  const tagFields = defineSearchFields(['tags'])
+  assert.deepEqual(filterBySearch([tagged], 'alpha', tagFields), [tagged])
+  tagged.tags[0] = 'beta'
+  assert.deepEqual(filterBySearch([tagged], 'beta', tagFields), [tagged])
+  assert.deepEqual(filterBySearch([tagged], 'alpha', tagFields), [])
+  record.files[1].title = 'Third part'
+  assert.deepEqual(filterBySearch([record], 'third', fields), [record])
+  assert.deepEqual(filterBySearch([record], '"second part"', fields), [])
 })
 
 test('batched search preserves matches and order for a large library', async () => {

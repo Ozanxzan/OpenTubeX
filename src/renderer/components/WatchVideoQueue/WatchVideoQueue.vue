@@ -109,8 +109,8 @@
             :aria-describedby="reorderInstructionsId"
             aria-keyshortcuts="ArrowUp ArrowDown"
             :title="t('Video.Drag to Reorder Queue', { title: item.title })"
-            @keydown.up.prevent="moveQueueItem(item.queueItemId, -1)"
-            @keydown.down.prevent="moveQueueItem(item.queueItemId, 1)"
+            @keydown.up.exact.prevent="moveQueueItem(item.queueItemId, -1)"
+            @keydown.down.exact.prevent="moveQueueItem(item.queueItemId, 1)"
           >
             <FtIcon :icon="['fas', 'bars']" />
           </button>

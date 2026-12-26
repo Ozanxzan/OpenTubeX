@@ -325,7 +325,8 @@ function handleKeydown(event) {
 
   const count = suggestions.value.length
   if (count > 0) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
+      !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       activeSuggestion.value = (activeSuggestion.value + (event.key === 'ArrowDown' ? 1 : count - 1)) % count
     } else if ((event.key === 'Enter' || event.key === 'Tab') &&
       !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {

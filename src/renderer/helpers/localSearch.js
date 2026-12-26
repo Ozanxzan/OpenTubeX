@@ -135,7 +135,8 @@ function readSearchText(item, definition, locale) {
     if (index === definition.fuzzyCount) fuzzyCount = rawTexts.length
     if (index === definition.termCount) termCount = rawTexts.length
     const value = readField(item, definition.fields[index])
-    values.push(value)
+    // A copy, so an in-place edit of a list field is noticed below
+    values.push(Array.isArray(value) ? value.slice() : value)
     appendTexts(value, rawTexts)
   }
   if (definition.fuzzyCount === definition.fields.length) fuzzyCount = rawTexts.length
@@ -210,7 +211,14 @@ function matchesCaseSensitive({ text, terms }, item, { fields, termCount }) {
  */
 function hasValues(item, definition, values) {
   for (let index = 0; index < definition.fields.length; index++) {
-    if (readField(item, definition.fields[index]) !== values[index]) return false
+    const value = readField(item, definition.fields[index])
+    const previous = values[index]
+    if (value === previous) continue
+    // A computed list field, such as a download's file titles, is a new
+    // array on every read; comparing it by identity would never reuse the
+    // cached normalized text and re-normalize every record per keystroke.
+    if (!Array.isArray(value) || !Array.isArray(previous) || value.length !== previous.length ||
+      value.some((entry, entryIndex) => !Object.is(entry, previous[entryIndex]))) return false
   }
   return true
 }

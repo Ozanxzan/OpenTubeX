@@ -2117,3 +2117,14 @@ raksasa tidak dipindai; pola exclude direktori
 dan seluruh isinya.
 Lint, typecheck, test 88 lulus. Sisa build
 sungguhan, perangkat fisik.
+
+### 2026-12-27 ronde 152, commit ronde ini
+
+Pekerja 1: panah/Tab .prevent wajib .exact,
+modifier tidak tertelan atau reorder.
+Pekerja 2: cache localSearch array per-nilai,
+pencarian unduhan 11-13x lebih cepat.
+Peninjau: panah saran mention ber-guard modifier;
+NaN tidak mematahkan cache.
+Lint, typecheck, test 15 lulus. Sisa keyboard
+dan perangkat fisik.

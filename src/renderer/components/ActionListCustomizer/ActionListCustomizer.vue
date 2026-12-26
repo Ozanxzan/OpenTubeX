@@ -26,8 +26,8 @@
         tabindex="-1"
         :aria-label="addLabel"
         @keydown.esc.exact.stop="closeItemPicker(true)"
-        @keydown.down.prevent="focusAdjacentPickerItem($event, 1)"
-        @keydown.up.prevent="focusAdjacentPickerItem($event, -1)"
+        @keydown.down.exact.prevent="focusAdjacentPickerItem($event, 1)"
+        @keydown.up.exact.prevent="focusAdjacentPickerItem($event, -1)"
       >
         <div
           ref="itemPickerListRef"
