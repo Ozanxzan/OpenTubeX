@@ -523,6 +523,54 @@
   font-size: 16px;
 }
 
+// A touch screen wider than the phone layout (a tablet or a touch laptop)
+// keeps the desktop header, whose 40px controls are under the 48px touch
+// target the phone layout already uses. The 60px header has room for them.
+@media (any-pointer: coarse) {
+  .topNav:not(.phoneLayout) {
+    .navButton,
+    .navIconButton :deep(.iconButton),
+    .profiles > .notificationCenter :deep(.iconButton),
+    .profiles :deep(.profileTrigger) {
+      box-sizing: border-box;
+      flex: 0 0 48px;
+      inline-size: 48px;
+      block-size: 48px;
+      padding: 0;
+    }
+
+    .side .logo {
+      box-sizing: border-box;
+      justify-content: center;
+      min-inline-size: 48px;
+      min-block-size: 48px;
+    }
+
+    .searchInput :deep(.ft-input) {
+      min-block-size: 48px;
+      // Room for the two 48px buttons at the end of the field.
+      padding-inline-end: 104px;
+    }
+
+    .searchInput :deep(.inputAction),
+    .navFilterButton {
+      box-sizing: border-box;
+      inline-size: 48px;
+      block-size: 48px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .searchInput :deep(.inputAction) {
+      inset-inline-end: 0;
+    }
+
+    .navFilterButton {
+      inset-inline-end: 48px;
+    }
+  }
+}
+
 // Phone search occupies the header's own row, including in native landscape.
 .phoneLayout {
   .profiles > .navButton,

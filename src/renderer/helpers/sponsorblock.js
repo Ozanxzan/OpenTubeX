@@ -1,6 +1,22 @@
 import store from '../store/index'
 import packageDetails from '../../../package.json'
+import { normalizeServerUrl } from '../../apiBackends'
 import { selectSponsorBlockFullVideoLabel } from './player/sponsorBlockFullVideo'
+
+/**
+ * The server a setting names, or its default when it names none. The
+ * settings field cleans what is typed, but an imported or synced value
+ * can be empty or carry a query, and appending the API path to that
+ * would send the request to the app's own origin or swallow the path.
+ * @param {unknown} value
+ * @param {string} fallback
+ */
+function serverUrl(value, fallback) {
+  return normalizeServerUrl(value).replace(/\/api$/, '') || fallback
+}
+
+const sponsorBlockServerUrl = () => serverUrl(store.getters.getSponsorBlockUrl, 'https://sponsor.ajay.app')
+const deArrowThumbnailServerUrl = () => serverUrl(store.getters.getDeArrowThumbnailGeneratorUrl, 'https://dearrow-thumb.ajay.app')
 
 const SPONSOR_BLOCK_ID_CHARSET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 const SPONSOR_BLOCK_USER_ID_LENGTH = 30
@@ -149,7 +165,7 @@ async function getUserHash(userId) {
  */
 export async function sponsorBlockSkipSegments(videoId, categories, actionTypes = ['skip']) {
   const videoIdHashPrefix = await getVideoHash(videoId)
-  const requestUrl = `${store.getters.getSponsorBlockUrl}/api/skipSegments/${videoIdHashPrefix}` +
+  const requestUrl = `${sponsorBlockServerUrl()}/api/skipSegments/${videoIdHashPrefix}` +
     `?categories=${encodeURIComponent(JSON.stringify(categories))}` +
     `&actionTypes=${encodeURIComponent(JSON.stringify(actionTypes))}`
 
@@ -190,7 +206,7 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
  * } | null>}
  */
 export async function getSponsorBlockVideoLabel(videoId) {
-  const sponsorBlockUrl = store.getters.getSponsorBlockUrl
+  const sponsorBlockUrl = sponsorBlockServerUrl()
   const videoIdHashPrefix = await getVideoHash(videoId)
   const cacheKey = `${sponsorBlockUrl}:${videoIdHashPrefix}`
   let results = sponsorBlockVideoLabelCache.get(cacheKey)
@@ -282,7 +298,7 @@ export async function loadDeArrowBranding(videoId) {
 }
 
 async function fetchDeArrowData(videoId) {
-  const sponsorBlockUrl = store.getters.getSponsorBlockUrl
+  const sponsorBlockUrl = sponsorBlockServerUrl()
   const videoIdHashPrefix = await getVideoHash(videoId)
   const cacheKey = `${sponsorBlockUrl}:${videoIdHashPrefix}`
   let prefixRequest = deArrowPrefixCache.get(cacheKey)
@@ -319,7 +335,7 @@ async function fetchDeArrowData(videoId) {
 }
 
 export async function deArrowThumbnail(videoId, timestamp) {
-  let requestUrl = `${store.getters.getDeArrowThumbnailGeneratorUrl}/api/v1/getThumbnail?videoID=` + videoId
+  let requestUrl = `${deArrowThumbnailServerUrl()}/api/v1/getThumbnail?videoID=` + videoId
   if (timestamp != null) {
     requestUrl += `&time=${timestamp}`
   }
@@ -379,7 +395,7 @@ export async function getSponsorBlockContributionStats() {
     publicUserID: await getUserHash(userId),
     values: JSON.stringify(['segmentCount', 'viewCount', 'minutesSaved'])
   })
-  const requestUrl = `${store.getters.getSponsorBlockUrl}/api/userInfo?${searchParams}`
+  const requestUrl = `${sponsorBlockServerUrl()}/api/userInfo?${searchParams}`
 
   try {
     const response = await fetch(requestUrl)
@@ -430,7 +446,7 @@ export async function getOrCreateSponsorBlockUserId() {
  */
 export async function submitSponsorBlockSegments(videoId, videoDuration, segments) {
   const userID = await getOrCreateSponsorBlockUserId()
-  const requestUrl = `${store.getters.getSponsorBlockUrl}/api/skipSegments`
+  const requestUrl = `${sponsorBlockServerUrl()}/api/skipSegments`
 
   try {
     const response = await fetch(requestUrl, {
@@ -473,7 +489,7 @@ export async function voteOnSponsorBlockSegment(videoId, uuid, vote) {
     userID,
     ...(typeof vote === 'string' ? { category: vote } : { type: String(vote) })
   })
-  const requestUrl = `${store.getters.getSponsorBlockUrl}/api/voteOnSponsorTime?${searchParams}`
+  const requestUrl = `${sponsorBlockServerUrl()}/api/voteOnSponsorTime?${searchParams}`
 
   try {
     const response = await fetch(requestUrl, { method: 'POST' })

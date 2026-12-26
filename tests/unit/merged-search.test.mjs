@@ -161,6 +161,29 @@ test('ends a source that hands back the continuation it was asked with', async t
   assert.deepEqual(merged.shown(), ['a1'])
 })
 
+test('pauses automatic loading after pages that only repeat results', async t => {
+  const merged = setup(t, ['a'])
+  merged.search.loadMore()
+  merged.request('a').answer([1], 'page-2')
+  await settle()
+  // Each page hands back the same result with a fresh continuation, so
+  // neither the repeated-continuation nor the empty-page check alone
+  // would stop automatic loading.
+  for (let page = 2; page <= 6; page++) {
+    merged.search.loadMore()
+    merged.request('a').answer([1], `page-${page + 1}`)
+    await settle()
+  }
+  assert.deepEqual([merged.state.hasMore, merged.state.paused], [true, true])
+  assert.deepEqual(merged.shown(), ['a1'])
+
+  merged.search.loadMore()
+  assert.equal(merged.request('a').continuation, 'page-7')
+  merged.request('a').answer([2])
+  await settle()
+  assert.deepEqual([merged.shown(), merged.state.hasMore, merged.state.paused], [['a1', 'a2'], false, false])
+})
+
 test('pauses automatic loading after empty pages, and the button pages on', async t => {
   const merged = setup(t, ['a'])
   for (let page = 1; page <= 5; page++) {

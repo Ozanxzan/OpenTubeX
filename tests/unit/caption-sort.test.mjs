@@ -54,3 +54,15 @@ test('a region implies its script, and old language codes count as the locale', 
   const brazilian = { label: 'Portuguese (Brazil)', language: 'pt_BR' }
   assert.equal(sortCaptions([english, brazilian], 'pt-BR')[0], brazilian)
 })
+
+test('captions without a language or label from an instance do not crash sorting', async () => {
+  const { sortCaptions } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  const english = { label: 'English', language: 'en' }
+  const german = { label: 'German', language: 'de' }
+  const broken = {}
+  assert.deepEqual(sortCaptions([broken, english]), [english, broken])
+  // A missing label sorts last alphabetically, not before every label
+  assert.deepEqual(sortCaptions([broken, german]), [german, broken])
+})

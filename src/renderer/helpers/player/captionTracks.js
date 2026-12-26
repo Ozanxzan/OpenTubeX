@@ -52,7 +52,7 @@ export function buildCaptionList({ tracks, translations, rememberedLocale, prefe
   // YouTube doesn't list, and only then another variant of its language.
   const languages = getLocaleLanguages(preferredLocale)
   const translation = findExactCaption(translations, preferredLocale) ??
-    translations.find(caption => languages.has(caption.language.toLowerCase())) ??
+    translations.find(caption => typeof caption.language === 'string' && languages.has(caption.language.toLowerCase())) ??
     translate?.(preferredLocale) ??
     findCaptionByLocale(translations, preferredLocale)
   return translation ? [...tracks, { ...translation, isAutotranslated: true }] : [...tracks]

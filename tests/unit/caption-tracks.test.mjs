@@ -81,3 +81,15 @@ test('a translation into the exact preferred locale wins over one into its bare 
     )
   }
 })
+
+test('translations without a language from an instance are skipped, not crashed on', () => {
+  const broken = { label: 'Broken' }
+  assert.deepEqual(
+    buildCaptionList({ tracks: [english], translations: [broken, translation('de')], rememberedLocale: '', preferredLocale: 'de' }),
+    [english, translation('de')]
+  )
+  assert.deepEqual(
+    buildCaptionList({ tracks: [{ label: 'Broken' }], translations: [broken], rememberedLocale: '', preferredLocale: 'de' }),
+    [{ label: 'Broken' }]
+  )
+})

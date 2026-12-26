@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getCaptionTranslationSource, getPreferredCaption, isDubbedCaptionLanguage } from '../../src/captionLanguages.js'
+import { findCaptionByLocale, getCaptionTranslationSource, getPreferredCaption, isDubbedCaptionLanguage, isSameLanguage } from '../../src/captionLanguages.js'
 import { getOriginalAudioLanguage, mapDownloadSubtitleLanguages, mapPlaybackCaptions, matchSubtitleLanguages, matchSubtitleTracks, subtitleLanguagesSelector } from '../../src/ytDlpMetadata.js'
 
 // YouTube lists an auto-generated track for every AI-dubbed audio track
@@ -164,4 +164,10 @@ test('download subtitle languages list the tracks downloads can select, and sele
     { code: 'en-x-autogen', language: null, name: null, automatic: true, translation: false, aliases: [] },
     { code: 'en', language: null, name: 'English [CC]', automatic: false, translation: false, aliases: [] }
   ])
+})
+
+test('a caption without a language matches no locale, not even an empty one', () => {
+  assert.equal(isSameLanguage(undefined, undefined), false)
+  assert.equal(findCaptionByLocale([{ label: 'Broken' }], ''), null)
+  assert.equal(findCaptionByLocale([{ label: 'Broken' }, { language: 'de' }], 'de').language, 'de')
 })

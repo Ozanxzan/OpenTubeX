@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { normalizeServerUrl } from '../../src/apiBackends.js'
 import { selectSponsorBlockFullVideoLabel } from '../../src/renderer/helpers/player/sponsorBlockFullVideo.js'
 
 const LABELS = {
@@ -12,15 +13,16 @@ const LABELS = {
   ],
 }
 
-function loadSponsorBlock({ failures = 0 } = {}) {
+function loadSponsorBlock({ failures = 0, sponsorBlockUrl = 'https://sponsor.test' } = {}) {
   const requests = []
   const digests = []
   const code = readFileSync(new URL('../../src/renderer/helpers/sponsorblock.js', import.meta.url), 'utf8')
     .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
     .replace(/^export /gm, '')
   const api = vm.runInNewContext(`${code}\n;({ getSponsorBlockVideoLabel, deArrowData })`, {
-    store: { getters: { getSponsorBlockUrl: 'https://sponsor.test' } },
+    store: { getters: { getSponsorBlockUrl: sponsorBlockUrl } },
     packageDetails: { productName: 'OpenTubeX', version: '0.0.0' },
+    normalizeServerUrl,
     selectSponsorBlockFullVideoLabel,
     console: { error() {} },
     TextEncoder,
@@ -81,4 +83,16 @@ test('a failed DeArrow request rejects instead of reporting no branding', async 
   const sponsorBlock = loadSponsorBlock({ failures: 1 })
   await assert.rejects(sponsorBlock.deArrowData('aa-1'))
   assert.deepEqual(await sponsorBlock.deArrowData('aa-1'), { titles: [], thumbnails: [] })
+})
+
+test('an empty or unusable saved server address falls back to the default server', async () => {
+  for (const sponsorBlockUrl of ['', 'not a url', 'ftp://sponsor.test']) {
+    const sponsorBlock = loadSponsorBlock({ sponsorBlockUrl })
+    await sponsorBlock.getSponsorBlockVideoLabel('aa-1')
+    assert.deepEqual(sponsorBlock.requests, ['https://sponsor.ajay.app/api/videoLabels/6161'], sponsorBlockUrl)
+  }
+  // A query or credentials in a saved address must not swallow the API path
+  const sponsorBlock = loadSponsorBlock({ sponsorBlockUrl: 'https://user:secret@sponsor.test/api/?x=1#y' })
+  await sponsorBlock.getSponsorBlockVideoLabel('aa-1')
+  assert.deepEqual(sponsorBlock.requests, ['https://sponsor.test/api/videoLabels/6161'])
 })

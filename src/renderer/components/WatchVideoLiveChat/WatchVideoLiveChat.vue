@@ -735,11 +735,11 @@ function translateActiveRow() {
   if (comment) toggleTranslation(comment.id, comment.translationText)
 }
 const superChatComments = shallowReactive([])
-/** Expiry timers of the shown Super Chats, cleared with them. */
-const superChatTimers = new Set()
+/** Expiry timers of the shown Super Chats by comment, cleared with them. */
+const superChatTimers = new Map()
 
 function clearSuperChatTimers() {
-  for (const timer of superChatTimers) clearTimeout(timer)
+  for (const timer of superChatTimers.values()) clearTimeout(timer)
   superChatTimers.clear()
 }
 const superChat = ref({
@@ -1143,6 +1143,7 @@ function clearChat() {
   superChatComments.splice(0, superChatComments.length)
   clearSuperChatTimers()
   showSuperChat.value = false
+  revealedComments.value = new Set()
   pendingReplayComments = []
   replayFetchedUntilMs = 0
 }
@@ -1368,10 +1369,16 @@ function recordSuperChat(comment) {
   superChatComments.unshift(comment)
 
   const timer = setTimeout(() => {
-    superChatTimers.delete(timer)
+    superChatTimers.delete(comment)
     removeFromSuperChat(comment)
   }, 120000)
-  superChatTimers.add(timer)
+  superChatTimers.set(comment, timer)
+
+  // A busy stream can send more Super Chats in two minutes than the ticker
+  // can usefully show; the oldest chips and their timers go first.
+  while (superChatComments.length > 50) {
+    removeFromSuperChat(superChatComments.at(-1))
+  }
 }
 
 /**
@@ -1450,6 +1457,8 @@ function handleChannelLinkClick(event) {
  * @param {any} comment
  */
 function removeFromSuperChat(comment) {
+  clearTimeout(superChatTimers.get(comment))
+  superChatTimers.delete(comment)
   const index = superChatComments.indexOf(comment)
 
   // Seeking a replay clears the ticker while the removal timeouts are still pending.

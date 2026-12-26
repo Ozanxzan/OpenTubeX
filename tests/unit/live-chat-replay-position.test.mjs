@@ -31,6 +31,7 @@ function setup(t, isReplay = true, ready = true) {
     liveChatList: { clear: () => {} },
     clearSuperChatTimers: () => {},
     showSuperChat: { value: false },
+    revealedComments: { value: new Set(['revealed']) },
     pendingReplayComments: [{ offsetMs: 12_000, comment: 'next message' }],
     replayFetchedUntilMs: 30_000,
     deliverComments: batch => comments.push(...batch),

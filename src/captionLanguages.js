@@ -1,16 +1,18 @@
 /**
- * @param {string} language
+ * @param {unknown} language caption languages come from instances, which can omit them
  */
 function getBaseLanguage(language) {
-  return language.replace('_', '-').toLowerCase().split('-')[0]
+  return typeof language === 'string' ? language.replace('_', '-').toLowerCase().split('-')[0] : ''
 }
 
 /**
- * @param {string} languageA
- * @param {string} languageB
+ * @param {unknown} languageA
+ * @param {unknown} languageB
  */
 export function isSameBaseLanguage(languageA, languageB) {
-  return getBaseLanguage(languageA) === getBaseLanguage(languageB)
+  const base = getBaseLanguage(languageA)
+  // A missing language matches nothing, not even another missing one
+  return base !== '' && base === getBaseLanguage(languageB)
 }
 
 /**
@@ -47,7 +49,7 @@ const LANGUAGE_ALIASES = {
  */
 export function getLocaleLanguages(locale) {
   const language = getBaseLanguage(locale)
-  return new Set([language, ...LANGUAGE_ALIASES[language] ?? []])
+  return language === '' ? new Set() : new Set([language, ...LANGUAGE_ALIASES[language] ?? []])
 }
 
 /**
@@ -86,7 +88,8 @@ export function findCaptionByLocale(captions, preferredLocale) {
  */
 export function findExactCaption(captions, preferredLocale) {
   const normalizedLocale = preferredLocale.replace('_', '-').toLowerCase()
-  return captions.find(caption => caption.language.replace('_', '-').toLowerCase() === normalizedLocale) ?? null
+  return captions.find(caption => typeof caption.language === 'string' &&
+    caption.language.replace('_', '-').toLowerCase() === normalizedLocale) ?? null
 }
 
 /**

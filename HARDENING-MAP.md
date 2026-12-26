@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-13, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-14, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -494,3 +494,15 @@ salah placeholder. Semua diperbaiki.
 Lint berurutan dan test wilayah lulus. Sisa: visual HP, Caddy binary,
 plural tidak lengkap 554 entri menunggu penerjemah, crash dalam
 jendela 250ms bisa kehilangan mutasi terakhir antrian.
+
+### 2026-12-26 ronde 14, commit ronde ini
+
+Pekerja 1: merged search halaman duplikat dihitung kosong, tag Twitch
+dibatasi 20 tag 25 karakter, URL add-on kosong/rusak jatuh default.
+Pekerja 2: caption tanpa language/label tidak crash Watch, judul
+download CON./titik akhir aman, ticker Super Chat cap 50, paging
+checkbox download playlist, TopNav coarse 48px.
+Peninjau: caption tanpa bahasa tidak cocok locale kosong, label kosong
+terakhir, teks tag penuh tidak hilang diam-diam.
+Lint berurutan dan test wilayah 133 lulus. Sisa: URL Yattee tersimpan
+mentah, region impor tak dikenal, visual tablet/HP.

@@ -1,4 +1,5 @@
 import store from '../store/index'
+import { normalizeServerUrl } from '../../apiBackends'
 import { capacitorHttpFetch } from './api/capacitor-http'
 
 /**
@@ -24,7 +25,10 @@ export function getRYDInstances() {
  *   if the response did not contain a valid number.
  */
 export async function getVideoDislikes(videoId) {
-  const url = store.getters.getReturnYouTubeDislikesUrl
+  // An imported or synced value can be empty or carry a query; the
+  // default instance answers instead of a request to the app itself.
+  const url = normalizeServerUrl(store.getters.getReturnYouTubeDislikesUrl).replace(/\/votes$/i, '') ||
+    'https://ryd-proxy.kavin.rocks'
 
   let requestUrl
   // The official API has a different URL scheme to the proxies

@@ -201,6 +201,12 @@
   overflow-wrap: anywhere;
 }
 
+.videoSelectionLoadMore {
+  display: flex;
+  justify-content: center;
+  padding-block: 8px;
+}
+
 .videoSelectionNote {
   color: var(--secondary-text-color);
   font-size: 0.9rem;

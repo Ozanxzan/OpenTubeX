@@ -16,6 +16,31 @@ function queryList(value) {
   return [...new Set(values.filter(item => typeof item === 'string' && item !== ''))]
 }
 
+/** The tags a list takes at most, and how long each may be */
+export const MAX_PLATFORM_FILTER_TAGS = 20
+export const MAX_PLATFORM_FILTER_TAG_LENGTH = 25
+
+/**
+ * The tags of a query value, as the tag field adds them: trimmed, without
+ * repeats in another letter case, and only as many as the list takes.
+ * More, or longer ones, would show as chips that filter nothing, since
+ * the platform request leaves them out.
+ * @param {unknown} value a query value, which repeats for several values
+ * @returns {string[]}
+ */
+export function cleanPlatformFilterTags(value) {
+  const tags = []
+  const seen = new Set()
+  for (const item of queryList(value)) {
+    const tag = item.trim()
+    if (tag === '' || tag.length > MAX_PLATFORM_FILTER_TAG_LENGTH || seen.has(tag.toLowerCase())) continue
+    seen.add(tag.toLowerCase())
+    tags.push(tag)
+    if (tags.length === MAX_PLATFORM_FILTER_TAGS) break
+  }
+  return tags
+}
+
 /**
  * The filters of a platform's list. They stay in the address, so back and
  * reload return to them, and only the values the list takes count.
@@ -35,7 +60,7 @@ export function usePlatformFilters(platform, options) {
       sort: available.sorts.includes(/** @type {any} */ (sort)) ? /** @type {any} */ (sort) : available.defaultSort,
       ...(available.types?.includes(/** @type {any} */ (type)) ? { type: /** @type {any} */ (type) } : {}),
       languages: queryList(route.query.language).filter(language => platform.value?.filterLanguages?.includes(language)),
-      tags: available.tags ? queryList(route.query.tag) : []
+      tags: available.tags ? cleanPlatformFilterTags(route.query.tag) : []
     }
   })
   const filtersKey = computed(() => JSON.stringify(filters.value))

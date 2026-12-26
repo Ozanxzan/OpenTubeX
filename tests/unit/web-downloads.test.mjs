@@ -117,6 +117,18 @@ test('a hostile title or container cannot break or disguise the file name', () =
     adaptiveFormats: [{ itag: '140', type: 'audio/mp4' }]
   })
   assert.equal(reserved[0].filename, 'CON-.m4a')
+
+  // Windows strips trailing dots, so these are the reserved name and a
+  // name that would not save as written.
+  for (const [title, filename] of [['CON.', 'CON-.m4a'], ['name...', 'name.m4a'], ['...', 'v1.m4a']]) {
+    const dotted = webDownloadOptions({
+      instance: 'https://inv.example',
+      videoId: 'v1',
+      title,
+      adaptiveFormats: [{ itag: '140', type: 'audio/mp4' }]
+    })
+    assert.equal(dotted[0].filename, filename)
+  }
 })
 
 test('repeated itags list once, and a shared audio itag keeps the original track label', () => {

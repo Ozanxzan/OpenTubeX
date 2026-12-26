@@ -58,8 +58,10 @@ function setup(count = 150) {
     takeDueReplayComments,
     comments: shallowReactive([]),
     superChatComments: [],
-    superChatTimers: new Set(),
-    removeFromSuperChat: () => {},
+    superChatTimers: new Map(),
+    showSuperChat: { value: false },
+    superChat: { value: { id: '' } },
+    clearTimeout: stubs.clearTimeout,
     pendingReplayComments: Array.from({ length: count }, (_, id) => ({ offsetMs: 1000, comment: { id } })),
     props: { currentTime: 1 },
     setTimeout: stubs.setTimeout,
@@ -72,6 +74,7 @@ function setup(count = 150) {
     deliver: batch => context.pushComments(batch)
   })
   for (const name of [
+    'removeFromSuperChat',
     'recordSuperChat',
     'queueLiveComment',
     'pushComments',
@@ -179,4 +182,17 @@ test('only input toward older messages leaves the live edge', () => {
   chat.list.returnToLiveEdge()
   chat.list.handleWheel({ deltaY: -100 })
   assert.equal(chat.list.stayAtEnd, false)
+})
+
+test('the Super Chat ticker keeps only the newest chips and their timers', () => {
+  const chat = setup(0)
+  runInContext(
+    'for (let id = 0; id < 60; id++) recordSuperChat({ id, superChat: { amount: "$5" } })',
+    chat.context
+  )
+  assert.equal(chat.context.superChatComments.length, 50)
+  assert.equal(chat.context.superChatComments[0].id, 59)
+  assert.equal(chat.context.superChatComments.at(-1).id, 10)
+  assert.equal(chat.context.superChatTimers.size, 50)
+  assert.equal(chat.timers.filter(timer => timer.cancelled).length, 10)
 })

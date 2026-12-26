@@ -1,5 +1,5 @@
 // @ts-check
-import { appendPlatformResults } from './results.js'
+import { appendPlatformResults, platformResultKey } from './results.js'
 
 /**
  * Searches several sources at once and lists their results together.
@@ -118,7 +118,11 @@ export function createMergedSearch({ sources, signal, onChange }) {
       const continuation = page.continuation ?? null
       if (continuation !== state.continuation) progress++
       state.continuation = continuation !== null && continuation === state.continuation ? null : continuation
-      state.emptyPages = page.results.length > 0 ? 0 : state.emptyPages + 1
+      // A page of results that already show adds nothing, like an empty
+      // one: a source handing it back with a fresh continuation each time
+      // would otherwise page without end, since progress keeps changing.
+      const shown = new Set([...results, ...[...arrived.values()].flat()].map(platformResultKey))
+      state.emptyPages = page.results.some(result => !shown.has(platformResultKey(result))) ? 0 : state.emptyPages + 1
       if (page.results.length > 0) {
         // The wait for a failure to show ends before the results that follow could mix
         startsWait = arrived.size === 0

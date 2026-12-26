@@ -87,9 +87,24 @@
                   <FtCheckboxList
                     v-model="selectedVideoPositions"
                     class="videoSelectionList"
-                    :labels="selectableVideos.map(video => `${video.position}. ${video.title || video.videoId}`)"
-                    :values="selectableVideos.map(video => video.position)"
+                    :labels="visibleVideos.map(video => `${video.position}. ${video.title || video.videoId}`)"
+                    :values="visibleVideos.map(video => video.position)"
                   />
+                  <!-- A playlist can hold thousands of videos, so only a page
+                       of checkboxes mounts at a time, even while this stays
+                       collapsed. Selection itself covers every video. -->
+                  <FtAutoLoadNextPageWrapper
+                    v-if="visibleVideos.length < selectableVideos.length"
+                    :key="videoRenderLimit"
+                    class="videoSelectionLoadMore"
+                    @load-next-page="videoRenderLimit += VIDEO_PAGE_SIZE"
+                  >
+                    <FtButton
+                      :label="t('Subscriptions.RSS Feeds.Load More Items')"
+                      :icon="['fas', 'arrow-down']"
+                      @click="loadMoreVideos"
+                    />
+                  </FtAutoLoadNextPageWrapper>
                 </div>
               </div>
               <p
@@ -546,6 +561,7 @@ import DownloadSizeOption from './DownloadSizeOption.vue'
 import DownloadActiveVideos from '../DownloadActiveVideos/DownloadActiveVideos.vue'
 import DownloadFailureHint from '../DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadStatusText from '../DownloadStatusText/DownloadStatusText.vue'
+import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
@@ -605,7 +621,8 @@ const optionsContent = useTemplateRef('optionsContent')
 useScrollClamp(optionsScroller, optionsContent)
 useScrollClamp(useTemplateRef('progressScroller'), useTemplateRef('progressContent'))
 // Titles unwrap when the dialog widens, which shortens the video list
-useScrollClamp(useTemplateRef('videoSelectionScroller'), useTemplateRef('videoSelectionContent'))
+const videoSelectionContent = useTemplateRef('videoSelectionContent')
+useScrollClamp(useTemplateRef('videoSelectionScroller'), videoSelectionContent)
 const downloadLabel = computed(() => props.isPlaylist
   ? t('Downloads.Download Playlist')
   : t('Downloads.Download'))
@@ -784,6 +801,17 @@ const selectableVideos = computed(() => props.isPlaylist
     }))
       .filter(video => typeof video.videoId === 'string' && video.videoId !== '')
   : [])
+const VIDEO_PAGE_SIZE = 100
+const videoRenderLimit = ref(VIDEO_PAGE_SIZE)
+const visibleVideos = computed(() => selectableVideos.value.slice(0, videoRenderLimit.value))
+// The Load more button remounts per page, so manual loading would
+// otherwise drop the focus on the body.
+async function loadMoreVideos() {
+  const firstNewIndex = videoRenderLimit.value
+  videoRenderLimit.value += VIDEO_PAGE_SIZE
+  await nextTick()
+  videoSelectionContent.value?.querySelectorAll('.videoSelectionList .checkbox')[firstNewIndex]?.focus()
+}
 // New pages of a YouTube playlist load as selected, so remember the deselected videos
 const deselectedVideoPositions = ref(new Set())
 const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideoPositions.value.has(video.position)))

@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -123,12 +123,16 @@ function isDisabled(value) {
   return props.disabled || props.disabledValues.includes(value)
 }
 
+// A playlist download can select thousands of videos, so checking each
+// rendered row against the model must not scan the whole selection.
+const checkedValues = computed(() => new Set(modelValue.value))
+
 /**
  * @param {string} value
  */
 function isChecked(value) {
   // A disabled option always renders unchecked, even if it's still stored in the model
-  return !isDisabled(value) && modelValue.value.includes(value)
+  return !isDisabled(value) && checkedValues.value.has(value)
 }
 
 /**

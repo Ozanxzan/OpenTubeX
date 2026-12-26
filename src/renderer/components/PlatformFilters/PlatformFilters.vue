@@ -39,7 +39,7 @@
         :force-action-button-icon-name="['fas', 'plus']"
         :icon="['fas', 'hashtag']"
         :value="tagQuery"
-        :maxlength="25"
+        :maxlength="MAX_PLATFORM_FILTER_TAG_LENGTH"
         :data-list="tagSuggestions"
         @input="searchTags"
         @click="addTag"
@@ -81,6 +81,7 @@ import { FtIcon } from '@opentubex/icons'
 import FtInput from '../FtInput/FtInput.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 
+import { MAX_PLATFORM_FILTER_TAG_LENGTH, MAX_PLATFORM_FILTER_TAGS } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
 
 /**
@@ -222,10 +223,16 @@ function searchTags(text) {
  */
 function addTag(text) {
   const tag = text.trim()
-  searchTags('')
-  if (tag && !tags.value.some(value => value.toLowerCase() === tag.toLowerCase())) {
-    emit('change', { tag: [...tags.value, tag] })
+  if (!tag) {
+    searchTags('')
+    return
   }
+  // A full list or a repeat adds nothing; keep the text so it can be
+  // added once a chip is removed, instead of silently swallowing it.
+  if (tags.value.length >= MAX_PLATFORM_FILTER_TAGS ||
+    tags.value.some(value => value.toLowerCase() === tag.toLowerCase())) return
+  searchTags('')
+  emit('change', { tag: [...tags.value, tag] })
 }
 
 onBeforeUnmount(() => {

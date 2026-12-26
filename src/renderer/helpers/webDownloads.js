@@ -70,6 +70,9 @@ function safeTitle(title, fallback, extension) {
     // eslint-disable-next-line no-control-regex
     .replaceAll(/[/\\:*?"<>|\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '-')
     .trim()
+    // Windows strips trailing dots and spaces, so "CON." is still the
+    // reserved name below and "name..." would not save under its own name.
+    .replace(/[. ]+$/, '')
   // Reserved on Windows even with an extension, so CON.mp4 cannot be saved.
   if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned)) cleaned += '-'
   const budget = MAX_FILENAME_BYTES - extension.length - 1
@@ -86,7 +89,10 @@ function safeTitle(title, fallback, extension) {
     result += safeChar
     bytes += size
   }
-  return result.trimEnd() || fallback
+  // Truncation can leave trailing dots, or a reserved name behind them.
+  result = result.replace(/[. ]+$/, '')
+  if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(result)) result += '-'
+  return result || fallback
 }
 
 /**
