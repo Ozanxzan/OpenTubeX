@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-21, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-22, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -573,3 +573,13 @@ Pekerja 2: katalog locale __proto__ tidak mencemari prototipe.
 Peninjau: kunci locale sah toString/constructor dipertahankan,
 cache konferensi 4 query.
 Lint dan test wilayah lulus.
+
+### 2026-12-26 ronde 22, commit ronde ini
+
+Pekerja 1: setting kualitas tak dikenal fallback, limit jaringan
+rusak tidak merusak pilihan player.
+Pekerja 2: tab Home/End dan panah RTL Subscriptions.
+Peninjau: Ctrl+Home/End tidak ditelan tab, maxVideoPlaybackRate
+fallback, tab ExternalCategory/TwitchPage Home/End.
+Lint dan test wilayah lulus. Sisa defaultPlayback dan
+videoPlaybackRateInterval NaN.

@@ -53,16 +53,23 @@ export function getLimitedConnection() {
  * @returns {string} a resolution, or `none` to never lower the quality
  */
 export function getNetworkQualityLimit(meteredLimit, roamingLimit) {
-  const limits = [
-    networkMetered.value ? meteredLimit : 'none',
-    networkRoaming.value ? roamingLimit : 'none'
-  ].filter(limit => limit !== 'none')
+  const heights = [
+    networkMetered.value ? limitHeight(meteredLimit) : null,
+    networkRoaming.value ? limitHeight(roamingLimit) : null
+  ].filter(height => height !== null)
 
-  if (limits.length === 0) {
-    return 'none'
-  }
+  return heights.length === 0 ? 'none' : `${Math.min(...heights)}`
+}
 
-  return `${Math.min(...limits.map(limit => Number.parseInt(limit)))}`
+/**
+ * Imported or synced limits can name no resolution (`abc`, `0`, `-480`).
+ * Those limit nothing instead of turning the preferred quality into `NaN`.
+ * @param {unknown} limit
+ * @returns {number | null}
+ */
+function limitHeight(limit) {
+  const height = Number.parseInt(limit)
+  return Number.isFinite(height) && height > 0 ? height : null
 }
 
 /**
@@ -75,11 +82,12 @@ export function getNetworkQualityLimit(meteredLimit, roamingLimit) {
  * @returns {string}
  */
 export function limitQuality(quality, limit) {
-  if (limit === 'none' || quality === 'auto') {
+  const height = limitHeight(limit)
+  if (height === null || quality === 'auto') {
     return quality
   }
 
-  return Number.parseInt(quality) <= Number.parseInt(limit) ? quality : limit
+  return Number.parseInt(quality) <= height ? quality : `${height}`
 }
 
 /**
@@ -89,11 +97,10 @@ export function limitQuality(quality, limit) {
  * @returns {number}
  */
 export function getAutoQualityMaxPixels(limit) {
-  if (limit === 'none') {
+  const height = limitHeight(limit)
+  if (height === null) {
     return Infinity
   }
-
-  const height = Number.parseInt(limit)
   // Round the width up to an even number, e.g. 854 for 480p
   return Math.ceil(height * 8 / 9) * 2 * height
 }

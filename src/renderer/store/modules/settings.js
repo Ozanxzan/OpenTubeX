@@ -1069,6 +1069,14 @@ const customGetters = {
   getPreferredVideoCodec: (state) => settingChoice(state.preferredVideoCodec, ['av1', 'vp9', 'h264'], 'auto'),
   getFallbackVideoCodec: (state) => settingChoice(state.fallbackVideoCodec, ['av1', 'vp9', 'h264'], 'auto'),
   getBuiltInStreams: (state) => settingChoice(state.builtInStreams, ['sabr'], 'auto'),
+  // A quality no picker offers would leave the picker empty and the player's
+  // preferred quality `NaN`, so it shows and acts as the default instead.
+  getDefaultQuality: (state) => settingChoice(String(state.defaultQuality ?? ''), ['2160', '1440', '1080', '720', '480', '360', '240', '144', 'auto'], '1080'),
+  getMeteredNetworkQualityLimit: (state) => settingChoice(String(state.meteredNetworkQualityLimit ?? ''), ['none', '2160', '1440', '1080', '720', '480', '360', '240', '144'], 'none'),
+  getRoamingQualityLimit: (state) => settingChoice(String(state.roamingQualityLimit ?? ''), ['none', '2160', '1440', '1080', '720', '480', '360', '240', '144'], 'none'),
+  // The slider only offers whole rates from 2 to 10; anything else imported
+  // or synced would make the player's maximum rate `NaN`.
+  getMaxVideoPlaybackRate: (state) => Number(settingChoice(String(state.maxVideoPlaybackRate ?? ''), ['2', '3', '4', '5', '6', '7', '8', '9', '10'], '3')),
 
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (state) => state.thumbnailDataSaverMode === 'always' ||

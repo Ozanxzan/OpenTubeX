@@ -141,7 +141,7 @@
               :aria-controls="tab.panel"
               :tabindex="tabIndex(tab.id)"
               @click="changeTabFromPointer($event, tab.id)"
-              @keydown.left.right="focusTab(tab.id, $event)"
+              @keydown.left.right.home.end="focusTab(tab.id, $event)"
               @keydown.enter.space.prevent="changeTab(tab.id)"
             >
               <FtIcon
@@ -167,7 +167,7 @@
               :aria-controls="selectedOverflowTab?.panel"
               :tabindex="selectedOverflowTab ? 0 : -1"
               @click="openMoreTabs"
-              @keydown.left.right="focusTab(currentTab, $event)"
+              @keydown.left.right.home.end="focusTab(currentTab, $event)"
               @keydown.enter.space.prevent="openMoreTabs"
             >
               <span class="moreTabLabel">
@@ -235,6 +235,7 @@ import { labeledSubscribeButtonWidth } from '../../helpers/subscribeButton'
 import { useLocalSearch } from '../../composables/useLocalSearch'
 import { useTabContext } from '../../tabs/TabContext'
 import { isRendered } from '../../helpers/rendered'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 
 const props = defineProps({
   id: {
@@ -559,7 +560,8 @@ function changeTabFromPointer(event, tab) {
  * @param {KeyboardEvent} event
  */
 function focusTab(currentTab, event) {
-  if (event.altKey) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
 
@@ -569,10 +571,8 @@ function focusTab(currentTab, event) {
 
   const index = visibleTabs.indexOf(currentTab)
 
-  // focus left or right tab with wrap around
-  const tab = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-    ? visibleTabs[(index > 0 ? index : visibleTabs.length) - 1]
-    : visibleTabs[(index + 1) % visibleTabs.length]
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const tab = visibleTabs[getTabIndexForKey(event.key, index, visibleTabs.length, rtl)]
 
   changeTab(tab)
   // Tabs in the More menu are represented by the More tab.

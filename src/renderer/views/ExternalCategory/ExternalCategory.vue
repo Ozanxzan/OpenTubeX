@@ -122,7 +122,7 @@
             :data-category-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right="focusNextTab(tab, $event)"
+            @keydown.left.right.home.end="focusNextTab(tab, $event)"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -230,6 +230,7 @@ import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
@@ -295,12 +296,12 @@ function setTabRef(tab, element) {
  * @param {KeyboardEvent} event
  */
 function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
+  // Alt+Left and Alt+Right navigate back and forward, as do Cmd+Left and
+  // Cmd+Right, and Ctrl+Home and Ctrl+End scroll to the page's ends
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const index = tabs.value.indexOf(tab)
-  const next = tabs.value[(index + (back ? tabs.value.length - 1 : 1)) % tabs.value.length]
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const next = tabs.value[getTabIndexForKey(event.key, tabs.value.indexOf(tab), tabs.value.length, rtl)]
   changeTab(next)
   tabRefs.get(next)?.focus()
 }

@@ -32,7 +32,7 @@
                 :class="{ selectedTab: currentTab === 'gaming' }"
                 @click="changeTab('gaming')"
                 @keydown.space.enter.prevent="changeTab('gaming')"
-                @keydown.left.right="focusAdjacentTab('gaming', $event)"
+                @keydown.left.right.home.end="focusAdjacentTab('gaming', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'gamepad']"
@@ -51,7 +51,7 @@
                 :class="{ selectedTab: currentTab === 'music' }"
                 @click="changeTab('music')"
                 @keydown.space.enter.prevent="changeTab('music')"
-                @keydown.left.right="focusAdjacentTab('music', $event)"
+                @keydown.left.right.home.end="focusAdjacentTab('music', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'music']"
@@ -70,7 +70,7 @@
                 :class="{ selectedTab: currentTab === 'sports' }"
                 @click="changeTab('sports')"
                 @keydown.space.enter.prevent="changeTab('sports')"
-                @keydown.left.right="focusAdjacentTab('sports', $event)"
+                @keydown.left.right.home.end="focusAdjacentTab('sports', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'trophy']"
@@ -89,7 +89,7 @@
                 :class="{ selectedTab: currentTab === 'podcasts' }"
                 @click="changeTab('podcasts')"
                 @keydown.space.enter.prevent="changeTab('podcasts')"
-                @keydown.left.right="focusAdjacentTab('podcasts', $event)"
+                @keydown.left.right.home.end="focusAdjacentTab('podcasts', $event)"
               >
                 <FtIcon
                   :icon="['fas', 'podcast']"
@@ -166,6 +166,7 @@ import { useTabToast } from '../../composables/useTabToast'
 import { getLocalTrending } from '../../helpers/api/local'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 
 const { t } = useI18n()
 const showTabToast = useTabToast()
@@ -310,14 +311,15 @@ const podcastsTab = useTemplateRef('podcastsTab')
  * @param {KeyboardEvent} event
  */
 function focusAdjacentTab(tab, event) {
-  if (event.altKey) { return }
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) { return }
 
   event.preventDefault()
   store.dispatch('showOutlines')
 
   const tabs = ['gaming', 'music', 'sports', 'podcasts']
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  focusTab(tabs[(tabs.indexOf(tab) + (back ? tabs.length - 1 : 1)) % tabs.length])
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  focusTab(tabs[getTabIndexForKey(event.key, tabs.indexOf(tab), tabs.length, rtl)])
 }
 
 /**

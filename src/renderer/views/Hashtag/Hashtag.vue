@@ -39,6 +39,8 @@
           @click="changeTab('videos')"
           @keydown.space.enter.prevent="changeTab('videos')"
           @keydown.left.right="focusTab(shortsTab, $event)"
+          @keydown.home="focusTab(videosTab, $event)"
+          @keydown.end="focusTab(shortsTab, $event)"
         >
           <FtIcon
             :icon="['fa', 'video']"
@@ -58,6 +60,8 @@
           @click="changeTab('shorts')"
           @keydown.space.enter.prevent="changeTab('shorts')"
           @keydown.left.right="focusTab(videosTab, $event)"
+          @keydown.home="focusTab(videosTab, $event)"
+          @keydown.end="focusTab(shortsTab, $event)"
         >
           <FtIcon
             :icon="['fa', 'clapperboard']"
@@ -385,7 +389,8 @@ async function getLocalHashtagMore(generation) {
  * @param {KeyboardEvent} event
  */
 function focusTab(tab, event) {
-  if (event.altKey) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) return
 
   event.preventDefault()
   store.dispatch('showOutlines')

@@ -47,6 +47,28 @@ test('imported choices no picker offers show as their fallback', () => {
   assert.equal(getters.getBuiltInStreams({ builtInStreams: 'SABR' }), 'sabr')
 })
 
+test('imported qualities no picker offers show as their defaults', () => {
+  assert.equal(getters.getDefaultQuality({ defaultQuality: '720' }), '720')
+  assert.equal(getters.getDefaultQuality({ defaultQuality: 'auto' }), 'auto')
+  assert.equal(getters.getDefaultQuality({ defaultQuality: 720 }), '720')
+  assert.equal(getters.getDefaultQuality({ defaultQuality: 'abc' }), '1080')
+  assert.equal(getters.getDefaultQuality({ defaultQuality: null }), '1080')
+
+  assert.equal(getters.getMeteredNetworkQualityLimit({ meteredNetworkQualityLimit: '480' }), '480')
+  assert.equal(getters.getMeteredNetworkQualityLimit({ meteredNetworkQualityLimit: '-480' }), 'none')
+  assert.equal(getters.getRoamingQualityLimit({ roamingQualityLimit: 'none' }), 'none')
+  assert.equal(getters.getRoamingQualityLimit({ roamingQualityLimit: {} }), 'none')
+})
+
+test('an imported max playback rate the slider does not offer shows as the default', () => {
+  assert.equal(getters.getMaxVideoPlaybackRate({ maxVideoPlaybackRate: 4 }), 4)
+  assert.equal(getters.getMaxVideoPlaybackRate({ maxVideoPlaybackRate: '10' }), 10)
+  assert.equal(getters.getMaxVideoPlaybackRate({ maxVideoPlaybackRate: 'abc' }), 3)
+  assert.equal(getters.getMaxVideoPlaybackRate({ maxVideoPlaybackRate: null }), 3)
+  assert.equal(getters.getMaxVideoPlaybackRate({ maxVideoPlaybackRate: 100 }), 3)
+  assert.equal(getters.getMaxVideoPlaybackRate({ maxVideoPlaybackRate: 1 }), 3)
+})
+
 test('an imported avoid-translation choice no picker offers stays disabled', () => {
   const avoidTranslation = value => getters.getAvoidTranslation(
     { avoidTranslation: value, backendFallback: false },

@@ -82,7 +82,7 @@
                   :class="{ selectedTab: selectedTab === tab.id }"
                   @click="changeTabFromPointer($event, tab.id)"
                   @keydown.space.enter.prevent="changeTab(tab.id)"
-                  @keydown.left.right="switchTab($event, tab.id)"
+                  @keydown.left.right.home.end="switchTab($event, tab.id)"
                 >
                   <FtIcon
                     v-if="tab.id === 'new'"
@@ -257,7 +257,7 @@
             :tabindex="currentNewFeedTab === tab.id ? 0 : -1"
             @click="changeNewFeedTab(tab.id)"
             @keydown.left.right="switchNewFeedTab($event, tab.id)"
-            @keydown.home.end.prevent="switchNewFeedTab($event, tab.id)"
+            @keydown.home.end="switchNewFeedTab($event, tab.id)"
           >
             <span
               class="tabIcon"
@@ -304,7 +304,7 @@
             :tabindex="currentPlatformFeedTab === tab.id ? 0 : -1"
             @click="changePlatformFeedTab(tab.id)"
             @keydown.left.right="switchPlatformFeedTab($event, tab.id)"
-            @keydown.home.end.prevent="switchPlatformFeedTab($event, tab.id)"
+            @keydown.home.end="switchPlatformFeedTab($event, tab.id)"
           >
             <span class="tabIcon">
               <FtIcon
@@ -427,6 +427,7 @@ import { subscriptionFeedShowsGroup } from '../../composables/usePinnedNavigatio
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
@@ -771,14 +772,11 @@ function changePlatformFeedTab(tab) {
  * @param {'videos' | 'live' | 'clips'} focusedTab
  */
 function switchPlatformFeedTab(event, focusedTab) {
-  if (event.altKey) return
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
   const tabs = platformFeedTabs.value
-  let index = tabs.findIndex(tab => tab.id === focusedTab)
-  if (event.key === 'Home') index = 0
-  else if (event.key === 'End') index = tabs.length - 1
-  else if (event.key === 'ArrowLeft') index = index <= 0 ? tabs.length - 1 : index - 1
-  else index = index >= tabs.length - 1 ? 0 : index + 1
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const index = getTabIndexForKey(event.key, tabs.findIndex(tab => tab.id === focusedTab), tabs.length, rtl)
   const tab = tabs[index]?.id
   if (tab == null) return
   changePlatformFeedTab(tab)
@@ -1295,24 +1293,16 @@ function changeNewFeedTab(tab) {
  * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} focusedTab
  */
 function switchNewFeedTab(event, focusedTab) {
-  if (event.altKey) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
 
   event.preventDefault()
 
   const tabs = visibleNewFeedTabs.value
-  let index = tabs.findIndex(tab => tab.id === focusedTab)
-
-  if (event.key === 'Home') {
-    index = 0
-  } else if (event.key === 'End') {
-    index = tabs.length - 1
-  } else if (event.key === 'ArrowLeft') {
-    index = index <= 0 ? tabs.length - 1 : index - 1
-  } else {
-    index = index >= tabs.length - 1 ? 0 : index + 1
-  }
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const index = getTabIndexForKey(event.key, tabs.findIndex(tab => tab.id === focusedTab), tabs.length, rtl)
 
   const tab = tabs[index]?.id
   if (tab == null) {
@@ -1617,7 +1607,8 @@ const currentAutoRefresh = computed(() => {
  * @param {boolean} moveFocus
  */
 function switchTab(event, focusedTab, moveFocus = true) {
-  if (event.altKey) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
+  if (event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
 
@@ -1632,19 +1623,16 @@ function switchTab(event, focusedTab, moveFocus = true) {
     return
   }
 
-  let index = visibleTabsCached.indexOf(focusedTab)
-
-  if (event.key === 'ArrowLeft') {
-    index--
-  } else {
-    index++
-  }
-
-  if (index < 0) {
-    index = visibleTabsCached.length - 1
-  } else if (index > visibleTabsCached.length - 1) {
-    index = 0
-  }
+  // Panel navigation listens on the document, so read the direction from
+  // the focused element instead of the listener's current target.
+  const directionElement = event.target instanceof Element ? event.target : document.documentElement
+  const rtl = getComputedStyle(directionElement).direction === 'rtl'
+  const index = getTabIndexForKey(
+    event.key,
+    visibleTabsCached.indexOf(focusedTab),
+    visibleTabsCached.length,
+    rtl
+  )
 
   const nextTab = visibleTabsCached[index]
 

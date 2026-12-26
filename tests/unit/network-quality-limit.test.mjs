@@ -42,6 +42,18 @@ test('applies the lower limit on metered networks while roaming', () => {
   assert.equal(getNetworkQualityLimit('none', 'none'), 'none')
 })
 
+test('a limit naming no resolution limits nothing', () => {
+  networkMetered.value = true
+  networkRoaming.value = true
+  for (const limit of ['abc', '', null, 0, '-480', {}]) {
+    assert.equal(getNetworkQualityLimit(limit, 'none'), 'none')
+    assert.equal(limitQuality('1080', limit), '1080')
+    assert.equal(getAutoQualityMaxPixels(limit), Infinity)
+  }
+  // The valid limit still applies next to an invalid one
+  assert.equal(getNetworkQualityLimit('abc', '240'), '240')
+})
+
 test('lowers higher qualities to the limit', () => {
   assert.equal(limitQuality('1080', '480'), '480')
 })

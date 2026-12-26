@@ -43,7 +43,7 @@
           :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
-          @keydown.left.right="focusNextTab(tab, $event)"
+          @keydown.left.right.home.end="focusNextTab(tab, $event)"
         >
           <FtIcon
             :icon="TAB_ICONS[tab]"
@@ -190,6 +190,7 @@ import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
 import { getFollowedChannels } from '../../helpers/platformFeed'
+import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import twitch from '../../../platforms/twitch'
 import { fetchTwitchChannels } from '../../../twitchFollows'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
@@ -256,11 +257,12 @@ function setTabRef(tab, element) {
  * @param {KeyboardEvent} event
  */
 function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
+  // Alt+Left and Alt+Right navigate back and forward, as do Cmd+Left and
+  // Cmd+Right, and Ctrl+Home and Ctrl+End scroll to the page's ends
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const next = TABS[(TABS.indexOf(/** @type {any} */ (tab)) + (back ? TABS.length - 1 : 1)) % TABS.length]
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const next = TABS[getTabIndexForKey(event.key, TABS.indexOf(/** @type {any} */ (tab)), TABS.length, rtl)]
   changeTab(next)
   tabRefs.get(next)?.focus()
 }
