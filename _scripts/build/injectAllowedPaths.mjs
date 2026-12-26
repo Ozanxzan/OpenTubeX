@@ -13,7 +13,7 @@ import { join, relative, resolve, sep } from 'path'
 const distDirectory = resolve(import.meta.dirname, '../..', process.argv[2] ?? 'dist')
 // Other builds sharing dist, and the yt-dlp plugins the main process runs:
 // none of them are files this renderer loads.
-const excludedDirectories = ['web', 'capacitor', 'ytDlpPlugins'].map(name => join(distDirectory, name))
+const excludedDirectories = ['web', 'capacitor', 'tvos', 'tvos-testing', 'ytDlpPlugins'].map(name => join(distDirectory, name))
 
 // Files only the main process runs or reads, by name in dist: its own
 // bundle, the preload and BotGuard scripts, its worker bundles, and the

@@ -55,6 +55,16 @@ for (const [status, errorScreen] of [
 
 for (const [availableCountries, expectedErrorMessage] of [
   [['FR', 'BE'], 'Video.RegionRestrictedAvailableIn:France and Belgium'],
+  // Codes the response should not carry: DisplayNames throws on the
+  // three-letter and null ones and leaves lowercase ones untranslated,
+  // which used to lose the whole explanation instead of naming France.
+  [['fr', 'fr', 'USA', null, 'BE'], 'Video.RegionRestrictedAvailableIn:France and Belgium'],
+  [['USA'], 'Video.RegionRestricted'],
+  // Codes DisplayNames cannot name, and a ligature that uppercases to a
+  // real code, name no country either
+  [['AA', 'ZZ', 'ﬀ'], 'Video.RegionRestricted'],
+  // A list longer than any list of countries is not scanned for a subset
+  [Array(1001).fill('FR'), 'Video.RegionRestricted'],
   [[], 'Video.RegionRestricted'],
 ]) {
   test(`explains a region block with ${availableCountries.length} available countries`, async () => {
@@ -82,6 +92,8 @@ for (const [paidContent, availableCountries, expectedErrorMessage] of [
   // Without YouTube's English reason, only the countries are known
   ['unknown', ['FR'], 'Video.PaidContentAvailableIn:France'],
   ['unknown', [], 'Video.PaidContent'],
+  // A code that names no country is as unhelpful as none at all
+  ['unknown', ['USA'], 'Video.PaidContent'],
 ]) {
   test(`explains a paid video that is ${paidContent} with ${availableCountries.length} available countries`, async () => {
     const watch = await loadMetadata({

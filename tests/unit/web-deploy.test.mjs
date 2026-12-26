@@ -635,8 +635,8 @@ test('the renderer may not read main-process-only files from the bundle', async 
     const pluginDir = join(dist, 'ytDlpPlugins/opentubex/yt_dlp_plugins/postprocessor')
     await mkdir(pluginDir, { recursive: true })
     await writeFile(join(pluginDir, 'plugin.py'), '')
-    // The web and Capacitor builds share dist when they were built first.
-    for (const build of ['web', 'capacitor']) {
+    // The web, Capacitor, and tvOS builds share dist when built first.
+    for (const build of ['web', 'capacitor', 'tvos', 'tvos-testing']) {
       await mkdir(join(dist, build), { recursive: true })
       await writeFile(join(dist, build, 'index.html'), '')
     }
@@ -657,6 +657,20 @@ test('the renderer may not read main-process-only files from the bundle', async 
     assert.deepEqual(allowed.sort(), ['/index.html', '/renderer.js', '/web-foo/keep.js', '/youtubei.js'])
   } finally {
     await rm(dist, { recursive: true, force: true })
+  }
+})
+
+test('the Electron package leaves the other builds out', async () => {
+  // The web, Capacitor, and tvOS builds share dist with the Electron
+  // build, and injectAllowedPaths keeps the renderer from reading them.
+  // Packaging dist/**/* without excluding them shipped their bundles
+  // inside the desktop package whenever they had been built first in the
+  // same checkout.
+  const { default: config } = await import('../../_scripts/build/ebuilder.config.mjs')
+  const included = config.files.indexOf('dist/**/*')
+  assert.ok(included !== -1)
+  for (const build of ['web', 'capacitor', 'tvos', 'tvos-testing']) {
+    assert.ok(config.files.indexOf(`!dist/${build}{,/**/*}`) > included, build)
   }
 })
 

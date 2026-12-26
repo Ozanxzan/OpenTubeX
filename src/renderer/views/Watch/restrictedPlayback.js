@@ -6,6 +6,39 @@ import { isSignedInToYouTube, supportsYouTubeAccount } from '../../helpers/youtu
 import { showToastOnAllTabs } from '../../helpers/utils'
 import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 
+let regionNames
+
+/**
+ * The country codes of a response that `Intl.DisplayNames` can name: ISO
+ * alpha-2 (uppercased, as it leaves lowercase codes untranslated) and UN
+ * M49 numbers, each once. Anything else, such as a three-letter code, a
+ * non-string, or a code it cannot name (`AA`, `ZZ`), would throw or be
+ * shown raw instead of naming the countries that are fine.
+ * @param {unknown} availableCountries
+ * @returns {string[] | null} null when there are too many to name
+ */
+function availableCountryCodes(availableCountries) {
+  if (!Array.isArray(availableCountries)) return []
+  // Longer than any list of countries: naming a subset could mislead,
+  // and scanning it all would cost more than the message is worth
+  if (availableCountries.length > 1000) return null
+  regionNames ??= new Intl.DisplayNames('en', { type: 'region' })
+  const codes = new Set()
+  for (const country of availableCountries) {
+    // A code with padding is short; anything longer is not one, and
+    // trimming or uppercasing it first would only waste the work
+    if (typeof country !== 'string' || country.length > 8) continue
+    const trimmed = country.trim()
+    // ASCII only, checked before uppercasing: a ligature such as `ﬀ`
+    // uppercases to `FF`, which would name Finland out of nowhere
+    if (!/^[A-Za-z]{2}$|^\d{3}$/.test(trimmed)) continue
+    const code = trimmed.toUpperCase()
+    if (code !== 'ZZ' && regionNames.of(code) !== code) codes.add(code)
+    if (codes.size > 5) return null
+  }
+  return [...codes]
+}
+
 /** Videos that YouTube doesn't play right away, such as age-restricted ones or after an IP block, and what can still play them. */
 export const restrictedPlaybackComputed = {
   videoIpBlockScriptPath: function () {
@@ -85,14 +118,15 @@ export const restrictedPlaybackMethods = {
    * @param {boolean} [paid] whether YouTube sells or rents the video, and only offers it there
    */
   getRegionRestrictedMessage: function (availableCountries, paid = false) {
+    const codes = availableCountryCodes(availableCountries)
     // Long lists, such as everywhere but a few countries, don't help
-    if (availableCountries.length === 0 || availableCountries.length > 5) {
+    if (codes === null || codes.length === 0) {
       return paid ? this.t('Video.PaidContentRegionRestricted') : this.t('Video.RegionRestricted')
     }
 
     const countryNames = new Intl.DisplayNames([this.currentLocale, 'en'], { type: 'region' })
     const countries = new Intl.ListFormat(this.currentLocale, { style: 'long', type: 'conjunction' })
-      .format(availableCountries.map(country => countryNames.of(country)))
+      .format(codes.map(country => countryNames.of(country) ?? country))
     return paid
       ? this.t('Video.PaidContentAvailableIn', { countries })
       : this.t('Video.RegionRestrictedAvailableIn', { countries })
@@ -105,7 +139,8 @@ export const restrictedPlaybackMethods = {
   getPaidContentMessage: function (paidContent, availableCountries) {
     // Without YouTube's English reason, whether it offers the video here is unknown,
     // but the countries it offers it in can still be named
-    const countriesUnhelpful = availableCountries.length === 0 || availableCountries.length > 5
+    const codes = availableCountryCodes(availableCountries)
+    const countriesUnhelpful = codes === null || codes.length === 0
     return paidContent === 'offered' || (paidContent === 'unknown' && countriesUnhelpful)
       ? this.t('Video.PaidContent')
       : this.getRegionRestrictedMessage(availableCountries, true)

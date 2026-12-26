@@ -30,7 +30,11 @@ export default {
     '_icons/iconColor.*',
     'icon.svg',
     'dist/**/*',
-    '!dist/web/*',
+    // The other builds sharing dist, directory and contents alike
+    '!dist/web{,/**/*}',
+    '!dist/capacitor{,/**/*}',
+    '!dist/tvos{,/**/*}',
+    '!dist/tvos-testing{,/**/*}',
     '!node_modules/**/*',
   ],
 
