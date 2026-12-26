@@ -1801,3 +1801,15 @@ SoundCloud.
 Lint, typecheck, test 79 lulus. Sisa URL sah lewat
 2048 dibuang, e2e sortir, perangkat fisik,
 plural i18n.
+
+### 2026-12-27 ronde 125, commit ronde ini
+
+Pekerja 1: atribut HLS ber-spasi sesudah koma tidak
+lagi hilang NAME/URI saat manifest ditulis ulang.
+Pekerja 2: menu desktop melaporkan aria-expanded
+pada pemicunya, mencerminkan sheet mobile.
+Peninjau bersih produksi, test wiring FtContextMenu
+dan spasi sesudah titik dua ditambah, mutasi teruji.
+Lint, typecheck, test 47 lulus. Sisa submenu tanpa
+aria-expanded, tombol opsi polos tanpa semantik
+menu, e2e sortir, perangkat fisik, plural i18n.

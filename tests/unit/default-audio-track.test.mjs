@@ -33,6 +33,20 @@ test('prefers the original HLS audio in a CRLF manifest, keeping CRLF line endin
   ].join('\r\n'))
 })
 
+test('prefers the original HLS audio when attributes are spaced', () => {
+  // Shaka skips spaces before an attribute name, so a manifest may carry
+  // them; dropping the attribute would lose the track's URI.
+  const dub = '#EXT-X-MEDIA:TYPE=AUDIO, GROUP-ID="234", NAME="Arabic", URI="ar.m3u8", YT-EXT-AUDIO-CONTENT-ID="ar.10", DEFAULT=YES'
+  const original = '#EXT-X-MEDIA:TYPE=AUDIO, GROUP-ID="234", NAME="English original", URI="en.m3u8", YT-EXT-AUDIO-CONTENT-ID="en-US.4", DEFAULT=NO'
+  const manifest = ['#EXTM3U', dub, original, ''].join('\n')
+  assert.equal(preferOriginalHlsAudio(manifest), [
+    '#EXTM3U',
+    dub.replaceAll(', ', ',').replace('DEFAULT=YES', 'DEFAULT=NO'),
+    original.replaceAll(', ', ',').replace('DEFAULT=NO', 'DEFAULT=YES') + ',AUTOSELECT=YES',
+    ''
+  ].join('\n'))
+})
+
 test('leaves HLS without YouTube original-track metadata unchanged', () => {
   const manifest = '#EXTM3U\r\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English original",DEFAULT=NO\r\n'
   assert.equal(preferOriginalHlsAudio(manifest), manifest)

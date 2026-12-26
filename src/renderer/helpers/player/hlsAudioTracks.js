@@ -3,8 +3,9 @@
  * @returns {Map<string, string>} The attributes, with quoted values still quoted
  */
 export function parseHlsMediaAttributes(line) {
-  // Quoted names and URIs can contain commas.
-  return new Map([...line.slice(13).trimEnd().matchAll(/(?:^|,)([\w-]+)=("[^"]*"|[^,]*)/g)]
+  // Quoted names and URIs can contain commas. Shaka skips spaces before an
+  // attribute name, so they must not drop the attribute from a rewritten line.
+  return new Map([...line.slice(13).trimEnd().matchAll(/(?:^|,) *([\w-]+)=("[^"]*"|[^,]*)/g)]
     .map(([, key, value]) => [key, value]))
 }
 

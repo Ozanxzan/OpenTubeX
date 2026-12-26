@@ -223,6 +223,7 @@ import { getWebContextMenuItems } from '../../helpers/webContextMenu'
 import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems } from '../../helpers/youtube-link-context-menu'
 import { resolveSearchEngineFavicon } from '../../helpers/searchEngineFavicon'
 import { morphIntoNewTab } from '../../helpers/viewTransitions'
+import { reportMenuTriggerExpanded } from './contextMenuTrigger'
 import { rememberOpenedTabAvatar } from '../../tabs/openedTabAvatars'
 import { getLinkTabAvatar, getLinkTabTitle } from '../../helpers/linkTabDetails'
 
@@ -264,6 +265,9 @@ let lastPosition = { x: 0, y: 0 }
 let previousFocus = null
 /** @type {HTMLElement | null} */
 let previousFocusContainer = null
+/** The button reported expanded while its menu is open */
+/** @type {HTMLElement | null} */
+let expandedTrigger = null
 
 /**
  * Returns focus to where the menu took it from. When that element went away while
@@ -731,6 +735,7 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   verticalTabLayout.value = document.querySelector('.app')?.classList.contains('verticalTabs') === true
   previousFocus = document.activeElement
   previousFocusContainer = previousFocus?.parentElement?.closest('[tabindex]') ?? null
+  expandedTrigger = reportMenuTriggerExpanded(expandedTrigger, trigger)
   isOpen.value = true
   await nextTick()
   if (request !== openRequest || !menuRef.value) return
@@ -799,6 +804,7 @@ function close(event) {
   scrollResizeObserver?.disconnect()
   if (menuRef.value) freezeFollowingPosition(menuRef.value)
   stopFollowingTrigger?.()
+  expandedTrigger = reportMenuTriggerExpanded(expandedTrigger)
   isOpen.value = false
   localItems.value = null
   touchFriendly.value = false
@@ -1008,6 +1014,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  expandedTrigger = reportMenuTriggerExpanded(expandedTrigger)
   scrollResizeObserver?.disconnect()
   stopFollowingTrigger?.()
   document.removeEventListener('contextmenu', open)
