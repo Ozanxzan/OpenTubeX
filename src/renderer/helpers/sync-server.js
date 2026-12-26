@@ -93,6 +93,7 @@ import {
   applyPlaylistPreferencesSync
 } from './playlist-preferences-sync'
 import { isPlainObject } from '../../sharedUtils.js'
+import { readLimitedText, ResponseTooLargeError } from '../../platforms/request.js'
 
 const LEGACY_HISTORY_PAGE_SIZE = 50
 const BULK_SYNC_CHUNK_SIZE = 100
@@ -107,6 +108,13 @@ const MAX_ENCRYPTED_SYNC_TIMEOUT_MS = 5 * 60 * 1000
 // usually short, and a manual sync should not stall for minutes.
 const SERVER_BUSY_RETRIES = 2
 const SERVER_BUSY_MAX_RETRY_DELAY_MS = 5_000
+// A collection is one encrypted document for the whole part of the library
+// it holds, and a backup of that library may hold 256 MiB before the
+// payload's base64 ciphertext expands it by a third, so the usual 16 MiB
+// response cap would break large libraries. This loose ceiling covers that
+// with room to spare and only stops a user-chosen server from streaming
+// without end into memory.
+const MAX_SYNC_SERVER_RESPONSE_BYTES = 384 * 1024 * 1024
 
 function syncServerFetch(input, init, timeoutMs) {
   return process.env.IS_CAPACITOR
@@ -227,7 +235,19 @@ export class SyncServerClient {
         body: options.body == null ? undefined : JSON.stringify(options.body),
         signal: controller.signal,
       }, timeoutMs)
-      const text = await response.text()
+      let text
+      try {
+        text = await readLimitedText(response, MAX_SYNC_SERVER_RESPONSE_BYTES)
+      } catch (error) {
+        // An oversized error body must not hide the status that classifies
+        // it, such as a busy 503 to retry or a 401 session that expired.
+        if (this.cancelled || response.ok || !(error instanceof ResponseTooLargeError)) throw error
+        throw new SyncServerError(
+          syncServerResponseErrorMessage(response.status, ''),
+          response.status,
+          serverBusyRetryAfterMs(response.status, response.headers.get('Retry-After'))
+        )
+      }
 
       if (!response.ok) {
         throw new SyncServerError(
@@ -252,6 +272,9 @@ export class SyncServerClient {
       // A request can fail on its own while the client is cancelled, such
       // as when the connection drops at the same time.
       if (this.cancelled) throw new SyncServerCancelledError()
+      if (error instanceof ResponseTooLargeError) {
+        throw new SyncServerError('The sync server returned a response that is too large')
+      }
       if (error?.name === 'AbortError') throw new SyncServerError(SYNC_SERVER_TIMEOUT_MESSAGE)
       throw new SyncServerError(error?.message || 'Unable to reach sync server')
     } finally {

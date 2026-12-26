@@ -76,22 +76,46 @@
             class="pickerContent"
           >
             <div
-              ref="saturationValueRef"
               class="saturationValue"
-              role="slider"
-              tabindex="0"
-              :aria-label="t('Color Picker.Saturation and Brightness')"
-              :aria-valuemin="0"
-              :aria-valuemax="100"
-              :aria-valuenow="Math.round(value)"
-              :aria-valuetext="`${Math.round(saturation)}%, ${Math.round(value)}%`"
               :style="{ backgroundColor: `hsl(${hue} 100% 50%)` }"
-              @pointerdown="startSaturationValue"
-              @keydown="adjustSaturationValue"
             >
-              <span
-                class="saturationValueThumb"
-                :style="{ insetInlineStart: `${saturation}%`, insetBlockStart: `${100 - value}%` }"
+              <div
+                ref="saturationValueRef"
+                class="saturationSlider"
+                role="slider"
+                tabindex="0"
+                data-pan-control
+                :aria-label="`${t('Color Picker.Saturation and Brightness')} X`"
+                aria-keyshortcuts="ArrowLeft ArrowRight"
+                :aria-valuemin="0"
+                :aria-valuemax="100"
+                :aria-valuenow="Math.round(saturation)"
+                :aria-valuetext="`${Math.round(saturation)}%`"
+                @pointerdown="startSaturationValue"
+                @keydown="adjustSaturationValue($event, 'saturation')"
+              >
+                <span
+                  class="saturationValueThumb"
+                  aria-hidden="true"
+                  :style="{ insetInlineStart: `${saturation}%`, insetBlockStart: `${100 - value}%` }"
+                />
+              </div>
+              <!-- A slider reports one value, so brightness is its own
+                   vertical slider over the same field; dragging and an
+                   activated gamepad/remote pan still move both axes. -->
+              <div
+                class="brightnessSlider"
+                role="slider"
+                tabindex="0"
+                data-pan-control
+                aria-orientation="vertical"
+                :aria-label="`${t('Color Picker.Saturation and Brightness')} Y`"
+                aria-keyshortcuts="ArrowUp ArrowDown"
+                :aria-valuemin="0"
+                :aria-valuemax="100"
+                :aria-valuenow="Math.round(value)"
+                :aria-valuetext="`${Math.round(value)}%`"
+                @keydown="adjustSaturationValue($event, 'value')"
               />
             </div>
 
@@ -236,6 +260,7 @@ import { vTouchRange } from '../../helpers/touchRange'
 import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { remoteNavigation } from '../../helpers/gamepadInput'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getAnchoredViewportCorrection } from '../../helpers/anchoredPosition'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
@@ -489,13 +514,29 @@ function cancelSaturationValue() {
   window.removeEventListener('blur', cancelSaturationValue)
 }
 
-function adjustSaturationValue(event) {
+/**
+ * @param {KeyboardEvent} event
+ * @param {'saturation' | 'value'} axis the axis of the slider the key reached
+ */
+function adjustSaturationValue(event, axis) {
+  if (event.ctrlKey || event.altKey || event.metaKey) return
+  // Gamepad and remote panning activates the field and moves both axes;
+  // its synthetic keys and the remote's arrows then take every direction.
+  const panning = event.currentTarget.hasAttribute('data-gamepad-active')
+  const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+  const vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown'
+  if (!horizontal && !vertical) return
+  if (!panning && (axis === 'saturation') !== horizontal) {
+    // The other axis's arrows belong to the other slider; keep them from
+    // scrolling the picker, but let a remote's D-pad move the focus on.
+    if (!remoteNavigation.active) event.preventDefault()
+    return
+  }
   const step = event.shiftKey ? 10 : 1
   if (event.key === 'ArrowLeft') saturation.value = clamp(saturation.value - step, 0, 100)
   else if (event.key === 'ArrowRight') saturation.value = clamp(saturation.value + step, 0, 100)
   else if (event.key === 'ArrowUp') value.value = clamp(value.value + step, 0, 100)
-  else if (event.key === 'ArrowDown') value.value = clamp(value.value - step, 0, 100)
-  else return
+  else value.value = clamp(value.value - step, 0, 100)
   event.preventDefault()
   emitCurrentColor()
   emit('change')
@@ -901,13 +942,30 @@ onBeforeUnmount(() => {
   block-size: 150px;
   border-radius: var(--shape-corner-small);
   cursor: crosshair;
-  touch-action: none;
   background-image:
     linear-gradient(to top, #000, transparent),
     linear-gradient(to right, #fff, transparent);
 }
 
-.saturationValue:focus-visible {
+.saturationSlider,
+.brightnessSlider {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.saturationSlider {
+  touch-action: none;
+}
+
+/* The brightness slider only takes the keyboard, so dragging the field
+   still reaches the saturation slider under it. */
+.brightnessSlider {
+  pointer-events: none;
+}
+
+.saturationSlider:focus-visible,
+.brightnessSlider:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }

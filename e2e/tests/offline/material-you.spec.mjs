@@ -130,7 +130,7 @@ for (const movedAfterPreview of [false, true]) {
     const section = (await openThemeGallery(page)).getByRole('group', { name: 'Material accent color' })
     await section.locator('.accentCustomSwatch .colorFieldTrigger').click()
     const picker = page.getByRole('dialog', { name: 'Material accent color' })
-    const bounds = await picker.getByRole('slider', { name: 'Saturation and brightness' }).boundingBox()
+    const bounds = await picker.getByRole('slider', { name: 'Saturation and brightness X' }).boundingBox()
     // Pressing previews the color immediately and starts the preview timer.
     await page.mouse.move(bounds.x + 4, bounds.y + 4)
     await page.mouse.down()

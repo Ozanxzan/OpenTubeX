@@ -51,6 +51,7 @@ import * as privacy from '../../src/renderer/helpers/sync-server-privacy.js'
 import * as recoveryPhrase from '../../src/renderer/helpers/sync-server-recovery-phrase.js'
 import { dispatchRemoteSyncAction, isRecentSync, isSyncReasonEnabled } from '../../src/renderer/helpers/sync-server-scheduling.js'
 import { createSyncServerRequestHeaders } from '../../src/renderer/helpers/sync-server-request.js'
+import { readLimitedText, ResponseTooLargeError } from '../../src/platforms/request.js'
 import { mergeSubscriptionSeenPosts } from '../../src/subscriptionSeenPosts.js'
 import { mergeSubscriptionSeenVideos } from '../../src/subscriptionSeenVideos.js'
 import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../src/renderer/helpers/subscription-seen-videos.js'
@@ -240,6 +241,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     withDataScope: (_scope, operation) => operation(),
     deepCopy: structuredClone,
     createSyncServerRequestHeaders,
+    readLimitedText,
+    ResponseTooLargeError,
     CUSTOM_THEMES_SYNC_KEY,
     normalizeCustomThemes,
     DEFAULT_SETTINGS: {},

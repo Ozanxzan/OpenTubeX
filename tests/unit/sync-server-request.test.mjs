@@ -12,6 +12,7 @@ import { createSyncServerRequestHeaders } from '../../src/renderer/helpers/sync-
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
 import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
 import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
+import { readLimitedText, ResponseTooLargeError } from '../../src/platforms/request.js'
 
 async function loadClient(env, version, requests, nativeRequest, browserRequest, serverUrl = 'https://sync.example', localNetworkAccess = async () => {}) {
   // Android requests use the cancellable AndroidHttp plugin.
@@ -41,6 +42,8 @@ async function loadClient(env, version, requests, nativeRequest, browserRequest,
     applySyncServerUserAgent,
     createAbortError,
     waitForRequest,
+    readLimitedText,
+    ResponseTooLargeError,
     ensureAndroidLocalNetworkAccess: localNetworkAccess,
     URL,
     URLSearchParams,
@@ -366,4 +369,44 @@ test('cancelling sync while it waits to retry a busy server stops it at once', a
   await result
   assert.equal(requests.length, 1)
   assert.equal(client.requestControllers.size, 0)
+})
+
+test('a sync response larger than any library is refused and its body cancelled', async () => {
+  let cancelled = false
+  const body = new ReadableStream({
+    pull() {},
+    cancel() { cancelled = true },
+  })
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], null, () =>
+    new Response(body, { headers: { 'content-length': String(384 * 1024 * 1024 + 1) } }))
+  await assert.rejects(client.getEncryptedSyncCollection('history'), {
+    name: 'SyncServerError',
+    message: 'The sync server returned a response that is too large',
+  })
+  assert.equal(cancelled, true)
+  assert.equal(client.requestControllers.size, 0)
+})
+
+test('an oversized error response still keeps its status and busy retry', async () => {
+  const huge = { 'content-length': String(384 * 1024 * 1024 + 1) }
+  let attempts = 0
+  const busy = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], null, () =>
+    ++attempts === 1
+      ? new Response('busy', { status: 503, headers: { ...huge, 'retry-after': '0' } })
+      : new Response('{}'))
+  assert.deepEqual(JSON.parse(JSON.stringify(await busy.health())), {})
+  assert.equal(attempts, 2)
+
+  const expired = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], null, () =>
+    new Response('expired', { status: 401, headers: huge }))
+  await assert.rejects(expired.health(), error =>
+    error.name === 'SyncServerError' && error.status === 401 && errors.isSessionExpiredError(error))
+})
+
+test('an encrypted collection larger than the usual response cap still syncs', async () => {
+  // A large library's collection is one payload well past 16 MiB.
+  const payload = 'a'.repeat(17 * 1024 * 1024)
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', [], null, () =>
+    new Response(JSON.stringify({ revision: 1, payload })))
+  assert.equal((await client.getEncryptedSyncCollection('history')).payload.length, payload.length)
 })

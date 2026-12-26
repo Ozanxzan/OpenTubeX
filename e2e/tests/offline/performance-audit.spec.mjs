@@ -24,7 +24,7 @@ test('color picker batches theme previews and preserves release position at 0.95
   await goToSettingsSection(page, 'appearance')
   await openCustomThemeEditor(page)
   await page.locator('.customThemeEditor .colorFieldTrigger').first().click()
-  const surface = page.locator('.colorPickerPopover .saturationValue')
+  const surface = page.locator('.colorPickerPopover .saturationSlider')
   await expect(surface).toBeVisible()
   const metrics = await surface.evaluate(async element => {
     const original = element.getBoundingClientRect
@@ -67,13 +67,14 @@ test('color picker batches theme previews and preserves release position at 0.95
     }
   })
   expect.soft(metrics.burstReads).toBe(1)
-  expect(metrics.releaseValue).toBe('100%, 50%')
+  expect(metrics.releaseValue).toBe('100%')
   expect(metrics.cancelReads).toBe(0)
-  expect(metrics.cancelValue).toBe('100%, 50%')
+  expect(metrics.cancelValue).toBe('100%')
   expect(metrics.blurReads).toBe(0)
-  expect(metrics.blurValue).toBe('100%, 50%')
-  await surface.press('ArrowUp')
-  await expect(surface).toHaveAttribute('aria-valuetext', '100%, 51%')
+  expect(metrics.blurValue).toBe('100%')
+  const brightness = page.locator('.colorPickerPopover .brightnessSlider')
+  await brightness.press('ArrowUp')
+  await expect(brightness).toHaveAttribute('aria-valuetext', '51%')
   await page.locator('.colorPickerPopover').getByRole('button', { name: 'Apply', exact: true }).click()
   await expect(surface).toHaveCount(0)
 })
