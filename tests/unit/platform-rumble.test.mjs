@@ -509,3 +509,41 @@ test('reads large fragments of unclosed blocks without rescanning', () => {
   assert.equal(results[3], 'keep')
   assert.equal(results[4], 'keep')
 })
+
+test('reads pages with many unclosed tags without rescanning', async () => {
+  // Each page made a tag pattern rescan the rest of the page for every
+  // opening tag, taking seconds at these sizes
+  const unclosed = '<a '.repeat(60_000)
+  const search = async (page, type) => {
+    const { fetcher } = htmlFetch({ [`https://rumble.com/search/${type === 'videos' ? 'video' : 'channel'}?q=example`]: page })
+    return rumble.search(fetcher, 'example', type, null)
+  }
+  assert.deepEqual(await search(`<article class="video-item">${unclosed}</article>`, 'videos'),
+    { results: [], continuation: null })
+  assert.deepEqual(await search(unclosed, 'channels'), { results: [], continuation: null })
+  assert.deepEqual(await search('<article class="video-item">'.repeat(60_000), 'videos'),
+    { results: [], continuation: null })
+
+  // A link after unclosed starts is still read, as part of the first tag
+  const linked = await search(
+    `<article class="video-item">${unclosed}<a href="/v1abc11-example.html">` +
+    '<h3 class="video-item--title">Example</h3></article>', 'videos')
+  assert.equal(linked.results[0].item.id, 'v1abc11')
+  assert.equal(linked.results[0].item.title, 'Example')
+
+  const channel = { platform: 'rumble', id: 'c/ExampleChannel', name: 'Example Channel', url: 'https://rumble.com/c/ExampleChannel' }
+  for (const page of ['<rum-videos-grid '.repeat(60_000), '<rum-videos-grid><script>'.repeat(20_000)]) {
+    const { fetcher } = htmlFetch({ 'https://rumble.com/c/ExampleChannel': page })
+    await assert.rejects(rumble.getChannelPage(fetcher, channel, 'videos', null), /no videos it can read/)
+  }
+  const { fetcher } = htmlFetch({ 'https://rumble.com/c/ExampleChannel': '<link <div <h1 '.repeat(20_000) })
+  assert.equal((await rumble.getChannel(fetcher, 'c/ExampleChannel')).name, 'ExampleChannel')
+})
+
+test('does not read a Kelvin sign as the k of a link tag', async () => {
+  // Lowercasing a tag name whole turns U+212A into k, but the pattern this
+  // replaced folded ASCII only, so this is not a canonical link
+  const page = '<lin\u212a rel=canonical href=https://rumble.com/c/EXAMPLECHANNEL>'
+  const { fetcher } = htmlFetch({ 'https://rumble.com/c/ExampleChannel': page })
+  assert.equal((await rumble.getChannel(fetcher, 'c/ExampleChannel')).id, 'c/ExampleChannel')
+})

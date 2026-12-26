@@ -337,6 +337,203 @@ export function text(html) {
 }
 
 /**
+ * The start of the next `<name` with a word boundary after the name, as
+ * `<name\b` matched, or of the next `<` followed by a letter when `names`
+ * is null, as `<[a-zA-Z]` matched. Names are lowercase and end in a word
+ * character, so the boundary is the next character not being one.
+ * @param {string} html
+ * @param {string[] | null} names
+ * @param {number} from
+ * @returns {number} -1 when there is none
+ */
+function nextTagStart(html, names, from) {
+  for (let index = html.indexOf('<', from); index !== -1; index = html.indexOf('<', index + 1)) {
+    if (names === null) {
+      const code = html.charCodeAt(index + 1)
+      if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) return index
+    } else if (names.some(name => isTagStart(html, name, index))) {
+      return index
+    }
+  }
+  return -1
+}
+
+/**
+ * Whether a `<name` with a word boundary after the name starts at a
+ * position. The name is lowercase and ends in a word character, so the
+ * boundary is the next character not being one.
+ * @param {string} html
+ * @param {string} name
+ * @param {number} index
+ */
+function isTagStart(html, name, index) {
+  if (html[index] !== '<') return false
+  // ASCII folding only, as the pattern's `i` flag did: lowercasing the
+  // slice whole would also turn the Kelvin sign into a `k`
+  for (let i = 0; i < name.length; i++) {
+    let code = html.charCodeAt(index + 1 + i)
+    if (code >= 65 && code <= 90) code += 32
+    if (code !== name.charCodeAt(i)) return false
+  }
+  const code = html.charCodeAt(index + 1 + name.length)
+  return !((code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) || code === 95)
+}
+
+/**
+ * The next opening tag `<name\b[^>]*>`, or `<[a-zA-Z][^>]*>` when `names`
+ * is null. A tag ends at the first `>` after its start, which is the only
+ * place `[^>]*>` can end, and a start with no `>` after it means no later
+ * start has one either. Searching for that `>` instead of matching
+ * `[^>]*>` keeps a page of repeated `<a ` without any `>` from rescanning
+ * the rest of the page for every one of them, which was quadratic.
+ * @param {string} html
+ * @param {string[] | null} names
+ * @param {number} [from]
+ * @returns {{ tag: string, index: number, end: number } | null}
+ */
+function nextOpeningTag(html, names, from = 0) {
+  const index = nextTagStart(html, names, from)
+  if (index === -1) return null
+  const close = html.indexOf('>', index + 1)
+  return close === -1 ? null : { tag: html.slice(index, close + 1), index, end: close + 1 }
+}
+
+/**
+ * The opening tags of a fragment in order, without overlapping, as
+ * matching them with a global pattern did.
+ * @param {string} html
+ * @param {string[] | null} names
+ * @returns {Generator<{ tag: string, index: number, end: number }>}
+ */
+function * openingTags(html, names) {
+  let pos = 0
+  for (let opening; (opening = nextOpeningTag(html, names, pos));) {
+    yield opening
+    pos = opening.end
+  }
+}
+
+/**
+ * The first closing tag `</name\s*>` at or after a position.
+ * @param {string} html
+ * @param {string} name
+ * @param {number} from
+ * @returns {{ index: number, end: number } | null}
+ */
+function closingTag(html, name, from) {
+  const pattern = new RegExp(`</${name}\\s*>`, 'gi')
+  pattern.lastIndex = from
+  const match = pattern.exec(html)
+  return match ? { index: match.index, end: match.index + match[0].length } : null
+}
+
+/**
+ * The content of the first element of a kind, as matching
+ * `<name\b[^>]*>([\s\S]*?)</name\s*>` did: the first opening tag claims
+ * the earliest closing tag after it, and without one no later opening tag
+ * can match either, since its closing tag would also follow the first.
+ * @param {string} html
+ * @param {string} name
+ * @returns {string | undefined}
+ */
+function elementContent(html, name) {
+  const opening = nextOpeningTag(html, [name])
+  if (!opening) return undefined
+  const close = closingTag(html, name, opening.end)
+  return close ? html.slice(opening.end, close.index) : undefined
+}
+
+/**
+ * The next article element at or after a position, as matching
+ * `(<article\b[^>]*>)([\s\S]*?)</article\s*>` did.
+ * @param {string} html
+ * @param {number} from
+ * @returns {{ tag: string, content: string, block: string, end: number } | null}
+ */
+function nextArticle(html, from) {
+  const opening = nextOpeningTag(html, ['article'], from)
+  const close = opening && closingTag(html, 'article', opening.end)
+  if (!opening || !close) return null
+  return {
+    tag: opening.tag,
+    content: html.slice(opening.end, close.index),
+    block: html.slice(opening.index, close.end),
+    end: close.end
+  }
+}
+
+/**
+ * The scripts of the page's video grids, as matching
+ * `<rum-videos-grid\b[^>]*>\s*<script\b[^>]*>([\s\S]*?)</script\s*>` did.
+ * A grid whose opening tag isn't followed by a script is skipped whole:
+ * a grid start inside that tag ends at the same `>` and faces the same
+ * following text, so it can't match either. A script without a closing
+ * tag ends the search, as in `elementContent`.
+ * @param {string} html
+ * @returns {Generator<string>}
+ */
+function * gridScripts(html) {
+  let pos = 0
+  for (;;) {
+    const opening = nextOpeningTag(html, ['rum-videos-grid'], pos)
+    if (!opening) return
+    let start = opening.end
+    while (start < html.length && /\s/.test(html[start])) start++
+    if (!isTagStart(html, 'script', start)) {
+      pos = opening.end
+      continue
+    }
+    const script = nextOpeningTag(html, ['script'], start)
+    // A script start with no `>` after it leaves no `>` for a later grid
+    if (!script) return
+    const close = closingTag(html, 'script', script.end)
+    if (!close) return
+    yield html.slice(script.end, close.index)
+    pos = close.end
+  }
+}
+
+/**
+ * Where the channel header starts, as searching for
+ * `<div\b[^>]*\sclass\s*=\s*["']?channel-header--container\b` did. The
+ * class can sit in a tag that never closes, so a candidate's run goes to
+ * the next `>` or the end of the page, and candidates inside a run that
+ * doesn't hold the class share that run, so they are skipped with it.
+ * @param {string} html
+ * @returns {number} -1 when there is none
+ */
+function channelHeaderStart(html) {
+  let pos = 0
+  for (;;) {
+    const index = nextTagStart(html, ['div'], pos)
+    if (index === -1) return -1
+    const close = html.indexOf('>', index + 1)
+    const end = close === -1 ? html.length : close
+    if (/^<div\b[^>]*\sclass\s*=\s*["']?channel-header--container\b/i.test(html.slice(index, end))) return index
+    if (close === -1) return -1
+    pos = close + 1
+  }
+}
+
+/**
+ * The content of the channel listing section, as matching
+ * `<section\b[^>]*\bclass="[^"]*\bchannel-listing__container\b[^"]*"[^>]*>([\s\S]*?)</section\s*>`
+ * did. A section start inside a tag that doesn't hold the class shares
+ * that tag, so it can't hold the class either.
+ * @param {string} html
+ * @returns {string | undefined}
+ */
+function channelListing(html) {
+  for (const opening of openingTags(html, ['section'])) {
+    if (!/^<section\b[^>]*\bclass="[^"]*\bchannel-listing__container\b[^"]*"[^>]*>$/i.test(opening.tag)) continue
+    const close = closingTag(html, 'section', opening.end)
+    return close ? html.slice(opening.end, close.index) : undefined
+  }
+  return undefined
+}
+
+/**
  * Rumble mixes quoted and unquoted attributes. Values are read whole, so
  * text inside one, such as a title holding `src=…`, isn't an attribute.
  */
@@ -373,12 +570,10 @@ function hasClass(tag, className) {
  * @returns {{ tag: string, content: string } | null}
  */
 function element(html, tagName, className) {
-  for (const match of html.matchAll(new RegExp(`<${tagName}\\b[^>]*>`, 'gi'))) {
-    if (!hasClass(match[0], className)) continue
-    const start = (match.index ?? 0) + match[0].length
-    const close = new RegExp(`</${tagName}\\s*>`, 'gi')
-    close.lastIndex = start
-    return { tag: match[0], content: html.slice(start, close.exec(html)?.index ?? html.length) }
+  for (const opening of openingTags(html, [tagName])) {
+    if (!hasClass(opening.tag, className)) continue
+    const close = closingTag(html, tagName, opening.end)
+    return { tag: opening.tag, content: html.slice(opening.end, close?.index ?? html.length) }
   }
   return null
 }
@@ -390,7 +585,7 @@ function element(html, tagName, className) {
 function classNames(html) {
   const names = new Set()
   // Only opening tags: text such as a title holding `class=…` isn't one.
-  for (const [tag] of html.matchAll(/<[a-zA-Z][^>]*>/g)) {
+  for (const { tag } of openingTags(html, null)) {
     for (const name of (attribute(tag, 'class') ?? '').split(/\s+/)) names.add(name)
   }
   return names
@@ -494,7 +689,7 @@ function parseVideoLink(href) {
  * @param {number} page
  */
 function linksToPage(html, path, page) {
-  for (const [tag] of html.matchAll(/<(?:a|link)\b[^>]*>/gi)) {
+  for (const { tag } of openingTags(html, ['a', 'link'])) {
     if (!tag.includes('page=')) continue
     const href = attribute(tag, 'href')
     if (!href) continue
@@ -535,20 +730,30 @@ async function request(fetcher, url, signal) {
 function parseChannelPage(html, id) {
   // Rumble redirects channel addresses in other letter case to the canonical
   // one, so the ID takes its case and matches the IDs in search results
-  const canonical = channelIdFromLink(attribute(/<link\b[^>]*\srel\s*=\s*["']?canonical\b[^>]*>/i.exec(html)?.[0], 'href'))
+  // The first link tag holding `rel=canonical`, as matching
+  // `<link\b[^>]*\srel\s*=\s*["']?canonical\b[^>]*>` did: a link start
+  // inside a tag without it shares that tag, so it can't hold it either
+  let canonicalTag
+  for (const { tag } of openingTags(html, ['link'])) {
+    if (/^<link\b[^>]*\srel\s*=\s*["']?canonical\b[^>]*>$/i.test(tag)) {
+      canonicalTag = tag
+      break
+    }
+  }
+  const canonical = channelIdFromLink(attribute(canonicalTag, 'href'))
   const channelId = canonical && canonical.toLowerCase() === id.toLowerCase() ? canonical : id
 
-  const start = html.search(/<div\b[^>]*\sclass\s*=\s*["']?channel-header--container\b/i)
+  const start = channelHeaderStart(html)
   const end = start === -1 ? -1 : html.indexOf('<section', start)
   const header = start === -1 ? '' : html.slice(start, end === -1 ? start + 30_000 : end)
-  const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i.exec(header)
+  const heading = elementContent(header, 'h1')
   const avatar = imageUrl(attribute(element(header, 'img', 'channel-header--img')?.tag, 'src'))
   const banner = imageUrl(attribute(element(header, 'img', 'channel-header--backsplash-img')?.tag, 'src'))
   const followerCount = parseCount(/(\d[\d,.]*\s*[kmb]?)\s*followers?\b/i.exec(text(header))?.[1])
   return {
     platform: PLATFORM,
     id: channelId,
-    name: boundedText(heading && text(heading[1]), MAX_DISPLAY_NAME_LENGTH) || channelId.split('/')[1],
+    name: boundedText(heading !== undefined && text(heading), MAX_DISPLAY_NAME_LENGTH) || channelId.split('/')[1],
     url: `${ORIGIN}/${channelId}`,
     ...(avatar ? { avatar } : {}),
     ...(banner ? { banner } : {}),
@@ -617,11 +822,10 @@ function parseChannelVideos(html, channel) {
   const now = Date.now()
   /** @type {Map<string, PlatformItem>} */
   const items = new Map()
-  const grids = html.matchAll(/<rum-videos-grid\b[^>]*>\s*<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)
   let readGrids = 0
   let entries = 0
   let sawGrid = false
-  for (const [, json] of grids) {
+  for (const json of gridScripts(html)) {
     sawGrid = true
     if (items.size >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
     let videos
@@ -640,7 +844,7 @@ function parseChannelVideos(html, channel) {
     }
   }
   // Empty channels have only Rumble's notice in their listing
-  const listing = html.match(/<section\b[^>]*\bclass="[^"]*\bchannel-listing__container\b[^"]*"[^>]*>([\s\S]*?)<\/section\s*>/i)?.[1]
+  const listing = channelListing(html)
   const isEmptyChannel = !sawGrid && listing !== undefined && !listing.includes('<') && EMPTY_CHANNEL_NOTICES.has(text(listing))
   if (readGrids === 0 && !isEmptyChannel) throw new Error('The Rumble channel page has no videos it can read')
   return [...items.values()]
@@ -651,9 +855,12 @@ function parseChannelVideos(html, channel) {
  * @returns {PlatformItem | null}
  */
 function parseVideoResult(block) {
-  const link = [...block.matchAll(/<a\b[^>]*>/gi)]
-    .map(([tag]) => parseVideoLink(attribute(tag, 'href')))
-    .find(Boolean)
+  /** @type {{ id: string, url: string } | null} */
+  let link = null
+  for (const { tag } of openingTags(block, ['a'])) {
+    link = parseVideoLink(attribute(tag, 'href'))
+    if (link) break
+  }
   if (!link) return null
   const classes = classNames(block)
   const isLive = classes.has('video-item--live') || classes.has('video-item--img-wrapper--live')
@@ -673,7 +880,7 @@ function parseVideoResult(block) {
     author: boundedText(byLink && text(byLink.content), MAX_DISPLAY_NAME_LENGTH),
     channelId: channelIdFromLink(attribute(byLink?.tag, 'href')) ?? '',
     thumbnail: imageUrl(attribute(image, 'src')),
-    published: dateTimestamp(attribute(/<time\b[^>]*>/i.exec(block)?.[0], 'datetime')),
+    published: dateTimestamp(attribute(nextOpeningTag(block, ['time'])?.tag, 'datetime')),
     ...(duration ? { duration } : {}),
     ...(viewCount === undefined ? {} : { viewCount }),
     ...(isLive ? { isLive: /** @type {true} */ (true) } : {}),
@@ -690,11 +897,13 @@ function parseVideoResults(html) {
   const results = []
   const seen = new Set()
   let entries = 0
-  for (const [, tag, block] of html.matchAll(/(<article\b[^>]*>)([\s\S]*?)<\/article\s*>/gi)) {
-    if (!hasClass(tag, 'video-item')) continue
+  let pos = 0
+  for (let article; (article = nextArticle(html, pos));) {
+    pos = article.end
+    if (!hasClass(article.tag, 'video-item')) continue
     if (results.length >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
     entries++
-    const item = parseVideoResult(block)
+    const item = parseVideoResult(article.content)
     if (item && !seen.has(item.id)) {
       seen.add(item.id)
       results.push({ kind: 'item', item })
@@ -714,24 +923,30 @@ function parseChannelResults(html) {
   const found = []
   const seen = new Set()
   let entries = 0
-  for (const [block] of html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article\s*>/gi)) {
+  let pos = 0
+  for (let article; (article = nextArticle(html, pos));) {
+    pos = article.end
     if (found.length >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
     entries++
-    const id = [...block.matchAll(/<a\b[^>]*>/gi)]
-      .map(([tag]) => channelIdFromLink(attribute(tag, 'href')))
-      .find(Boolean)
+    const block = article.block
+    /** @type {string | null} */
+    let id = null
+    for (const { tag } of openingTags(block, ['a'])) {
+      id = channelIdFromLink(attribute(tag, 'href'))
+      if (id) break
+    }
     if (!id || seen.has(id)) continue
     seen.add(id)
-    const heading = /<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/i.exec(block)
-    const paragraph = /<p\b[^>]*>([\s\S]*?)<\/p\s*>/i.exec(block)
-    const description = paragraph ? boundedText(text(paragraph[1]), MAX_CHANNEL_DESCRIPTION_LENGTH) : ''
+    const heading = elementContent(block, 'h3')
+    const paragraph = elementContent(block, 'p')
+    const description = paragraph !== undefined ? boundedText(text(paragraph), MAX_CHANNEL_DESCRIPTION_LENGTH) : ''
     const followerCount = parseCount(/(\d[\d,.]*\s*[kmb]?)\s*followers?\b/i.exec(text(block))?.[1])
     found.push({
       avatarKey: /\buser-image--img--id-([\w-]+)/.exec(block)?.[1],
       channel: {
         platform: PLATFORM,
         id,
-        name: boundedText(heading && text(heading[1]), MAX_DISPLAY_NAME_LENGTH) || id.split('/')[1],
+        name: boundedText(heading !== undefined && text(heading), MAX_DISPLAY_NAME_LENGTH) || id.split('/')[1],
         url: `${ORIGIN}/${id}`,
         ...(description ? { description } : {}),
         ...(followerCount === undefined ? {} : { followerCount })

@@ -1028,7 +1028,9 @@ function handleButtonKeydown(event) {
 }
 
 function handleTypeahead(character) {
-  typeahead += character.toLocaleLowerCase()
+  // Keep the typed text raw and lowercase it whole, so a word-final Σ
+  // becomes ς as in the option names instead of σ per character.
+  typeahead += character
   if (typeaheadTimer !== null) {
     clearTimeout(typeaheadTimer)
   }
@@ -1037,7 +1039,8 @@ function handleTypeahead(character) {
     typeaheadTimer = null
   }, 700)
 
-  const match = props.selectNames.findIndex(name => name.toLocaleLowerCase().startsWith(typeahead))
+  const query = typeahead.toLocaleLowerCase()
+  const match = props.selectNames.findIndex(name => name.toLocaleLowerCase().startsWith(query))
   if (match === -1) {
     return
   }
