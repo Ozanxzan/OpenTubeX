@@ -2,6 +2,7 @@ import { DBWatchStatsHandlers, getDataScope } from '../../../datastores/handlers
 
 import { createWatchStatsReset, savedWatchStatsReset } from '../../helpers/sync-watch-stats'
 import { addChannelWatchTime, channelWatchDaysFromRecords, normalizeWatchTimeSource } from '../../helpers/watchStatsChannels'
+import { isValidDateKey } from '../../helpers/watchStatsPeriods'
 
 const state = {
   watchSecondsByDate: {},
@@ -73,7 +74,7 @@ const actions = {
    */
   async recordWatchTime({ commit }, { date, seconds, source = null }) {
     source = normalizeWatchTimeSource(source)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(seconds) || seconds < 0 ||
+    if (!isValidDateKey(date) || !Number.isFinite(seconds) || seconds < 0 ||
       (seconds === 0 && !source?.completed)) {
       return
     }
@@ -133,8 +134,11 @@ const actions = {
 
 const mutations = {
   setWatchStats(state, records) {
+    // A day an old restore or a corrupt datastore holds is not a day the
+    // statistics can show, and an impossible one hangs the Stats period.
     state.watchSecondsByDate = Object.fromEntries(
-      records.map(({ date, seconds }) => [date, seconds])
+      records.filter(({ date, seconds }) => isValidDateKey(date) && Number.isFinite(seconds) && seconds >= 0)
+        .map(({ date, seconds }) => [date, seconds])
     )
     state.watchChannelsByDate = channelWatchDaysFromRecords(records)
     state.watchStatsLoaded = true

@@ -1,6 +1,7 @@
 import { DBWatchStatsHandlers } from '../../datastores/handlers/index.js'
 import { getCurrentSyncServerDeviceInfo } from './sync-server-sessions.js'
 import { channelWatchDaysFromRecords, combineChannelWatchDays, normalizeChannelWatchDays } from './watchStatsChannels.js'
+import { isValidDateKey } from './watchStatsPeriods.js'
 
 function findWatchStatsDevice(device, deviceId) {
   if (device.deviceId === deviceId) return device
@@ -74,7 +75,10 @@ function watchStatsGroupReset(device, currentDeviceId, localReset) {
 
 /** @type {WatchStatsKind} */
 const DAYS = {
-  read: device => device.days ?? {},
+  // Another device's days are untrusted input like its channels: an
+  // impossible day or a non-finite total would poison every combined view.
+  read: device => Object.fromEntries(Object.entries(device.days ?? {})
+    .filter(([date, seconds]) => isValidDateKey(date) && Number.isFinite(seconds) && seconds >= 0)),
   subtract: (days, baseline) => Object.fromEntries(Object.entries(days).flatMap(([date, seconds]) => {
     const remaining = Math.max(0, seconds - (baseline[date] ?? 0))
     return remaining > 0 ? [[date, remaining]] : []
@@ -189,7 +193,9 @@ function withoutChannels({ channels: _channels, ...device }) {
 }
 
 export function mergeWatchStats(remote, localRecords, deviceId, deviceName, platform, reset = null) {
-  const days = Object.fromEntries(localRecords.map(({ date, seconds }) => [date, seconds]))
+  const days = Object.fromEntries(localRecords
+    .filter(({ date, seconds }) => isValidDateKey(date) && Number.isFinite(seconds) && seconds >= 0)
+    .map(({ date, seconds }) => [date, seconds]))
   const channels = channelWatchDaysFromRecords(localRecords)
   reset = resolveWatchStatsReset(Array.isArray(remote) ? remote : [], deviceId, reset)
   const ownDevice = {

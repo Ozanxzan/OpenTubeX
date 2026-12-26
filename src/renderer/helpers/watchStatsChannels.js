@@ -1,5 +1,7 @@
 // @ts-check
 
+import { isValidDateKey } from './watchStatsPeriods.js'
+
 // Bounds for values from other devices, backups, and other windows
 const MAX_KEY_LENGTH = 2048
 const MAX_NAME_LENGTH = 512
@@ -155,7 +157,7 @@ export function combineChannelWatchDays(current, other, overlap) {
  */
 export function channelWatchDaysFromRecords(records) {
   return Object.fromEntries(records.flatMap(record => {
-    const channels = normalizeChannelWatchTimes(record.channels)
+    const channels = isValidDateKey(record.date) ? normalizeChannelWatchTimes(record.channels) : []
     return channels.length > 0 ? [[record.date, channels]] : []
   }))
 }
@@ -167,7 +169,7 @@ export function channelWatchDaysFromRecords(records) {
 export function normalizeChannelWatchDays(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {}
   return Object.fromEntries(Object.entries(value).flatMap(([date, channels]) => {
-    const entries = /^\d{4}-\d{2}-\d{2}$/.test(date) ? normalizeChannelWatchTimes(channels) : []
+    const entries = isValidDateKey(date) ? normalizeChannelWatchTimes(channels) : []
     return entries.length > 0 ? [[date, entries]] : []
   }))
 }

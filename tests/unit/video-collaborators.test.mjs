@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   isCollaborativeVideoAuthor,
+  parseLocalCollaboratorItems,
   parseLocalVideoChannels,
   parseLocalVideoCollaborators
 } from '../../src/renderer/helpers/video-collaborators.js'
@@ -150,4 +151,40 @@ test('uses the video owner endpoint added by youtubei.js 18', () => {
     subtitle: '',
     handle: undefined
   }])
+})
+
+test('bounds collaborator lists and drops malformed ids, subtitles, and thumbnails', () => {
+  const item = (id, extra = {}) => ({
+    title: { text: `Channel ${id}`, endpoint: { payload: { browseId: id } } },
+    ...extra
+  })
+  const many = Array.from({ length: 101 }, (_, i) => item(`UC${i}`))
+  assert.equal(parseLocalCollaboratorItems(many).length, 100)
+  assert.equal(parseLocalCollaboratorItems('not a list').length, 0)
+
+  assert.deepEqual(parseLocalCollaboratorItems([
+    item({ evil: true }),
+    item('   '),
+    null,
+    item('UCok', {
+      subtitle: { text: 42 },
+      leading_accessory: { image: [{ url: `https://images.test/${'a'.repeat(9000)}` }] }
+    })
+  ]), [{
+    id: 'UCok',
+    name: 'Channel UCok',
+    thumbnail: '',
+    subtitle: '',
+    handle: undefined
+  }])
+
+  assert.deepEqual(parseLocalCollaboratorItems([
+    item('UC has spaces'),
+    item('a'.repeat(129)),
+    item('UCok2', { subtitle: { text: `@${'h'.repeat(9000)}` } })
+  ]).map(({ id, handle }) => [id, handle.length]), [['UCok2', 500]])
+
+  assert.deepEqual(parseLocalVideoChannels({
+    secondary_info: { owner: { author: { id: { evil: true }, name: 'Owner' } } }
+  }), [])
 })

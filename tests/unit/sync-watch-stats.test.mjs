@@ -262,3 +262,17 @@ test('retrying an accepted pending reset preserves watching since its upload', (
   assert.deepEqual(retried[0].reset, accepted[0].reset)
   assert.deepEqual(watchSecondsForDevice({}, retried, 'observer', 'pixel'), { [day]: 10 })
 })
+
+test('impossible days from another device or the local datastore are dropped', () => {
+  const remote = [
+    { deviceId: 'phone', days: { '2026-09-22': 30, '0000-00-00': 100, '2026-02-31': 100, '2026-09-23': -5, '2026-09-24': '40' } },
+  ]
+  const merged = mergeWatchStats(remote, [
+    { date: '2026-09-22', seconds: 60 },
+    { date: '2026-13-01', seconds: 100 },
+  ], 'local', 'Desktop', 'linux')
+  assert.deepEqual(merged[1].days, { '2026-09-22': 60 })
+  assert.deepEqual(watchSecondsForDevice({ '2026-09-22': 60 }, merged, 'local', 'all'), {
+    '2026-09-22': 90,
+  })
+})

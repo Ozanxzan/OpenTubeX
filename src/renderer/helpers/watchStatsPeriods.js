@@ -23,6 +23,25 @@ export function fromDateKey(date) {
   return new Date(`${date}T00:00:00`)
 }
 
+/**
+ * Whether a value is a real calendar day as a date key. Days arrive from
+ * backups, sync, and old datastores, where `2026-02-31` would otherwise
+ * shift into March and `0000-00-00` parse to an invalid date.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export function isValidDateKey(value) {
+  if (typeof value !== 'string') return false
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  if (month < 1 || month > 12 || day < 1) return false
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  return day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+}
+
 /** @param {Date} date */
 export function startOfDay(date) {
   const result = new Date(date)
@@ -55,17 +74,26 @@ export function startOfWeek(date, weekStartsOn) {
  */
 export function currentWeekWatchSeconds(secondsByDate, weekStartsOn, now = new Date()) {
   const weekStartKey = toDateKey(startOfWeek(now, weekStartsOn))
+  const todayKey = toDateKey(now)
   let total = 0
   for (const [date, seconds] of Object.entries(secondsByDate)) {
-    if (date >= weekStartKey) total += seconds
+    // A device whose clock ran ahead records future days; they count when
+    // their day comes, not in this week.
+    if (isValidDateKey(date) && date >= weekStartKey && date <= todayKey && Number.isFinite(seconds) && seconds >= 0) total += seconds
   }
   return total
 }
 
 /** Calendar days from `start` to `end`, counting both. */
 function daysBetween(start, end) {
-  const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
-  const endUtc = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate())
+  // Date.UTC maps years 0-99 to 1900-1999; a valid old date key is not.
+  const utcDay = date => {
+    const result = new Date(Date.UTC(2000, date.getMonth(), date.getDate()))
+    result.setUTCFullYear(date.getFullYear())
+    return result.getTime()
+  }
+  const startUtc = utcDay(start)
+  const endUtc = utcDay(end)
   return Math.round((endUtc - startUtc) / 86_400_000) + 1
 }
 
@@ -88,7 +116,8 @@ export function watchStatsPeriod(range, dates, weekStartsOn, now = new Date()) {
   const today = startOfDay(now)
   let start = addDays(today, 1 - (Number(range) || MIN_ALL_TIME_DAYS))
   if (range === 'all') {
-    const first = dates.reduce((earliest, date) => date < earliest ? date : earliest, toDateKey(start))
+    const first = dates.filter(isValidDateKey)
+      .reduce((earliest, date) => date < earliest ? date : earliest, toDateKey(start))
     start = fromDateKey(first)
   }
   const days = daysBetween(start, today)
@@ -96,11 +125,17 @@ export function watchStatsPeriod(range, dates, weekStartsOn, now = new Date()) {
 
   const todayKey = toDateKey(today)
   const buckets = []
-  let bucket = unit === 'day' ? start : unit === 'week' ? startOfWeek(start, weekStartsOn) : new Date(start.getFullYear(), start.getMonth(), 1)
+  let bucket = unit === 'day' ? start : unit === 'week' ? startOfWeek(start, weekStartsOn) : startOfDay(start)
+  if (unit === 'month') bucket.setDate(1)
   // Compares days, as stepping over a day whose clocks skip midnight leaves the later points at 01:00
   while (toDateKey(bucket) <= todayKey) {
     buckets.push({ key: toDateKey(bucket), start: bucket })
-    bucket = unit === 'month' ? new Date(bucket.getFullYear(), bucket.getMonth() + 1, 1) : addDays(bucket, unit === 'week' ? 7 : 1)
+    if (unit === 'month') {
+      bucket = new Date(bucket)
+      bucket.setMonth(bucket.getMonth() + 1)
+    } else {
+      bucket = addDays(bucket, unit === 'week' ? 7 : 1)
+    }
   }
   // The chart's first week or month is whole, so that its first point does
   // not drop for lack of earlier days. The totals keep the period's own start.

@@ -1,5 +1,6 @@
 import { isLocalizedListText } from './youtube-text.js'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
+import { boundedMediaUrl, limitMediaList, MAX_RELATED_CHANNELS } from '../../mediaLimits.js'
 
 /**
  * @typedef {object} LocalVideoCollaborator
@@ -10,6 +11,10 @@ import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../pl
  * @property {string | undefined} handle including the leading `@`
  */
 
+// A channel ID goes into routes and subscription lookups whole, so one
+// with whitespace, controls, or no end is not an ID at all.
+// eslint-disable-next-line no-control-regex -- these are the characters being rejected
+const CHANNEL_ID_REGEX = /^[^\s\u0000-\u001f\u007f]{1,128}$/
 const COLLABORATIVE_AUTHOR_TEXT_REGEX = /\s+and\s+/i
 // The collaborator subtitle starts with the channel handle, e.g. `@handle • 10 subscribers`
 const SUBTITLE_HANDLE_REGEX = /^@\S+/
@@ -44,22 +49,32 @@ export function parseLocalVideoCollaborators(videoInfo) {
  * @returns {LocalVideoCollaborator[]}
  */
 export function parseLocalCollaboratorItems(collaborators) {
-  return collaborators?.flatMap((collaborator) => {
-    const channelId = collaborator.title?.endpoint?.payload?.browseId ??
-      collaborator.renderer_context?.command_context?.on_tap?.payload?.browseId
-    const name = collaborator.title?.text
-    const subtitle = collaborator.subtitle?.text?.replaceAll(/[\u200e\u2068\u2069]/g, '') ?? ''
+  // A collaboration names a handful of channels, and every kept one is
+  // cached with its feed entry and rendered as a dialog row, so no more
+  // are examined than the related channels a channel page lists. An ID
+  // or subtitle in another shape is no collaborator at all: the ID goes
+  // into channel routes and subscription lookups whole.
+  return limitMediaList(collaborators, MAX_RELATED_CHANNELS).flatMap((collaborator) => {
+    const channelId = collaborator?.title?.endpoint?.payload?.browseId ??
+      collaborator?.renderer_context?.command_context?.on_tap?.payload?.browseId
+    const name = boundedText(collaborator?.title?.text, MAX_DISPLAY_NAME_LENGTH)
+    const subtitleText = collaborator?.subtitle?.text
+    const subtitle = typeof subtitleText === 'string'
+      ? subtitleText.replaceAll(/[\u200e\u2068\u2069]/g, '')
+      : ''
 
-    return channelId && name
+    const boundedSubtitle = boundedText(subtitle, MAX_TITLE_LENGTH)
+    return typeof channelId === 'string' && CHANNEL_ID_REGEX.test(channelId) && name
       ? [{
           id: channelId,
-          name: boundedText(name, MAX_DISPLAY_NAME_LENGTH),
-          thumbnail: collaborator.leading_accessory?.image?.[0]?.url ?? '',
-          subtitle: boundedText(subtitle, MAX_TITLE_LENGTH),
-          handle: subtitle.match(SUBTITLE_HANDLE_REGEX)?.[0]
+          name,
+          thumbnail: boundedMediaUrl(collaborator.leading_accessory?.image?.[0]?.url) ?? '',
+          subtitle: boundedSubtitle,
+          // From the bounded subtitle, so a handle cannot outgrow it.
+          handle: boundedSubtitle.match(SUBTITLE_HANDLE_REGEX)?.[0]
         }]
       : []
-  }) ?? []
+  })
 }
 
 /**
@@ -79,13 +94,13 @@ export function parseLocalVideoChannels(videoInfo) {
   const channelId = (author?.id !== 'N/A' ? author?.id : undefined) ??
     author?.endpoint?.payload?.browseId ??
     owner?.endpoint?.payload?.browseId
-  const name = author?.name
+  const name = boundedText(author?.name, MAX_DISPLAY_NAME_LENGTH)
 
-  return channelId && name
+  return typeof channelId === 'string' && CHANNEL_ID_REGEX.test(channelId) && name
     ? [{
         id: channelId,
-        name: boundedText(name, MAX_DISPLAY_NAME_LENGTH),
-        thumbnail: author.best_thumbnail?.url ?? '',
+        name,
+        thumbnail: boundedMediaUrl(author.best_thumbnail?.url) ?? '',
         subtitle: boundedText(owner.subscriber_count?.text, MAX_TITLE_LENGTH)
       }]
     : []

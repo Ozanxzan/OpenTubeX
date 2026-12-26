@@ -23,6 +23,7 @@ import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscrip
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
+import { isValidDateKey } from '../../renderer/helpers/watchStatsPeriods.js'
 import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedPlaylist, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
 import { processToBeAddedPlaylistVideo } from '../../renderer/helpers/playlists'
 import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
@@ -879,7 +880,7 @@ class WatchStats {
    */
   static addWatchTime(date, seconds, source = null) {
     const attribution = normalizeWatchTimeSource(source)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(seconds) || seconds < 0) {
+    if (!isValidDateKey(date) || !Number.isFinite(seconds) || seconds < 0) {
       return Promise.reject(new Error('watch stats: invalid watch time'))
     }
     if (!attribution) {

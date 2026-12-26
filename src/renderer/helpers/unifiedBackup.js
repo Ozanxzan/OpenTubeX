@@ -6,6 +6,7 @@ import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames
 import { isPlainObject, isRecord } from '../../sharedUtils.js'
 import { normalizeImportedPlaylistVideos, playlistTakesVideo } from './externalMediaHistory.js'
 import { mergeSourceRead } from './playlist-source.js'
+import { isValidDateKey } from './watchStatsPeriods.js'
 
 export const BACKUP_SECTIONS = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats', 'commentPins']
 /** The sections of the backups whose manifest does not list them */
@@ -327,7 +328,7 @@ export async function readUnifiedBackup(file) {
 
 export function validateBackupWatchStats(backup) {
   if (!isPlainObject(backup) || !Array.isArray(backup.records) ||
-    !backup.records.every(record => isPlainObject(record) && /^\d{4}-\d{2}-\d{2}$/.test(record.date) && Number.isFinite(record.seconds) && record.seconds >= 0 &&
+    !backup.records.every(record => isPlainObject(record) && isValidDateKey(record.date) && Number.isFinite(record.seconds) && record.seconds >= 0 &&
       (record.channels === undefined || Array.isArray(record.channels))) ||
     (backup.adjustment !== null && !isPlainObject(backup.adjustment))) {
     throw new Error('Invalid backup watchStats')
