@@ -300,6 +300,7 @@ import {
   normalizeSearchSettings,
 } from '../../../../search-history'
 import { isRecord } from '../../../../sharedUtils.js'
+import { formatIsoDateTime } from '../../../helpers/dateFormat'
 
 defineProps({
   /** Leaves out exports, scheduled backups, and advanced imports, for onboarding */
@@ -1702,9 +1703,14 @@ async function exportFreeTubeWatchHistory() {
 }
 
 async function exportYouTubeWatchHistory() {
-  // Takeout only lists YouTube videos, with the time they were watched
-  const historyData = historyCacheSorted.value.filter(entry => !isExternalMediaHistoryId(entry.videoId) && Number.isFinite(entry.timeWatched)).map((entry) => {
-    return {
+  // Takeout only lists YouTube videos, with the time they were watched.
+  // A saved watch time outside the Date range has no time to write, so
+  // those entries are left out.
+  const historyData = historyCacheSorted.value.filter(entry => !isExternalMediaHistoryId(entry.videoId)).flatMap((entry) => {
+    const time = formatIsoDateTime(entry.timeWatched)
+    if (time === '') return []
+
+    return [{
       header: 'YouTube',
       title: `Watched ${entry.title}`,
       titleUrl: `https://www.youtube.com/watch?v=${entry.videoId}`,
@@ -1712,14 +1718,14 @@ async function exportYouTubeWatchHistory() {
         name: entry.author,
         url: `https://www.youtube.com/channel/${entry.authorId}`
       }],
-      time: new Date(entry.timeWatched).toISOString(),
+      time,
       products: [
         'YouTube'
       ],
       activityControls: [
         'YouTube watch history'
       ]
-    }
+    }]
   })
 
   const dateStr = getTodayDateStrLocalTimezone()
@@ -2207,12 +2213,17 @@ async function exportFreeTubeSearchHistory() {
 }
 
 async function exportYouTubeSearchHistory() {
-  const historyData = searchHistoryEntries.value.map((entry) => {
-    return {
+  // A saved search time outside the Date range has no time to write, so
+  // those entries are left out.
+  const historyData = searchHistoryEntries.value.flatMap((entry) => {
+    const time = formatIsoDateTime(entry.lastUpdatedAt)
+    if (time === '') return []
+
+    return [{
       header: 'YouTube',
       title: `Searched for ${entry.query}`,
       titleUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(entry.query)}`,
-      time: new Date(entry.lastUpdatedAt).toISOString(),
+      time,
       searchSettings: normalizeSearchSettings(entry.searchSettings),
       products: [
         'YouTube'
@@ -2220,7 +2231,7 @@ async function exportYouTubeSearchHistory() {
       activityControls: [
         'YouTube search history'
       ]
-    }
+    }]
   })
 
   const dateStr = getTodayDateStrLocalTimezone()

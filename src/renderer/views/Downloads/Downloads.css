@@ -67,6 +67,12 @@
   margin-block-start: 0;
 }
 
+/* Marks the end of the rendered page of a paged section; scrolling it into
+   view renders the next page. */
+.downloadLoadSentinel {
+  block-size: 1px;
+}
+
 .downloadSection + .downloadSection {
   margin-block-start: 28px;
 }

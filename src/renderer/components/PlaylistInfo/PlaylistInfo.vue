@@ -496,6 +496,7 @@ import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownload
 import { removeWatchedVideos } from '../../composables/usePlaylistItemEditing'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
+import { formatIsoDateTime } from '../../helpers/dateFormat'
 
 const props = defineProps({
   id: {
@@ -1347,12 +1348,17 @@ async function exportAsFreeTubeDatabase() {
 async function exportAsYouTubeCsv() {
   const exportFileName = getExportFilename(props.title, 'csv')
 
-  // YouTube only takes its own videos
-  const videoData = props.sortedVideos.filter(video => !isExternalMediaHistoryId(video.videoId)).map((video) => {
-    // Remove milliseconds and replace "Z" with +00:00 to match YouTube's exports
-    const timestamp = new Date(video.timeAdded).toISOString().slice(0, -5) + '+00:00'
+  // YouTube only takes its own videos. A saved add time outside the Date
+  // range has no timestamp to write, and one such row would make the whole
+  // file unreadable, so those videos are left out like external ones.
+  const videoData = props.sortedVideos.filter(video => !isExternalMediaHistoryId(video.videoId)).flatMap((video) => {
+    const isoTimestamp = formatIsoDateTime(video.timeAdded)
+    if (isoTimestamp === '') return []
 
-    return `${video.videoId},${timestamp}`
+    // Remove milliseconds and replace "Z" with +00:00 to match YouTube's exports
+    const timestamp = isoTimestamp.slice(0, -5) + '+00:00'
+
+    return [`${video.videoId},${timestamp}`]
   }).join('\n')
 
   // YouTube includes 6 line feed characters at the end of the file, so we do the same here

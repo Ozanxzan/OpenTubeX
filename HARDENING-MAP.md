@@ -1284,3 +1284,19 @@ limit seksi yang masih punya sisa.
 Lint, typecheck, test 58 lulus. Sisa Downloads queued/canceled
 render semua, toISOString jalur ekspor dan youtube-account/
 liveManifest, verifikasi perangkat fisik/TV, plural i18n.
+
+### 2026-12-26 ronde 84, commit ronde ini
+
+Pekerja 1: Downloads queued/canceled pagination 50 per
+seksi, sentinel dan limit terpisah, fokus baris terakhir
+menumbuhkan seksinya, aksi dan hitungan daftar penuh.
+Pekerja 2: toISOString ekspor playlist/riwayat, expiryDate
+youtube-account, dan jangkar liveManifest tidak lagi melempar
+RangeError untuk nilai di luar rentang Date, perilaku per
+konsumen (lewati baris, fallback 1 jam, null).
+Peninjau: move-later baris batas tanpa fokus menumbuhkan
+halaman dulu, waktu diagnostik IPC di luar rentang jadi
+Invalid Date bukan menggagalkan laporan.
+Lint, typecheck, test 58 lulus. Sisa Downloads active render
+semua dan finished web tidak windowed, verifikasi perangkat
+fisik/TV, plural i18n menunggu penerjemah.

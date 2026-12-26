@@ -112,14 +112,20 @@ export function toLiveDashManifest(manifest, head, segmentDurationSeconds) {
   ))
   const startNumber = head.sequenceNumber + 1 - segmentCount
   const presentationTimeOffset = Math.max(0, head.mediaTimeMs - (segmentCount - 1) * durationMs)
+  // A segment duration from the extractor can be so large that the window
+  // start lands outside the Date range; such a manifest cannot be anchored
+  // at the head segment, so it is rejected like a malformed one.
+  const availabilityStart = new Date(head.wallTimeMs - segmentCount * durationMs)
+  const publishTime = new Date(head.wallTimeMs)
+  if (Number.isNaN(availabilityStart.getTime()) || Number.isNaN(publishTime.getTime())) return null
   const seconds = (/** @type {number} */ ms) => `PT${(ms / 1000).toFixed(3)}S`
 
   let templates = 0
   const live = manifest
     .replace(/ type="static"(?: mediaPresentationDuration="[^"]*")?/, () => [
       ' type="dynamic"',
-      `availabilityStartTime="${new Date(head.wallTimeMs - segmentCount * durationMs).toISOString()}"`,
-      `publishTime="${new Date(head.wallTimeMs).toISOString()}"`,
+      `availabilityStartTime="${availabilityStart.toISOString()}"`,
+      `publishTime="${publishTime.toISOString()}"`,
       // The full window, as the manifest is not refreshed while a young stream grows
       `timeShiftBufferDepth="${seconds(LIVE_DASH_TIME_SHIFT_BUFFER_SECONDS * 1000)}"`,
       `maxSegmentDuration="${seconds(durationMs)}"`,

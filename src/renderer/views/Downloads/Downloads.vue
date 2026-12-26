@@ -83,15 +83,23 @@
     >
       <h2>{{ t('Downloads.Queue') }}</h2>
       <DownloadRow
-        v-for="(download, index) in queuedDownloads"
+        v-for="(download, index) in displayedQueuedDownloads"
         :key="download.id"
         :download="download"
         :queue-position="index + 1"
         :can-move-earlier="index > 0"
         :can-move-later="index < queuedDownloads.length - 1"
-        @move="controlDownload(download.id, 'move', $event)"
+        @focusin="onQueuedRowFocus(index)"
+        @move="onQueuedMove(download, index, $event)"
         @pause="controlDownload(download.id, 'pause')"
         @resume="controlDownload(download.id, 'resume')"
+      />
+      <div
+        v-if="hasMoreQueuedDownloads"
+        :key="`queued-${queuedLimit}`"
+        v-visibility="{ callback: onQueuedVisibilityChanged }"
+        class="downloadLoadSentinel"
+        aria-hidden="true"
       />
     </section>
 
@@ -184,12 +192,20 @@
     >
       <h2>{{ t('Downloads.Canceled') }}</h2>
       <DownloadRow
-        v-for="download in canceledDownloads"
+        v-for="(download, index) in displayedCanceledDownloads"
         :key="download.id"
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
+        @focusin="onCanceledRowFocus(index)"
         @clear="clearDownload(download.id)"
         @retry="retryDownload(download)"
+      />
+      <div
+        v-if="hasMoreCanceledDownloads"
+        :key="`canceled-${canceledLimit}`"
+        v-visibility="{ callback: onCanceledVisibilityChanged }"
+        class="downloadLoadSentinel"
+        aria-hidden="true"
       />
     </section>
 
@@ -298,10 +314,17 @@ import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
 import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { vVisibility } from '../../directives/vVisibility.js'
 
 // More finished rows than fit in a tall window mount with the page; later
 // ones mount as they come near the viewport.
 const FIRST_SCREEN_ROWS = 20
+// Queued and canceled rows mount a page at a time, like the pinned rows in
+// the side navigation. Nothing caps either list: playlist and automatic
+// downloads enqueue without a limit, and canceled records are only trimmed
+// to 200 in the saved history, not in memory, so either section can hold
+// far more rows than a window shows.
+const DOWNLOADS_PER_PAGE = 50
 
 const { locale, t } = useI18n()
 const router = useRouter()
@@ -344,6 +367,62 @@ function keepUnchangedList(previous, next) {
   return previous?.length === next.length && next.every((download, index) => download === previous[index]) ? previous : next
 }
 const canceledDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => download.status === 'cancelled')))
+// Each section pages on its own limit: they sit far apart with the finished
+// section between them, so scrolling one must not render more of the other.
+// The sentinel keys name their section, as in the TV rail, so one sentinel
+// never reuses the other's element and its spent observer. Reaching the
+// last rendered row by keyboard also grows its section, so tabbing on
+// lands on the next row instead of skipping the unrendered ones.
+const queuedLimit = ref(DOWNLOADS_PER_PAGE)
+const canceledLimit = ref(DOWNLOADS_PER_PAGE)
+const displayedQueuedDownloads = computed(() => queuedDownloads.value.slice(0, queuedLimit.value))
+const displayedCanceledDownloads = computed(() => canceledDownloads.value.slice(0, canceledLimit.value))
+const hasMoreQueuedDownloads = computed(() => displayedQueuedDownloads.value.length < queuedDownloads.value.length)
+const hasMoreCanceledDownloads = computed(() => displayedCanceledDownloads.value.length < canceledDownloads.value.length)
+
+function onQueuedVisibilityChanged(isVisible) {
+  if (isVisible) queuedLimit.value += DOWNLOADS_PER_PAGE
+}
+
+function onCanceledVisibilityChanged(isVisible) {
+  if (isVisible) canceledLimit.value += DOWNLOADS_PER_PAGE
+}
+
+/** @param {number} index */
+function onQueuedRowFocus(index) {
+  if (index === displayedQueuedDownloads.value.length - 1 && hasMoreQueuedDownloads.value) {
+    queuedLimit.value += DOWNLOADS_PER_PAGE
+  }
+}
+
+/**
+ * @param {{ id: number }} download
+ * @param {number} index
+ * @param {number} direction
+ */
+function onQueuedMove(download, index, direction) {
+  // A pointer move later on the last rendered row can happen without focus
+  // ever reaching it (a Safari click, a context menu), so grow the page
+  // first or the row swaps past the rendered slice and vanishes.
+  if (direction > 0) onQueuedRowFocus(index)
+  controlDownload(download.id, 'move', direction)
+}
+
+/** @param {number} index */
+function onCanceledRowFocus(index) {
+  if (index === displayedCanceledDownloads.value.length - 1 && hasMoreCanceledDownloads.value) {
+    canceledLimit.value += DOWNLOADS_PER_PAGE
+  }
+}
+
+// A section that empties starts from the first page again when it refills,
+// instead of mounting a whole new batch at the old grown limit.
+watch(() => queuedDownloads.value.length, count => {
+  if (count === 0) queuedLimit.value = DOWNLOADS_PER_PAGE
+})
+watch(() => canceledDownloads.value.length, count => {
+  if (count === 0) canceledLimit.value = DOWNLOADS_PER_PAGE
+})
 const finishedDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => (
   !['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused', 'cancelled'].includes(download.status)
 ))))
@@ -442,6 +521,11 @@ watch(() => store.getters.getSettingsWindowOpen, open => {
     showLocalVodPrompt.value = false
     selectedDownloadUrl.value = ''
     pendingRemoval.value = null
+    // The cached window keeps this view, so its paged sections start from
+    // the first page again instead of remounting every grown row; a
+    // sentinel still in view on reopening grows its section back.
+    queuedLimit.value = DOWNLOADS_PER_PAGE
+    canceledLimit.value = DOWNLOADS_PER_PAGE
   }
 }, { immediate: true })
 

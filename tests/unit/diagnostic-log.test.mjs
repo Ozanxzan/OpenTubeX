@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   captureConsole,
   DIAGNOSTIC_ENTRY_MAX_LENGTH,
+  formatDiagnosticEntry,
   formatDiagnosticMessage,
   redactDiagnosticText,
 } from '../../src/diagnosticLog.js'
@@ -187,4 +188,14 @@ test('huge messages are bounded before redaction and keep secrets near the cut r
   assert.equal(redactDiagnosticText(`https://example.com/a?b=c${')'.repeat(8000)}`), `https://example.com/a?<redacted>${')'.repeat(8000)}`)
   const closersElapsed = threadCpuMilliseconds() - closersStart
   assert.ok(closersElapsed < 100, `trimming closing brackets is linear, but took ${Math.round(closersElapsed)} ms of CPU time`)
+})
+
+test('a diagnostic entry time outside the Date range does not break the report', () => {
+  // Entry times arrive over IPC checked only as finite.
+  const entry = { time: 1e20, level: 'error', source: 'renderer 1', message: 'boom' }
+  assert.equal(formatDiagnosticEntry(entry), 'Invalid Date ERROR [renderer 1] boom')
+  assert.equal(
+    formatDiagnosticEntry({ ...entry, time: Date.parse('2026-11-09T14:00:00.000Z') }),
+    '2026-11-09T14:00:00.000Z ERROR [renderer 1] boom'
+  )
 })

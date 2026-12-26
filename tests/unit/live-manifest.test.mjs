@@ -81,3 +81,17 @@ test('anchors a live DASH manifest of sq segments at the head segment', async ()
   assert.match(young, / timeShiftBufferDepth="PT14400.000S" /)
   assert.match(young, / startNumber="0" timescale="1000" duration="5000" presentationTimeOffset="0" /)
 })
+
+test('rejects a live manifest whose anchor times fall outside the Date range', () => {
+  const manifest = '<MPD type="static"><Period><SegmentTemplate startNumber="0" timescale="1000" media="https://example.com/$Number$"><SegmentTimeline><S t="0" d="5000"/></SegmentTimeline></SegmentTemplate></Period></MPD>'
+  const head = { sequenceNumber: 10, mediaTimeMs: 50000, wallTimeMs: Date.parse('2026-11-09T14:00:00.000Z') }
+
+  assert.notEqual(toLiveDashManifest(manifest, head, 5), null)
+  // A segment duration from the extractor can push the window start past
+  // the Date range, and a head read at an absurd wall time cannot be
+  // written as publishTime either; both used to throw RangeError.
+  assert.equal(toLiveDashManifest(manifest, head, 1e20), null)
+  assert.equal(toLiveDashManifest(manifest, head, Infinity), null)
+  assert.equal(toLiveDashManifest(manifest, { ...head, wallTimeMs: 1e20 }, 5), null)
+  assert.equal(toLiveDashManifest(manifest, { ...head, wallTimeMs: NaN }, 5), null)
+})

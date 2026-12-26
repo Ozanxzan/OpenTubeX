@@ -327,5 +327,9 @@ export function captureConsole(target, onEntry) {
  * @returns {string}
  */
 export function formatDiagnosticEntry(entry) {
-  return `${new Date(entry.time).toISOString()} ${entry.level.toUpperCase().padEnd(5)} [${entry.source}] ${entry.message}`
+  // Entry times arrive over IPC checked only as finite, so one outside the
+  // Date range must not throw and take the whole report with it.
+  const time = new Date(entry.time)
+  const timestamp = Number.isNaN(time.getTime()) ? 'Invalid Date' : time.toISOString()
+  return `${timestamp} ${entry.level.toUpperCase().padEnd(5)} [${entry.source}] ${entry.message}`
 }

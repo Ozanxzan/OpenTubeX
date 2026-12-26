@@ -218,7 +218,11 @@ async function saveCredentials(credentials) {
  */
 function expiryDate(expiresIn) {
   const seconds = typeof expiresIn === 'number' && expiresIn > 0 ? expiresIn : 3600
-  return new Date(Date.now() + seconds * 1000).toISOString()
+  const expiry = Date.now() + seconds * 1000
+  // An absurd lifetime from the token endpoint would land outside the Date
+  // range. Fall back to the usual hour instead of keeping the token
+  // forever: the refresh then happens early, which always works.
+  return new Date(expiry <= 8.64e15 ? expiry : Date.now() + 3600 * 1000).toISOString()
 }
 
 /** @type {{ refreshToken: string, promise: Promise<YouTubeAccountCredentials> } | null} */
