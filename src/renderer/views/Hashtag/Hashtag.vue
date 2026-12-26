@@ -37,7 +37,7 @@
           :aria-controls="panelId"
           :tabindex="currentTab === 'videos' ? 0 : -1"
           @click="changeTab('videos')"
-          @keydown.space.enter.prevent="changeTab('videos')"
+          @keydown.space.enter.exact.prevent="changeTab('videos')"
           @keydown.left.right="focusTab(shortsTab, $event)"
           @keydown.home="focusTab(videosTab, $event)"
           @keydown.end="focusTab(shortsTab, $event)"
@@ -58,7 +58,7 @@
           :aria-controls="panelId"
           :tabindex="currentTab === 'shorts' ? 0 : -1"
           @click="changeTab('shorts')"
-          @keydown.space.enter.prevent="changeTab('shorts')"
+          @keydown.space.enter.exact.prevent="changeTab('shorts')"
           @keydown.left.right="focusTab(videosTab, $event)"
           @keydown.home="focusTab(videosTab, $event)"
           @keydown.end="focusTab(shortsTab, $event)"
@@ -119,7 +119,7 @@
             role="button"
             tabindex="0"
             @click="handleFetchMore"
-            @keydown.enter.space.prevent="handleFetchMore"
+            @keydown.enter.space.exact.prevent="handleFetchMore"
           >
             <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t("Search Filters.Fetch more results") }}
           </div>

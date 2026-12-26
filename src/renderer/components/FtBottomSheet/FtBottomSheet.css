@@ -61,6 +61,12 @@
   touch-action: none;
 }
 
+@media (any-pointer: coarse) {
+  .bottomSheetHandle {
+    flex-basis: 48px;
+  }
+}
+
 .bottomSheetHandle::before {
   content: '';
   inline-size: 32px;

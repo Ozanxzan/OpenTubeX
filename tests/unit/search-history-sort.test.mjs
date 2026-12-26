@@ -159,3 +159,43 @@ test('suggests links by any part of their title as well as by the start of their
   assert.equal(matches('youtu'), false)
   assert.equal(searchHistoryEntryMatches({ _id: 'daily news', query: 'Daily news' }, 'daily', 'daily'), false)
 })
+
+test('bounds absurd imported and synced search history fields', () => {
+  const big = 'x'.repeat(200_000)
+  assert.equal(parseExportedSearchHistoryEntry({ _id: big, lastUpdatedAt: 100 }), null)
+  assert.equal(parseExportedSearchHistoryEntry({ _id: 'id', query: big, lastUpdatedAt: 100 }), null)
+
+  const before = Date.now()
+  const entry = normalizeSearchHistoryEntry({
+    _id: 'id',
+    query: big,
+    linkType: 'video',
+    title: big,
+    lastUpdatedAt: before + 100 * 365 * 86_400_000,
+    searchSettings: {
+      platform: big,
+      prioritize: big,
+      features: Array.from({ length: 10_000 }, (_, index) => `feature-${index}`)
+    }
+  })
+  assert.equal(entry.query.length, 2048)
+  assert.equal(entry.title.length, 500)
+  assert.ok(entry.lastUpdatedAt <= before + 86_400_000 + 1000)
+  assert.equal('platform' in entry.searchSettings, false)
+  assert.equal(entry.searchSettings.prioritize, 'relevance')
+  assert.equal(entry.searchSettings.features.length, 32)
+
+  // A query and title at the bound, and a use a day ahead, stay whole
+  const real = normalizeSearchHistoryEntry({
+    _id: 'id',
+    query: 'q'.repeat(2048),
+    linkType: 'video',
+    title: 't'.repeat(500),
+    lastUpdatedAt: before,
+    searchSettings: { platform: 'twitch', features: ['live'] }
+  })
+  assert.equal(real.query.length, 2048)
+  assert.equal(real.title.length, 500)
+  assert.equal(real.searchSettings.platform, 'twitch')
+  assert.deepEqual(real.searchSettings.features, ['live'])
+})

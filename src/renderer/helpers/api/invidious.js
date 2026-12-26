@@ -1,4 +1,4 @@
-import { createInvidiousFeedParsers } from './invidious-feed-parsers'
+import { boundEntryTextValue, boundInvidiousEntryText, createInvidiousFeedParsers, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers'
 import store from '../../store/index'
 import { checkHistoryRepairResponse } from '../../../historyRepair'
 import { getRelativeTimeFromDate } from '../utils'
@@ -29,7 +29,7 @@ import {
 } from './yattee.js'
 import i18n from '../../i18n/index'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
-import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
+import { boundedText, count, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { normalizeSearchSuggestions } from './search-suggestions.js'
 import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_MUSIC_TRACKS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
@@ -70,10 +70,14 @@ function boundEntryThumbnails(entry) {
 
 /** A retained page entry's own lists: its thumbnails and, for a playlist, its preview videos. */
 function boundEntryLists(entry) {
+  boundInvidiousEntryText(entry)
   boundEntryThumbnails(entry)
   if (Array.isArray(entry.videos)) {
     entry.videos = objectList(entry.videos, MAX_PAGE_ENTRIES)
-    entry.videos.forEach(boundEntryThumbnails)
+    entry.videos.forEach(video => {
+      boundInvidiousEntryText(video)
+      boundEntryThumbnails(video)
+    })
   }
 }
 
@@ -442,8 +446,11 @@ export async function invidiousGetChannelInfo(channelId, signal) {
   channel.authorBanners = objectList(channel.authorBanners, MAX_THUMBNAILS)
   channel.latestVideos = objectList(channel.latestVideos, MAX_LATEST_VIDEOS)
   channel.latestVideos.forEach(boundEntryLists)
+  boundInvidiousEntryText(channel)
+  if ('descriptionHtml' in channel) channel.descriptionHtml = boundEntryTextValue(channel.descriptionHtml, MAX_POST_TEXT_LENGTH)
   channel.relatedChannels = objectList(channel.relatedChannels, MAX_RELATED_CHANNELS)
   for (const related of channel.relatedChannels) {
+    boundInvidiousEntryText(related)
     related.authorThumbnails = objectList(related.authorThumbnails, MAX_THUMBNAILS)
   }
 
@@ -722,6 +729,8 @@ export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
   })
 
   if (!isRecord(playlist)) throw invalidResponseError()
+  boundInvidiousEntryText(playlist)
+  if ('descriptionHtml' in playlist) playlist.descriptionHtml = boundEntryTextValue(playlist.descriptionHtml, MAX_POST_TEXT_LENGTH)
   playlist.authorThumbnails = objectList(playlist.authorThumbnails, MAX_THUMBNAILS)
   playlist.videos = objectList(playlist.videos, MAX_PLAYLIST_PAGE_VIDEOS)
   playlist.pageVideoCount = playlist.videos.length
@@ -761,6 +770,8 @@ async function yatteeGetPlaylistInfo(playlistId, page, signal) {
   const response = await invidiousAPICall({ resource: 'playlists', id: playlistId, signal })
   if (!isRecord(response)) throw invalidResponseError()
   const playlist = normalizeYatteePlaylist(response, getCurrentInstanceUrl())
+  boundInvidiousEntryText(playlist)
+  playlist.videos.forEach(boundInvidiousEntryText)
 
   playlist.videos = filterUnavailableInvidiousPlaylistVideos(playlist.videos)
   playlist.pageVideoCount = playlist.videos.length
@@ -1212,15 +1223,16 @@ function parseInvidiousCommentData(response) {
       authorLink: comment.authorId,
       authorId: comment.authorId,
       authorThumb: youtubeImageUrlToInvidious(getInvidiousCommentAuthorThumbnail(comment)),
-      author: comment.author,
+      author: boundEntryTextValue(comment.author, MAX_DISPLAY_NAME_LENGTH),
       authorVerified: comment.verified === true,
-      likes: comment.likeCount,
-      text: autolinker.link(invidiousImageUrlToInvidious(comment.contentHtml, getCurrentInstanceUrl())),
-      translationText: comment.content,
+      likes: count(comment.likeCount),
+      // Cut before the autolinker sweeps it, like a community post's text
+      text: autolinker.link(invidiousImageUrlToInvidious(boundEntryTextValue(comment.contentHtml, MAX_POST_TEXT_LENGTH), getCurrentInstanceUrl())),
+      translationText: boundEntryTextValue(comment.content, MAX_POST_TEXT_LENGTH),
       dataType: 'invidious',
       isOwner: comment.authorIsChannelOwner,
       isPinned: comment.isPinned,
-      numReplies: comment.replies?.replyCount ?? 0,
+      numReplies: count(comment.replies?.replyCount) ?? 0,
       hasReplyToken: !!comment.replies?.continuation,
       replyToken: comment.replies?.continuation ?? '',
       showReplies: false,

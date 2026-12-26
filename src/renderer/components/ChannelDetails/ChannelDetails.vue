@@ -142,7 +142,7 @@
               :tabindex="tabIndex(tab.id)"
               @click="changeTabFromPointer($event, tab.id)"
               @keydown.left.right.home.end="focusTab(tab.id, $event)"
-              @keydown.enter.space.prevent="changeTab(tab.id)"
+              @keydown.enter.space.exact.prevent="changeTab(tab.id)"
             >
               <FtIcon
                 :icon="['fas', tab.icon]"
@@ -168,7 +168,7 @@
               :tabindex="selectedOverflowTab ? 0 : -1"
               @click="openMoreTabs"
               @keydown.left.right.home.end="focusTab(currentTab, $event)"
-              @keydown.enter.space.prevent="openMoreTabs"
+              @keydown.enter.space.exact.prevent="openMoreTabs"
             >
               <span class="moreTabLabel">
                 <span

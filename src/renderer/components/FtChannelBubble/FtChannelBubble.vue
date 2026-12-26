@@ -36,7 +36,7 @@
     :aria-labelledby="id"
     :title="channelHandle ? `${channelName}\n${channelHandle}` : null"
     @click="handleClick"
-    @keydown.space.enter.prevent="handleClick"
+    @keydown.space.enter.exact.prevent="handleClick"
   >
     <FtRetryImage
       v-if="channelThumbnail != null && !thumbnailLoadFailed"

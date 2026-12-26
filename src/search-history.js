@@ -6,6 +6,40 @@ export const DEFAULT_SEARCH_SETTINGS = Object.freeze({
   features: Object.freeze([]),
 })
 
+// Entries arrive from imports and sync as well as from searches here. A
+// search is at most 1,000 characters on a platform and a pasted link entry
+// holds an address, so a far longer query is not one to store, suggest, or
+// build a key from; a title is cut like other titles. The settings name a
+// platform and a handful of short filter values.
+const MAX_SEARCH_QUERY_LENGTH = 2048
+const MAX_SEARCH_TITLE_LENGTH = 500
+const MAX_SEARCH_SETTING_LENGTH = 64
+const MAX_SEARCH_FEATURES = 32
+// A device clock can run ahead, but a use dated far in the future would
+// stay newest forever, outlive retention, and evict real entries at the cap
+const MAX_SEARCH_FUTURE_MS = 24 * 60 * 60 * 1000
+
+/**
+ * @param {unknown} value
+ * @param {number} maxLength
+ * @returns {unknown} the string cut to `maxLength`, other shapes unchanged
+ */
+function boundSearchText(value, maxLength) {
+  // The cut can split an emoji in half; its orphaned half is not text
+  return typeof value === 'string' && value.length > maxLength
+    ? value.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '')
+    : value
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} fallback
+ * @returns {string}
+ */
+function searchSetting(value, fallback) {
+  return typeof value === 'string' && value.length <= MAX_SEARCH_SETTING_LENGTH ? value : fallback
+}
+
 /**
  * `platform` names other platforms than YouTube only, so searches on YouTube
  * keep the records and keys that FreeTube and older versions know.
@@ -15,21 +49,17 @@ export const DEFAULT_SEARCH_SETTINGS = Object.freeze({
 export function normalizeSearchSettings(searchSettings) {
   const platform = searchSettings?.platform
   return {
-    ...(typeof platform === 'string' && platform !== '' && platform !== 'youtube' ? { platform } : {}),
-    prioritize: typeof searchSettings?.prioritize === 'string'
-      ? searchSettings.prioritize
-      : DEFAULT_SEARCH_SETTINGS.prioritize,
-    time: typeof searchSettings?.time === 'string'
-      ? searchSettings.time
-      : DEFAULT_SEARCH_SETTINGS.time,
-    type: typeof searchSettings?.type === 'string'
-      ? searchSettings.type
-      : DEFAULT_SEARCH_SETTINGS.type,
-    duration: typeof searchSettings?.duration === 'string'
-      ? searchSettings.duration
-      : DEFAULT_SEARCH_SETTINGS.duration,
+    ...(typeof platform === 'string' && platform !== '' && platform !== 'youtube' &&
+      platform.length <= MAX_SEARCH_SETTING_LENGTH
+      ? { platform }
+      : {}),
+    prioritize: searchSetting(searchSettings?.prioritize, DEFAULT_SEARCH_SETTINGS.prioritize),
+    time: searchSetting(searchSettings?.time, DEFAULT_SEARCH_SETTINGS.time),
+    type: searchSetting(searchSettings?.type, DEFAULT_SEARCH_SETTINGS.type),
+    duration: searchSetting(searchSettings?.duration, DEFAULT_SEARCH_SETTINGS.duration),
     features: Array.isArray(searchSettings?.features)
-      ? [...new Set(searchSettings.features.filter(feature => typeof feature === 'string'))].sort()
+      ? [...new Set(searchSettings.features.slice(0, MAX_SEARCH_FEATURES)
+          .filter(feature => typeof feature === 'string' && feature.length <= MAX_SEARCH_SETTING_LENGTH))].sort()
       : [],
   }
 }
@@ -126,13 +156,18 @@ export function normalizeSearchHistoryEntry(entry) {
   const { linkType, title, ...rest } = entry
   const normalizedEntry = {
     ...rest,
-    query: getSearchHistoryEntryQuery(entry),
+    query: boundSearchText(getSearchHistoryEntryQuery(entry), MAX_SEARCH_QUERY_LENGTH),
     searchSettings: normalizeSearchSettings(entry.searchSettings),
+  }
+  if (Number.isFinite(normalizedEntry.lastUpdatedAt)) {
+    normalizedEntry.lastUpdatedAt = Math.min(normalizedEntry.lastUpdatedAt, Date.now() + MAX_SEARCH_FUTURE_MS)
   }
 
   if (SEARCH_HISTORY_LINK_TYPES.includes(linkType)) {
     normalizedEntry.linkType = linkType
-    if (typeof title === 'string' && title.trim() !== '') normalizedEntry.title = title
+    if (typeof title === 'string' && title.trim() !== '') {
+      normalizedEntry.title = boundSearchText(title, MAX_SEARCH_TITLE_LENGTH)
+    }
   }
 
   return normalizedEntry
@@ -145,7 +180,8 @@ export function normalizeSearchHistoryEntry(entry) {
  */
 export function parseExportedSearchHistoryEntry(record) {
   if (record === null || typeof record !== 'object' || Array.isArray(record) ||
-    typeof record._id !== 'string' || record._id === '' ||
+    typeof record._id !== 'string' || record._id === '' || record._id.length > 4096 ||
+    (typeof record.query === 'string' && record.query.length > MAX_SEARCH_QUERY_LENGTH) ||
     !Number.isFinite(record.lastUpdatedAt) || record.lastUpdatedAt < 0) {
     return null
   }

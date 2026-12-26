@@ -11,7 +11,7 @@
       :aria-expanded="openMoreOptions"
       :title="$t('More')"
       @click="openMoreOptions = !openMoreOptions"
-      @keydown.enter.space.prevent="openMoreOptions = !openMoreOptions"
+      @keydown.enter.space.exact.prevent="openMoreOptions = !openMoreOptions"
     >
       <FtIcon
         :icon="['fas', 'ellipsis']"

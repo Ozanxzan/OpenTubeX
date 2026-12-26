@@ -942,7 +942,8 @@ function localizedLabel(item) {
 }
 
 function handleKeydown(event) {
-  if (!isOpen.value) return
+  // Ctrl/Alt/Meta+arrows, Tab and Escape belong to the browser and page.
+  if (!isOpen.value || event.ctrlKey || event.altKey || event.metaKey) return
   if (event.key === 'Escape') {
     // Escape only closes the menu, so the player behind it stays in full window.
     event.preventDefault()

@@ -213,3 +213,32 @@ test('oversized subscription feed pages and post attachments examine only a page
   }, CHANNEL_ID)
   assert.equal(poll[0].postContent.content.length, 32)
 })
+
+test('cuts absurd entry and post text an instance sends, keeping real text whole', () => {
+  const big = 'x'.repeat(200_000)
+  const feed = normalizeInvidiousSubscriptionFeed('videos', {
+    videos: [
+      { videoId: 'big', title: big, author: big, description: big },
+      { videoId: 'real', title: 't'.repeat(500), author: 'a'.repeat(200), description: 'd'.repeat(5000) },
+    ]
+  }, CHANNEL_ID)
+  assert.deepEqual(feed.map(video => [video.title.length, video.author.length, video.description.length]),
+    [[500, 200, 5000], [500, 200, 5000]])
+
+  const posts = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [{
+      commentId: 'post',
+      contentHtml: big,
+      author: big,
+      likeCount: 'many',
+      replyCount: -1,
+      attachment: { type: 'poll', totalVotes: 1e100, choices: [{ text: big }, { text: 'Yes' }] }
+    }]
+  }, CHANNEL_ID)
+  assert.equal(posts[0].postText.length, 20_000)
+  assert.equal(posts[0].author.length, 200)
+  assert.equal(posts[0].voteCount, undefined)
+  assert.equal(posts[0].commentCount, null)
+  assert.equal(posts[0].postContent.totalVotes, 0)
+  assert.deepEqual(posts[0].postContent.content.map(choice => choice.text.length), [500, 3])
+})

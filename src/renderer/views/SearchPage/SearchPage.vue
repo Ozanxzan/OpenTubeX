@@ -175,7 +175,7 @@
             role="button"
             tabindex="0"
             @click="nextPage"
-            @keydown.enter.space.prevent="nextPage"
+            @keydown.enter.space.exact.prevent="nextPage"
           >
             <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t("Search Filters.Fetch more results") }}
           </div>

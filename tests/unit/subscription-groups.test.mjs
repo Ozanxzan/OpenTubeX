@@ -14,6 +14,7 @@ import {
   UNGROUPED_SUBSCRIPTION_GROUP_ID
 } from '../../src/renderer/helpers/subscription-groups.js'
 import { moveItemByVisibleOffset } from '../../src/orderedItems.js'
+import { applyMemberChanges, normalizeIds } from '../../src/renderer/helpers/groups.js'
 import { parseTakeoutSubscriptions } from '../../src/renderer/helpers/import/takeout.js'
 import { loadGroupStoreModule } from '../helpers/group-store-module.mjs'
 
@@ -223,4 +224,19 @@ test('exported group names read back unchanged', () => {
   assert.deepEqual(parseImportedGroupNames([formatExportedGroupNames(names)]), names)
   // Lists written by hand
   assert.deepEqual(parseImportedGroupNames(['Tech; News;;', '', 'A\\B']), ['Tech', 'News', 'A\\B'])
+})
+
+test('bounds absurd synced groups and member lists', () => {
+  const big = 'x'.repeat(200_000)
+  const groups = normalizeSubscriptionGroups([
+    { id: big, name: 'Huge ID', channelIds: [] },
+    { id: 'real', name: big, channelIds: ['UCa', big, 'UCb'] },
+    ...Array.from({ length: 5000 }, (_, index) => ({ id: `g${index}`, name: `Group ${index}`, channelIds: [] })),
+  ])
+  // Only the first thousand entries are examined, the huge ID among them
+  assert.equal(groups.length, 999)
+  assert.equal(groups[0].name.length, 200)
+  assert.deepEqual(groups[0].channelIds, ['UCa', 'UCb'])
+  assert.equal(normalizeIds(Array.from({ length: 100_000 }, (_, index) => `id-${index}`)).length, 50_000)
+  assert.deepEqual(applyMemberChanges(['a', 'b'], ['b', 'c', 'c'], ['a']), ['b', 'c'])
 })

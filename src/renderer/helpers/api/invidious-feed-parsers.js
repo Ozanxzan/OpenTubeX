@@ -1,6 +1,45 @@
 import { calculatePublishedDate, parseViewCountText } from '../feed-metadata.js'
 import { withYouTubeTextLanguage } from '../youtube-text.js'
 import { limitMediaList, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
+import { count, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
+
+// The lists an instance sends are bounded by count, but a page of entries
+// with absurd text fields still fills the response cap, and subscription
+// entries are cached and indexed whole. A title or name is cut like the
+// platform lists', a description to the longest YouTube allows, and a post
+// or comment to twice the longest comment YouTube allows, so the HTML
+// around its links still fits.
+const MAX_ENTRY_DESCRIPTION_LENGTH = 5000
+export const MAX_POST_TEXT_LENGTH = 20_000
+
+const ENTRY_TEXT_LIMITS = [
+  ['title', MAX_TITLE_LENGTH],
+  ['author', MAX_DISPLAY_NAME_LENGTH],
+  ['name', MAX_DISPLAY_NAME_LENGTH],
+  ['description', MAX_ENTRY_DESCRIPTION_LENGTH],
+  ['descriptionShort', MAX_TITLE_LENGTH],
+]
+
+/**
+ * @param {unknown} value
+ * @param {number} maxLength
+ * @returns {unknown} the string cut to `maxLength`, other shapes unchanged
+ */
+export function boundEntryTextValue(value, maxLength) {
+  // The cut can split an emoji in half; its orphaned half is not text
+  return typeof value === 'string' && value.length > maxLength
+    ? value.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '')
+    : value
+}
+
+/** Cuts the text fields of one feed, search, or playlist entry in place. */
+export function boundInvidiousEntryText(entry) {
+  if (!entry || typeof entry !== 'object') return entry
+  for (const [field, maxLength] of ENTRY_TEXT_LIMITS) {
+    if (field in entry) entry[field] = boundEntryTextValue(entry[field], maxLength)
+  }
+  return entry
+}
 
 /**
  * @param {() => string} instanceUrl
@@ -53,6 +92,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
 
     const videos = limitMediaList(response?.videos, MAX_PAGE_ENTRIES)
       .filter(video => video && typeof video === 'object')
+    videos.forEach(boundInvidiousEntryText)
     if (feedType === 'shorts') {
       videos.forEach(video => {
         video.isUpcoming = false
@@ -83,15 +123,17 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     return {
       // use #/ to support channel YT links.
       // ex post: https://www.youtube.com/post/UgkxMpGt1SVlHwA1afwqDr2DZLn-hmJJQqKo
-      postText: typeof data.contentHtml === 'string' ? data.contentHtml.replaceAll('href="/', 'href="#/') : '',
+      postText: typeof data.contentHtml === 'string'
+        ? boundEntryTextValue(data.contentHtml, MAX_POST_TEXT_LENGTH).replaceAll('href="/', 'href="#/')
+        : '',
       postId: data.commentId,
       authorThumbnails: parseInvidiousThumbnails(data.authorThumbnails),
       publishedTime: calculatePublishedDate(data.publishedText),
-      voteCount: data.likeCount,
+      voteCount: count(data.likeCount),
       postContent: parseInvidiousCommunityAttachments(data.attachment),
-      commentCount: data.replyCount ?? null,
+      commentCount: count(data.replyCount) ?? null,
       authorId: data.authorId,
-      author: data.author,
+      author: boundEntryTextValue(data.author, MAX_DISPLAY_NAME_LENGTH),
       type: 'community'
     }
   }
@@ -106,7 +148,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     if (data.error) {
       return {
         type: 'error',
-        message: data.error
+        message: boundEntryTextValue(data.error, MAX_TITLE_LENGTH)
       }
     }
 
@@ -118,6 +160,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     }
 
     if (data.type === 'video') {
+      boundInvidiousEntryText(data)
       data.videoThumbnails = parseInvidiousThumbnails(data.videoThumbnails)
       return {
         type: data.type,
@@ -137,10 +180,10 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     if (data.type === 'poll') {
       return {
         type: 'poll',
-        totalVotes: data.totalVotes ?? 0,
+        totalVotes: count(data.totalVotes) ?? 0,
         content: limitMediaList(data.choices, MAX_POST_ATTACHMENTS).map(choice => {
           return {
-            text: choice?.text,
+            text: boundEntryTextValue(choice?.text, MAX_TITLE_LENGTH),
             image: Array.isArray(choice?.image) ? parseInvidiousThumbnails(choice.image) : undefined
           }
         })
@@ -150,10 +193,10 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     if (data.type === 'quiz') {
       return {
         type: 'quiz',
-        totalVotes: data.totalVotes ?? 0,
+        totalVotes: count(data.totalVotes) ?? 0,
         content: limitMediaList(data.choices, MAX_POST_ATTACHMENTS).map(choice => {
           return {
-            text: choice?.text,
+            text: boundEntryTextValue(choice?.text, MAX_TITLE_LENGTH),
             isCorrect: choice?.isCorrect,
             image: Array.isArray(choice?.image) ? parseInvidiousThumbnails(choice.image) : undefined
           }
@@ -162,6 +205,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     }
 
     if (data.type === 'playlist') {
+      boundInvidiousEntryText(data)
       return {
         type: data.type,
         content: data
@@ -288,6 +332,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
 
     videos.forEach((video) => {
       if (!video || typeof video !== 'object') return
+      boundInvidiousEntryText(video)
       if (typeof video.published === 'string') {
         // Empty when the date is unknown; seconds as text from some servers
         video.published = publishedTextMs(video.published)

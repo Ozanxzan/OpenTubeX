@@ -387,7 +387,7 @@
             role="button"
             tabindex="0"
             @click="handleFetchMore"
-            @keydown.enter.space.prevent="handleFetchMore"
+            @keydown.enter.space.exact.prevent="handleFetchMore"
           >
             <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t("Search Filters.Fetch more results") }}
           </div>

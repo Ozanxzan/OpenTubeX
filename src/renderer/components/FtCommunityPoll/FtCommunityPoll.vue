@@ -83,7 +83,7 @@
       tabindex="0"
       role="button"
       @click="revealAnswer = !revealAnswer"
-      @keydown.enter.space.prevent="revealAnswer = !revealAnswer"
+      @keydown.enter.space.exact.prevent="revealAnswer = !revealAnswer"
     >
       <div
         v-if="!revealAnswer"

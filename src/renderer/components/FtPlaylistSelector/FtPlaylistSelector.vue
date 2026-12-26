@@ -7,7 +7,7 @@
     :aria-checked="selected"
     :aria-disabled="disabled"
     @click="toggleSelection"
-    @keydown.enter.space.prevent="toggleSelection"
+    @keydown.enter.space.exact.prevent="toggleSelection"
   >
     <div
       class="thumbnail"

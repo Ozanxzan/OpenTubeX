@@ -5,7 +5,7 @@
     role="button"
     :aria-labelledby="id"
     @click="click"
-    @keydown.space.enter.prevent="click"
+    @keydown.space.enter.exact.prevent="click"
   >
     <FtProfileIcon
       class="bubble"
