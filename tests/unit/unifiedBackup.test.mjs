@@ -291,3 +291,16 @@ test('separate profile data without its profile cannot restore', () => {
     []
   )
 })
+
+test('a backup setting with a nested __proto__ key is invalid', () => {
+  for (const settings of [
+    JSON.parse('{"__proto__":{"polluted":true}}'),
+    JSON.parse('{"subscriptionChannelSettings":{"channel":{"__proto__":{"polluted":true}}}}'),
+    JSON.parse('{"profileSettings":{"__proto__":{}}}'),
+    { customThemes: [JSON.parse('{"__proto__":{"polluted":true}}')] },
+  ]) {
+    assert.throws(() => validateUnifiedBackup({ settings }), /Invalid backup settings/)
+  }
+  assert.equal({}.polluted, undefined)
+  validateUnifiedBackup({ settings: { subscriptionChannelSettings: { channel: { notify: true } } } })
+})

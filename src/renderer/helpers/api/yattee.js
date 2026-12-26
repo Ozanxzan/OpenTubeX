@@ -1,3 +1,4 @@
+import { isRecord } from '../../../sharedUtils.js'
 import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
@@ -109,12 +110,17 @@ function hasHtml(html, text) {
   return typeof html === 'string' && html !== text
 }
 
+/** The record entries of a list field a server sent, or none when it sent another shape. */
+function objectList(value) {
+  return Array.isArray(value) ? value.filter(isRecord) : []
+}
+
 /**
  * @param {{url: string}[] | undefined} thumbnails
  * @param {string} serverUrl
  */
 function resolveThumbnails(thumbnails, serverUrl) {
-  return (thumbnails ?? []).map(thumbnail => ({ ...thumbnail, url: resolveYatteeUrl(thumbnail.url, serverUrl) }))
+  return objectList(thumbnails).map(thumbnail => ({ ...thumbnail, url: resolveYatteeUrl(thumbnail.url, serverUrl) }))
 }
 
 /**
@@ -126,18 +132,19 @@ function resolveThumbnails(thumbnails, serverUrl) {
  * @param {boolean} proxyVideos
  */
 export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
+  if (!isRecord(video)) video = {}
   const resolve = url => resolveYatteeUrl(url, serverUrl)
   const isAllowed = url => typeof url === 'string' && url !== '' && (!proxyVideos || url.startsWith(`${serverUrl}/`))
   const isHls = format => format.container === 'hls' || /mpegurl/i.test(format.type ?? '')
 
-  const formatStreams = (video.formatStreams ?? [])
+  const formatStreams = objectList(video.formatStreams)
     .map(format => ({ ...format, url: resolve(format.url) }))
     .filter(format => isAllowed(format.url))
 
   const hlsUrl = [resolve(video.hlsUrl), ...formatStreams.filter(isHls).map(format => format.url)]
     .find(isAllowed) ?? null
 
-  const description = video.description ?? ''
+  const description = typeof video.description === 'string' ? video.description : ''
 
   return {
     ...video,
@@ -145,12 +152,12 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
     descriptionHtml: hasHtml(video.descriptionHtml, description)
       ? video.descriptionHtml
       : linkifyDescription(escapeHTML(description).replaceAll('\n', '<br>')),
-    keywords: video.keywords ?? [],
+    keywords: Array.isArray(video.keywords) ? video.keywords.filter(keyword => typeof keyword === 'string') : [],
     isListed: video.isListed ?? true,
     authorThumbnails: resolveThumbnails(video.authorThumbnails, serverUrl),
     videoThumbnails: resolveThumbnails(video.videoThumbnails, serverUrl),
     // The server leaves the channel IDs of recommendations empty
-    recommendedVideos: (video.recommendedVideos ?? []).map(recommendation => ({ ...recommendation, authorId: recommendation.authorId || null })),
+    recommendedVideos: objectList(video.recommendedVideos).map(recommendation => ({ ...recommendation, authorId: recommendation.authorId || null })),
     hlsUrl,
     dashUrl: null,
     formatStreams: formatStreams
@@ -160,17 +167,17 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
         size: format.width && format.height ? `${format.width}x${format.height}` : '0x0',
         qualityLabel: format.qualityLabel ?? format.resolution ?? format.quality,
       })),
-    adaptiveFormats: (video.adaptiveFormats ?? [])
+    adaptiveFormats: objectList(video.adaptiveFormats)
       .map(format => ({ ...format, url: resolve(format.url) }))
       .filter(format => isAllowed(format.url)),
-    captions: (video.captions ?? [])
+    captions: objectList(video.captions)
       .map(caption => ({
         label: caption.label,
         language_code: caption.languageCode ?? caption.language_code,
         url: resolve(caption.url),
       }))
       .filter(caption => isAllowed(caption.url)),
-    storyboards: (video.storyboards ?? []).map(storyboard => ({
+    storyboards: objectList(video.storyboards).map(storyboard => ({
       ...storyboard,
       templateUrl: resolve(storyboard.templateUrl),
     })),
@@ -215,7 +222,7 @@ export function getYatteeStoryboard(storyboards) {
  * @param {object} item
  */
 export function normalizeYatteeSearchItem(item) {
-  if (item.type === 'channel' && item.subCountText?.startsWith('@')) {
+  if (isRecord(item) && item.type === 'channel' && typeof item.subCountText === 'string' && item.subCountText.startsWith('@')) {
     return { ...item, channelHandle: item.subCountText, subCount: item.subCount ?? item.videoCount, videoCount: null }
   }
   return item
@@ -228,7 +235,9 @@ export function normalizeYatteeSearchItem(item) {
  * @param {string} [channelName]
  */
 export function fillYatteeVideoAuthors(videos, channelId, channelName = '') {
+  if (!Array.isArray(videos)) return []
   for (const video of videos) {
+    if (!isRecord(video)) continue
     video.author ||= channelName
     video.authorId ||= channelId
     video.authorUrl ||= `/channel/${channelId}`
@@ -246,9 +255,10 @@ export function fillYatteeVideoAuthors(videos, channelId, channelName = '') {
  * @param {(videoId: string) => Promise<{ published?: number }>} getVideo
  */
 export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
+  shorts = objectList(shorts)
   if (!cachedShorts) return shorts
 
-  const cached = new Map(cachedShorts.map(short => [short.videoId, short]))
+  const cached = new Map(objectList(cachedShorts).map(short => [short.videoId, short]))
   return await mapConcurrently(shorts, 3, async short => {
     if (Number.isFinite(short.published)) return short
 
@@ -270,22 +280,23 @@ export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
  * @param {string} serverUrl
  */
 export function normalizeYatteeChannel(channel, serverUrl) {
-  const description = channel.description ?? ''
+  if (!isRecord(channel)) channel = {}
+  const description = typeof channel.description === 'string' ? channel.description : ''
 
   return {
     authorUrl: `/channel/${channel.authorId}`,
     autoGenerated: false,
     isFamilyFriendly: true,
     joined: 0,
-    allowedRegions: [],
-    latestVideos: [],
-    relatedChannels: [],
-    tags: [],
     ...channel,
+    allowedRegions: Array.isArray(channel.allowedRegions) ? channel.allowedRegions : [],
+    latestVideos: objectList(channel.latestVideos),
+    relatedChannels: objectList(channel.relatedChannels),
+    tags: Array.isArray(channel.tags) ? channel.tags : [],
     authorThumbnails: resolveThumbnails(channel.authorThumbnails, serverUrl),
     authorBanners: resolveThumbnails(channel.authorBanners, serverUrl),
     description,
-    descriptionHtml: channel.descriptionHtml ?? escapeHTML(description).replaceAll('\n', '<br>'),
+    descriptionHtml: typeof channel.descriptionHtml === 'string' ? channel.descriptionHtml : escapeHTML(description).replaceAll('\n', '<br>'),
     tabs: YATTEE_CHANNEL_TABS,
   }
 }
@@ -293,20 +304,22 @@ export function normalizeYatteeChannel(channel, serverUrl) {
 /**
  * The server returns the whole playlist at once and ignores the page parameter.
  * @param {object} playlist
+ * @param {string} [serverUrl]
  */
-export function normalizeYatteePlaylist(playlist) {
-  const description = playlist.description ?? ''
+export function normalizeYatteePlaylist(playlist, serverUrl = '') {
+  if (!isRecord(playlist)) playlist = {}
+  const description = typeof playlist.description === 'string' ? playlist.description : ''
 
   return {
     author: '',
     authorId: '',
-    authorThumbnails: [],
     viewCount: -1,
     updated: null,
     ...playlist,
+    authorThumbnails: resolveThumbnails(playlist.authorThumbnails, serverUrl),
     description,
     descriptionHtml: escapeHTML(description).replaceAll('\n', '<br>'),
-    videos: (playlist.videos ?? []).map((video, index) => ({ index, ...video })),
+    videos: objectList(playlist.videos).map((video, index) => ({ index, ...video })),
   }
 }
 
@@ -314,7 +327,9 @@ export function normalizeYatteePlaylist(playlist) {
  * @param {{comments: object[]}} response
  */
 export function normalizeYatteeComments(response) {
-  for (const comment of response.comments ?? []) {
+  if (!isRecord(response)) return response
+  response.comments = objectList(response.comments)
+  for (const comment of response.comments) {
     if (typeof comment.published !== 'number') {
       const published = calculatePublishedDate(comment.publishedText)
       comment.published = published === undefined ? Date.now() / 1000 : published / 1000
@@ -325,7 +340,7 @@ export function normalizeYatteeComments(response) {
     }
 
     if (!hasHtml(comment.contentHtml, comment.content)) {
-      comment.contentHtml = escapeHTML(comment.content ?? '')
+      comment.contentHtml = escapeHTML(typeof comment.content === 'string' ? comment.content : '')
     }
   }
 

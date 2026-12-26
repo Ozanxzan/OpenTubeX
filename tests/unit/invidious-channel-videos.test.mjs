@@ -105,3 +105,21 @@ test('shares the enrichment request limit across channel fetches', async () => {
 
   assert.equal(maximumActiveRequests, 3)
 })
+
+test('keeps fallback metadata when the details are in another shape', async () => {
+  assert.deepEqual(await enrichFallbackInvidiousPublicationDates(undefined, async () => ({})), [])
+  assert.deepEqual(await enrichFallbackInvidiousPublicationDates([null], async () => ({})), [null])
+  for (const details of [null, { published: Number.NaN }, { published: -1 }, { published: Number.POSITIVE_INFINITY }]) {
+    const [result] = await enrichFallbackInvidiousPublicationDates([video()], async () => details, now)
+    assert.equal(result.isInvidiousPublicationDateFallback, true)
+    assert.equal(result.published, video().published)
+  }
+  const [result] = await enrichFallbackInvidiousPublicationDates(
+    [video({ publishedText: 'just now', viewCountText: '0 views' })],
+    async () => ({ published: now / 1000 - 60, publishedText: 42, viewCount: {}, viewCountText: null }),
+    now
+  )
+  assert.equal(result.publishedText, 'just now')
+  assert.equal(result.viewCount, 0)
+  assert.equal(result.viewCountText, '0 views')
+})

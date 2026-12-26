@@ -1,10 +1,13 @@
+import { isRecord } from '../../../sharedUtils.js'
+
 /**
  * Invidious includes unavailable playlist videos with no usable metadata.
  * Filtering them also prevents thumbnail requests that can stall the instance.
  * @param {{ title: string, author: string, authorId: string | null }[]} videos
  */
 export function filterUnavailableInvidiousPlaylistVideos(videos) {
-  return videos.filter(video => !(
+  if (!Array.isArray(videos)) return []
+  return videos.filter(video => isRecord(video) && !(
     video.title === '' &&
     video.author === '' &&
     video.authorId == null
@@ -31,9 +34,11 @@ function getInvidiousPlaylistVideoIdentity(video) {
  * @param {object[]} nextVideos
  */
 export function mergeInvidiousPlaylistVideos(currentVideos, nextVideos) {
-  const identities = new Set(currentVideos.map(getInvidiousPlaylistVideoIdentity).filter(Boolean))
+  const objectsOnly = videos => Array.isArray(videos) ? videos.filter(isRecord) : []
+  const current = objectsOnly(currentVideos)
+  const identities = new Set(current.map(getInvidiousPlaylistVideoIdentity).filter(Boolean))
 
-  return currentVideos.concat(nextVideos.filter((video) => {
+  return current.concat(objectsOnly(nextVideos).filter((video) => {
     const identity = getInvidiousPlaylistVideoIdentity(video)
     if (identity == null) return true
     if (identities.has(identity)) return false
@@ -52,7 +57,7 @@ export function mergeInvidiousPlaylistVideos(currentVideos, nextVideos) {
  * @param {number} responseVideoCount count before unavailable entries are filtered
  */
 export function hasMoreInvidiousPlaylistPages(videoCount, loadedPage, loadedVideoCount, responseVideoCount) {
-  return responseVideoCount > 0 &&
+  return loadedPage >= 1 && responseVideoCount > 0 &&
     loadedVideoCount < videoCount &&
     loadedPage * 100 < videoCount
 }

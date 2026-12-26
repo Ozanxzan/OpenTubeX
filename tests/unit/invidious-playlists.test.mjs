@@ -73,3 +73,12 @@ test('bounds later pages by the Invidious page stride', () => {
   assert.equal(hasMoreInvidiousPlaylistPages(300, 1, 0, 100), true)
   assert.equal(hasMoreInvidiousPlaylistPages(300, 1, 100, 0), false)
 })
+
+test('skips playlist entries in another shape', () => {
+  const available = { title: 'Available video', author: 'Channel', authorId: 'channel-id', videoId: 'available' }
+  assert.deepEqual(filterUnavailableInvidiousPlaylistVideos([null, 'x', [], available]), [available])
+  assert.deepEqual(filterUnavailableInvidiousPlaylistVideos(undefined), [])
+  assert.deepEqual(mergeInvidiousPlaylistVideos([null, [], available], [null, [], { videoId: 'next' }]), [available, { videoId: 'next' }])
+  assert.deepEqual(mergeInvidiousPlaylistVideos(undefined, undefined), [])
+  assert.equal(hasMoreInvidiousPlaylistPages(300, 0, 0, 100), false)
+})

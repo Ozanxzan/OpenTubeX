@@ -14,11 +14,13 @@ import {
   isYatteeServerPlayableOnAndroid,
   normalizeYatteeChannel,
   normalizeYatteeComments,
+  normalizeYatteePlaylist,
   normalizeYatteeSearchItem,
   normalizeYatteeVideo,
   resolveYatteeUrl
 } from '../../src/renderer/helpers/api/yattee.js'
 import { normalizeServerUrl } from '../../src/apiBackends.js'
+import { isRecord } from '../../src/sharedUtils.js'
 
 const server = 'https://yattee.example/server'
 const upstream = 'https://rr1---sn-test.googlevideo.com/videoplayback?expire=2000000000&itag=140&dur=30.000&xtags=lang%3Den%3Aacont%3Doriginal'
@@ -308,6 +310,7 @@ test('channel tab videos get the channel name from the channel page or the subsc
     invidiousAPICall: async () => ({ authorId: 'UCvisited', author: 'Visited channel' }),
     normalizeYatteeChannel,
     fillYatteeVideoAuthors,
+    isRecord,
     getCurrentInstanceUrl: () => 'https://yattee.example',
   }
   const { getInvidiousChannelShorts, invidiousGetChannelInfo } = vm.runInNewContext(
@@ -351,4 +354,42 @@ test('Shorts dates come from earlier refreshes and lookups of new Shorts only', 
   lookups.length = 0
   assert.deepEqual(await fillYatteeShortDates([{ videoId: 'new' }], [unresolved], getVideo), [{ videoId: 'new', published: 1_700_000_000_000, isPublishedExact: true }])
   assert.deepEqual(lookups, ['new'])
+})
+
+test('responses in another shape normalize instead of crashing', async () => {
+  const video = normalizeYatteeVideo({
+    description: 42,
+    keywords: {},
+    authorThumbnails: [null, { url: '/avatar.jpg' }],
+    recommendedVideos: [null],
+    formatStreams: {},
+    adaptiveFormats: [null],
+    captions: 'none',
+    storyboards: [null]
+  }, server, false)
+  assert.equal(video.description, '')
+  assert.deepEqual(video.keywords, [])
+  assert.deepEqual(video.authorThumbnails, [{ url: `${server}/avatar.jpg` }])
+  assert.deepEqual(video.recommendedVideos, [])
+  assert.deepEqual(video.formatStreams, [])
+  assert.deepEqual(video.adaptiveFormats, [])
+  assert.deepEqual(video.captions, [])
+  assert.deepEqual(video.storyboards, [])
+  assert.deepEqual(normalizeYatteeVideo(null, server, false).formatStreams, [])
+
+  const channel = normalizeYatteeChannel({ authorThumbnails: {}, latestVideos: 'none', relatedChannels: [null] }, server)
+  assert.deepEqual(channel.authorThumbnails, [])
+  assert.deepEqual(channel.latestVideos, [])
+  assert.deepEqual(channel.relatedChannels, [])
+  assert.deepEqual(normalizeYatteeChannel(null, server).authorThumbnails, [])
+
+  const playlist = normalizeYatteePlaylist({ videos: [null, { videoId: 'a' }], authorThumbnails: {} }, server)
+  assert.deepEqual(playlist.videos, [{ index: 0, videoId: 'a' }])
+  assert.deepEqual(playlist.authorThumbnails, [])
+  assert.deepEqual(normalizeYatteePlaylist(null).videos, [])
+
+  assert.deepEqual(normalizeYatteeComments({ comments: [null, { content: 42, published: 1 }] }).comments.map(comment => comment.contentHtml), [''])
+  assert.equal(normalizeYatteeComments(null), null)
+  assert.deepEqual(normalizeYatteeSearchItem({ type: 'channel', subCountText: 42 }), { type: 'channel', subCountText: 42 })
+  assert.deepEqual(await fillYatteeShortDates([null, { videoId: 'a', published: 1 }], [null], async () => ({})), [{ videoId: 'a', published: 1 }])
 })

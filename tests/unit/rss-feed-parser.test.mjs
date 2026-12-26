@@ -249,3 +249,12 @@ test('reads Atom and podcast links whose relation and type names differ in case'
   // A podcast episode without its own image shows the feed cover
   assert.equal(rssEpisode.thumbnail, 'https://podcast.example.test/cover.jpg')
 })
+
+test('reads feeds whose titles hold characters XML forbids', () => {
+  const { items } = parseRssFeed(`<rss version="2.0"><channel><title>Feed</title>
+    <item><title>Null &#0; surrogate &#xD800; beyond &#x110000; control &#x1; noncharacter &#xFFFE; literal \u0001 upper &#X41;</title>
+    <link>https://feed.example.test/item</link></item>
+  </channel></rss>`, FEED_URL)
+
+  assert.equal(items[0].title, 'Null \uFFFD surrogate \uFFFD beyond \uFFFD control \uFFFD noncharacter \uFFFD literal \uFFFD upper A')
+})

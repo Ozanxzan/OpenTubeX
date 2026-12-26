@@ -58,3 +58,12 @@ test('turns off spelling correction without dropping the encoded filters', () =>
   // Popularity, this year, videos, HD
   assert.equal(disableSearchSpellCorrection('CAMSBggFEAEgAQ%3D%3D'), 'CAMSBggFEAEgAUICCAE%3D')
 })
+
+test('ignores correction nodes in another shape and keeps malformed params', () => {
+  assert.equal(parseSearchCorrection('DidYouMean'), null)
+  assert.equal(parseSearchCorrection([null, { type: 'DidYouMean', corrected_query: { toString: () => 42 } }]), null)
+  assert.equal(parseSearchCorrection([{ type: 'constructor', corrected_query: text('x') }]), null)
+  assert.equal(disableSearchSpellCorrection('%'), '%')
+  const longParams = Buffer.alloc(200_000, 1).toString('base64')
+  assert.ok(disableSearchSpellCorrection(longParams).length > longParams.length)
+})

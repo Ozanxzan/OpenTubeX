@@ -21,10 +21,17 @@ const NO_SPELL_CORRECTION_BYTES = [0x42, 0x02, 0x08, 0x01]
  * @returns {SearchCorrection | null}
  */
 export function parseSearchCorrection(results) {
-  const node = results?.find(item => Object.hasOwn(CORRECTION_TYPES, item.type))
-  const correctedQuery = node?.corrected_query?.toString().trim()
+  if (!Array.isArray(results)) return null
+  const node = results.find(item => item && typeof item === 'object' && Object.hasOwn(CORRECTION_TYPES, item.type))
+  let correctedQuery
+  try {
+    const corrected = node?.corrected_query
+    correctedQuery = typeof corrected === 'string' ? corrected.trim() : corrected?.toString()?.trim()
+  } catch {
+    return null
+  }
 
-  return correctedQuery
+  return typeof correctedQuery === 'string' && correctedQuery
     ? { type: CORRECTION_TYPES[node.type], correctedQuery, canSearchOriginal: node.original_query_endpoint !== undefined }
     : null
 }
@@ -36,6 +43,13 @@ export function parseSearchCorrection(results) {
  * @returns {string}
  */
 export function disableSearchSpellCorrection(params) {
-  const bytes = Array.from(atob(decodeURIComponent(params)), char => char.charCodeAt(0))
-  return encodeURIComponent(btoa(String.fromCharCode(...bytes, ...NO_SPELL_CORRECTION_BYTES)))
+  if (typeof params !== 'string') return params
+  let binary
+  try {
+    binary = atob(decodeURIComponent(params))
+  } catch {
+    // Params in another shape search as they are, rather than not at all
+    return params
+  }
+  return encodeURIComponent(btoa(binary + String.fromCharCode(...NO_SPELL_CORRECTION_BYTES)))
 }

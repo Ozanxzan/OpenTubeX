@@ -91,6 +91,15 @@
           class="cropCanvas"
           width="320"
           height="320"
+          tabindex="0"
+          role="slider"
+          :aria-label="t('Profile.Crop Image')"
+          aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="Math.round(cropPosition.x)"
+          :aria-valuetext="`${Math.round(cropPosition.x)}%, ${Math.round(cropPosition.y)}%`"
+          @keydown="moveCropWithKeyboard"
           @pointerdown="startCropDrag"
           @pointermove="moveCrop"
           @pointerup="stopCropDrag"
@@ -137,6 +146,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
+import { cropArrowDelta, cropPositionPercents } from '../../helpers/cropPosition'
 import { getQuickBookmarkGlyph, QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
 import { pickEmoji } from '../../helpers/strings'
 import { showToast } from '../../helpers/utils'
@@ -167,7 +177,12 @@ const imageInput = useTemplateRef('imageInput')
 const cropCanvas = useTemplateRef('cropCanvas')
 const cropDialogOpen = ref(false)
 const cropZoom = ref(1)
+// Plain, so dragging writes no reactive state per pointer move; the aria
+// snapshot below syncs once a drag, key press or zoom settles.
 const cropOffset = { x: 0, y: 0 }
+const cropAriaOffset = ref({ x: 0, y: 0 })
+const cropBitmapSize = ref(null)
+const cropPosition = computed(() => cropPositionPercents(cropAriaOffset.value, cropBitmapSize.value, cropZoom.value))
 let cropBitmap = null
 let cropPointer = null
 let imageSelectionRequest = 0
@@ -178,6 +193,7 @@ const selectedEmoji = computed(() => {
 
 watch(cropZoom, () => {
   constrainCropOffset()
+  syncCropAriaOffset()
   drawCropPreview()
 })
 
@@ -224,9 +240,11 @@ async function selectImage(event) {
 
     cropBitmap?.close?.()
     cropBitmap = bitmap
+    cropBitmapSize.value = { width: bitmap.width, height: bitmap.height }
     cropZoom.value = 1
     cropOffset.x = 0
     cropOffset.y = 0
+    syncCropAriaOffset()
     cropDialogOpen.value = true
     await nextTick()
     drawCropPreview()
@@ -325,7 +343,26 @@ function moveCrop(event) {
 }
 
 function stopCropDrag(event) {
-  if (cropPointer?.id === event.pointerId) cropPointer = null
+  if (cropPointer?.id !== event.pointerId) return
+
+  cropPointer = null
+  syncCropAriaOffset()
+}
+
+function syncCropAriaOffset() {
+  cropAriaOffset.value = { ...cropOffset }
+}
+
+function moveCropWithKeyboard(event) {
+  const delta = cropArrowDelta(event)
+  if (!delta) return
+
+  event.preventDefault()
+  cropOffset.x += delta.x
+  cropOffset.y += delta.y
+  constrainCropOffset()
+  syncCropAriaOffset()
+  drawCropPreview()
 }
 
 function applyCrop() {
@@ -366,6 +403,7 @@ function closeCropEditor() {
   cropPointer = null
   cropBitmap?.close?.()
   cropBitmap = null
+  cropBitmapSize.value = null
 }
 </script>
 

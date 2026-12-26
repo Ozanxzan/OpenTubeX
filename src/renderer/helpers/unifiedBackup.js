@@ -335,12 +335,26 @@ export function validateBackupWatchStats(backup) {
 }
 
 export function validateUnifiedBackup(data) {
-  if (Object.hasOwn(data, 'settings') && (!isRecord(data.settings) || Object.keys(data.settings).some(key => key === '__proto__'))) throw new Error('Invalid backup settings')
+  // A `__proto__` key anywhere in the settings, such as inside a channel's
+  // own settings, would set prototypes when the restore merges them in.
+  const hasProtoKey = (root) => {
+    const seen = new WeakSet()
+    const stack = [root]
+    while (stack.length > 0) {
+      const value = stack.pop()
+      if (!value || typeof value !== 'object' || seen.has(value)) continue
+      seen.add(value)
+      for (const [key, entry] of Object.entries(value)) {
+        if (key === '__proto__') return true
+        stack.push(entry)
+      }
+    }
+    return false
+  }
+  if (Object.hasOwn(data, 'settings') && (!isRecord(data.settings) || hasProtoKey(data.settings))) throw new Error('Invalid backup settings')
   // The own settings of profiles, by profile ID
   const profileSettings = data.settings?.profileSettings
-  if (profileSettings !== undefined && (!isRecord(profileSettings) || Object.entries(profileSettings).some(([id, settings]) => (
-    id === '__proto__' || !isRecord(settings) || Object.keys(settings).includes('__proto__')
-  )))) throw new Error('Invalid backup settings')
+  if (profileSettings !== undefined && (!isRecord(profileSettings) || Object.values(profileSettings).some(settings => !isRecord(settings)))) throw new Error('Invalid backup settings')
   const sections = {
     // A separate profile whose ID can't name its datastores would silently share the others' data.
     profiles: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' &&

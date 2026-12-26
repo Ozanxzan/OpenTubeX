@@ -3,6 +3,7 @@ import store from '../../store/index'
 import { checkHistoryRepairResponse } from '../../../historyRepair'
 import { getRelativeTimeFromDate } from '../utils'
 import { isNullOrEmpty } from '../strings'
+import { isRecord } from '../../../sharedUtils.js'
 import { enrichFallbackInvidiousPublicationDates } from './invidious-channel-videos'
 import { getInvidiousCommentAuthorThumbnail } from './invidious-comments'
 import { filterUnavailableInvidiousPlaylistVideos } from './invidious-playlists'
@@ -44,6 +45,24 @@ export { normalizeInvidiousSubscriptionFeed, youtubeImageUrlToInvidious }
 
 function isYatteeBackend() {
   return store.getters.getBackendPreference === 'yattee'
+}
+
+/** The record entries of a list field an instance sent, or none when it sent another shape. */
+function objectList(value) {
+  return Array.isArray(value) ? value.filter(isRecord) : []
+}
+
+/**
+ * A channel, playlist or video response in another shape is no answer at all:
+ * returning an empty one would hide it from the other backend's fallback and
+ * leave callers holding an undefined ID. Lists in another shape read as empty.
+ */
+function invalidResponseError() {
+  return createInvalidApiResponseError(new Error('Response is not an object'), {
+    instanceUrl: getCurrentInstanceUrl(),
+    isYattee: isYatteeBackend(),
+    t: i18n.global.t
+  })
 }
 
 /** Yattee channel tabs leave out the channel name, so it comes from a loaded channel page or the subscriptions. */
@@ -223,7 +242,7 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
         })
       })
       .then((json) => {
-        if (json.error !== undefined) {
+        if (json?.error !== undefined) {
           // community is empty, no need to display error.
           // This code can be removed when: https://github.com/iv-org/invidious/issues/3814 is reolved
           if (json.error === 'This channel hasn\'t posted yet') {
@@ -351,22 +370,37 @@ export async function invidiousGetChannelInfo(channelId, signal) {
     signal,
   })
 
+  if (!isRecord(channelInfo)) throw invalidResponseError()
+
+  let channel
   if (isYatteeBackend()) {
-    const channel = normalizeYatteeChannel(channelInfo, getCurrentInstanceUrl())
+    channel = normalizeYatteeChannel(channelInfo, getCurrentInstanceUrl())
+  } else {
+    channel = channelInfo
+    channel.tabs = (Array.isArray(channel.tabs) ? channel.tabs : []).map(tab => {
+      if (tab === 'streams') return 'live'
+      if (tab === 'posts') return 'community'
+      return tab
+    })
+  }
+  // Callers take the ID and thumbnails as given, so a missing one keeps the
+  // requested ID and an empty list instead of undefined.
+  channel.authorId ||= channelId
+  channel.authorThumbnails = objectList(channel.authorThumbnails)
+  channel.authorBanners = objectList(channel.authorBanners)
+  channel.latestVideos = objectList(channel.latestVideos)
+  channel.relatedChannels = objectList(channel.relatedChannels)
+  for (const related of channel.relatedChannels) {
+    related.authorThumbnails = objectList(related.authorThumbnails)
+  }
+
+  if (isYatteeBackend()) {
     yatteeChannelNames.delete(channel.authorId)
     yatteeChannelNames.set(channel.authorId, channel.author)
     // Channels are added as they are visited; subscriptions still name the others.
     if (yatteeChannelNames.size > MAX_YATTEE_CHANNEL_NAMES) yatteeChannelNames.delete(yatteeChannelNames.keys().next().value)
-    return channel
   }
-
-  channelInfo.tabs = channelInfo.tabs.map(tab => {
-    if (tab === 'streams') return 'live'
-    if (tab === 'posts') return 'community'
-    return tab
-  })
-
-  return channelInfo
+  return channel
 }
 
 /**
@@ -391,13 +425,14 @@ async function getInvidiousChannelTab(tab, channelId, continuation, sortBy, sign
     params.sort_by = sortBy
   }
 
-  return await invidiousAPICall({
+  const response = await invidiousAPICall({
     resource: 'channels',
     id: channelId,
     subResource: tab,
     params,
     signal,
   })
+  return isRecord(response) ? response : {}
 }
 
 /**
@@ -409,6 +444,7 @@ async function getInvidiousChannelTab(tab, channelId, continuation, sortBy, sign
 export async function getInvidiousChannelVideos(channelId, sortBy, continuation, { signal, enrichPublicationDates = true } = {}) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
   const response = await getInvidiousChannelTab('videos', channelId, continuation, sortBy, signal)
+  response.videos = objectList(response?.videos)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -434,6 +470,7 @@ export async function getInvidiousChannelVideos(channelId, sortBy, continuation,
 export async function getInvidiousChannelShorts(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
   const response = await getInvidiousChannelTab('shorts', channelId, continuation, sortBy, signal)
+  response.videos = objectList(response?.videos)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -460,6 +497,7 @@ export async function getInvidiousChannelShorts(channelId, sortBy, continuation,
 export async function getInvidiousChannelLive(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
   const response = await getInvidiousChannelTab('streams', channelId, continuation, sortBy, signal)
+  response.videos = objectList(response?.videos)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -479,7 +517,9 @@ export async function getInvidiousChannelLive(channelId, sortBy, continuation, s
  */
 export async function getInvidiousChannelPlaylists(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
-  return await getInvidiousChannelTab('playlists', channelId, continuation, sortBy, signal)
+  const response = await getInvidiousChannelTab('playlists', channelId, continuation, sortBy, signal)
+  response.playlists = objectList(response.playlists)
+  return response
 }
 
 /**
@@ -491,6 +531,7 @@ export async function getInvidiousChannelReleases(channelId, continuation, signa
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const releases = await getInvidiousChannelTab('releases', channelId, continuation, undefined, signal)
 
+  releases.playlists = objectList(releases.playlists)
   for (const releasePlaylist of releases.playlists) {
     releasePlaylist.isAlbum = true
   }
@@ -506,6 +547,7 @@ export async function getInvidiousChannelPodcasts(channelId, continuation, signa
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const podcasts = await getInvidiousChannelTab('podcasts', channelId, continuation, undefined, signal)
 
+  podcasts.playlists = objectList(podcasts.playlists)
   for (const podcastPlaylist of podcasts.playlists) {
     podcastPlaylist.isPodcast = true
   }
@@ -520,6 +562,7 @@ export async function getInvidiousChannelPodcasts(channelId, continuation, signa
 export async function getInvidiousChannelCourses(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const courses = await getInvidiousChannelTab('courses', channelId, continuation, undefined, signal)
+  courses.playlists = objectList(courses.playlists)
   for (const coursePlaylist of courses.playlists) {
     coursePlaylist.isCourse = true
   }
@@ -534,6 +577,7 @@ export async function getInvidiousChannelCourses(channelId, continuation, signal
 export async function getInvidiousChannelShows(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const shows = await getInvidiousChannelTab('shows', channelId, continuation, undefined, signal)
+  shows.playlists = objectList(shows.playlists)
   for (const showPlaylist of shows.playlists) {
     showPlaylist.isShow = true
   }
@@ -561,8 +605,9 @@ export async function searchInvidiousChannel(channelId, query, page, signal = un
 
   // Yattee servers wrap the results like the channel tabs do
   if (isYatteeBackend() && !Array.isArray(response)) {
-    response = fillYatteeVideoAuthors(response.videos ?? [], channelId, getYatteeChannelName(channelId))
+    response = fillYatteeVideoAuthors(objectList(response?.videos), channelId, getYatteeChannelName(channelId))
   }
+  response = objectList(response)
 
   response.forEach((item) => {
     if (item.type === 'video') {
@@ -614,6 +659,9 @@ export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
     signal,
   })
 
+  if (!isRecord(playlist)) throw invalidResponseError()
+  playlist.authorThumbnails = objectList(playlist.authorThumbnails)
+  playlist.videos = objectList(playlist.videos)
   playlist.pageVideoCount = playlist.videos.length
   playlist.videos = filterUnavailableInvidiousPlaylistVideos(playlist.videos)
   // RD playlists redirect to /mixes, which returns only title, mixId and videos.
@@ -647,7 +695,9 @@ async function yatteeGetPlaylistInfo(playlistId, page, signal) {
     return { playlistId, videos: [], pageVideoCount: 0 }
   }
 
-  const playlist = normalizeYatteePlaylist(await invidiousAPICall({ resource: 'playlists', id: playlistId, signal }))
+  const response = await invidiousAPICall({ resource: 'playlists', id: playlistId, signal })
+  if (!isRecord(response)) throw invalidResponseError()
+  const playlist = normalizeYatteePlaylist(response, getCurrentInstanceUrl())
 
   playlist.videos = filterUnavailableInvidiousPlaylistVideos(playlist.videos)
   playlist.pageVideoCount = playlist.videos.length
@@ -662,7 +712,7 @@ async function yatteeGetPlaylistInfo(playlistId, page, signal) {
 /** Fetch only related metadata from the configured instance. */
 export async function getInvidiousRelatedVideos(videoId, signal) {
   const response = await invidiousAPICall({ resource: 'videos', id: videoId, params: { fields: 'recommendedVideos' }, signal })
-  const videos = response.recommendedVideos ?? []
+  const videos = objectList(response?.recommendedVideos)
   normalizeInvidiousRecommendedVideos(videos)
   return videos.map(video => ({ ...video, type: 'video' }))
 }
@@ -681,9 +731,22 @@ export async function getInvidiousPreviewFormats(videoId, signal) {
     doLogError: false,
     signal
   })
-  if (response.videoId !== videoId || response.liveNow || response.isUpcoming || response.isPostLiveDvr) return []
+  if (response?.videoId !== videoId || response.liveNow || response.isUpcoming || response.isPostLiveDvr) return []
   const video = yattee ? normalizeYatteeVideo(response, server, proxy) : response
-  return [...(video.adaptiveFormats ?? []), ...(video.formatStreams ?? [])]
+  return [...objectList(video?.adaptiveFormats), ...objectList(video?.formatStreams)]
+}
+
+/**
+ * The fields the watch page takes as given, in the shape it expects.
+ * @param {object} video
+ */
+function finishVideoInformation(video) {
+  if (typeof video.title !== 'string') video.title = ''
+  video.authorThumbnails = objectList(video.authorThumbnails)
+  video.recommendedVideos = objectList(video.recommendedVideos)
+  normalizeInvidiousRecommendedVideos(video.recommendedVideos)
+  video.musicMediaType = classifyInvidiousMusicMediaType(video)
+  return video
 }
 
 /**
@@ -796,10 +859,9 @@ export async function invidiousGetVideoInformation(videoId, signal = undefined) 
       params: { proxy: String(proxyVideos) },
       signal,
     })
+    if (!isRecord(response)) throw invalidResponseError()
     const video = normalizeYatteeVideo(response, getCurrentInstanceUrl(), proxyVideos)
-    normalizeInvidiousRecommendedVideos(video.recommendedVideos)
-    video.musicMediaType = classifyInvidiousMusicMediaType(video)
-    return video
+    return finishVideoInformation(video)
   }
 
   const video = await invidiousAPICall({
@@ -807,6 +869,7 @@ export async function invidiousGetVideoInformation(videoId, signal = undefined) 
     id: videoId,
     signal,
   })
+  if (!isRecord(video)) throw invalidResponseError()
 
   // Invidious reports false when YouTube omits the player microformat, which also
   // supplies the category and allowed regions. Age-restricted videos fail outright.
@@ -814,9 +877,7 @@ export async function invidiousGetVideoInformation(videoId, signal = undefined) 
     video.isFamilyFriendly = null
   }
 
-  normalizeInvidiousRecommendedVideos(video.recommendedVideos ?? [])
-  video.musicMediaType = classifyInvidiousMusicMediaType(video)
-  return video
+  return finishVideoInformation(video)
 }
 
 /**
@@ -882,7 +943,7 @@ export async function invidiousGetCommentReplies({ id, replyToken }) {
   if (isYatteeBackend()) {
     normalizeYatteeComments(response)
   }
-  return { commentData: parseInvidiousCommentData(response), continuation: response.continuation ?? null }
+  return { commentData: parseInvidiousCommentData(response), continuation: response?.continuation ?? null }
 }
 
 /**
@@ -1106,7 +1167,7 @@ export async function getInvidiousCommunityPost(postId, authorId = null, signal 
   assertSupportedByYattee('posts')
   if (!authorId) {
     try {
-      authorId = (await resolveUrl('https://www.youtube.com/post/' + postId, signal)).ucid
+      authorId = (await resolveUrl('https://www.youtube.com/post/' + postId, signal))?.ucid
     } catch (error) {
       // YouTube cannot resolve the links of deleted and nonexistent posts
       if (error?.message?.includes('returned status code 404')) return null
@@ -1162,7 +1223,7 @@ export async function getInvidiousCommunityPostCommentReplies({ postId, replyTok
   }
 
   const response = await invidiousAPICall(payload)
-  return { commentData: parseInvidiousCommentData(response), continuation: response.continuation ?? null }
+  return { commentData: parseInvidiousCommentData(response), continuation: response?.continuation ?? null }
 }
 
 /**

@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-19, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-20, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -556,3 +556,12 @@ Peninjau: segmen terbalik/negatif, kategori/actionType tak diminta,
 thumbnail DeArrow melewati durasi, manifest network-first, LICENSE
 immutable kedua host.
 Lint dan test wilayah lulus. Sisa crop canvas keyboard.
+
+### 2026-12-26 ronde 20, commit ronde ini
+
+Pekerja 1: crop canvas profil/ikon bisa digeser panah keyboard.
+Pekerja 2: RSS karakter XML terlarang, Invidious/Yattee bentuk rusak,
+search correction, backup __proto__ dalam settings.
+Peninjau: fallback channel/playlist kosong, normalizer Yattee,
+entri array ditolak.
+Lint dan test wilayah luas 381 lulus.

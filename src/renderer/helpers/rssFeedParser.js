@@ -328,11 +328,15 @@ const MAX_REPAIRED_ENTITY_NAMES = 256
 
 /**
  * Replaces HTML named entities, which XML doesn't define, with character
- * references, and escapes ampersands that start no reference. CDATA sections
- * stay unchanged.
+ * references, escapes ampersands that start no reference, and replaces
+ * characters and numeric references XML 1.0 forbids, which otherwise reject
+ * the whole feed over one title. CDATA sections stay unchanged apart from
+ * those forbidden characters, which XML forbids there too.
  * @param {string} source
  */
 function repairEntities(source) {
+  // eslint-disable-next-line no-control-regex -- these are the characters being removed
+  source = source.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '\uFFFD')
   // Text outside CDATA sections, found with a forward scan, as a lazy regex
   // rescans the rest for each unclosed CDATA opener
   /** @type {{ text: string, cdata: boolean }[]} */
@@ -365,10 +369,20 @@ function repairEntities(source) {
   }))
   // Names past the limit stay as written, escaped.
   const decode = (/** @type {string} */ name) => decoded.get(name) ?? `&amp;${name};`
+  const isXmlCodePoint = codePoint => codePoint === 0x9 || codePoint === 0xA || codePoint === 0xD ||
+    (codePoint >= 0x20 && codePoint <= 0xD7FF) || (codePoint >= 0xE000 && codePoint <= 0xFFFD) ||
+    (codePoint >= 0x10000 && codePoint <= 0x10FFFF)
   return parts.map(({ text, cdata }) => cdata
     ? text
-    : text.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi,
-        (match, numeric, name) => numeric ? match : name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;')
+    : text.replaceAll(/&(?:(#\d+|#x[\da-f]+)|([a-z][a-z\d]*));|&/gi, (match, numeric, name) => {
+        if (numeric) {
+          const hex = numeric[1].toLowerCase() === 'x'
+          const codePoint = parseInt(numeric.slice(hex ? 2 : 1), hex ? 16 : 10)
+          // XML only allows a lowercase x, so a valid uppercase reference is rewritten
+          return isXmlCodePoint(codePoint) ? (hex && numeric[1] === 'X' ? `&#x${numeric.slice(2)};` : match) : '\uFFFD'
+        }
+        return name ? (XML_ENTITIES.has(name) ? match : decode(name)) : '&amp;'
+      })
   ).join('')
 }
 

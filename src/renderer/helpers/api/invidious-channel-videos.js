@@ -30,7 +30,8 @@ async function withPublicationDateEnrichmentLimit(task) {
  * @param {number} fetchedAt
  */
 export function usesFallbackInvidiousPublicationDate(video, fetchedAt) {
-  return video.liveNow !== true &&
+  return video != null && typeof video === 'object' && !Array.isArray(video) &&
+    video.liveNow !== true &&
     video.isUpcoming !== true &&
     video.viewCount === 0 &&
     Number.isFinite(video.published) &&
@@ -48,6 +49,7 @@ export async function enrichFallbackInvidiousPublicationDates(
   fetchVideoDetails,
   fetchedAt = Date.now()
 ) {
+  if (!Array.isArray(videos)) return []
   return await Promise.all(videos.map(async video => {
     if (!usesFallbackInvidiousPublicationDate(video, fetchedAt)) return video
 
@@ -61,14 +63,15 @@ export async function enrichFallbackInvidiousPublicationDates(
         async () => await fetchVideoDetails(video.videoId)
       )
 
-      if (typeof details.published !== 'number') return fallbackVideo
+      if (!Number.isFinite(details?.published) || details.published < 0 ||
+        details.published * 1000 > 8.64e15) return fallbackVideo
 
       return {
         ...video,
         published: details.published * 1000,
-        publishedText: details.publishedText,
-        viewCount: details.viewCount,
-        viewCountText: details.viewCountText,
+        publishedText: typeof details.publishedText === 'string' ? details.publishedText : video.publishedText,
+        viewCount: Number.isFinite(details.viewCount) && details.viewCount >= 0 ? details.viewCount : video.viewCount,
+        viewCountText: typeof details.viewCountText === 'string' ? details.viewCountText : video.viewCountText,
         isInvidiousPublicationDateEnriched: true
       }
     } catch {
