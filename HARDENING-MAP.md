@@ -43,13 +43,13 @@ total sesuai aturan 7.
 | player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: download/caption/live chat/manifest; playback live SABR dan relay audio se-itage butuh browser/HP)
 | ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
 | settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: URL instance/add-on, locale picker, cleanup, dialog restore, Escape, sentuh; section async dan merge playlist snapshot dicatat)
-| platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: cap respons, URL PeerTube, pagination, chat Twitch, abort, sentuh; verifikasi live platform dan sisa kecil dicatat)
+| platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sedang dikerjakan pekerja 2 2026-12-26 (ronde 10, sisa konkret)
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: merge impor playlist, compact profil, atomik cache/stats, sync paging/auth, cap sesi; antrian tonton snapshot dan sync live dicatat)
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: region br/cy/eo, format kustom gregory, validator placeholder, plural; tooltip modifier 47 locale dan plural manusia tidak lengkap dicatat)
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: 404 aset, Vary proxy; Docker/Caddy/Electron/Capacitor dan chunk Settings dicatat)
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4+9, sebagian: skip link, fokus navigasi, auto-page, tab, tablet, link metadata; FtIconButton global dan verifikasi perangkat dicatat)
-| performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4+9, sebagian: Bilibili concurrency, media.ccc paging; section Settings async dan antrian tonton dicatat)
+| performa | daftar panjang, windowing, observer, animasi, beban library besar | sedang dikerjakan pekerja 1 2026-12-26 (ronde 10, sisa konkret)
 
 Catatan: semua wilayah sudah dikeraskan sebagian ronde 1-4.
 Ronde berikutnya menyelesaikan sisa tiap wilayah, paling lama tidak
@@ -409,7 +409,7 @@ build sungguhan, chunk Settings 864 KB dicatat.
 Peninjau ronde 8: validator literal interpolasi dan count implisit,
 plural Polandia saudara, Vary wildcard, komentar _headers 404 diluruskan.
 
-### 2026-12-26 ronde 9, commit ronde ini
+### 2026-12-26 ronde 9, commit `f336c1725`
 
 Pekerja 1 (a11y-keyboard): skip link dan fokus sesudah navigasi,
 PlatformSearchResults auto-page kosong dibatasi, tab ExternalChannel
