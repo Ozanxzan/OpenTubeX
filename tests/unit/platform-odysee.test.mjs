@@ -259,3 +259,24 @@ test('caps a channel description at what its page can show', async () => {
   assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
   for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
 })
+
+test('keeps only the page of claims that was asked for', async () => {
+  const many = Array.from({ length: 5000 }, (_, index) => claimId(index + 1))
+  const channel = { platform: 'odysee', id: CHANNEL_ID, name: 'The Creator', url: 'https://odysee.com/@Creator:a' }
+
+  // A channel page asked for 20 claims, however many the answer names
+  const channelFetch = fakeFetch(() => ({ result: { items: many.map(id => streamClaim(id)), total_pages: 3 } }))
+  const page = await odysee.getChannelPage(channelFetch.fetch, channel, 'videos', null)
+  assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.id), many.slice(0, 20))
+  assert.equal(page.continuation, '2')
+
+  // Search hits past the page belong to the next one, so they are neither
+  // looked up nor shown here
+  const searchFetch = fakeFetch(({ url, body }) => url.hostname === 'lighthouse.odysee.tv'
+    ? many.map(claimId => ({ claimId }))
+    : { result: { items: body.params.claim_ids.map(id => streamClaim(id)) } })
+  const search = await odysee.search(searchFetch.fetch, 'linux', 'videos', null)
+  assert.deepEqual(search.results.map(result => result.kind === 'item' && result.item.id), many.slice(0, 20))
+  assert.equal(search.continuation, '20')
+  assert.deepEqual(searchFetch.requests[1].body.params.claim_ids, many.slice(0, 20))
+})

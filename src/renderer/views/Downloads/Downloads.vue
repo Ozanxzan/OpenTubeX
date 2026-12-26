@@ -68,12 +68,20 @@
     >
       <h2>{{ t('Downloads.Downloading') }}</h2>
       <DownloadRow
-        v-for="download in activeDownloads"
+        v-for="download in displayedActiveDownloads"
         :key="download.id"
         :download="download"
-        @pause="controlDownload(download.id, 'pause')"
-        @resume="controlDownload(download.id, 'resume')"
-        @stop="controlDownload(download.id, 'stop')"
+        @focusin="onActiveRowFocus(download)"
+        @pause="onActiveControl(download, 'pause')"
+        @resume="onActiveControl(download, 'resume')"
+        @stop="onActiveControl(download, 'stop')"
+      />
+      <div
+        v-if="hasMoreActiveDownloads"
+        :key="`active-${activeLimit}`"
+        v-visibility="{ callback: onActiveVisibilityChanged }"
+        class="downloadLoadSentinel"
+        aria-hidden="true"
       />
     </section>
 
@@ -165,16 +173,18 @@
         {{ t('Downloads.No Matching Downloads') }}
       </p>
       <!-- Progress updates of running downloads re-render the page, which
-           skips these rows unless their own download changed. Rows far from
-           the viewport keep only their height. -->
+           skips these rows unless their own download changed. On native,
+           rows far from the viewport keep only their height; on web the
+           page limit above is what bounds how many mount. -->
       <DownloadRow
-        v-for="(download, index) in visibleFinishedDownloads"
+        v-for="(download, index) in displayedFinishedDownloads"
         :key="download.id"
         v-memo="[download, retryingDownloadIds.includes(download.id)]"
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
         windowed
         :first-screen="index < FIRST_SCREEN_ROWS"
+        @focusin="onFinishedRowFocus(index)"
         @clear="clearDownload(download.id)"
         @open="openDownload(download.id)"
         @play="playDownload(download)"
@@ -183,6 +193,13 @@
         @remove="pendingRemoval = download"
         @retry="retryDownload(download)"
         @share="shareDownload(download.id)"
+      />
+      <div
+        v-if="hasMoreFinishedDownloads"
+        :key="`finished-${finishedLimit}`"
+        v-visibility="{ callback: onFinishedVisibilityChanged }"
+        class="downloadLoadSentinel"
+        aria-hidden="true"
       />
     </section>
 
@@ -319,11 +336,14 @@ import { vVisibility } from '../../directives/vVisibility.js'
 // More finished rows than fit in a tall window mount with the page; later
 // ones mount as they come near the viewport.
 const FIRST_SCREEN_ROWS = 20
-// Queued and canceled rows mount a page at a time, like the pinned rows in
-// the side navigation. Nothing caps either list: playlist and automatic
-// downloads enqueue without a limit, and canceled records are only trimmed
-// to 200 in the saved history, not in memory, so either section can hold
-// far more rows than a window shows.
+// Every section mounts a page at a time, like the pinned rows in the side
+// navigation. Nothing caps these lists: playlist and automatic downloads
+// enqueue without a limit, canceled records are only trimmed to 200 in
+// the saved history, not in memory, completed records are never trimmed,
+// and paused downloads that already started stay in the active section
+// across restarts while new ones start beside them, so any section can
+// hold far more rows than a window shows. Finished rows also window on
+// native, but the web build mounts every rendered row in full.
 const DOWNLOADS_PER_PAGE = 50
 
 const { locale, t } = useI18n()
@@ -373,12 +393,27 @@ const canceledDownloads = computed(previous => keepUnchangedList(previous, downl
 // never reuses the other's element and its spent observer. Reaching the
 // last rendered row by keyboard also grows its section, so tabbing on
 // lands on the next row instead of skipping the unrendered ones.
+const activeLimit = ref(DOWNLOADS_PER_PAGE)
 const queuedLimit = ref(DOWNLOADS_PER_PAGE)
 const canceledLimit = ref(DOWNLOADS_PER_PAGE)
+// A download that is running right now always renders, even past the
+// page: resuming every paused download at once must not leave a running
+// one without its progress and pause/stop controls. At most the
+// concurrency setting (10) can run at once, so the rows past the page
+// stay few; the paused ones behind them page in as usual. The order is
+// the section's own, so a status change never moves a rendered row.
+const displayedActiveDownloads = computed(() => activeDownloads.value.filter((download, index) => (
+  index < activeLimit.value || download.status !== 'paused'
+)))
 const displayedQueuedDownloads = computed(() => queuedDownloads.value.slice(0, queuedLimit.value))
 const displayedCanceledDownloads = computed(() => canceledDownloads.value.slice(0, canceledLimit.value))
+const hasMoreActiveDownloads = computed(() => displayedActiveDownloads.value.length < activeDownloads.value.length)
 const hasMoreQueuedDownloads = computed(() => displayedQueuedDownloads.value.length < queuedDownloads.value.length)
 const hasMoreCanceledDownloads = computed(() => displayedCanceledDownloads.value.length < canceledDownloads.value.length)
+
+function onActiveVisibilityChanged(isVisible) {
+  if (isVisible) activeLimit.value += DOWNLOADS_PER_PAGE
+}
 
 function onQueuedVisibilityChanged(isVisible) {
   if (isVisible) queuedLimit.value += DOWNLOADS_PER_PAGE
@@ -415,8 +450,37 @@ function onCanceledRowFocus(index) {
   }
 }
 
+/** @param {{ id: number }} download */
+function onActiveRowFocus(download) {
+  if (!hasMoreActiveDownloads.value) return
+  const index = activeDownloads.value.findIndex(active => active.id === download.id)
+  // The rendered rows are not one slice: running rows past the page render
+  // after the paused rows the page hides, so growing on the last rendered
+  // row would insert those hidden rows before the focus and tabbing on
+  // would skip them. Grow at the page's last row instead, so the next
+  // page lands after the focus and tabbing reaches it before the running
+  // rows past it.
+  if (index === activeLimit.value - 1) activeLimit.value += DOWNLOADS_PER_PAGE
+}
+
+/**
+ * @param {{ id: number }} download
+ * @param {string} action
+ */
+function onActiveControl(download, action) {
+  // Pausing a running row that only renders past the page would drop it
+  // from the slice the moment it turns paused, so grow the page to keep
+  // the row the user just acted on.
+  const index = activeDownloads.value.findIndex(active => active.id === download.id)
+  if (index >= activeLimit.value) activeLimit.value = index + 1
+  controlDownload(download.id, action)
+}
+
 // A section that empties starts from the first page again when it refills,
 // instead of mounting a whole new batch at the old grown limit.
+watch(() => activeDownloads.value.length, count => {
+  if (count === 0) activeLimit.value = DOWNLOADS_PER_PAGE
+})
 watch(() => queuedDownloads.value.length, count => {
   if (count === 0) queuedLimit.value = DOWNLOADS_PER_PAGE
 })
@@ -440,6 +504,29 @@ const visibleCompletedDownloads = computed(() => filterCompletedDownloads(comple
   locale: locale.value
 }))
 const visibleFinishedDownloads = computed(() => [...visibleCompletedDownloads.value, ...otherFinishedDownloads.value])
+const finishedLimit = ref(DOWNLOADS_PER_PAGE)
+const displayedFinishedDownloads = computed(() => visibleFinishedDownloads.value.slice(0, finishedLimit.value))
+const hasMoreFinishedDownloads = computed(() => displayedFinishedDownloads.value.length < visibleFinishedDownloads.value.length)
+
+function onFinishedVisibilityChanged(isVisible) {
+  if (isVisible) finishedLimit.value += DOWNLOADS_PER_PAGE
+}
+
+/** @param {number} index */
+function onFinishedRowFocus(index) {
+  if (index === displayedFinishedDownloads.value.length - 1 && hasMoreFinishedDownloads.value) {
+    finishedLimit.value += DOWNLOADS_PER_PAGE
+  }
+}
+
+// A new search, filter or sort is a new list, so it starts from the
+// first page instead of mounting a grown page of different rows.
+watch([downloadQuery, formatFilter, dateFilter, sortOrder], () => {
+  finishedLimit.value = DOWNLOADS_PER_PAGE
+})
+watch(() => finishedDownloads.value.length, count => {
+  if (count === 0) finishedLimit.value = DOWNLOADS_PER_PAGE
+})
 watch(() => completedDownloads.value.length, count => {
   if (count === 0) {
     showDownloadFilters.value = false
@@ -524,7 +611,9 @@ watch(() => store.getters.getSettingsWindowOpen, open => {
     // The cached window keeps this view, so its paged sections start from
     // the first page again instead of remounting every grown row; a
     // sentinel still in view on reopening grows its section back.
+    activeLimit.value = DOWNLOADS_PER_PAGE
     queuedLimit.value = DOWNLOADS_PER_PAGE
+    finishedLimit.value = DOWNLOADS_PER_PAGE
     canceledLimit.value = DOWNLOADS_PER_PAGE
   }
 }, { immediate: true })

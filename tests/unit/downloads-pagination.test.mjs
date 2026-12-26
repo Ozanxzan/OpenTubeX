@@ -42,7 +42,7 @@ test('each paged section grows only itself', () => {
   assert.match(downloads, /v-if="hasMoreQueuedDownloads"/)
   assert.match(downloads, /v-if="hasMoreCanceledDownloads"/)
   const sentinelKeys = [...downloads.matchAll(/:key="`(\w+)-\$\{\w+Limit\}`"/g)].map(match => match[1])
-  assert.deepEqual(sentinelKeys, ['queued', 'canceled'])
+  assert.deepEqual(sentinelKeys, ['active', 'queued', 'finished', 'canceled'])
   assert.match(downloads, /v-visibility="\{ callback: onQueuedVisibilityChanged \}"/)
   assert.match(downloads, /v-visibility="\{ callback: onCanceledVisibilityChanged \}"/)
   assert.match(downloads, /function onQueuedVisibilityChanged\(isVisible\) \{\s*if \(isVisible\) queuedLimit\.value \+= DOWNLOADS_PER_PAGE/)
@@ -83,5 +83,61 @@ test('focus on the last rendered row loads the next page', () => {
 test('paged sections reset to the first page', () => {
   assert.match(downloads, /watch\(\(\) => queuedDownloads\.value\.length, count => \{\s*if \(count === 0\) queuedLimit\.value = DOWNLOADS_PER_PAGE/)
   assert.match(downloads, /watch\(\(\) => canceledDownloads\.value\.length, count => \{\s*if \(count === 0\) canceledLimit\.value = DOWNLOADS_PER_PAGE/)
-  assert.match(downloads, /queuedLimit\.value = DOWNLOADS_PER_PAGE\s*canceledLimit\.value = DOWNLOADS_PER_PAGE/)
+  assert.match(downloads, /activeLimit\.value = DOWNLOADS_PER_PAGE\s*queuedLimit\.value = DOWNLOADS_PER_PAGE\s*finishedLimit\.value = DOWNLOADS_PER_PAGE\s*canceledLimit\.value = DOWNLOADS_PER_PAGE/)
+})
+
+// Completed records are never trimmed from the saved history (only the
+// fileless ones are, to 200), so the finished section grows without a
+// cap, and its rows only window on native: the web build mounted every
+// finished row in full. It pages like the others, over the filtered
+// list, and a new search, filter or sort starts from the first page.
+test('finished downloads render a page at a time on web too', () => {
+  const downloadRow = read('src/renderer/views/Downloads/DownloadRow.vue')
+  assert.match(downloadRow, /const windowed = props\.windowed && process\.env\.IS_NATIVE/)
+  assert.match(ytDlpDownloads, /Completed and unfinished downloads stay listed/)
+  assert.match(downloads, /v-for="\(download, index\) in displayedFinishedDownloads"/)
+  assert.doesNotMatch(downloads, /v-for="\(download, index\) in visibleFinishedDownloads"/)
+  assert.match(downloads, /displayedFinishedDownloads = computed\(\(\) => visibleFinishedDownloads\.value\.slice\(0, finishedLimit\.value\)\)/)
+  assert.match(downloads, /v-if="hasMoreFinishedDownloads"/)
+  assert.match(downloads, /v-visibility="\{ callback: onFinishedVisibilityChanged \}"/)
+  assert.match(downloads, /function onFinishedVisibilityChanged\(isVisible\) \{\s*if \(isVisible\) finishedLimit\.value \+= DOWNLOADS_PER_PAGE/)
+  assert.match(downloads, /@focusin="onFinishedRowFocus\(index\)"/)
+  assert.match(downloads, /if \(index === displayedFinishedDownloads\.value\.length - 1 && hasMoreFinishedDownloads\.value\)/)
+  assert.match(downloads, /watch\(\[downloadQuery, formatFilter, dateFilter, sortOrder\], \(\) => \{\s*finishedLimit\.value = DOWNLOADS_PER_PAGE/)
+  assert.match(downloads, /watch\(\(\) => finishedDownloads\.value\.length, count => \{\s*if \(count === 0\) finishedLimit\.value = DOWNLOADS_PER_PAGE/)
+  // Counts, the no-results note and row actions stay on the full lists.
+  assert.match(downloads, /v-if="finishedDownloads\.length > 0"/)
+  assert.match(downloads, /visibleCompletedDownloads\.length === 0/)
+  assert.match(downloads, /@retry="retryDownload\(download\)"/)
+})
+
+// At most the concurrency setting (capped at 10) runs at once, but a
+// paused download that already started stays in the active section
+// across restarts while new ones start beside it, so the section can
+// outgrow a page. Paging it must never hide a running download: rows
+// past the page still render while they run, and pausing one grows the
+// page so the row does not vanish as it turns paused.
+test('active downloads page without hiding a running row', () => {
+  const downloadQueue = read('src/main/downloadQueue.js')
+  assert.match(downloadQueue, /Math\.min\(Math\.max\(parsed, 1\), 10\)/)
+  assert.match(downloads, /download\.status === 'paused' && download\.started === true/)
+  assert.match(downloads, /v-for="download in displayedActiveDownloads"/)
+  assert.doesNotMatch(downloads, /v-for="download in activeDownloads"/)
+  assert.match(downloads, /displayedActiveDownloads = computed\(\(\) => activeDownloads\.value\.filter\(\(download, index\) => \(\s*index < activeLimit\.value \|\| download\.status !== 'paused'\s*\)\)\)/)
+  assert.match(downloads, /v-if="hasMoreActiveDownloads"/)
+  assert.match(downloads, /v-visibility="\{ callback: onActiveVisibilityChanged \}"/)
+  assert.match(downloads, /function onActiveVisibilityChanged\(isVisible\) \{\s*if \(isVisible\) activeLimit\.value \+= DOWNLOADS_PER_PAGE/)
+  assert.match(downloads, /@focusin="onActiveRowFocus\(download\)"/)
+  // Running rows past the page render after the paused rows it hides, so
+  // focus grows the page at its last row, not at the last rendered row:
+  // growing there would insert the hidden rows before the focus and
+  // tabbing on would skip them.
+  assert.match(downloads, /if \(index === activeLimit\.value - 1\) activeLimit\.value \+= DOWNLOADS_PER_PAGE/)
+  assert.doesNotMatch(downloads, /displayedActiveDownloads\.value\.at\(-1\)/)
+  assert.match(downloads, /@pause="onActiveControl\(download, 'pause'\)"/)
+  assert.match(downloads, /@resume="onActiveControl\(download, 'resume'\)"/)
+  assert.match(downloads, /@stop="onActiveControl\(download, 'stop'\)"/)
+  assert.match(downloads, /if \(index >= activeLimit\.value\) activeLimit\.value = index \+ 1\s*controlDownload\(download\.id, action\)/)
+  assert.match(downloads, /watch\(\(\) => activeDownloads\.value\.length, count => \{\s*if \(count === 0\) activeLimit\.value = DOWNLOADS_PER_PAGE/)
+  assert.match(downloads, /v-if="activeDownloads\.length > 0"/)
 })

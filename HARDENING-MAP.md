@@ -1300,3 +1300,19 @@ Invalid Date bukan menggagalkan laporan.
 Lint, typecheck, test 58 lulus. Sisa Downloads active render
 semua dan finished web tidak windowed, verifikasi perangkat
 fisik/TV, plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 85, commit ronde ini
+
+Pekerja 1: Downloads active dan finished pagination 50,
+baris active berjalan selalu ter-render, aksi baris luar
+limit menumbuhkan limit, finished reset saat filter berubah.
+Pekerja 2: Odysee search dan claim_search memotong hasil ke
+ukuran halaman diminta, respons raksasa tidak render semua
+atau dobel di halaman berikut.
+Peninjau: fokus keyboard active menumbuhkan limit di baris
+batas halaman, bukan baris ekor, jadi baris paused antara
+terjangkau Tab maju.
+Lint, typecheck, test 31 lulus. Sisa cap halaman platform
+lain (Dailymotion/PeerTube/SoundCloud/Bilibili/Twitch/Kick/
+media.ccc), text rumble kuadratik, verifikasi perangkat
+fisik/TV, plural i18n menunggu penerjemah.

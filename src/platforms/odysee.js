@@ -241,7 +241,10 @@ async function call(fetch, method, params, signal) {
  */
 async function claimSearch(fetch, params, signal) {
   const result = await call(fetch, 'claim_search', params, signal)
-  return { items: Array.isArray(result.items) ? result.items : [], totalPages: count(result.total_pages) ?? 0 }
+  // Only the page that was asked for: more items than `page_size` belong to
+  // the next page, and a response naming far more must not mount them all
+  const items = Array.isArray(result.items) ? result.items.slice(0, typeof params.page_size === 'number' ? params.page_size : MAX_CLAIMS) : []
+  return { items, totalPages: count(result.total_pages) ?? 0 }
 }
 
 /**
@@ -432,7 +435,9 @@ const odysee = {
     })
     const hits = await request(fetch, `${SEARCH_URL}?${params}`, { method: 'GET' }, signal)
     if (!Array.isArray(hits)) throw new Error('Odysee returned no search results')
-    const ids = [...new Set(hits.map(hit => hit?.claimId).filter(isClaimId))]
+    // Only this page's hits: more than asked for belong to the next page,
+    // and every hit kept is looked up and shown
+    const ids = [...new Set(hits.slice(0, PAGE_SIZE).map(hit => hit?.claimId).filter(isClaimId))]
     const claims = await claimsById(fetch, ids, { claim_type: [type === 'videos' ? 'stream' : 'channel'] }, signal)
 
     /** @type {PlatformResult[]} */
