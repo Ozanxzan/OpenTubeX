@@ -24,8 +24,18 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
    atau sesudah commit perbaikan.
 6. Wilayah tetap di bawah tidak diubah namanya. Wilayah baru boleh
    ditambah sebagai baris baru bila cakupannya belum terwakili.
+7. **Berhenti di 100% (perintah Zan 26 Desember 2026).** Bila semua
+   wilayah statusnya selesai dikeraskan 100%, pengerasan berhenti total:
+   jangan buat ronde baru, laporkan selesai ke agen utama untuk Zan, dan
+   jadwal pantau tiap jam dihapus sesudahnya. Berlaku juga bila 100%
+   tercapai di tengah ronde: selesaikan commit yang sedang jalan, lalu
+   berhenti. Wilayah berstatus "sudah dikeraskan sebagian" belum 100%.
 
 ## Peta wilayah
+
+Kemajuan: 0 dari 10 wilayah selesai 100% (4 wilayah dikeraskan sebagian
+ronde 1, 6 belum disentuh). Pengerasan lanjut sampai 100%, lalu berhenti
+total sesuai aturan 7.
 
 | Wilayah | Cakupan | Status |
 | --- | --- | --- |
