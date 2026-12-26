@@ -105,19 +105,48 @@ test('builds seekbar thumbnails from the highest-resolution yt-dlp storyboard', 
 })
 
 test('limits seekbar thumbnails from oversized yt-dlp storyboard metadata', () => {
+  // the densest grid and fastest rate a storyboard may declare
   const vtt = buildYtDlpStoryboardVtt([{
     protocol: 'mhtml',
     width: 160,
     height: 90,
     fps: 1000,
-    rows: 1000000,
-    columns: 1000000,
+    rows: 250,
+    columns: 200,
     fragments: [{ url: 'https://i.ytimg.com/oversized.jpg', duration: 100 }]
   }], null)
 
   assert.equal((vtt.match(/ --> /g) || []).length, 50000)
   assert.match(vtt, /00:00:49\.999 --> 00:00:50\.000/)
   assert.doesNotMatch(vtt, /00:00:50\.000 -->/)
+})
+
+test('rejects absurd yt-dlp storyboard metadata instead of spreading cues over it', () => {
+  const format = {
+    protocol: 'mhtml',
+    width: 160,
+    height: 90,
+    fps: 0.5,
+    rows: 2,
+    columns: 2,
+    fragments: [{ url: 'https://i.ytimg.com/storyboard.jpg', duration: 8 }]
+  }
+  const absurd = [
+    { fps: 1001 }, { fps: 1e308 }, { fps: 1 / 3601 }, { fps: 1e-308 },
+    { fps: '0.5' }, { fps: Number.NaN }, { fps: -0.5 }, { fps: 0 },
+    { width: 4097 }, { width: 1e21 }, { width: 160.5 }, { width: '160' },
+    { height: 4097 }, { height: 90.25 }, { height: -90 },
+    { rows: 251, columns: 200 }, { rows: 1000000, columns: 1000000 },
+    { rows: 2.9 }, { rows: 0.5 }, { columns: '2' }, { columns: Number.NaN }
+  ]
+  for (const change of absurd) {
+    assert.equal(buildYtDlpStoryboardVtt([{ ...format, ...change }], 10), null, JSON.stringify(change))
+  }
+
+  // every bound itself is a storyboard that still builds whole
+  assert.match(buildYtDlpStoryboardVtt([{ ...format, width: 4096, height: 4096 }], 10), /#xywh=4096,4096,4096,4096/)
+  assert.match(buildYtDlpStoryboardVtt([{ ...format, fps: 1 / 3600, fragments: [{ url: 'https://i.ytimg.com/storyboard.jpg' }] }], null),
+    /00:00:00\.000 --> 01:00:00\.000/)
 })
 
 test('skips storyboard fragment URLs that could add WebVTT cues', () => {
@@ -130,8 +159,8 @@ test('skips storyboard fragment URLs that could add WebVTT cues', () => {
   const vtt = buildYtDlpStoryboardVtt([{ ...format, fragments: [fragments[1], { url: 'https://example.com/d.jpg', duration: 2 }] }], 10)
   assert.match(vtt, /^WEBVTT\n\n00:00:02\.000 --> 00:00:04\.000\nhttps:\/\/example\.com\/d\.jpg#/)
 
-  // skipping a rejected fragment of an oversized grid must not visit its cells
-  const huge = { ...format, rows: 1e8, columns: 1e8 }
+  // skipping a rejected fragment of the densest grid must not visit its cells
+  const huge = { ...format, rows: 250, columns: 200 }
   const hugeVtt = buildYtDlpStoryboardVtt([{ ...huge, fragments: [{ url: 'javascript:bad' }, { url: 'https://example.com/ok.jpg', duration: 1 }] }], null)
   assert.match(hugeVtt, /https:\/\/example\.com\/ok\.jpg#/)
 

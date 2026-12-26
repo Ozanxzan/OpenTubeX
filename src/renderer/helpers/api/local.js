@@ -2892,7 +2892,7 @@ async function fetchRetryingRefusedComments(input, init) {
     // Innertube errors are JSON, but this refusal is Google's HTML "Sorry" page
     const refusedIpAddress = response.headers.get('content-type')?.startsWith('text/html')
     if (retry === REFUSED_COMMENT_REQUEST_RETRIES && !refusedIpAddress) return response
-    await response.body?.cancel()
+    try { await response.body?.cancel() } catch { /* Already gone */ }
     if (retry === REFUSED_COMMENT_REQUEST_RETRIES) throw new CommentsRefusedError()
   }
 }

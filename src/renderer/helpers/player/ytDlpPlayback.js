@@ -1063,7 +1063,7 @@ function isEndlessStream(headers) {
 async function probeYtDlpUrl(url, onTimeout, endlessUrls) {
   try {
     const response = await fetchGoogleVideo(url, { signal: AbortSignal.timeout(URL_PROBE_TIMEOUT) })
-    await response.body?.cancel()
+    try { await response.body?.cancel() } catch { /* Already gone */ }
     if (endlessUrls && response.status === 200 && response.headers && isEndlessStream(response.headers)) endlessUrls.add(url)
     return response.ok
   } catch (error) {

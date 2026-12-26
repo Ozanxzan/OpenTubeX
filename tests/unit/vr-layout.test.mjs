@@ -60,8 +60,8 @@ function meshBox() {
 }
 
 /** The payload of a deflated mesh projection box */
-function mshpPayload() {
-  return [0, 0, 0, 0, 0x12, 0x34, 0x56, 0x78, ...Buffer.from('dfl8'), ...deflateRawSync(Buffer.from(meshBox()))]
+function mshpPayload(mesh = meshBox()) {
+  return [0, 0, 0, 0, 0x12, 0x34, 0x56, 0x78, ...Buffer.from('dfl8'), ...deflateRawSync(Buffer.from(mesh))]
 }
 
 function box(type, payload) {
@@ -72,7 +72,7 @@ function box(type, payload) {
 function mp4InitSegment({ stereoMode, mesh }) {
   const sampleEntryChildren = [
     ...(stereoMode === undefined ? [] : box('st3d', [0, 0, 0, 0, stereoMode])),
-    ...(mesh ? box('sv3d', [...box('svhd', [0, 0, 0, 0, 0]), ...box('proj', [...box('prhd', Array(16).fill(0)), ...box('ytmp', mshpPayload())])]) : [])
+    ...(mesh ? box('sv3d', [...box('svhd', [0, 0, 0, 0, 0]), ...box('proj', [...box('prhd', Array(16).fill(0)), ...box('ytmp', mshpPayload(mesh === true ? undefined : mesh))])]) : [])
   ]
   const stsd = box('stsd', [0, 0, 0, 0, 0, 0, 0, 1, ...box('av01', [...Array(78).fill(0), ...sampleEntryChildren])])
   const trak = (handler, sampleDescription) => box('trak', box('mdia', [
@@ -131,4 +131,23 @@ test('mono streams without a mesh fill the frame, and other segments have no lay
   assert.equal(readVrLayout(mp4InitSegment({})), null)
   assert.equal(readVrLayout(Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 0x80])), null)
   assert.equal(readVrLayout(new Uint8Array(100)), null)
+})
+
+test('an oversized mesh still leaves the eyes when cancelling it fails', async () => {
+  const segment = mp4InitSegment({ stereoMode: 2, mesh: new Uint8Array(17 * 1024 * 1024) })
+  const originalGetReader = ReadableStream.prototype.getReader
+  ReadableStream.prototype.getReader = function () {
+    const reader = originalGetReader.call(this)
+    return {
+      read: () => reader.read(),
+      cancel: async () => { throw new Error('cancel unsupported') }
+    }
+  }
+  try {
+    const layout = await readVrLayout(segment)
+    assert.deepEqual(layout.eyes, [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]])
+    assert.equal(layout.mesh, null)
+  } finally {
+    ReadableStream.prototype.getReader = originalGetReader
+  }
 })

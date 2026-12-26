@@ -192,7 +192,7 @@ async function inflate(mshp) {
   for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
     length += chunk.value.length
     if (length > MAX_MESH_BYTES) {
-      await reader.cancel()
+      try { await reader.cancel() } catch { /* Already gone */ }
       return new Uint8Array()
     }
     chunks.push(chunk.value)

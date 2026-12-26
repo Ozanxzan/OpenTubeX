@@ -833,3 +833,13 @@ Pekerja 2: cancel best-effort readLimitedBytes dan discard bilibili
 Peninjau: tanpa regresi terbukti, format tanggal platform sah utuh.
 Lint, typecheck, test wilayah 158 lulus. Sisa cancel tanpa bungkus
 di file main lain, spec storyboard count/fps tanpa batas.
+
+### 2026-12-26 ronde 49, commit ronde ini
+
+Pekerja 1: 11 situs cancel body best-effort di cast/favicon/thumbnail/
+metadata/VR/probe yt-dlp/komentar/avatar/voice-over.
+Pekerja 2: storyboard width/height maks 4096, grid maks 50000,
+fps 1/3600..1000, count/images Twitch maks 50000, fragment maks 50000.
+Peninjau: tanpa regresi terbukti, spec storyboard nyata jauh di dalam
+batas. Lint, typecheck, test wilayah 177 lulus. Sisa storyboard
+buildVTTFileLocally dan SABR tanpa cap sama, judul playlist PeerTube.

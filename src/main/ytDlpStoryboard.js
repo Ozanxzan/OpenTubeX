@@ -1,4 +1,15 @@
-const MAX_STORYBOARD_CUES = 50000
+export const MAX_STORYBOARD_CUES = 50000
+/**
+ * A storyboard thumbnail is a small tile of a sprite sheet, never larger
+ * than a 4K frame, and one sheet cannot contribute more tiles than the
+ * cue cap, so a wider, taller, or denser grid is not a storyboard to
+ * turn into cue coordinates. The interval between thumbnails is at
+ * least the millisecond a WebVTT timestamp can show and at most an
+ * hour, past which a seek preview has nothing to preview.
+ */
+const MAX_THUMBNAIL_SIZE = 4096
+const MIN_STORYBOARD_FPS = 1 / 3600
+const MAX_STORYBOARD_FPS = 1000
 
 /**
  * @param {unknown} value
@@ -31,16 +42,17 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
   const storyboards = formats.flatMap((format) => {
     if (format === null || typeof format !== 'object' || format.protocol !== 'mhtml') return []
 
-    const width = finitePositiveNumber(format.width)
-    const height = finitePositiveNumber(format.height)
+    const { width, height, rows, columns } = format
     const fps = finitePositiveNumber(format.fps)
-    const rows = finitePositiveNumber(format.rows)
-    const columns = finitePositiveNumber(format.columns)
-    if (width === null || height === null || fps === null || rows === null || columns === null || !Array.isArray(format.fragments)) {
+    if (![width, height, rows, columns].every(value => Number.isInteger(value) && value > 0) ||
+      width > MAX_THUMBNAIL_SIZE || height > MAX_THUMBNAIL_SIZE ||
+      rows * columns > MAX_STORYBOARD_CUES ||
+      fps === null || fps < MIN_STORYBOARD_FPS || fps > MAX_STORYBOARD_FPS ||
+      !Array.isArray(format.fragments)) {
       return []
     }
 
-    const fragments = format.fragments.flatMap((fragment) => {
+    const fragments = format.fragments.slice(0, MAX_STORYBOARD_CUES).flatMap((fragment) => {
       if (fragment === null || typeof fragment !== 'object') {
         return []
       }
@@ -58,7 +70,7 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
 
     return fragments.every(fragment => fragment.url === null)
       ? []
-      : [{ width, height, fps, rows: Math.floor(rows), columns: Math.floor(columns), fragments }]
+      : [{ width, height, fps, rows, columns, fragments }]
   })
 
   const storyboard = storyboards.sort((left, right) =>
@@ -74,7 +86,7 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
   let vtt = 'WEBVTT\n\n'
 
   for (const fragment of storyboard.fragments) {
-    if (generatedCueCount >= MAX_STORYBOARD_CUES) break
+    if (generatedCueCount >= MAX_STORYBOARD_CUES || currentTime >= durationLimit) break
 
     const fragmentDuration = fragment.duration ?? cellsPerFragment * interval
     const cueCount = Math.min(cellsPerFragment, Math.ceil((fragmentDuration / interval) - 1e-6))

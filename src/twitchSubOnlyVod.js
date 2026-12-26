@@ -1,6 +1,6 @@
 import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
-import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
+import { buildYtDlpStoryboardVtt, MAX_STORYBOARD_CUES } from './main/ytDlpStoryboard.js'
 import { twitchDisplayName } from './twitchFollows.js'
 import { count, dateTimestamp } from './platforms/normalize.js'
 import { withRequestTimeout } from './sharedUtils.js'
@@ -157,8 +157,12 @@ async function fetchStoryboard(preview, duration, fetcher, signal) {
     const metadata = await response.json()
     if (!Array.isArray(metadata)) return null
     const formats = metadata.flatMap(spec => {
+      // More thumbnails than the cue cap, or more sheets than thumbnails,
+      // cannot be shown; the count also sets the frame rate, so an absurd
+      // one would spread every cue over the same instant
       if (!spec || ![spec.width, spec.height, spec.rows, spec.cols, spec.count].every(value => Number.isInteger(value) && value > 0) ||
-        !Array.isArray(spec.images) || spec.images.length === 0 ||
+        spec.count > MAX_STORYBOARD_CUES ||
+        !Array.isArray(spec.images) || spec.images.length === 0 || spec.images.length > MAX_STORYBOARD_CUES ||
         !spec.images.every(image => typeof image === 'string' && image !== '')) return []
       const urls = spec.images.map(image => new URL(image, preview))
       if (urls.some(url => url.origin !== preview.origin || url.username || url.password)) return []

@@ -34,6 +34,21 @@ test('shared translation follows only trusted audio redirects and returns the fi
   assert.equal(calls.length, 2)
 })
 
+test('shared translation keeps its outcome when an audio body cannot be cancelled', async t => {
+  t.mock.method(VOTClient.prototype, 'translateVideo', async () => ({ translated: true, url: 'https://strm.yandex.net/audio' }))
+  const uncancellable = { cancel: async () => { throw new Error('cancel unsupported') } }
+  let calls = 0
+  const request = createVoiceOverTranslationClient(async () => ++calls === 1
+    ? { status: 302, ok: false, headers: new Headers({ location: 'https://storage.yandexcloud.net/audio' }), body: uncancellable }
+    : { status: 206, ok: true, headers: new Headers(), body: uncancellable })
+  assert.equal((await request(payload)).url, 'https://storage.yandexcloud.net/audio')
+
+  const refused = createVoiceOverTranslationClient(async () => (
+    { status: 500, ok: false, headers: new Headers(), body: uncancellable }
+  ))
+  await assert.rejects(refused(payload), /returned status 500/)
+})
+
 test('shared translation rejects untrusted redirects before fetching them', async t => {
   t.mock.method(VOTClient.prototype, 'translateVideo', async () => ({ translated: true, url: 'https://strm.yandex.net/audio' }))
   let calls = 0

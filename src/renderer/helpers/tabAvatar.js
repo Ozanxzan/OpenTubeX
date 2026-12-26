@@ -40,7 +40,7 @@ export async function fetchTabAvatarBytes(avatarUrl) {
 
     byteLength += value.byteLength
     if (byteLength > MAX_TAB_AVATAR_DOWNLOAD_BYTES) {
-      await reader.cancel()
+      try { await reader.cancel() } catch { /* Already gone */ }
       return null
     }
     chunks.push(value)

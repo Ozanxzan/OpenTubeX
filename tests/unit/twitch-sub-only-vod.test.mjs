@@ -95,6 +95,37 @@ test('unavailable or invalid seekbar previews do not prevent Twitch VOD playback
   }
 })
 
+test('bounds Twitch storyboard counts to the thumbnails that can be shown', async () => {
+  const segment = Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28])
+  const storyboardVtt = async spec => {
+    const fetcher = async url => {
+      if (url === 'https://gql.twitch.tv/gql') {
+        return Response.json({
+          data: {
+            video: {
+              // one thumbnail an hour at the largest count that can be shown
+              lengthSeconds: 50000 * 3600,
+              seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/metadata.json'
+            }
+          }
+        })
+      }
+      if (url.endsWith('/storyboards/metadata.json')) return Response.json([spec])
+      if (url.endsWith('/720p60/index-dvr.m3u8')) return new Response('#EXTM3U\nsegment-1.ts\n')
+      if (url.endsWith('/720p60/segment-1.ts')) return new Response(segment)
+      return new Response('', { status: 404 })
+    }
+    return (await fetchTwitchSubOnlyVod('12345', fetcher)).storyboardVtt
+  }
+  const spec = { width: 160, height: 90, rows: 2, cols: 2, count: 50000, images: ['0.jpg'] }
+
+  assert.match(await storyboardVtt(spec), /00:00:00\.000 --> 01:00:00\.000/)
+  assert.equal(await storyboardVtt({ ...spec, count: 50001 }), null)
+  assert.equal(await storyboardVtt({ ...spec, count: 1e15 }), null)
+  assert.equal(await storyboardVtt({ ...spec, count: 2.5 }), null)
+  assert.equal(await storyboardVtt({ ...spec, images: Array.from({ length: 50001 }, (_, i) => `${i}.jpg`) }), null)
+})
+
 test('stalled seekbar previews have a short deadline without preventing Twitch VOD playback', async t => {
   for (const stage of ['request', 'body']) {
     await t.test(stage, async t => {
@@ -487,11 +518,12 @@ test('spreads seekbar previews only over a duration within the safe integers', a
   assert.equal(giant.previewFetched, false)
   assert.match(giant.result.playlist, /#EXT-X-STREAM-INF/)
 
-  // Exactly at the bound the previews still spread, with plain cue times,
-  // and a fractional length keeps its fraction
+  // Exactly at the bound the length is still fetched, but five thumbnails
+  // over it are an interval of years, not a seek preview, so none spread;
+  // a fractional length keeps its fraction
   const atBound = await vod(Number.MAX_SAFE_INTEGER)
-  assert.match(atBound.result.storyboardVtt, /00:00:00\.000 --> \d+:\d\d:\d\d\.\d\d\d/)
-  assert.doesNotMatch(atBound.result.storyboardVtt, /e\+/)
+  assert.equal(atBound.previewFetched, true)
+  assert.equal(atBound.result.storyboardVtt, null)
   const fractional = await vod(2.5)
   assert.match(fractional.result.storyboardVtt, /00:00:02\.000 --> 00:00:02\.500/)
 })

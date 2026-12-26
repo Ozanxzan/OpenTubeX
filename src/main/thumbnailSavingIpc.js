@@ -179,7 +179,7 @@ async function fetchThumbnail(urls, authorizationFor) {
       const mimeType = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() ?? ''
       if (!response.ok || !mimeType.startsWith('image/') || Number(response.headers.get('content-length')) > MAX_THUMBNAIL_BYTES) {
         lastError = new Error(`HTTP ${response.status}`)
-        await response.body?.cancel()
+        try { await response.body?.cancel() } catch { /* Already gone */ }
         continue
       }
       // The length can be missing or wrong, so the limit also bounds the read.

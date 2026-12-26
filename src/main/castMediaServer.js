@@ -290,7 +290,7 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
               const location = upstream.headers.get('location')
               if (![301, 302, 303, 307, 308].includes(upstream.status) || !location) break
               if (redirects >= 5) throw new Error('Too many Cast media redirects')
-              await upstream.body?.cancel()
+              try { await upstream.body?.cancel() } catch { /* Already gone */ }
               url = httpUrl(location, url)
             }
             if (!upstream.ok && index < resource.urls.length - 1) {
@@ -360,7 +360,7 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
       }
       response.writeHead(upstream.status, headers)
       if (request.method === 'HEAD' || !upstream.body) {
-        await upstream.body?.cancel()
+        try { await upstream.body?.cancel() } catch { /* Already gone */ }
         response.end()
       } else {
         const stream = Readable.fromWeb(upstream.body)

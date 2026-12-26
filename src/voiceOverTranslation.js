@@ -32,7 +32,7 @@ export function createVoiceOverTranslationClient(fetchFn) {
       })
 
       if (response.status < 300 || response.status >= 400) {
-        await response.body?.cancel()
+        try { await response.body?.cancel() } catch { /* Already gone */ }
 
         if (!response.ok) {
           throw new Error(`Voice-over audio URL returned status ${response.status}`)
@@ -42,7 +42,7 @@ export function createVoiceOverTranslationClient(fetchFn) {
       }
 
       const location = response.headers.get('location')
-      await response.body?.cancel()
+      try { await response.body?.cancel() } catch { /* Already gone */ }
       if (!location) {
         throw new Error('Voice-over audio redirect did not include a destination')
       }

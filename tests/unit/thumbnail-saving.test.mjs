@@ -7,6 +7,31 @@ import test from 'node:test'
 import { parseThumbnailFileName } from '../../src/renderer/helpers/thumbnailFileName.js'
 import { createSavedThumbnailRecords } from '../../src/main/savedThumbnailRecords.js'
 import { writeNewFile } from '../../src/main/writeNewFile.js'
+import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+
+const thumbnailState = { folder: '', userData: '' }
+const [{ saveClosedAppThumbnails }] = await importWithStubs(
+  [sourceUrl('src/main/thumbnailSavingIpc.js')],
+  {
+    electron: {
+      app: { getPath: () => thumbnailState.userData },
+      nativeImage: { createFromBuffer: () => ({ getSize: () => ({ width: 1280, height: 720 }) }) },
+      net: {
+        fetch: async () => ({
+          ok: false,
+          status: 404,
+          headers: new Headers({ 'content-type': 'image/jpeg' }),
+          body: { cancel: async () => { throw new Error('cancel unsupported') } }
+        })
+      },
+      shell: {}
+    },
+    [sourceUrl('src/main/settings.js')]: { readSetting: async () => thumbnailState.folder },
+    [sourceUrl('src/main/ipc.js')]: { handleTrusted: () => {} },
+    [sourceUrl('src/main/screenshotFolderIpc.js')]: { chooseImageFolder: async () => undefined },
+    [sourceUrl('src/main/invidiousAuthorization.js')]: { isInvidiousInstanceUrl: () => false }
+  }
+)
 
 // The Android worker's ThumbnailFileName.java is tested against the same cases.
 const fileNameCases = JSON.parse(await readFile(new URL('fixtures/thumbnail-file-names.json', import.meta.url), 'utf8'))
@@ -69,6 +94,24 @@ test('a failed read of the saved thumbnails keeps the record file and is retried
 
     await records.record('newvideo000', 'new.jpg')
     assert.deepEqual(Object.keys(JSON.parse(await readFile(recordPath, 'utf8'))), ['oldvideo000', 'newvideo000'])
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('a refused thumbnail keeps its HTTP error when its body cannot be cancelled', async context => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'thumbnails-'))
+  thumbnailState.folder = directory
+  thumbnailState.userData = directory
+  const errors = []
+  context.mock.method(console, 'error', (...args) => errors.push(args))
+  try {
+    await saveClosedAppThumbnails(
+      { channelName: 'Channel', videos: [{ videoId: 'dQw4w9WgXcQ', title: 'Title', author: 'Channel', published: 0 }] },
+      { thumbnails: { baseUrl: 'https://thumbnails.test' } }
+    )
+    assert.equal(errors.length, 1)
+    assert.equal(errors[0][1].message, 'HTTP 404')
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

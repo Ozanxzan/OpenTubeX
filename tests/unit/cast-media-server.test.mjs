@@ -1438,3 +1438,30 @@ test('a receiver on this computer may fetch from another local address', async t
   if (local) assert.equal(await fetchFrom(local), 200)
   assert.equal(await fetchFrom('192.0.2.10'), 404, 'Another host must still match the receiver address')
 })
+
+test('relays media when redirect and HEAD bodies cannot be cancelled', async t => {
+  const uncancellable = { cancel: async () => { throw new Error('cancel unsupported') } }
+  const media = createMediaServer({ url: 'https://media.test/video', contentType: 'video/mp4' }, '127.0.0.1', 'token',
+    () => ({}), async () => [{ address: '127.0.0.1', family: 4 }],
+    async (url, options) => {
+      if (url === 'https://media.test/video') {
+        return {
+          status: 302,
+          ok: false,
+          headers: new Headers({ location: 'https://media.test/final' }),
+          body: uncancellable
+        }
+      }
+      if (options.method === 'HEAD') {
+        return { status: 200, ok: true, headers: new Headers({ 'content-type': 'video/mp4' }), body: uncancellable }
+      }
+      return new Response('video', { headers: { 'content-type': 'video/mp4' } })
+    })
+  media.setOrigin(await listen(media.server))
+  t.after(() => close(media.server))
+
+  const response = await fetch(media.mediaUrl())
+  assert.equal(response.status, 200)
+  assert.equal(await response.text(), 'video')
+  assert.equal((await fetch(media.mediaUrl(), { method: 'HEAD' })).status, 200)
+})

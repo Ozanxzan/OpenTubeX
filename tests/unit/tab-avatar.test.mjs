@@ -65,6 +65,24 @@ test('cancels an avatar response as soon as its streamed bytes exceed the limit'
   assert.equal(canceled, true)
 })
 
+test('an oversized avatar is still rejected when cancelling it fails', async () => {
+  const chunk = new Uint8Array(1024 * 1024)
+  globalThis.fetch = async () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(chunk)
+      controller.enqueue(chunk)
+      controller.enqueue(Uint8Array.of(1))
+    },
+    cancel() {
+      throw new Error('cancel unsupported')
+    }
+  }), {
+    headers: { 'content-type': 'image/jpeg' }
+  })
+
+  assert.equal(await fetchTabAvatarBytes('https://example.com/avatar.jpg'), null)
+})
+
 test('reuses an avatar main already has and shares concurrent downloads of one image', async () => {
   const { cacheTabAvatar } = await import('../../src/renderer/helpers/tabAvatar.js')
   let downloads = 0

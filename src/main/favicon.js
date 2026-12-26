@@ -155,7 +155,7 @@ async function fetchFromEngine(url, init, engine, network) {
     if (response.status < 300 || response.status >= 400 || location === null) {
       return Object.defineProperty(response, 'url', { value: url })
     }
-    await response.body?.cancel()
+    try { await response.body?.cancel() } catch { /* Already gone */ }
     url = new URL(location, url).href
   }
   throw new Error('Too many search engine redirects')

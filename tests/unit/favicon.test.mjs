@@ -154,6 +154,27 @@ test('public engines cannot make the app request the local network', async () =>
   assert.deepEqual(unknown.requests, [])
 })
 
+test('a homepage redirect is followed when its body cannot be cancelled', async () => {
+  const responses = {
+    'https://search.example.com': {
+      status: 302,
+      headers: new Headers({ location: 'https://cdn.example.net/home' }),
+      body: { cancel: async () => { throw new Error('cancel unsupported') } }
+    },
+    'https://cdn.example.net/home': new Response('<link rel="icon" href="/icon.png">', { headers: { 'content-type': 'text/html' } }),
+    'https://cdn.example.net/icon.png': new Response(Uint8Array.from([137, 80, 78, 71]), { headers: { 'content-type': 'image/png' } }),
+    'https://search.example.com/favicon.ico': new Response(null, { status: 404 })
+  }
+  const network = {
+    resolveAddresses: async () => ['93.184.216.34'],
+    resolveProxy: async () => 'DIRECT',
+    fetchPinned: async url => responses[url],
+    fetchProxied: async () => assert.fail('unexpected proxied request')
+  }
+
+  assert.equal(await resolveSearchEngineIcon('https://search.example.com/?q=%s', network), ICON)
+})
+
 test('self-hosted engines keep their icons on the local network', async () => {
   const network = engineNetwork({ 'http://searx.lan': page('http://192.168.1.1/icon.png'), 'http://192.168.1.1/icon.png': 'icon' })
 

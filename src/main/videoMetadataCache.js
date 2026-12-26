@@ -702,7 +702,7 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
         const location = response.headers.get('location')
         if (location === null) return null
 
-        await response.body?.cancel()
+        try { await response.body?.cancel() } catch { /* Already gone */ }
         parsedUrl = new URL(location, parsedUrl)
         if (parsedUrl.href.length > 20_000) return null
       }

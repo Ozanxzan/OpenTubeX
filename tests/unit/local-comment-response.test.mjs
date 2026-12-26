@@ -262,4 +262,19 @@ test('explains comment requests that YouTube keeps refusing with its unusual tra
   // Innertube's own JSON errors reach youtubei.js, which reports them
   const innertubeError = refusedCommentsFetch(() => Response.json({ error: { code: 403 } }, { status: 403 }))
   assert.equal((await innertubeError.fetch(NEXT_URL)).status, 403)
+
+  // A refusal whose body cannot be cancelled is still retried, and still
+  // ends as the refusal error rather than the cancel error
+  const uncancellableSorryPage = () => ({
+    status: 403,
+    headers: new Headers({ 'content-type': 'text/html' }),
+    body: { cancel: async () => { throw new Error('cancel unsupported') } }
+  })
+  const retried = refusedCommentsFetch(attempt => attempt === 1 ? uncancellableSorryPage() : Response.json({}))
+  assert.equal((await retried.fetch(NEXT_URL)).status, 200)
+  assert.equal(retried.attempts.length, 2)
+
+  const stillRefused = refusedCommentsFetch(uncancellableSorryPage)
+  await assert.rejects(stillRefused.fetch(NEXT_URL), stillRefused.CommentsRefusedError)
+  assert.equal(stillRefused.attempts.length, stillRefused.retries + 1)
 })

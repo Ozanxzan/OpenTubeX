@@ -15,7 +15,7 @@ const code = (await readFile(new URL('../../src/renderer/helpers/player/ytDlpPla
   .replace(/^import .+$/gm, '')
   .replace(/^export /gm, '')
 
-function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, timeoutFormatId = '137', probeError = new DOMException('signal timed out', 'TimeoutError'), panorama = false, hlsProbeResult = () => true, incompleteAfterAttempt = Infinity, legacyProbeGate, legacyUrl, rateLimited = null, ios = false, stored = null, formatQuery = 'expire=4102444800' } = {}) {
+function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, timeoutFormatId = '137', probeError = new DOMException('signal timed out', 'TimeoutError'), panorama = false, hlsProbeResult = () => true, incompleteAfterAttempt = Infinity, legacyProbeGate, legacyUrl, rateLimited = null, ios = false, stored = null, formatQuery = 'expire=4102444800', probeCancelRejects = false } = {}) {
   const extractions = []
   const saved = []
   const hlsProbes = []
@@ -80,7 +80,10 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
     fetchGoogleVideo: async url => {
       await legacyProbeGate
       checkProbe(url)
-      return { ok: true, body: { cancel: async () => {} } }
+      return {
+        ok: true,
+        body: { cancel: async () => { if (probeCancelRejects) throw new Error('cancel unsupported') } }
+      }
     },
     console: { error() {}, warn() {} },
     FormatUtils,
@@ -447,4 +450,10 @@ test('plays direct radio streams named after their URL as live, and podcast file
     const { source } = await load(headers)('https://podcast.test/episode.audio')
     assert.equal(source.isLive, false, JSON.stringify(headers))
   }
+})
+
+test('keeps a probed format whose response body cannot be cancelled', async () => {
+  const { getSource } = playbackLoader({ timeoutAttempts: 0, probeCancelRejects: true })
+  const source = await getSource('video000001')
+  assert.equal(source.legacyFormats.length, 1)
 })
