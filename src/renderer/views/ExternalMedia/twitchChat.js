@@ -1,7 +1,7 @@
 import { getTwitchReplayEmotes, parseTwitchEmotesTag } from './twitchEmotes.js'
 import { getTwitchReplayBadges, parseTwitchBadgesTag } from './twitchBadges.js'
 import { postGql } from '../../../twitchAccount.js'
-import { parseChannel } from '../../../twitchFollows.js'
+import { parseChannel, twitchDisplayName } from '../../../twitchFollows.js'
 
 /**
  * Twitch's answers to the signed-in user's messages: USERSTATE confirms one
@@ -223,7 +223,7 @@ function parseReply(tags) {
   return {
     id,
     login,
-    name: unescapeTwitchTag(tags['reply-parent-display-name']) || login,
+    name: twitchDisplayName(unescapeTwitchTag(tags['reply-parent-display-name']), login),
     text: unescapeTwitchTag(tags['reply-parent-msg-body']),
     threadId: tags['reply-thread-parent-msg-id'] || id
   }
@@ -236,7 +236,7 @@ function parseReply(tags) {
  * @param {string} text the sender's message, whose emotes the tags name
  */
 function parseSender(tags, login, text) {
-  const name = unescapeTwitchTag(tags['display-name']) || login
+  const name = twitchDisplayName(unescapeTwitchTag(tags['display-name']), login)
   // In a shared chat, every message names the channel it was sent in, which
   // can be one of the other channels that share the chat.
   const sourceRoomId = ROOM_ID.test(tags['source-room-id'] ?? '') ? tags['source-room-id'] : null
@@ -354,7 +354,7 @@ function parseNoticeEvent(type, tags) {
       return {
         type: 'subgift',
         tier,
-        recipient: unescapeTwitchTag(tags['msg-param-recipient-display-name']) || tags['msg-param-recipient-user-name'] || '',
+        recipient: twitchDisplayName(unescapeTwitchTag(tags['msg-param-recipient-display-name']), tags['msg-param-recipient-user-name']),
         giftId: tags['msg-param-community-gift-id'] ?? ''
       }
     case 'submysterygift':
@@ -373,7 +373,7 @@ function parseNoticeEvent(type, tags) {
     case 'bitsbadgetier':
       return { type: 'bitsbadge', bits: parseNoticeCount(tags['msg-param-threshold']) }
     case 'giftpaidupgrade':
-      return { type: 'giftupgrade', gifter: unescapeTwitchTag(tags['msg-param-sender-name']) || tags['msg-param-sender-login'] || '' }
+      return { type: 'giftupgrade', gifter: twitchDisplayName(unescapeTwitchTag(tags['msg-param-sender-name']), tags['msg-param-sender-login']) }
     case 'anongiftpaidupgrade':
       return { type: 'giftupgrade', gifter: '' }
     case 'primepaidupgrade':
@@ -381,7 +381,7 @@ function parseNoticeEvent(type, tags) {
     case 'communitypayforward':
       return { type: 'payforward', recipient: '' }
     case 'standardpayforward':
-      return { type: 'payforward', recipient: unescapeTwitchTag(tags['msg-param-recipient-display-name']) || tags['msg-param-recipient-user-name'] || '' }
+      return { type: 'payforward', recipient: twitchDisplayName(unescapeTwitchTag(tags['msg-param-recipient-display-name']), tags['msg-param-recipient-user-name']) }
     default:
       return { type: 'other' }
   }
@@ -555,7 +555,7 @@ export function parseTwitchReplayPage(payload) {
     return [{
       id: node.id,
       login,
-      name: typeof node.commenter?.displayName === 'string' && node.commenter.displayName ? node.commenter.displayName : login,
+      name: twitchDisplayName(node.commenter?.displayName, login),
       text: fragments.map(fragment => typeof fragment?.text === 'string' ? fragment.text : '').join(''),
       color: /^#[\da-f]{6}$/i.test(node.message?.userColor ?? '') ? node.message.userColor : '',
       offset: node.contentOffsetSeconds,
@@ -607,7 +607,7 @@ export function parseTwitchRecentMessages(body) {
       ? {
           id: parent.id,
           login: parentLogin.toLowerCase(),
-          name: typeof parent.sender.displayName === 'string' && parent.sender.displayName ? parent.sender.displayName : parentLogin,
+          name: twitchDisplayName(parent.sender.displayName, parentLogin),
           text: typeof parent.content?.text === 'string' ? parent.content.text : '',
           threadId: typeof node.threadParentMessage?.id === 'string' && node.threadParentMessage.id ? node.threadParentMessage.id : parent.id
         }
@@ -617,7 +617,7 @@ export function parseTwitchRecentMessages(body) {
     return [{
       id: node.id,
       login: login.toLowerCase(),
-      name: typeof node.sender.displayName === 'string' && node.sender.displayName ? node.sender.displayName : login,
+      name: twitchDisplayName(node.sender.displayName, login),
       text,
       ...(reply ? { reply } : {}),
       ...(typeof sourceRoomId === 'string' && ROOM_ID.test(sourceRoomId) ? { sourceRoomId } : {}),
@@ -675,7 +675,7 @@ export function parseTwitchChatUser(body) {
   return {
     id: user.id,
     login: user.login.toLowerCase(),
-    name: typeof user.displayName === 'string' && user.displayName ? user.displayName : user.login,
+    name: twitchDisplayName(user.displayName, user.login),
     avatar,
     createdAt: time(user.createdAt),
     followedAt: time(user.follow?.followedAt)

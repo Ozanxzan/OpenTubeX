@@ -788,3 +788,14 @@ Pekerja 2: kartu playlist lokal thumbnail fallback, Shorts slim judul fallback.
 Peninjau: fallback string kosong thumbnail dan judul Shorts diperbaiki.
 Lint, typecheck, test wilayah 38 lulus. Sisa deskripsi channel Twitch,
 displayName chat/emote/sub-only/yt-dlp, saran pencarian/tag stream.
+
+### 2026-12-26 ronde 45, commit ronde ini
+
+Pekerja 1: deskripsi channel Twitch cap 2000, tag stream maks 10
+valid <=25 dedupe, displayName chat/emote/sub-only cap 200 fallback
+login, login owner sub-only tidak sah jadi null.
+Pekerja 2: saran pencarian Invidious/Yattee/lokal hanya 14 pertama
+diperiksa, >100 dan rusak/duplikat dibuang.
+Peninjau: tanpa regresi terbukti, batas persis 200/25/100/14 lolos.
+Lint, typecheck, test wilayah 85 lulus. Sisa displayName PeerTube,
+deskripsi channel platform lain, field sub-only lain mentah.

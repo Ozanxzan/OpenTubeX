@@ -387,3 +387,31 @@ test('replay pages skip broken fragments and edges instead of failing', () => {
   assert.deepEqual(page.messages.map(({ name, text }) => [name, text]), [['viewer', 'hi']])
   assert.equal(page.cursor, null)
 })
+
+test('caps chat display names and falls back to the login for blank ones', () => {
+  const huge = 'x'.repeat(100_000)
+  // A name of only spaces shows the login instead of a blank
+  assert.equal(parseTwitchIrcMessage('@display-name=\\s\\s;id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi').name, 'viewer')
+  assert.equal(parseTwitchIrcMessage(`@display-name=${huge};id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi`).name, 'x'.repeat(200))
+  const reply = parseTwitchIrcMessage('@id=2;reply-parent-display-name=\\s;reply-parent-msg-id=p1;reply-parent-user-login=parent :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hi')
+  assert.equal(reply.reply.name, 'parent')
+
+  const recent = parseTwitchRecentMessages({
+    data: {
+      channel: {
+        recentChatMessages: [{
+          id: 'm1',
+          sentAt: '2026-12-06T12:00:01Z',
+          sender: { login: 'viewer', displayName: '  ' },
+          content: { text: 'hi', fragments: [] },
+          parentMessage: { id: 'm0', sender: { login: 'parent', displayName: huge }, content: { text: 'hello' } }
+        }]
+      }
+    }
+  })
+  assert.equal(recent[0].name, 'viewer')
+  assert.equal(recent[0].reply.name, 'x'.repeat(200))
+
+  assert.equal(parseTwitchChatUser({ data: { user: { id: '1', login: 'viewer', displayName: huge } } }).name, 'x'.repeat(200))
+  assert.equal(parseTwitchChatUser({ data: { user: { id: '1', login: 'viewer', displayName: '  ' } } }).name, 'viewer')
+})

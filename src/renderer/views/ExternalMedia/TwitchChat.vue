@@ -683,7 +683,7 @@ import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
-import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
+import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor, unescapeTwitchTag } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
 import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
@@ -713,6 +713,7 @@ import { tabPresentedKey } from '../../tabs/TabContext'
 import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
+import { twitchDisplayName } from '../../../twitchFollows'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
@@ -2658,7 +2659,7 @@ function handleChatCommand(command, signedIn) {
       queueLiveMessage({
         id,
         login: signedIn.login,
-        name: command.tags['display-name'] || signedIn.name,
+        name: twitchDisplayName(unescapeTwitchTag(command.tags['display-name']), signedIn.name),
         text: sent.text,
         ...(sent.action ? { action: true } : {}),
         ...(sent.reply ? { reply: sent.reply } : {}),

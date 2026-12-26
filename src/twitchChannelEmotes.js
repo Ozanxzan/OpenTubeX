@@ -1,5 +1,6 @@
 // @ts-check
 import { postGql } from './twitchAccount.js'
+import { twitchDisplayName } from './twitchFollows.js'
 
 /**
  * @typedef {import('./twitchAccount.js').Fetcher} Fetcher
@@ -69,7 +70,7 @@ export function parseTwitchChannelEmotes(data) {
       const key = ownerId ?? ''
       let group = groups.get(key)
       if (!group) {
-        group = { ownerId, ownerName: String(set?.owner?.displayName || set?.owner?.login || ''), emotes: [] }
+        group = { ownerId, ownerName: twitchDisplayName(set?.owner?.displayName, set?.owner?.login), emotes: [] }
         groups.set(key, group)
         groupIds.set(key, new Set())
       }

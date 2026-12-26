@@ -30,6 +30,7 @@ import {
 import i18n from '../../i18n/index'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
+import { normalizeSearchSuggestions } from './search-suggestions.js'
 
 const {
   normalizeInvidiousSubscriptionFeed,
@@ -996,9 +997,7 @@ export async function getInvidiousSearchSuggestions(query, signal) {
   const normalized = isYatteeBackend() ? normalizeYatteeSuggestions(response, query) : response
   return {
     query,
-    suggestions: Array.isArray(normalized?.suggestions)
-      ? normalized.suggestions.filter(suggestion => typeof suggestion === 'string')
-      : []
+    suggestions: normalizeSearchSuggestions(normalized?.suggestions)
   }
 }
 

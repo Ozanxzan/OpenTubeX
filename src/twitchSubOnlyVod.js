@@ -1,6 +1,7 @@
 import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
 import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
+import { twitchDisplayName } from './twitchFollows.js'
 import { withRequestTimeout } from './sharedUtils.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
@@ -254,6 +255,12 @@ async function queryVideo(videoId, fetcher, signal) {
 }
 
 function toVideoDetails(video) {
+  // The owner names the uploader and its page, so only a real login and a
+  // display-length name leave here, whatever Twitch sent
+  const login = isTwitchLogin(video.owner?.login) ? video.owner.login : null
+  const owner = video.owner && typeof video.owner === 'object'
+    ? { login, displayName: twitchDisplayName(video.owner.displayName, login) || null, profileImageURL: video.owner.profileImageURL ?? null }
+    : null
   return {
     title: video.title ?? null,
     description: video.description ?? null,
@@ -261,7 +268,7 @@ function toVideoDetails(video) {
     viewCount: video.viewCount ?? null,
     createdAt: video.createdAt ?? null,
     thumbnail: video.previewThumbnailURL ?? null,
-    owner: video.owner ?? null
+    owner
   }
 }
 

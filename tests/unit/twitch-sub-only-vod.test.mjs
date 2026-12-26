@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod } from '../../src/twitchSubOnlyVod.js'
+import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails } from '../../src/twitchSubOnlyVod.js'
 
 test('builds a playable HLS master from accessible Twitch VOD qualities', async () => {
   const requests = []
@@ -334,4 +334,16 @@ test('stops loading a Twitch VOD when the caller gives up', async () => {
   await assert.rejects(fetchTwitchSubOnlyVod('12345', fetcher, controller.signal), { name: 'AbortError' })
   assert.equal(signals.length, 9)
   assert.ok(signals.every(signal => signal.aborted))
+})
+
+test('names a VOD owner by a real login and a display-length name', async () => {
+  const details = owner => fetchTwitchVodDetails('12345', async () => Response.json({
+    data: { video: { title: 'Archive', owner } }
+  }))
+  // The login names the uploader's page, so a path is no login
+  assert.deepEqual((await details({ login: '../../evil', displayName: 'x'.repeat(100_000), profileImageURL: 'https://cdn.example.test/a.png' })).owner,
+    { login: null, displayName: 'x'.repeat(200), profileImageURL: 'https://cdn.example.test/a.png' })
+  assert.deepEqual((await details({ login: 'example', displayName: '  ' })).owner,
+    { login: 'example', displayName: 'example', profileImageURL: null })
+  assert.equal((await details('example')).owner, null)
 })

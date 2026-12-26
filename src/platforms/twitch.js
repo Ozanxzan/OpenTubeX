@@ -81,13 +81,13 @@ const TWITCH_LANGUAGES = { yue: 'ZH_HK', ase: 'ASL' }
 const MAX_TAG_LENGTH = 25
 const TAG_SUGGESTIONS = 10
 /**
- * A category page's description and content tags. A real description is a
- * paragraph or two and a category carries a handful of taxonomy tags, each
- * a short label even localized; both render whole on the page, so an absurd
- * one within the response limit is cut to what the page can show instead of
- * being retained and laid out entire.
+ * A channel's or category page's description and a category's content tags.
+ * A real description is a paragraph or two and a category carries a handful
+ * of taxonomy tags, each a short label even localized; both render whole on
+ * the page, so an absurd one within the response limit is cut to what the
+ * page can show instead of being retained and laid out entire.
  */
-const MAX_CATEGORY_DESCRIPTION_LENGTH = 2000
+const MAX_DESCRIPTION_LENGTH = 2000
 const MAX_CATEGORY_TAGS = 50
 const MAX_CATEGORY_TAG_LENGTH = 100
 const BROADCASTER_FIELDS = 'id login displayName profileImageURL(width: 70)'
@@ -101,7 +101,10 @@ function toPlatformChannel(user) {
   const channel = parseChannel(user)
   if (!channel) return null
   const banner = httpsUrl(user.bannerImageURL)
-  const description = typeof user.description === 'string' ? user.description.trim() : ''
+  // The cut can split an emoji in half; its orphaned half is not text
+  const description = typeof user.description === 'string'
+    ? user.description.trim().slice(0, MAX_DESCRIPTION_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    : ''
   const followerCount = user.followers?.totalCount
   return {
     platform: 'twitch',
@@ -161,7 +164,7 @@ function toCategoryPage(game) {
   if (!category) return null
   // The cuts can split an emoji in half; its orphaned half is not text
   const description = typeof game.description === 'string'
-    ? game.description.trim().slice(0, MAX_CATEGORY_DESCRIPTION_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    ? game.description.trim().slice(0, MAX_DESCRIPTION_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
     : ''
   const followerCount = game.followersCount
   /** @type {string[]} */
@@ -513,7 +516,20 @@ const twitch = {
     })
     const edges = data.searchFreeformTags?.edges
     if (!Array.isArray(edges)) throw new Error('Twitch returned no tags')
-    return edges.flatMap(edge => typeof edge?.node?.tagName === 'string' && edge.node.tagName ? [edge.node.tagName] : [])
+    // Only as many as asked for, and only tags the filter can take: a longer
+    // one is dropped there, so suggesting it would add nothing when picked.
+    // Repeats differing only in case are the same tag to the filter too
+    /** @type {string[]} */
+    const tags = []
+    const seen = new Set()
+    for (const edge of edges) {
+      if (tags.length >= TAG_SUGGESTIONS) break
+      const tag = typeof edge?.node?.tagName === 'string' ? edge.node.tagName.trim() : ''
+      if (!tag || tag.length > MAX_TAG_LENGTH || seen.has(tag.toLowerCase())) continue
+      seen.add(tag.toLowerCase())
+      tags.push(tag)
+    }
+    return tags
   },
 
   async getTopCategories(fetch, signal) {

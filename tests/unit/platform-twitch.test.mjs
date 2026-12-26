@@ -342,3 +342,25 @@ test('caps a category description and its tags at what its page can show', async
   assert.equal(result.category.tags.at(-1).startsWith('Tag 49 '), true)
   assert.equal(result.category.tags.at(-1).length, 100)
 })
+
+test('caps a channel description and stream tag suggestions at what the page can use', async () => {
+  const { fetcher } = answer(() => ({
+    data: { user: { id: '1001', login: 'streamer', displayName: 'Streamer', description: `${'x'.repeat(1999)}🎉more` } }
+  }))
+  // The cut falls inside the emoji, which leaves no orphaned half behind
+  assert.equal((await twitch.getChannel(fetcher, 'streamer')).description, 'x'.repeat(1999))
+
+  const edges = [
+    // Broken, blank and over-long tags don't use up the cap, and a repeat in
+    // another case is the same tag to the filter
+    null,
+    { node: { tagName: '   ' } },
+    { node: { tagName: 'x'.repeat(26) } },
+    { node: { tagName: ' Deutsch ' } },
+    { node: { tagName: 'deutsch' } },
+    ...Array.from({ length: 20 }, (_, index) => ({ node: { tagName: `tag${index}` } }))
+  ]
+  const tags = answer(() => ({ data: { searchFreeformTags: { edges } } }))
+  assert.deepEqual(await twitch.searchStreamTags(tags.fetcher, 'deu'),
+    ['Deutsch', ...Array.from({ length: 9 }, (_, index) => `tag${index}`)])
+})

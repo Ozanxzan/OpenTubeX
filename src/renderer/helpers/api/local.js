@@ -13,6 +13,7 @@ import { checkHistoryRepairResponse } from '../../../historyRepair'
 import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../../removedVideos'
 
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
+import { normalizeSearchSuggestions } from './search-suggestions.js'
 import store from '../../store/index'
 import i18n from '../../i18n/index'
 import { resolveContentLanguage } from '../content-language.js'
@@ -231,7 +232,7 @@ export async function getLocalSearchSuggestions(query, signal) {
   // Sessions are generated locally. Bind each query's transport to its lifetime
   // so superseded requests can leave the network-recovery queue immediately.
   const innertube = await createInnertube({ signal })
-  return await innertube.getSearchSuggestions(query)
+  return normalizeSearchSuggestions(await innertube.getSearchSuggestions(query))
 }
 
 /**

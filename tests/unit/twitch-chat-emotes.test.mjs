@@ -9,7 +9,7 @@ import {
   parseSevenTvEmotes,
   splitTwitchMessage
 } from '../../src/renderer/views/ExternalMedia/twitchEmotes.js'
-import { fetchTwitchChannelEmotes } from '../../src/twitchChannelEmotes.js'
+import { fetchTwitchChannelEmotes, parseTwitchChannelEmotes } from '../../src/twitchChannelEmotes.js'
 
 const emote = (name, extra = {}) => ({ name, src: `https://cdn.example/${name}`, srcset: '', ...extra })
 
@@ -168,4 +168,20 @@ test('lists a channel\'s subscriber and follower emotes, and which ones the acco
     return Response.json({ data: { user: { subscriptionProducts: [{ tier: '1000', emotes: [emote('t1', 'chanOne')] }], channel: { localEmoteSets: [], self: null } } } })
   }, '42', null)
   assert.deepEqual(signedOut, { channel: [{ id: 't1', name: 'chanOne', animated: false, type: 'subscription', tier: 1, usable: false }], available: null })
+})
+
+test('names an emote group by a display-length owner name, or its login', () => {
+  const group = owner => parseTwitchChannelEmotes({
+    user: {
+      subscriptionProducts: [],
+      channel: {
+        localEmoteSets: [],
+        self: { availableEmoteSets: [{ owner, emotes: [{ id: '1', token: 'Kappa' }] }] }
+      }
+    }
+  }).available[0]
+  // A broken or blank name is no name, not "[object Object]" or a blank heading
+  assert.equal(group({ id: '42', login: 'example', displayName: { name: 'Example' } }).ownerName, 'example')
+  assert.equal(group({ id: '42', login: 'example', displayName: '  ' }).ownerName, 'example')
+  assert.equal(group({ id: '42', login: 'example', displayName: 'x'.repeat(100_000) }).ownerName, 'x'.repeat(200))
 })

@@ -81,20 +81,22 @@ export function getTwitchLiveAutoplayRoute(login, streamId) {
 }
 
 /**
- * A category's or channel's name at the chapter title length: a real name is
- * far shorter, and the name is retained and rendered on every card and row,
- * while the category is addressed by slug and the channel by login and ID,
- * so an absurd name is cut for display instead of dropping either.
+ * A Twitch display name at the chapter title length: a real name is far
+ * shorter, and the name is retained and rendered on every card, row and chat
+ * message, while its owner is addressed by slug, login or ID, so an absurd
+ * name is cut for display instead of dropping either. A name of only spaces
+ * is no name, so the fallback shows instead of a blank.
  * @param {unknown} displayName
- * @param {string} [fallback] for a name Twitch did not send
+ * @param {unknown} [fallback] for a name Twitch did not send
  * @returns {string}
  */
 export function twitchDisplayName(displayName, fallback = '') {
-  // The cut can split an emoji in half; its orphaned half is not a name
-  const name = typeof displayName === 'string'
-    ? displayName.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+  // The cut can split an emoji in half; its orphaned half is not a name. The
+  // fallback gets the same cut: not every caller has checked its login first
+  const cut = value => typeof value === 'string'
+    ? value.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
     : ''
-  return name || fallback
+  return cut(displayName) || cut(fallback)
 }
 
 /**
