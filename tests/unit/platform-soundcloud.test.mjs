@@ -465,3 +465,22 @@ test('keeps only the asked-for tracks of a set page, however many the answer nam
     [['1', 'Last copy'], ['2', 'Track 2'], ['3', 'Track 3']])
   assert.equal(page.continuation, null)
 })
+
+test('leaves absurd artwork addresses out and keeps the small image at the cap', async () => {
+  const search = artwork => {
+    resetSoundCloudClientId()
+    return soundcloud.search(fakeSoundCloud({
+      '/search/tracks': () => ({ collection: [track(1, { artwork_url: artwork })], next_href: null })
+    }).fetcher, 'song', 'tracks', null)
+  }
+  assert.equal((await search(`https://i1.sndcdn.com/${'a'.repeat(100_000)}-large.jpg`)).results[0].item.thumbnail,
+    'https://i1.sndcdn.com/avatars-183-t500x500.jpg')
+  // At the cap the larger size would push the address past it, so the
+  // small image it names is kept instead of no image
+  const atCap = `https://i1.sndcdn.com/${'a'.repeat(2048 - 'https://i1.sndcdn.com/'.length - '-large.jpg'.length)}-large.jpg`
+  assert.equal(atCap.length, 2048)
+  assert.equal((await search(atCap)).results[0].item.thumbnail, atCap)
+  // A larger size landing exactly on the cap is still used
+  const fits = `https://i1.sndcdn.com/${'a'.repeat(2048 - 'https://i1.sndcdn.com/'.length - '-t500x500.jpg'.length)}-large.jpg`
+  assert.equal((await search(fits)).results[0].item.thumbnail, fits.replace('-large.jpg', '-t500x500.jpg'))
+})

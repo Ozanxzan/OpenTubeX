@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, readLimitedText } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -106,7 +106,11 @@ function soundCloudUrl(value) {
  * @returns {string}
  */
 function image(value) {
-  return httpsUrl(value).replace(/-large(\.\w+)$/, '-t500x500$1')
+  const url = httpsUrl(value)
+  const larger = url.replace(/-large(\.\w+)$/, '-t500x500$1')
+  // The larger size must not push the address past the cap; the small
+  // image it names is still usable
+  return larger.length <= MAX_HTTPS_URL_LENGTH ? larger : url
 }
 
 /**

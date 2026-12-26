@@ -1411,3 +1411,69 @@ test('other JS Enter actions require plain Enter too', () => {
     /event\.key !== 'Enter' \|\| !event\.repeat \|\|\s*event\.ctrlKey \|\| event\.altKey \|\| event\.metaKey \|\| event\.shiftKey/
   )
 })
+
+test('stats chart points and the panel resize handle keep modified arrows and Home/End', () => {
+  const stats = read('src/renderer/views/Stats/Stats.vue')
+  const focused = []
+  const points = [0, 1, 2].map(index => ({ focus: () => focused.push(index) }))
+  const chart = vm.runInNewContext(
+    `${stats.slice(stats.indexOf('function handlePointKeydown'), stats.indexOf('/**\n * Draws a monotone'))}\n;({ handlePointKeydown })`,
+    {
+      periodChart: { value: { data: points } },
+      focusedPointIndex: { value: 1 },
+      getComputedStyle: () => ({ direction: 'ltr' }),
+    }
+  )
+  const chartEvent = (key, modifiers = {}) => ({
+    ...keyEvent(key, modifiers),
+    currentTarget: { parentElement: { querySelectorAll: () => points } },
+  })
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll
+  // the page or extend a selection, as on the tab lists.
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+      const event = chartEvent(key, modifiers)
+      chart.handlePointKeydown(event, 1)
+      assert.equal(event.defaultPrevented, false, `${key} ${JSON.stringify(modifiers)}`)
+    }
+  }
+  for (const key of ['Home', 'End']) {
+    const event = chartEvent(key, { shiftKey: true })
+    chart.handlePointKeydown(event, 1)
+    assert.equal(event.defaultPrevented, false, `Shift+${key}`)
+  }
+  assert.deepEqual(focused, [])
+  chart.handlePointKeydown(chartEvent('ArrowRight'), 1)
+  chart.handlePointKeydown(chartEvent('Home'), 1)
+  // Shift only guards Home/End above; Shift+arrows still move between points
+  chart.handlePointKeydown(chartEvent('ArrowRight', { shiftKey: true }), 0)
+  chart.handlePointKeydown(chartEvent('ArrowLeft', { shiftKey: true }), 1)
+  assert.deepEqual(focused, [2, 0, 1, 0])
+
+  const handle = read('src/renderer/components/FtPanelResizeHandle/FtPanelResizeHandle.vue')
+  const size = { value: 200 }
+  const resize = vm.runInNewContext(
+    `${handle.slice(handle.indexOf('function handleKeydown'), handle.indexOf('\nwatch(active'))}\n;({ handleKeydown })`,
+    {
+      props: { target: {} },
+      session: null,
+      size,
+      measure: () => 200,
+      clamp: height => height,
+      KEYBOARD_STEP: 20,
+    }
+  )
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['ArrowUp', 'ArrowDown']) {
+      const event = keyEvent(key, modifiers)
+      resize.handleKeydown(event)
+      assert.equal(event.defaultPrevented, false, `${key} ${JSON.stringify(modifiers)}`)
+      assert.equal(size.value, 200)
+    }
+  }
+  // Plain and Shift+arrows still step, as on other sliders.
+  resize.handleKeydown(keyEvent('ArrowDown'))
+  assert.equal(size.value, 220)
+  resize.handleKeydown(keyEvent('ArrowUp', { shiftKey: true }))
+  assert.equal(size.value, 200)
+})

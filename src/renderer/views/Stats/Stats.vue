@@ -803,6 +803,9 @@ watch(() => periodChart.value.data.length, length => { focusedPointIndex.value =
  * @param {number} index
  */
 function handlePointKeydown(event, index) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   const last = periodChart.value.data.length - 1
   const forward = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
   const target = {

@@ -3,7 +3,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
@@ -102,6 +102,7 @@ function plainText(value) {
  * @param {string} [size] one of the sizes above
  */
 function image(value, size = '') {
+  if (typeof value === 'string' && value.length > MAX_HTTPS_URL_LENGTH) return ''
   const url = httpsUrl(text(value).replace(/^(?:http:)?\/\//, 'https://'))
   if (!url || !size) return url
   const parsed = new URL(url)
@@ -110,7 +111,9 @@ function image(value, size = '') {
     pathname.startsWith('/bfs/') && !pathname.includes('@')
   if (!scalable) return url
   parsed.pathname += size
-  return parsed.href
+  // The size suffix must not push the address past the cap; the unscaled
+  // image it names is still usable
+  return parsed.href.length <= MAX_HTTPS_URL_LENGTH ? parsed.href : url
 }
 
 /**

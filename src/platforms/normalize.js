@@ -121,16 +121,29 @@ export function emptyPage() {
 }
 
 /**
+ * The longest address a platform response may name, as for the thumbnail
+ * and avatar of a sub-only Twitch VOD. A real image or page address is far
+ * shorter; an absurd one within the response limit would otherwise be
+ * retained whole in cards and caches and handed to the browser as an
+ * image source, and normalizing it can expand it several times over
+ * through percent-encoding.
+ */
+export const MAX_HTTPS_URL_LENGTH = 2048
+
+/**
  * Images and pages that platforms link to. Credentials in them would reach
  * other sites, so such addresses are left out like other invalid ones.
  * @param {unknown} value
  * @returns {string} the normalized address, or empty for other values
  */
 export function httpsUrl(value) {
-  if (typeof value !== 'string') return ''
+  if (typeof value !== 'string' || value.length > MAX_HTTPS_URL_LENGTH) return ''
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''
+    return url.protocol === 'https:' && !url.username && !url.password &&
+      url.href.length <= MAX_HTTPS_URL_LENGTH
+      ? url.href
+      : ''
   } catch {
     return ''
   }

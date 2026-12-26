@@ -481,3 +481,41 @@ test('keeps only the page of videos that was asked for', async () => {
     assert.equal(page.continuation, '20')
   }
 })
+
+test('picks images in one bounded pass and leaves absurd addresses out', async () => {
+  const load = overrides => peertube.getChannel(fakeFetch({
+    'https://video.example.org/api/v1/video-channels/my_channel': {
+      name: 'my_channel', host: 'video.example.org', displayName: 'My Channel', ...overrides
+    }
+  }).fetcher, 'my_channel@video.example.org')
+  const avatar = (width, name) => ({ width, fileUrl: `https://video.example.org/avatars/${name}.png` })
+
+  // The first of the smallest fitting width, as the sorted list chose
+  assert.equal((await load({ avatars: [avatar(600, 'first'), avatar(600, 'second'), avatar(48, 'small')] })).avatar,
+    'https://video.example.org/avatars/first.png')
+  // None fitting: the last of the largest width, as the sorted list chose
+  assert.equal((await load({ avatars: [avatar(100, 'first'), avatar(100, 'second')] })).avatar,
+    'https://video.example.org/avatars/second.png')
+  // Only the first 32 sizes are read, however many a broken answer names;
+  // the fitting one past them does not replace the largest read
+  const many = [...Array.from({ length: 32 }, (_, index) => avatar(100, `a${index}`)), avatar(600, 'past')]
+  assert.equal((await load({ avatars: many })).avatar, 'https://video.example.org/avatars/a31.png')
+  // An absurd address is left out and the next size stands in, by file
+  // address and by path alike; a path making exactly the cap stays
+  const huge = `https://video.example.org/${'a'.repeat(100_000)}.png`
+  assert.equal((await load({ avatars: [{ width: 600, fileUrl: huge }, avatar(48, 'small')] })).avatar,
+    'https://video.example.org/avatars/small.png')
+  const atCap = `/${'a'.repeat(2048 - 'https://video.example.org'.length - 1)}`
+  assert.equal((await load({ banners: [{ width: 1920, path: atCap }] })).banner,
+    `https://video.example.org${atCap}`)
+  assert.equal('banner' in await load({ banners: [{ width: 1920, path: `${atCap}a` }] }), false)
+
+  // A video whose thumbnail sizes are all absurd falls back to its preview
+  const page = await peertube.getChannelPage(fakeFetch({
+    'https://video.example.org/api/v1/video-channels/my_channel/videos': {
+      total: 1,
+      data: [video({ thumbnails: [{ width: 850, fileUrl: huge }], previewPath: '/preview.jpg' })]
+    }
+  }).fetcher, channel, 'videos', null)
+  assert.equal(page.results[0].item.thumbnail, 'https://video.example.org/preview.jpg')
+})

@@ -9,6 +9,16 @@ test('keeps https addresses without credentials, normalized', () => {
   for (const value of ['https://user:pass@images.example.test/a.jpg', 'https://user@images.example.test/a.jpg', 'http://images.example.test/a.jpg', 'not an address', undefined]) {
     assert.equal(httpsUrl(value), '', String(value))
   }
+  // An absurd address within the response limit is left out whole, like
+  // the thumbnail and avatar of a sub-only Twitch VOD; one at the cap is
+  // a real length and stays, and percent-encoding must not expand a
+  // shorter one past the cap either
+  const atCap = `https://images.example.test/${'a'.repeat(2048 - 'https://images.example.test/'.length)}`
+  assert.equal(atCap.length, 2048)
+  assert.equal(httpsUrl(atCap), atCap)
+  assert.equal(httpsUrl(`${atCap}a`), '')
+  assert.equal(httpsUrl(`https://images.example.test/${'é'.repeat(400)}`), '')
+  assert.equal(httpsUrl(`https://images.example.test/${'a'.repeat(100_000)}.jpg`), '')
 })
 
 test('reads only pages of the site on its default port', () => {

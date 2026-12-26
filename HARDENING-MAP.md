@@ -1788,3 +1788,16 @@ published hilang ditutup.
 Lint, typecheck, test 37 lulus. Sisa URL gambar
 platform tanpa cap panjang, e2e sortir, perangkat
 fisik, plural i18n.
+
+### 2026-12-27 ronde 124, commit ronde ini
+
+Pekerja 1: URL gambar platform dibatasi 2048 mentah
+dan href, pickImage PeerTube satu pass maks 32.
+Pekerja 2: Stats dan resize handle menjaga panah
+bermodifier, Shift+panah tetap jalan.
+Peninjau bersih produksi, tiga test diperkuat:
+Shift+panah Stats, suffix tepat cap Bilibili dan
+SoundCloud.
+Lint, typecheck, test 79 lulus. Sisa URL sah lewat
+2048 dibuang, e2e sortir, perangkat fisik,
+plural i18n.

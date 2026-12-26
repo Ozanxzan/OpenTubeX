@@ -409,3 +409,20 @@ test('keeps only the page of uploads, search results, playlists and series video
   assert.deepEqual(seriesPage.page.results.map(({ item }) => item.id), many.slice(0, 20).map(videoId))
   assert.equal(seriesPage.page.continuation, '2')
 })
+
+test('leaves absurd image addresses out and keeps the unscaled image at the cap', async () => {
+  const search = cover => fakeFetch(() => ok({
+    item: [{ goto: 'av', share: { video: { bvid: 'BV1xx411c7mD' } }, title: 'Video', author: 'Example User', mid: 123456, ptime: 1_700_000_000, duration: 60, play: 1, cover }]
+  })).fetch
+  const thumbnail = async cover => (await bilibili.search(search(cover), 'video', 'videos', null)).results[0].item.thumbnail
+
+  assert.equal(await thumbnail(`https://i0.hdslb.com/bfs/archive/${'a'.repeat(100_000)}.jpg`), '')
+  // At the cap the size suffix would push the address past it, so the
+  // unscaled image it names is kept instead of no image
+  const atCap = `https://i0.hdslb.com/bfs/archive/${'a'.repeat(2048 - 'https://i0.hdslb.com/bfs/archive/'.length - '.jpg'.length)}.jpg`
+  assert.equal(atCap.length, 2048)
+  assert.equal(await thumbnail(atCap), atCap)
+  // A suffix landing exactly on the cap is still applied
+  const fits = `https://i0.hdslb.com/bfs/archive/${'a'.repeat(2048 - 'https://i0.hdslb.com/bfs/archive/'.length - '.jpg'.length - '@480w_270h_1c.webp'.length)}.jpg`
+  assert.equal(await thumbnail(fits), `${fits}@480w_270h_1c.webp`)
+})

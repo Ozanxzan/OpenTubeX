@@ -140,7 +140,10 @@ function cancelResize(event) {
 }
 
 function handleKeydown(event) {
-  if ((event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || !props.target || session) return
+  // Alt/Cmd+arrows navigate back and forward and Ctrl+arrows are shortcuts;
+  // Shift+arrows still step, as on other sliders.
+  if ((event.key !== 'ArrowUp' && event.key !== 'ArrowDown') ||
+    event.altKey || event.ctrlKey || event.metaKey || !props.target || session) return
   event.preventDefault()
   // Steps from the saved size, which content-sized panels use as a limit and
   // may not fill.

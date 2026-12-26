@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata, PLATFORM_METADATA } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -90,7 +90,10 @@ function peerTubeUrl(value) {
  * @param {unknown} path
  */
 function pathUrl(host, path) {
-  return typeof path === 'string' && /^\/(?!\/)[^\s\\]*$/.test(path) ? `https://${host}${path}` : ''
+  return typeof path === 'string' && host.length + path.length + 'https://'.length <= MAX_HTTPS_URL_LENGTH &&
+    /^\/(?!\/)[^\s\\]*$/.test(path)
+    ? `https://${host}${path}`
+    : ''
 }
 
 /**
@@ -177,18 +180,35 @@ function isPublic(data) {
   return data?.privacy?.id === undefined || data.privacy.id === PUBLIC
 }
 
+/** Sizes of one image an instance lists, a handful; thumbnail lists elsewhere stop at 32 too */
+const MAX_IMAGE_SIZES = 32
+
 /**
  * The smallest image that is at least `minWidth` wide, or the largest.
+ * One pass over the first sizes listed: a broken response can name
+ * hundreds of thousands of them within the response limit, and sorting
+ * and retaining them all to keep one froze parsing. Ties keep the choice
+ * the sorted list made, the first of the smallest fitting width and the
+ * last of the largest.
  * @param {unknown} images
  * @param {number} minWidth
  * @param {string} host
  */
 function pickImage(images, minWidth, host) {
-  const usable = (Array.isArray(images) ? images : []).flatMap(image => {
+  const list = Array.isArray(images) ? images : []
+  /** @type {{ url: string, width: number } | null} */
+  let fitting = null
+  /** @type {{ url: string, width: number } | null} */
+  let largest = null
+  for (let index = 0; index < list.length && index < MAX_IMAGE_SIZES; index++) {
+    const image = list[index]
     const url = peerTubeUrl(image?.fileUrl) || peerTubeUrl(image?.url) || pathUrl(host, image?.path)
-    return url ? [{ url, width: count(image.width) ?? 0 }] : []
-  }).sort((a, b) => a.width - b.width)
-  return (usable.find(image => image.width >= minWidth) ?? usable.at(-1))?.url ?? ''
+    if (!url) continue
+    const width = count(image.width) ?? 0
+    if (!largest || width >= largest.width) largest = { url, width }
+    if (width >= minWidth && (!fitting || width < fitting.width)) fitting = { url, width }
+  }
+  return (fitting ?? largest)?.url ?? ''
 }
 
 /**
