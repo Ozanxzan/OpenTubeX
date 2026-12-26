@@ -59,8 +59,15 @@
           />
         </div>
       </div>
+      <FtStatusMessage
+        v-if="searchPlatform !== YOUTUBE && processedQuery.length > PLATFORM_SEARCH_CHAR_LIMIT"
+        role="status"
+        tone="neutral"
+        :icon="['fas', 'magnifying-glass']"
+        :message="t('Search character limit', { searchCharacterLimit: PLATFORM_SEARCH_CHAR_LIMIT })"
+      />
       <AllPlatformsSearchResults
-        v-if="searchPlatform === ALL_PLATFORMS"
+        v-else-if="searchPlatform === ALL_PLATFORMS"
         :query="processedQuery"
         :type="pageSettings.type"
       />
@@ -285,6 +292,11 @@ import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
 const { t } = useI18n()
+
+// Platforms take the query in their request address, so a pasted text far
+// beyond any search only fails on each of them. YouTube's own limit is
+// SEARCH_CHAR_LIMIT.
+const PLATFORM_SEARCH_CHAR_LIMIT = 1000
 const route = useRoute()
 const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
@@ -554,6 +566,7 @@ function checkSearchCache(payload) {
   retryingWith.value = null
   isLoadingMore.value = false
   nextPageFailed.value = false
+  emptyPages = 0
 
   if (payload.query.length > SEARCH_CHAR_LIMIT) {
     isLoading.value = false
@@ -643,7 +656,7 @@ async function performSearchLocal(payload) {
     shownResults.value = results
     searchSucceeded.value = true
     nextPageRef.value = continuationData
-    hasMoreResults.value = results.length > 0 && continuationData != null
+    hasMoreResults.value = continuationData != null
 
     isLoading.value = false
 
@@ -752,7 +765,7 @@ async function performSearchWithAccount(continuation) {
     apiUsed.value = 'youtube-account'
     resultsAccount = account
     nextPageRef.value = response.continuation
-    hasMoreResults.value = response.results.length > 0 && response.continuation !== null
+    hasMoreResults.value = response.continuation !== null
     // Account-derived results stay in this tab and do not enter the shared cache.
     updateSubscriptionDetails(response.results)
     fillMissingMetadata(processedQuery.value, response.results)
@@ -807,7 +820,7 @@ async function getNextpageLocal(payload) {
     if (requestId !== searchRequestId) return
 
     nextPageRef.value = continuationData
-    hasMoreResults.value = results.length > 0 && continuationData != null
+    hasMoreResults.value = continuationData != null
 
     apiUsed.value = 'local'
 
@@ -915,6 +928,10 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
 // further pages until it shows enough new results, up to a limit.
 const MINIMUM_NEW_VISIBLE_RESULTS = 10
 const MAX_PAGES_PER_LOAD = 5
+// Pages that filtering emptied still have a continuation, and automatic
+// loading asks for the next one as soon as it shows. After this many in a
+// row it waits for the button instead of paging without end.
+let emptyPages = 0
 
 /**
  * @param {number} visibleBefore the number of results shown before the load
@@ -929,6 +946,9 @@ function loadMoreIfFewVisible() {
 }
 
 function nextPage() {
+  // Automatic loading is paused after a failure or empty pages, so a call
+  // then is the button asking for more pages again.
+  if (nextPageFailed.value) emptyPages = 0
   return loadMoreResults(visibleResults.value.length)
 }
 
@@ -946,8 +966,15 @@ async function loadMoreResults(visibleBefore) {
   try {
     for (let pages = 1; pages <= MAX_PAGES_PER_LOAD; pages++) {
       nextPageFailed.value = false
+      const shownBefore = shownResults.value.length
       await loadNextPage()
-      if (requestId !== searchRequestId || !needsMoreVisibleResults(visibleBefore)) break
+      if (requestId !== searchRequestId) break
+      emptyPages = shownResults.value.length > shownBefore ? 0 : emptyPages + 1
+      if (emptyPages >= MAX_PAGES_PER_LOAD && hasMoreResults.value) {
+        nextPageFailed.value = true
+        break
+      }
+      if (!needsMoreVisibleResults(visibleBefore)) break
     }
   } finally {
     if (requestId === searchRequestId) isLoadingMore.value = false

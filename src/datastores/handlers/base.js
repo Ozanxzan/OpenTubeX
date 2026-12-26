@@ -24,7 +24,7 @@ import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscrip
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
-import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
+import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedPlaylist, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
 import { processToBeAddedPlaylistVideo } from '../../renderer/helpers/playlists'
 import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
@@ -890,9 +890,10 @@ class WatchStats {
    * Replaces or inserts whole documents in one transaction, which costs one
    * disk sync instead of one per day.
    * @param {object[]} docs documents with their `_id`
+   * @param {unknown[]} [removedIds] documents removed in the same transaction
    */
-  static async _replaceDocuments(docs) {
-    return this.db.watchStats.replaceManyAsync(docs)
+  static async _replaceDocuments(docs, removedIds = []) {
+    return this.db.watchStats.replaceManyAsync(docs, removedIds)
   }
 
   /**
@@ -1062,11 +1063,15 @@ class WatchStats {
   }
 
   static async _deleteAll() {
-    await this.db.watchStats.removeAsync({ date: { $exists: true } }, { multi: true })
-    await this.db.watchStats.updateAsync(
-      { _id: this.migrationId },
-      { $set: { hadEstimates: false, adjustment: null } },
-      { upsert: true }
+    const [days, migration] = await Promise.all([
+      this.db.watchStats.findAsync({ date: { $exists: true } }, { _id: 1 }),
+      this.db.watchStats.findOneAsync({ _id: this.migrationId }),
+    ])
+    // One transaction, so the migration marker cannot keep claiming
+    // estimates that the deletion already removed.
+    await this._replaceDocuments(
+      [{ ...migration, _id: this.migrationId, hadEstimates: false, adjustment: null }],
+      days.map(day => day._id)
     )
     this.migrationPromise = null
   }
@@ -1116,6 +1121,8 @@ async function saveRestoredRecord(datastore, _id, merge) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const current = await datastore.findOneAsync({ _id })
     const { record, unchanged } = merge(current)
+    // A merge that needs the saved record reports its absence instead.
+    if (record === null) return null
     if (current === null) {
       try {
         await datastore.insertAsync(record)
@@ -1621,8 +1628,24 @@ class Playlists {
    * @returns {Promise<object>} the merged playlist as saved
    */
   static mergeBackup(imported) {
+    return this._mergePlaylist(imported, current => mergeBackupPlaylist(current, imported))
+  }
+
+  /**
+   * Merges an imported playlist into the saved one it matched when it is
+   * written, so a video another window adds during the import is kept.
+   * @param {object} imported with the saved playlist's `_id`
+   * @param {'external' | 'videoId' | 'database'} [mode] see `mergeImportedPlaylist`
+   * @returns {Promise<object | null>} the merged playlist as saved, or null when it is gone
+   */
+  static mergeImported(imported, mode = 'external') {
+    return this._mergePlaylist(imported, current => mergeImportedPlaylist(current, imported, mode))
+  }
+
+  static _mergePlaylist(imported, merge) {
     return saveRestoredRecord(this.db.playlists, imported._id, current => {
-      const merged = mergeBackupPlaylist(current, imported)
+      const merged = merge(current)
+      if (merged === null) return { record: null }
       // Reordering finds entries by playlistItemId, so restored entries need
       // one. Copies keep the backup unchanged for a retry's duplicate check.
       const videos = merged.videos.map(video => {
@@ -1694,6 +1717,15 @@ class SearchHistory {
    */
   static runWrite = createSerialQueue()
 
+  /** Remembers a removal, forgetting the oldest beyond a bound. A pending
+   * save or sync merge that old would have finished long before. */
+  static _rememberRemoved(key, at) {
+    const removedAt = Math.max(at, this.removedKeyAt.get(key) ?? -Infinity)
+    this.removedKeyAt.delete(key)
+    this.removedKeyAt.set(key, removedAt)
+    while (this.removedKeyAt.size > 10000) this.removedKeyAt.delete(this.removedKeyAt.keys().next().value)
+  }
+
   static find() {
     return findSearchHistory(this.db.searchHistory)
   }
@@ -1745,13 +1777,14 @@ class SearchHistory {
    */
   static mergeSynced({ entries, removals, clearedAt, cutoff }) {
     return this.runWrite(async () => {
-      const removedAt = new Map(removals.map(({ key, at }) => [key, at]))
+      const removedAt = new Map()
+      for (const { key, at } of removals) removedAt.set(key, Math.max(at, removedAt.get(key) ?? -Infinity))
       // Link saves still waiting for their title must not bring removed searches back.
       this.clearedAt = Math.max(this.clearedAt, clearedAt)
       if (typeof cutoff === 'number' && Number.isFinite(cutoff)) {
         this.removedBefore = Math.max(this.removedBefore, cutoff)
       }
-      for (const { key, at } of removals) this.removedKeyAt.set(key, Math.max(this.removedKeyAt.get(key) ?? -Infinity, at))
+      for (const { key, at } of removals) this._rememberRemoved(key, at)
       const current = await this.db.searchHistory.findAsync({})
       const kept = current.filter(entry => {
         const lastUpdatedAt = entry.lastUpdatedAt
@@ -1759,9 +1792,14 @@ class SearchHistory {
           lastUpdatedAt > (removedAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity)
       })
       // Removals, clears and retention made in any window after the sync read
-      // the marks, so an expired search it read earlier stays removed
-      const added = entries.filter(entry => entry.lastUpdatedAt >= this.removedBefore &&
-        entry.lastUpdatedAt > Math.max(this.clearedAt, this.removedKeyAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity))
+      // the marks, so an expired search it read earlier stays removed. This
+      // merge's own removals count from `removedAt`, as remembering more
+      // than the bound of them forgets the oldest ones again.
+      const added = entries.filter(entry => {
+        const key = getSearchHistoryEntryKeyFromEntry(entry)
+        return entry.lastUpdatedAt >= this.removedBefore &&
+          entry.lastUpdatedAt > Math.max(this.clearedAt, removedAt.get(key) ?? -Infinity, this.removedKeyAt.get(key) ?? -Infinity)
+      })
       // The sync merge already chose between equal copies, the same way on every device.
       const merged = mergeSearchHistoryEntries(kept, added, { preferImported: true })
       const byId = new Map(current.map(entry => [entry._id, entry]))
@@ -1780,7 +1818,7 @@ class SearchHistory {
     const removedAt = Date.now()
     return this.runWrite(async () => {
       const [entry] = await this.db.searchHistory.findAsync({ _id })
-      if (entry != null) this.removedKeyAt.set(getSearchHistoryEntryKeyFromEntry(entry), removedAt)
+      if (entry != null) this._rememberRemoved(getSearchHistoryEntryKeyFromEntry(entry), removedAt)
       return this.db.searchHistory.removeAsync({ _id: _id })
     })
   }
@@ -2119,8 +2157,8 @@ class FeedCache {
    * or insert, and the IDs of documents to remove
    */
   static async write({ docs, removed }) {
-    if (docs.length > 0) await db.feedCache.replaceManyAsync(docs)
-    if (removed.length > 0) await db.feedCache.removeAsync({ _id: { $in: removed } }, { multi: true })
+    // One transaction, so a failure cannot leave removed documents behind.
+    if (docs.length > 0 || removed.length > 0) await db.feedCache.replaceManyAsync(docs, removed)
   }
 
   static deleteAll() {
@@ -2683,8 +2721,22 @@ function loadDeferredDatastores() {
   ])
 }
 
-function compactAllDatastores() {
+async function compactAllDatastores() {
+  // Separate profiles keep their own datastores, which compact too.
+  let separate = []
+  let profilesFailure
+  try {
+    await loadProfilesDatastore()
+    separate = (await db.profiles.findAsync({ separate: true }, { _id: 1 }))
+      .map(profile => profile._id)
+      .filter(isValidSeparateProfileId)
+  } catch (error) {
+    profilesFailure = error
+  }
   return Promise.allSettled([
+    ...(profilesFailure ? [Promise.reject(profilesFailure)] : []),
+    ...separate.flatMap(scope => Object.values(db.profileDatastores(scope))
+      .map(datastore => datastore.compactDatafileAsync())),
     db.settings.compactDatafileAsync(),
     db.history.compactDatafileAsync(),
     db.watchStats.compactDatafileAsync(),

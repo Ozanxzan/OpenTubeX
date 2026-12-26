@@ -265,6 +265,43 @@ test('watch history paging terminates when the advertised page size is unusable'
   assert.ok(requests.length <= 2, `expected at most two pages, sent ${requests.length}`)
 })
 
+test('watch history paging stops when the server repeats a page', async () => {
+  const requests = []
+  const page = Array.from({ length: 50 }, (_, index) => ({ video: { id: `v${index}` } }))
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, async () => {
+    if (requests.length > 10) throw new Error('watch history paging never terminated')
+    return new Response(JSON.stringify(page))
+  })
+  client.getServerInfo = async () => ({ capabilities: {} })
+  await assert.rejects(client.getWatchHistory(), /repeated watch history/)
+  assert.equal(requests.length, 2)
+})
+
+test('watch history paging tolerates the list shifting while it pages', async () => {
+  const requests = []
+  const pages = [
+    Array.from({ length: 50 }, (_, index) => ({ video: { id: `v${index}` } })),
+    // A watch added on another device meanwhile shifts the last entry of
+    // the first page onto the second one.
+    Array.from({ length: 50 }, (_, index) => ({ video: { id: `v${index + 49}` } })),
+    [],
+  ]
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, async () => {
+    return new Response(JSON.stringify(pages.shift() ?? []))
+  })
+  client.getServerInfo = async () => ({ capabilities: {} })
+  const history = await client.getWatchHistory()
+  assert.equal(history.length, 100)
+  assert.equal(requests.length, 3)
+})
+
+test('signing in without a session token fails instead of saving an empty one', async () => {
+  const requests = []
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, async () => new Response('{}'))
+  await assert.rejects(client.authenticate('login', 'user', 'password', 'device'), /no session token/)
+  assert.equal(client.token, '')
+})
+
 // The server asks busy clients to wait 30 seconds.
 const busyBody = 'database busy: database is locked'
 for (const [platform, env, respond] of [

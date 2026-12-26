@@ -31,6 +31,26 @@ export function getChannelHandleFromUrl(url) {
   }
 }
 
+/**
+ * Channel addresses can carry the handle percent-encoded, like `/%40name`,
+ * which neither YouTube's nor an instance's resolver is known to accept.
+ * @param {string} url
+ * @returns {string} the address with a plain `@handle` first segment
+ */
+export function withDecodedChannelHandle(url) {
+  try {
+    const parsed = new URL(url)
+    const [segment, ...rest] = parsed.pathname.split('/').slice(1)
+    if (!segment?.includes('%')) return url
+    const handle = getChannelHandleFromUrl(url)
+    if (!handle) return url
+    parsed.pathname = '/' + [handle, ...rest].join('/')
+    return parsed.href
+  } catch {
+    return url
+  }
+}
+
 const PUBLISHED_TEXT_REGEX = /(\d+)\s?([a-z]+)/i
 
 /**
@@ -53,7 +73,7 @@ export function calculatePublishedDate(publishedText, isLive = false, isUpcoming
     }
   }
 
-  if (!publishedText) {
+  if (typeof publishedText !== 'string' || !publishedText) {
     return undefined
   }
 

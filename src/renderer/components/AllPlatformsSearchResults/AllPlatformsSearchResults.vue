@@ -32,6 +32,7 @@
         v-if="state.hasMore || state.loading"
         :key="autoLoadRevision"
         :loading="state.loading"
+        :paused="state.paused"
         @load-next-page="search.loadMore()"
       >
         <div
@@ -111,7 +112,7 @@ const searchedIds = shallowRef([])
 const sources = computed(() => availableSources.value.filter(({ id }) => searchedIds.value.includes(id) && includedIds.value.includes(id)))
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/mergedSearch').MergedSearchState>} */
-const state = shallowRef({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false, progress: 0 })
+const state = shallowRef({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false, paused: false, progress: 0 })
 /** What YouTube's results lack and was looked up since, by video ID */
 const metadata = shallowRef(new Map())
 /** @type {ReturnType<typeof createMergedSearch>} */
@@ -142,7 +143,7 @@ function startSearch() {
       resultCount = next.results.length
     }
   })
-  state.value = { results: [], loading: false, pending: [], errors: new Map(), hasMore: false, progress: 0 }
+  state.value = { results: [], loading: false, pending: [], errors: new Map(), hasMore: false, paused: false, progress: 0 }
   search.loadMore()
 }
 

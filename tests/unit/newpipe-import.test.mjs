@@ -123,3 +123,36 @@ test('a NewPipe database over the size limit is refused before it is read', asyn
     /too large/
   )
 })
+
+test('a backup with two databases under one name is refused', async () => {
+  // A stored ZIP holding newpipe.db twice, which zipSync cannot make.
+  const name = strToU8('newpipe.db')
+  const parts = []
+  const central = []
+  let offset = 0
+  for (const data of [strToU8('first'), strToU8('second')]) {
+    const local = new DataView(new ArrayBuffer(30))
+    local.setUint32(0, 0x04034b50, true)
+    local.setUint32(18, data.length, true)
+    local.setUint32(22, data.length, true)
+    local.setUint16(26, name.length, true)
+    parts.push(new Uint8Array(local.buffer), name, data)
+    const header = new DataView(new ArrayBuffer(46))
+    header.setUint32(0, 0x02014b50, true)
+    header.setUint32(20, data.length, true)
+    header.setUint32(24, data.length, true)
+    header.setUint16(28, name.length, true)
+    header.setUint32(42, offset, true)
+    central.push(new Uint8Array(header.buffer), name)
+    offset += 30 + name.length + data.length
+  }
+  const directory = central.reduce((size, part) => size + part.length, 0)
+  const end = new DataView(new ArrayBuffer(22))
+  end.setUint32(0, 0x06054b50, true)
+  end.setUint16(8, 2, true)
+  end.setUint16(10, 2, true)
+  end.setUint32(12, directory, true)
+  end.setUint32(16, offset, true)
+  const archive = new Blob([...parts, ...central, new Uint8Array(end.buffer)])
+  await assert.rejects(readNewPipeBackup({ file: archive, sections: ['history'] }), /more than one database/)
+})

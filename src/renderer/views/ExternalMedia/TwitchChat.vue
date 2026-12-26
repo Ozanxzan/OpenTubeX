@@ -2620,6 +2620,9 @@ function connect() {
     }
     // Who left long ago in a stream that runs for days is forgotten first
     while (chatLeft.size > 1000) chatLeft.delete(chatLeft.values().next().value)
+    // A busy chat's presence list is only for mention suggestions, which
+    // recent chatters already lead.
+    while (chatPresent.size > 1000) chatPresent.delete(chatPresent.values().next().value)
     // Twitch sends who joins and leaves in batches, which update the suggestions once each.
     if (presenceChanged && socket === connection) presenceVersion.value++
   })
@@ -2847,13 +2850,18 @@ async function fetchReplay() {
   const generation = replayGeneration
   let failed = false
   try {
-    const page = await getReplayPage(nextPosition ?? currentTime)
+    const position = nextPosition ?? currentTime
+    const page = await getReplayPage(position)
     if (generation !== replayGeneration || stopped || props.seeking) return
     if (page.channelId !== null) channelId.value = page.channelId
     addMessages(page.messages)
     fetchedUntil = page.messages.at(-1)?.offset ?? currentTime
-    nextPosition = page.next
-    exhausted = page.next === null
+    // A page that hands back the position it was asked for would be fetched
+    // again and again below, so it ends the replay instead.
+    const repeats = page.next !== null &&
+      (page.next === position || (typeof page.next === 'object' && page.next.index === position?.index))
+    nextPosition = repeats ? null : page.next
+    exhausted = nextPosition === null
     errorMessage.value = ''
   } catch (error) {
     if (generation === replayGeneration) {

@@ -607,6 +607,9 @@ export async function updateMissingRssFeedAvatars(results) {
   const pending = results.filter(([feed]) => !feed.avatar && !avatarLookups.has(feed.url))
   if (pending.length === 0) return
   pending.forEach(([feed]) => avatarLookups.add(feed.url))
+  // Feeds removed and added again in a long session can be looked up again
+  // once the oldest lookups are forgotten.
+  while (avatarLookups.size > 1000) avatarLookups.delete(avatarLookups.values().next().value)
 
   const avatars = new Map()
   await Promise.all(pending.map(async ([feed, result]) => {

@@ -58,7 +58,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
@@ -81,9 +81,14 @@ const lastPopularRefreshTimestamp = computed(() => {
   return getRelativeTimeFromDate(store.getters.getLastPopularRefreshTimestamp, true, true, relativeTimeNow.value)
 })
 
+/** The instance (or Yattee server) whose popular feed this page shows */
+const apiServerUrl = computed(() => {
+  return store.getters.getApiServerUrl
+})
+
 /** @type {import('vue').ComputedRef<Array | null>} */
 const popularCache = computed(() => {
-  return store.getters.getPopularCache
+  return store.getters.getPopularCacheForInstance(apiServerUrl.value)
 })
 
 const shownResults = shallowRef(popularCache.value || [])
@@ -101,21 +106,40 @@ async function fetchPopularInfo() {
   hasLoaded.value = false
   loadFailed.value = false
 
+  const requestedInstance = apiServerUrl.value
   try {
     const items = await getInvidiousPopularFeed()
+
+    // Results of an instance changed while loading are stale and refetched below.
+    if (requestedInstance !== apiServerUrl.value) return
 
     store.commit('setLastPopularRefreshTimestamp', new Date())
     shownResults.value = items
     hasLoaded.value = true
-    isLoading.value = false
-    store.commit('setPopularCache', items)
+    store.commit('setPopularCache', { value: items, instance: requestedInstance })
   } catch (err) {
-    isLoading.value = false
+    if (requestedInstance !== apiServerUrl.value) return
+
     loadFailed.value = true
     const errorMessage = getInvidiousApiErrorMessage(store.getters.getBackendPreference)
     showApiErrorToast(errorMessage, err)
+  } finally {
+    if (requestedInstance === apiServerUrl.value) {
+      isLoading.value = false
+    } else {
+      fetchPopularInfo()
+    }
   }
 }
+
+// A kept-alive page must not keep showing the previous instance's feed.
+watch(apiServerUrl, () => {
+  if (isLoading.value) return
+  loadFailed.value = false
+  shownResults.value = popularCache.value || []
+  hasLoaded.value = popularCache.value !== null
+  if (shownResults.value.length === 0) fetchPopularInfo()
+})
 
 useFeedRefreshShortcut(() => !isLoading.value, fetchPopularInfo)
 

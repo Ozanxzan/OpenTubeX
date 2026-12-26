@@ -2,6 +2,7 @@ import { invidiousGetChannelId, invidiousGetChannelInfo, youtubeImageUrlToInvidi
 import { getLocalChannel, getLocalChannelId, parseLocalChannelHeader, parseLocalSubscriberCount } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
 import { requestWithFallback } from './api/fallback'
+import { withDecodedChannelHandle } from './feed-metadata.js'
 
 export const isMissingChannelError = err => err?.message === 'This channel does not exist.'
 
@@ -88,8 +89,8 @@ export function checkYoutubeChannelId(id) {
  * @type {Record<'local' | 'invidious', (url: string, signal?: AbortSignal) => Promise<string | null>>}
  */
 const channelIdResolvers = {
-  local: (url, signal) => getLocalChannelId(url, { throwOnRequestFailure: true, signal }),
-  invidious: (url, signal) => invidiousGetChannelId(url, { throwOnRequestFailure: true, signal }),
+  local: (url, signal) => getLocalChannelId(withDecodedChannelHandle(url), { throwOnRequestFailure: true, signal }),
+  invidious: (url, signal) => invidiousGetChannelId(withDecodedChannelHandle(url), { throwOnRequestFailure: true, signal }),
 }
 
 /**

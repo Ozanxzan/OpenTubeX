@@ -533,3 +533,47 @@ test('region names from an earlier locale never replace those of a later one', a
   assert.deepEqual(state.setRegionNames, ['Germany'])
   assert.deepEqual(state.setRegionValues, ['DE'])
 })
+
+test('local search pages past a page that filtering emptied', async () => {
+  const search = createSearch('local', {
+    searchResults: [],
+    searchContinuation: 'second page',
+    continuationPages: [
+      { results: [], continuationData: 'third page' },
+      { results: [{ id: 'found' }], continuationData: null },
+    ]
+  })
+  search.select('filtered shelves')
+  await new Promise(setImmediate)
+  assert.deepEqual(search.state.shownResults.value, [])
+  assert.equal(search.state.hasMoreResults.value, true)
+
+  await search.nextPage()
+  assert.deepEqual(search.state.shownResults.value, [])
+  assert.equal(search.state.hasMoreResults.value, true)
+
+  await search.nextPage()
+  assert.deepEqual(search.state.shownResults.value.map(result => result.id), ['found'])
+  assert.equal(search.state.hasMoreResults.value, false)
+})
+
+test('automatic loading pauses after empty pages, and the button pages on', async () => {
+  const search = createSearch('local', {
+    searchResults: [],
+    searchContinuation: 'page-2',
+    continuationPages: [
+      ...Array.from({ length: 5 }, (_, index) => ({ results: [], continuationData: `page-${index + 3}` })),
+      { results: [{ id: 'found' }], continuationData: null },
+    ]
+  })
+  search.select('filtered shelves')
+  await new Promise(setImmediate)
+  for (let page = 0; page < 5; page++) await search.nextPage()
+  assert.deepEqual(search.state.shownResults.value, [])
+  assert.equal(search.state.hasMoreResults.value, true)
+  assert.equal(search.state.nextPageFailed.value, true, 'automatic loading waits for the button')
+
+  await search.nextPage()
+  assert.deepEqual(search.state.shownResults.value.map(result => result.id), ['found'])
+  assert.equal(search.state.nextPageFailed.value, false)
+})

@@ -65,7 +65,7 @@ function childText(parent, names) {
 function childPlainText(parent, names) {
   const element = childElements(parent, names).find(child => child.textContent?.trim())
   const text = element?.textContent?.trim() ?? ''
-  return element?.getAttribute('type') === 'html'
+  return element?.getAttribute('type')?.trim().toLowerCase() === 'html'
     ? new DOMParser().parseFromString(text, 'text/html').body.textContent?.trim() ?? ''
     : text
 }
@@ -83,7 +83,7 @@ function itemMedia(item, base) {
   // Types can carry parameters, such as the profiles of a DASH playlist
   const media = [
     ...childElements(item, ['enclosure']).map(element => [element.getAttribute('url'), element.getAttribute('type')]),
-    ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
+    ...childElements(item, ['link']).filter(link => link.getAttribute('rel')?.trim().toLowerCase() === 'enclosure')
       .map(link => [link.getAttribute('href'), link.getAttribute('type')])
   ].find(([url, type]) => MEDIA_TYPE.test(type?.split(';')[0].trim() ?? '') && normalizeHttpUrl(url, base))
   return media ? normalizeHttpUrl(media[0], base) : null
@@ -98,13 +98,19 @@ function itemMedia(item, base) {
 function itemLink(item, base) {
   const links = childElements(item, ['link'])
 
-  // Atom links carry their target in `href`, preferring the alternate page
-  const atomLink = links.find(link => link.hasAttribute('href') && (link.getAttribute('rel') ?? 'alternate') === 'alternate')
-  const link = normalizeHttpUrl(atomLink?.getAttribute('href') ?? links.find(link => !link.hasAttribute('href'))?.textContent, base)
+  // Atom links carry their target in `href`, preferring the alternate page.
+  // Relation names are case-insensitive, and a broken alternate doesn't hide
+  // a working one after it.
+  for (const candidate of links.filter(link => link.hasAttribute('href') &&
+    (link.getAttribute('rel')?.trim().toLowerCase() ?? 'alternate') === 'alternate')) {
+    const link = normalizeHttpUrl(candidate.getAttribute('href'), base)
+    if (link) return link
+  }
+  const link = normalizeHttpUrl(links.find(link => !link.hasAttribute('href'))?.textContent, base)
   if (link) return link
 
   const guid = childElements(item, ['guid'])[0]
-  if (guid && guid.getAttribute('isPermaLink') !== 'false') {
+  if (guid && guid.getAttribute('isPermaLink')?.trim().toLowerCase() !== 'false') {
     const permalink = normalizeHttpUrl(guid.textContent, base)
     if (permalink) return permalink
   }
@@ -118,8 +124,8 @@ function itemLink(item, base) {
 function isPodcastEpisode(item) {
   return [
     ...childElements(item, ['enclosure']),
-    ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
-  ].some(element => element.getAttribute('type')?.startsWith('audio/'))
+    ...childElements(item, ['link']).filter(link => link.getAttribute('rel')?.trim().toLowerCase() === 'enclosure')
+  ].some(element => element.getAttribute('type')?.trim().toLowerCase().startsWith('audio/'))
 }
 
 /**
@@ -131,9 +137,10 @@ function itemThumbnail(item, base) {
   const candidates = [
     ...descendants.filter(element => element.localName === 'thumbnail').map(element => element.getAttribute('url')),
     ...descendants.filter(element => element.localName === 'content' &&
-      (element.getAttribute('medium') === 'image' || element.getAttribute('type')?.startsWith('image/')))
+      (element.getAttribute('medium')?.trim().toLowerCase() === 'image' ||
+        element.getAttribute('type')?.trim().toLowerCase().startsWith('image/')))
       .map(element => element.getAttribute('url')),
-    ...childElements(item, ['enclosure']).filter(element => element.getAttribute('type')?.startsWith('image/'))
+    ...childElements(item, ['enclosure']).filter(element => element.getAttribute('type')?.trim().toLowerCase().startsWith('image/'))
       .map(element => element.getAttribute('url')),
     ...childElements(item, ['image']).map(element => element.getAttribute('href'))
   ]

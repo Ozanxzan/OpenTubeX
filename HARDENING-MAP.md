@@ -44,8 +44,8 @@ total sesuai aturan 7.
 | ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
 | settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: URL instance/add-on, locale picker, cleanup, dialog restore, Escape, sentuh; section async dan merge playlist snapshot dicatat)
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: cap respons, URL PeerTube, pagination, chat Twitch, abort, sentuh; verifikasi live platform dan sisa kecil dicatat)
-| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sedang dikerjakan pekerja 1 2026-12-26 (ronde 7, penyelesaian sisa)
-| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sedang dikerjakan pekerja 2 2026-12-26 (ronde 7, penyelesaian sisa)
+| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: merge impor playlist, compact profil, atomik cache/stats, sync paging/auth, cap sesi; antrian tonton snapshot dan sync live dicatat)
+| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: _headers, kamera QR, Docker, clean dist, hash aset, SW offline, proxy redirect; build Docker belum dijalankan) |
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: prompt, dropdown, aria, gamepad, slider playlist, toast; fokus sesudah navigasi dan skip link dicatat) |
@@ -368,3 +368,27 @@ konkuren dan data tertahan, Escape IME, entitas &Lt; salah peta, cap
 respons mengubah charset, tag Twitch dipotong sebelum saring, body
 error tidak dibatalkan. Test peninjau 122 lulus, import-preview
 17/19 pre-existing.
+
+### 2026-12-26 ronde 7, commit ronde ini
+
+Pekerja 1 (data-storage): impor playlist existing merge di lapisan data
+dengan retry, compact mencakup profil terpisah, FeedCache/WatchStats
+atomik, drop legacy tidak membangkitkan data, duplicate newpipe.db
+ditolak, sync-server paging berulang dan auth tanpa JWT ditolak, map
+sesi dibatasi FIFO, import-preview 2 gagal ternyata regresi test dan
+diperbaiki. Dibiarkan: antrian tonton snapshot JSON penuh, target impor
+snapshot nama/ID, sync belum live.
+
+Pekerja 2 (search-feeds-api): cache Popular dikunci instance dan guard
+ganti instance, handle %40 dinormalisasi lokal, parser komunitas/
+komentar/hashtag/Popular/search tahan field hilang, shortVideo search
+diterima, saran Invidious dibatasi, RSS alternate/podcast case-insensitive,
+kontinuitas search lokal mengikuti has_continuation, query platform
+>1000 ditolak lokal, replay/merged continuation sama mengakhiri,
+Innertube GameCard/notice/GridChannel tahan field hilang.
+
+Peninjau ronde 7: sync history halaman bergeser sah tidak lagi gagal,
+cap FIFO search history tidak menghidupkan removal, drop legacy urutan
+aman, publishedText non-string, auto-load halaman kosong dibatasi 5
+lalu tombol Fetch more. Test peninjau 298 lulus, import-preview lulus.
+Sisa: PlatformSearchResults auto-page kosong belum dibatasi sama.

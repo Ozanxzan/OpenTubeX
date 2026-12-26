@@ -3501,8 +3501,8 @@ function handleSearchResponse(response) {
   const notice = response.results?.find(item => item.type === 'BackgroundPromo')
   const searchNotice = notice
     ? {
-        title: notice.title.toString(),
-        body: notice.body_text.toString(),
+        title: notice.title?.toString() ?? '',
+        body: notice.body_text?.toString() ?? '',
         requiresAuthentication: notice.cta_button?.endpoint?.name === 'signInEndpoint'
       }
     : null
@@ -3530,8 +3530,10 @@ function handleSearchResponse(response) {
   return {
     results,
     searchNotice,
-    // check the length of the results, as there can be continuations for things that we've filtered out, which we don't want
-    continuationData: response.has_continuation && results.length > 0 ? response : null
+    // A page can hold only shelves and other items the app filters out,
+    // with usable results on the pages after it, like an Invidious page
+    // of result types the app doesn't show.
+    continuationData: response.has_continuation ? response : null
   }
 }
 
@@ -3632,9 +3634,9 @@ function parseListItem(item, channelId, channelName) {
       return {
         type: 'channel',
         dataSource: 'local',
-        thumbnail: game.box_art.at(0).url.replace(/^\/\//, 'https://'),
-        name: game.title.text,
-        id: game.endpoint.payload.browseId,
+        thumbnail: game.box_art?.at(0)?.url?.replace(/^\/\//, 'https://'),
+        name: game.title?.text,
+        id: game.endpoint?.payload?.browseId,
         isGame: true
       }
     }
@@ -3647,14 +3649,14 @@ function parseListItem(item, channelId, channelName) {
         subscribers = parseLocalSubscriberCount(channel.subscribers.text)
       }
 
-      const videos = extractNumberFromString(channel.video_count.text)
+      const videos = extractNumberFromString(channel.video_count?.text)
 
       return {
         type: 'channel',
         dataSource: 'local',
-        thumbnail: channel.author.best_thumbnail?.url.replace(/^\/\//, 'https://'),
-        name: channel.author.name,
-        id: channel.author.id,
+        thumbnail: channel.author?.best_thumbnail?.url?.replace(/^\/\//, 'https://'),
+        name: channel.author?.name,
+        id: channel.author?.id,
         ...getAuthorVerification(channel.author),
         subscribers,
         videos,

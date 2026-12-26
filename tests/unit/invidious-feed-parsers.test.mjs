@@ -113,3 +113,28 @@ test('reads the views and dates of recommended videos, which Invidious and Yatte
     [524_000, published],
   ])
 })
+
+test('keeps community posts whose instance left fields out or sent them in another shape', () => {
+  const posts = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [
+      null,
+      { commentId: 'no-text', publishedText: 42 },
+      { commentId: 'bad-thumbnails', contentHtml: 'Hi', authorThumbnails: [{ url: 42 }, null] },
+      { commentId: 'image', contentHtml: 'Hi', authorThumbnails: [], attachment: { type: 'image' } },
+      { commentId: 'poll', contentHtml: 'Hi', authorThumbnails: [], attachment: { type: 'poll', choices: [null, { text: 'Yes', image: 'nope' }] } },
+      { commentId: 'multi', contentHtml: 'Hi', authorThumbnails: [], attachment: { type: 'multiImage', images: [null, [{ url: 'https://i.ytimg.com/x.jpg' }]] } },
+    ]
+  }, CHANNEL_ID)
+
+  assert.equal(posts.length, 6)
+  assert.equal(posts[0].postText, '')
+  assert.deepEqual(posts[1].authorThumbnails, [])
+  assert.deepEqual(posts[2].authorThumbnails, [{ url: null }])
+  assert.deepEqual(posts[3].postContent, { type: 'image', content: [] })
+  assert.deepEqual(posts[4].postContent.content, [
+    { text: undefined, image: undefined },
+    { text: 'Yes', image: undefined },
+  ])
+  assert.equal(posts[5].postContent.content[0].length, 0)
+  assert.equal(posts[5].postContent.content[1][0].url, 'https://invidious.example/ggpht/x.jpg')
+})

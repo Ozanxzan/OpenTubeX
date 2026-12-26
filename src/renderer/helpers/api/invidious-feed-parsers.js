@@ -19,7 +19,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    * @returns {string?}
    */
   function youtubeImageUrlToInvidious(url, currentInstance = null) {
-    if (url == null) {
+    if (typeof url !== 'string') {
       return null
     }
 
@@ -51,7 +51,9 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
         : []
     }
 
-    const videos = Array.isArray(response?.videos) ? response.videos : []
+    const videos = Array.isArray(response?.videos)
+      ? response.videos.filter(video => video && typeof video === 'object')
+      : []
     if (feedType === 'shorts') {
       videos.forEach(video => {
         video.isUpcoming = false
@@ -66,16 +68,25 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     return videos
   }
 
+  // Instances can leave fields out or send them in another shape; one such
+  // post must not take the whole feed page down with it.
+  function parseInvidiousThumbnails(thumbnails) {
+    return Array.isArray(thumbnails)
+      ? thumbnails.filter(thumbnail => thumbnail && typeof thumbnail === 'object').map(thumbnail => {
+          thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
+          return thumbnail
+        })
+      : []
+  }
+
   function parseInvidiousCommunityData(data) {
+    if (!data || typeof data !== 'object') data = {}
     return {
       // use #/ to support channel YT links.
       // ex post: https://www.youtube.com/post/UgkxMpGt1SVlHwA1afwqDr2DZLn-hmJJQqKo
-      postText: data.contentHtml.replaceAll('href="/', 'href="#/'),
+      postText: typeof data.contentHtml === 'string' ? data.contentHtml.replaceAll('href="/', 'href="#/') : '',
       postId: data.commentId,
-      authorThumbnails: data.authorThumbnails.map(thumbnail => {
-        thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
-        return thumbnail
-      }),
+      authorThumbnails: parseInvidiousThumbnails(data.authorThumbnails),
       publishedTime: calculatePublishedDate(data.publishedText),
       voteCount: data.likeCount,
       postContent: parseInvidiousCommunityAttachments(data.attachment),
@@ -87,7 +98,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
   }
 
   function parseInvidiousCommunityAttachments(data) {
-    if (!data) {
+    if (!data || typeof data !== 'object') {
       return null
     }
 
@@ -103,18 +114,12 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     if (data.type === 'image') {
       return {
         type: data.type,
-        content: data.imageThumbnails.map(thumbnail => {
-          thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
-          return thumbnail
-        })
+        content: parseInvidiousThumbnails(data.imageThumbnails)
       }
     }
 
     if (data.type === 'video') {
-      data.videoThumbnails = data.videoThumbnails?.map(thumbnail => {
-        thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
-        return thumbnail
-      })
+      data.videoThumbnails = parseInvidiousThumbnails(data.videoThumbnails)
       return {
         type: data.type,
         content: data
@@ -122,12 +127,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     }
 
     if (data.type === 'multiImage') {
-      const content = data.images.map(imageThumbnails => {
-        return imageThumbnails.map(thumbnail => {
-          thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
-          return thumbnail
-        })
-      })
+      const content = (Array.isArray(data.images) ? data.images : []).map(parseInvidiousThumbnails)
       return {
         type: 'multiImage',
         content: content
@@ -139,13 +139,10 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       return {
         type: 'poll',
         totalVotes: data.totalVotes ?? 0,
-        content: data.choices.map(choice => {
+        content: (Array.isArray(data.choices) ? data.choices : []).map(choice => {
           return {
-            text: choice.text,
-            image: choice.image?.map(thumbnail => {
-              thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
-              return thumbnail
-            })
+            text: choice?.text,
+            image: Array.isArray(choice?.image) ? parseInvidiousThumbnails(choice.image) : undefined
           }
         })
       }
@@ -155,14 +152,11 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       return {
         type: 'quiz',
         totalVotes: data.totalVotes ?? 0,
-        content: data.choices.map(choice => {
+        content: (Array.isArray(data.choices) ? data.choices : []).map(choice => {
           return {
-            text: choice.text,
-            isCorrect: choice.isCorrect,
-            image: choice.image?.map(thumbnail => {
-              thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
-              return thumbnail
-            })
+            text: choice?.text,
+            isCorrect: choice?.isCorrect,
+            image: Array.isArray(choice?.image) ? parseInvidiousThumbnails(choice.image) : undefined
           }
         })
       }
@@ -188,7 +182,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
   function normalizeManyInvidiousVideosAttributes(videos, fallbackAuthorId = null) {
     const actualFallbackAuthorId = fallbackAuthorId === '' ? null : fallbackAuthorId
 
-    videos.forEach((v) => normalizeOneInvidiousVideoAttributes(v, actualFallbackAuthorId))
+    if (Array.isArray(videos)) videos.forEach((v) => normalizeOneInvidiousVideoAttributes(v, actualFallbackAuthorId))
   }
 
   /**
@@ -198,6 +192,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    * @param {string|null} [fallbackAuthorId]
    */
   function normalizeOneInvidiousVideoAttributes(video, fallbackAuthorId = null) {
+    if (!video || typeof video !== 'object') return
     if (video.authorId === '') video.authorId = fallbackAuthorId
 
     video.isPremiere = video.liveNow && video.premiereTimestamp > 0
@@ -212,7 +207,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    * }[]} videos
    */
   function setMultiplePublishedTimestamps(videos) {
-    videos.forEach(setPublishedTimestamp)
+    if (Array.isArray(videos)) videos.forEach(setPublishedTimestamp)
   }
 
   /**
@@ -224,6 +219,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    * }} video
    */
   function setPublishedTimestamp(video) {
+    if (!video || typeof video !== 'object') return
     if (video.liveNow) {
       video.published = Date.now()
     } else if (video.isUpcoming) {
@@ -247,9 +243,11 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    * }[]} videos
    */
   function normalizeInvidiousRecommendedVideos(videos) {
+    if (!Array.isArray(videos)) return
     normalizeManyInvidiousVideosAttributes(videos)
 
     videos.forEach((video) => {
+      if (!video || typeof video !== 'object') return
       if (typeof video.published === 'string') {
         // Empty when the date is unknown
         const published = Date.parse(video.published)

@@ -560,6 +560,9 @@ export class SyncServerClient {
       method: 'POST',
       body: { name, password, device_id: deviceId },
     })
+    if (typeof response?.jwt !== 'string' || response.jwt === '') {
+      throw new SyncServerError('The sync server returned no session token')
+    }
     this.token = response.jwt
     return response.jwt
   }
@@ -745,6 +748,7 @@ export class SyncServerClient {
     const pageSize = hasUsablePageSize ? advertisedPageSize : LEGACY_HISTORY_PAGE_SIZE
     const pageSizeQuery = hasUsablePageSize ? `&page_size=${pageSize}` : ''
 
+    const seen = new Set()
     for (let page = 1; ; page++) {
       let entries
       try {
@@ -755,6 +759,17 @@ export class SyncServerClient {
         if (error.status === 404) return null
         throw error
       }
+      if (!Array.isArray(entries)) throw new SyncServerError('The sync server returned invalid watch history')
+      // A server that ignores the page returns its first page forever.
+      // Treating that page as the whole history would delete the rest
+      // locally, so the sync stops instead of paging without end. A page
+      // that only repeats an entry or two is the list shifting under a
+      // watch another device added while paging, which is fine.
+      const ids = entries.map(entry => entry?.video?.id).filter(id => typeof id === 'string' && id !== '')
+      if (ids.length > 0 && ids.every(id => seen.has(id))) {
+        throw new SyncServerError('The sync server returned repeated watch history')
+      }
+      for (const id of ids) seen.add(id)
       history.push(...entries)
       // An empty page ends paging even if the server ignored the requested
       // size, so a misreported capability cannot keep this loop running.

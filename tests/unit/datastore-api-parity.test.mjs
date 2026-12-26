@@ -381,6 +381,22 @@ const recorded = {
       broadcasts: [upsert({ _id: 'p', videos: [{ videoId: 'v' }] })],
       reply: '{"_id":"p","videos":[{"videoId":"v"}]}',
     }],
+    mergeImported: [{
+      name: 'sends the merged playlist and replies with its text',
+      args: [{ _id: 'p', videos: [] }, 'database'],
+      result: { _id: 'p', videos: [{ videoId: 'v' }] },
+      broadcasts: [upsert({ _id: 'p', videos: [{ videoId: 'v' }] })],
+      reply: '{"_id":"p","videos":[{"videoId":"v"}]}',
+    }, {
+      name: 'sends nothing when the playlist is gone',
+      args: [{ _id: 'p', videos: [] }, 'external'],
+      result: null,
+      reply: 'null',
+    }, {
+      name: 'refuses an unknown merge mode',
+      args: [{ _id: 'p', videos: [] }, 'everything'],
+      rejects: /^invalid imported playlist$/,
+    }],
   },
 
   searchHistory: {

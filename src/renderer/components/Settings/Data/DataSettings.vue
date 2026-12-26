@@ -264,7 +264,7 @@ import {
   writeFileWithPicker,
 } from '../../../helpers/utils'
 import { files as platformFiles } from '../../../platform/files'
-import { isPlaylistSortOrder, processToBeAddedPlaylistVideo } from '../../../helpers/playlists'
+import { isPlaylistSortOrder } from '../../../helpers/playlists'
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../../../helpers/playlist-preferences-sync'
 import { mergeSourceRead } from '../../../helpers/playlist-source'
 import { normalizePlaylistThumbnail } from '../../../helpers/playlist-thumbnails'
@@ -1743,30 +1743,25 @@ const allPlaylists = computed(() => store.getters.getAllPlaylists)
 
 /**
  * Creates the playlist, or adds its missing videos to the saved one with its name.
+ * The merge reads the saved playlist when it writes, so videos another
+ * window added since this matched it by name are kept.
  * @param {object} playlist
- * @param {(video: object) => string} videoKey identifies videos that the saved playlist has already
+ * @param {boolean} [matchByVideoId] match videos by ID alone, for imports
+ *   whose add times are made up
  */
-async function importExternalPlaylist(playlist, videoKey = video => `${video.videoId}:${video.timeAdded}`) {
+async function importExternalPlaylist(playlist, matchByVideoId = false) {
   const existing = allPlaylists.value.find(item => item.playlistName === playlist.playlistName)
-  if (existing === undefined) {
-    if (await store.dispatch('addPlaylist', playlist) !== true) {
-      throw new Error('Unable to save playlist')
-    }
-  } else {
-    const videos = deepCopy(existing.videos)
-    const known = new Set(videos.map(videoKey))
-    for (const video of playlist.videos) {
-      const key = videoKey(video)
-      if (!known.has(key)) {
-        processToBeAddedPlaylistVideo(video)
-        videos.push(video)
-        known.add(key)
-      }
-    }
-    const orderedVideos = existing.addVideosToTop === true
-      ? videos.slice(existing.videos.length).concat(videos.slice(0, existing.videos.length))
-      : videos
-    await store.dispatch('importPlaylist', { createdAt: existing.createdAt, lastUpdatedAt: Date.now(), ...playlist, _id: existing._id, videos: orderedVideos })
+  if (existing !== undefined) {
+    const saved = await store.dispatch('mergeImportedPlaylist', {
+      playlist: { ...playlist, _id: existing._id },
+      mode: matchByVideoId ? 'videoId' : 'external',
+    })
+    if (saved) return
+    if (saved === false) throw new Error('Unable to save playlist')
+    // Deleted in another window meanwhile: import it as a new playlist.
+  }
+  if (await store.dispatch('addPlaylist', playlist) !== true) {
+    throw new Error('Unable to save playlist')
   }
 }
 
@@ -1862,7 +1857,7 @@ async function importPlaylistsByVideoId(playlists, scope = getDataScope()) {
   for (const playlist of nameImportedPlaylists(playlists)) {
     checkImportScope(scope)
     // The add times are made up, so a repeated import must match videos by ID
-    await importExternalPlaylist(playlist, video => video.videoId)
+    await importExternalPlaylist(playlist, true)
   }
   showPlaylistsImportedToast(playlists.length, playlists.length)
 }
@@ -1996,10 +1991,11 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
   ]
 
   const newPlaylists = []
-  // Later picked files must see these writes. One update per existing
-  // playlist, so records merged into the same playlist build on each other.
-  /** @type {Map<string, object>} */
-  const updates = new Map()
+  // Records merging into a saved playlist, in file order. Each merge reads
+  // the saved playlist when it writes, so records for the same playlist
+  // build on each other and on edits other windows made meanwhile.
+  /** @type {object[]} */
+  const merges = []
   let importedCount = 0
   const warn = createImportWarnings()
 
@@ -2020,7 +2016,6 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     }
 
     const playlistObject = {}
-    const videoIdToBeAddedSet = new Set()
     let countRequiredKeysPresent = 0
 
     Object.keys(playlistData).forEach((key) => {
@@ -2035,7 +2030,6 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
 
           if (videoObjectHasAllRequiredKeys) {
             videoArray.push(video)
-            videoIdToBeAddedSet.add(video.videoId)
           }
         })
 
@@ -2086,93 +2080,19 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       return
     }
 
-    const existingPlaylist = { ...targetPlaylist, ...updates.get(targetPlaylist._id) }
-
-    /** @type {Set<string> | undefined} */
-    let existingVideoIdSet
-
-    let shouldAddDuplicateVideos = playlistObject.videos.length > videoIdToBeAddedSet.size
-
-    if (!shouldAddDuplicateVideos) {
-      existingVideoIdSet = existingPlaylist.videos.reduce((set, video) => set.add(video.videoId), new Set())
-      shouldAddDuplicateVideos = existingPlaylist.videos.length > existingVideoIdSet.size
-    }
-
-    const playlistVideos = deepCopy(existingPlaylist.videos)
-
-    playlistObject.videos.forEach((video) => {
-      let videoExists = false
-      if (shouldAddDuplicateVideos) {
-        if (video.playlistItemId != null) {
-          // Find by `playlistItemId` if present
-          videoExists = playlistVideos.some((x) => {
-            // Allow duplicate (by videoId) videos to be added
-            return x.videoId === video.videoId && x.playlistItemId === video.playlistItemId
-          })
-        } else {
-          // Older playlist exports have no `playlistItemId` but have `timeAdded`
-          // Which might be duplicate for copied playlists with duplicate `videoId`
-          videoExists = playlistVideos.some((x) => {
-            // Allow duplicate (by videoId) videos to be added
-            return x.videoId === video.videoId && x.timeAdded === video.timeAdded
-          })
-        }
-      } else if (existingVideoIdSet !== undefined) {
-        // Disallow duplicate (by videoId) videos to be added
-
-        if (existingVideoIdSet.has(video.videoId)) {
-          videoExists = true
-        } else {
-          existingVideoIdSet.add(video.videoId)
-        }
-      } else {
-        videoExists = playlistVideos.some((x) => {
-          // Disallow duplicate (by videoId) videos to be added
-          return x.videoId === video.videoId
-        })
-      }
-
-      if (!videoExists) {
-        // Keep original `timeAdded` value
-        processToBeAddedPlaylistVideo(video)
-        playlistVideos.push(video)
-      }
-    })
-    const addVideosToTop = Object.hasOwn(playlistObject, 'addVideosToTop')
-      ? playlistObject.addVideosToTop
-      : existingPlaylist.addVideosToTop === true
-    const orderedVideos = addVideosToTop
-      ? playlistVideos.slice(existingPlaylist.videos.length).concat(playlistVideos.slice(0, existingPlaylist.videos.length))
-      : playlistVideos
-    // Update playlist's `lastUpdatedAt` & other attributes
-    updates.set(existingPlaylist._id, {
-      ...updates.get(existingPlaylist._id),
-      _id: existingPlaylist._id,
-      // Only these attributes would be updated (besides videos)
-      playlistName: playlistObject.playlistName,
-      description: playlistObject.description,
-      ...(Object.hasOwn(playlistObject, 'customThumbnail') ? { customThumbnail: playlistObject.customThumbnail } : {}),
-      ...(Object.hasOwn(playlistObject, 'addVideosToTop') ? { addVideosToTop: playlistObject.addVideosToTop } : {}),
-      ...(Object.hasOwn(playlistObject, 'shuffleByDefault') ? { shuffleByDefault: playlistObject.shuffleByDefault } : {}),
-      ...(Object.hasOwn(playlistObject, 'removeWatchedVideos') ? { removeWatchedVideos: playlistObject.removeWatchedVideos } : {}),
-      ...(Object.hasOwn(playlistObject, 'removeWatchedVideosThreshold') ? { removeWatchedVideosThreshold: playlistObject.removeWatchedVideosThreshold } : {}),
-      ...(Object.hasOwn(playlistObject, 'audioOnly') ? { audioOnly: playlistObject.audioOnly } : {}),
-      ...(Object.hasOwn(playlistObject, 'musicMode') ? { musicMode: playlistObject.musicMode } : {}),
-      ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
-      ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
-      ...(Object.hasOwn(playlistObject, 'addNewSourceVideos') ? { addNewSourceVideos: playlistObject.addNewSourceVideos } : {}),
-      ...mergeSourceRead(existingPlaylist, playlistObject),
-      videos: orderedVideos
-    })
+    merges.push({ ...playlistObject, _id: targetPlaylist._id })
   })
 
-  const saved = await Promise.all(Array.from(updates.values(), playlist => store.dispatch('updatePlaylist', playlist)))
+  let saved = true
+  for (const playlist of merges) {
+    // A playlist deleted in another window meanwhile isn't recreated, so
+    // report that part of the import failed after saving the rest.
+    if (!await store.dispatch('mergeImportedPlaylist', { playlist, mode: 'database' })) saved = false
+  }
 
   checkImportScope(scope)
   const added = importedCount === 0 || newPlaylists.length === 0 || await store.dispatch('addPlaylists', newPlaylists)
-  // A playlist deleted in another window meanwhile isn't recreated, so report
-  // that part of the import failed after saving the rest
-  if (!added || saved.some(result => result !== true)) throw new Error('Could not import playlists')
+  if (!added || !saved) throw new Error('Could not import playlists')
 
   if (importedCount === 0) {
     return

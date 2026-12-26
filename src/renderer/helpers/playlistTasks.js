@@ -129,7 +129,10 @@ export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0
       fallback: store.getters.getBackendFallback,
       isUnchanged: page => isSourceUnchanged(lastRead, page),
     })
+    sourceCheckTimes.delete(playlistId)
     sourceCheckTimes.set(playlistId, Date.now())
+    // Deleted playlists are forgotten first; checking one again is harmless.
+    while (sourceCheckTimes.size > 1000) sourceCheckTimes.delete(sourceCheckTimes.keys().next().value)
     if (snapshot === null) return
     const videos = withoutHiddenVideos(snapshot.videos)
     // Hidden videos can show later without a change of the source, so the next check reads every page again.

@@ -459,6 +459,30 @@ test('operations queued behind a drop do not recreate the database', async (t) =
   assert.deepEqual(readdirSync(dir), [])
 })
 
+test('a drop whose legacy removal fails still tries the retired copy and keeps the database', async (t) => {
+  const removed = []
+  let legacyFails = true
+  const store = memory(t, {
+    legacy: {
+      read: async () => ({ data: [{ _id: 'a' }], indexes: [] }),
+      remove: async () => {
+        removed.push('legacy')
+        if (legacyFails) throw new Error('cannot unlink')
+      },
+      removeRetired: async () => { removed.push('retired') },
+    },
+  })
+  assert.deepEqual(await store.findAsync({}), [{ _id: 'a' }])
+  await assert.rejects(store.dropDatabaseAsync(), /cannot unlink/)
+  assert.deepEqual(removed, ['legacy', 'retired'])
+  // The database stays, so the legacy copy cannot be imported again as a
+  // resurrection of what the drop meant to delete. Trying again drops both.
+  assert.deepEqual(await store.findAsync({}), [{ _id: 'a' }])
+  legacyFails = false
+  await store.dropDatabaseAsync()
+  assert.deepEqual(await store.findAsync({}), [])
+})
+
 test('a newer library that cannot be opened can still be dropped', async (t) => {
   const dir = await directory(t)
   const db = new DatabaseSync(join(dir, 'video-metadata-cache.sqlite'))

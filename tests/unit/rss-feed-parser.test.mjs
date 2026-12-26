@@ -213,3 +213,39 @@ test('turns HTML into lines of text without running or loading anything', () => 
   assert.equal(htmlToPlainText('Introduction <em>here</em><p>First topic</p>Last <b>words</b>'), 'Introduction here\nFirst topic\nLast words')
   assert.equal(htmlToPlainText('Zero​width\u0007 control'), 'Zerowidth control')
 })
+
+test('reads Atom and podcast links whose relation and type names differ in case', () => {
+  const { items } = parseRssFeed(`<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom podcast</title>
+  <entry>
+    <id>episode</id>
+    <title>Episode</title>
+    <link rel="Alternate" href="https://atom.example.test/episode"/>
+    <link rel="Enclosure" type="Audio/MPEG" href="https://cdn.example.test/episode.mp3"/>
+    <duration>1:00</duration>
+  </entry>
+  <entry>
+    <id>broken-alternate</id>
+    <title>Broken alternate first</title>
+    <link rel="alternate" href="javascript:alert(1)"/>
+    <link rel="alternate" href="https://atom.example.test/working"/>
+  </entry>
+</feed>`, 'https://atom.example.test/feed.atom')
+
+  const episode = items.find(item => item.id === 'episode')
+  assert.equal(episode.url, 'https://cdn.example.test/episode.mp3')
+  assert.equal(episode.duration, 60)
+  assert.equal(items.find(item => item.id === 'broken-alternate').url, 'https://atom.example.test/working')
+
+  const { items: [rssEpisode] } = parseRssFeed(podcastFeed(`
+    <item>
+      <title>Episode</title>
+      <guid isPermaLink="False">https://podcast.example.test/not-a-permalink</guid>
+      <enclosure url="https://cdn.example.test/episode.mp3" type="AUDIO/MPEG"/>
+      <itunes:duration>1:00</itunes:duration>
+    </item>`), FEED_URL)
+  assert.equal(rssEpisode.duration, 60)
+  // A podcast episode without its own image shows the feed cover
+  assert.equal(rssEpisode.thumbnail, 'https://podcast.example.test/cover.jpg')
+})

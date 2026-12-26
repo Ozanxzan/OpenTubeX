@@ -197,13 +197,17 @@ function getConverter(section) {
  */
 export async function readNewPipeBackup({ file, sections = NEWPIPE_BACKUP_SECTIONS }) {
   const converters = sections.map(getConverter)
-  let entry
+  let entries
   try {
-    entry = (await readZipDirectory(file)).find(candidate => candidate.name === DATABASE_ENTRY)
+    entries = (await readZipDirectory(file)).filter(candidate => candidate.name === DATABASE_ENTRY)
   } catch {
     return null
   }
-  if (entry === undefined) return null
+  if (entries.length === 0) return null
+  // Two databases under one name are ambiguous: other tools read the last
+  // one, so importing either could silently import the wrong library.
+  if (entries.length > 1) throw new Error('NewPipe backup holds more than one database')
+  const [entry] = entries
   if (entry.size > MAX_DATABASE_SIZE) throw new Error('NewPipe backup database is too large')
   const chunks = []
   let size = 0

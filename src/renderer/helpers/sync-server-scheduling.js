@@ -31,6 +31,7 @@ export const SYNC_ACTION_REASONS = new Map([
   ['addPlaylists', 'playlists'],
   ['importPlaylist', 'playlists'],
   ['mergePlaylistBackup', 'playlists'],
+  ['mergeImportedPlaylist', 'playlists'],
   ['repairPlaylistMetadata', 'playlists'],
   ['addVideo', 'playlists'],
   ['addVideos', 'playlists'],

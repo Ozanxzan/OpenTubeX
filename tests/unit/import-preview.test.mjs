@@ -5,6 +5,7 @@ import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from 
 import { parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/renderer/helpers/import/takeout.js'
 import { mergeTakeoutHistoryRecord } from '../../src/history.js'
 import { forEachTakeoutImportEntry, listYouTubeTakeoutZipEntries } from '../../src/renderer/helpers/youtube-takeout-zip.js'
+import { mergeImportedPlaylist, unrestorableBackupProfileIds } from '../../src/renderer/helpers/unifiedBackup.js'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { setUpComponent } from '../helpers/mount-component.mjs'
 
@@ -135,8 +136,9 @@ test('duplicate backup identities accumulate subscriptions and videos promised b
   const { db, Profiles, Playlists } = await loadDatastoreHandlers(t)
   const settings = await dataSettings({
     DBProfileHandlers: Profiles,
+    unrestorableBackupProfileIds,
     store: {
-      getters: { getActiveDataScope: null },
+      getters: { getActiveDataScope: null, getProfileList: [] },
       async dispatch(action, playlists) {
         if (action === 'mergePlaylistBackup') for (const playlist of playlists) await Playlists.mergeBackup(playlist)
         return true
@@ -183,6 +185,7 @@ test('a restore while a profile switch is pending, with the other profile select
 test('a backup whose settings fail to save reports them instead of the backup as imported', async () => {
   const toasts = []
   const settings = await dataSettings({
+    unrestorableBackupProfileIds,
     applyImportedSettings: async () => ({ total: 2, failed: 1 }),
     compactAllDatastores: async () => true,
     closeBackupImport () { toasts.push('closed') },
@@ -191,6 +194,7 @@ test('a backup whose settings fail to save reports them instead of the backup as
   })
   settings.backupData.value = { settings: { uiScale: 125, rememberHistory: false } }
   settings.selectedBackupSections.value = ['settings']
+  settings.showBackupImport.value = true
   await settings.importUnifiedBackup()
   assert.deepEqual(toasts, ['Settings.Data Settings.Some settings could not be imported {"failed":1,"total":2}'])
   assert.equal(settings.backupBusy.value, false)
@@ -322,10 +326,11 @@ test('preview reports existing generated playlist names as merge targets on repe
     deepCopy: structuredClone,
     store: {
       getters: {},
-      dispatch: async (action, playlist) => {
-        assert.equal(action, 'importPlaylist', 'Matching names must merge rather than create renamed duplicates')
+      dispatch: async (action, { playlist, mode }) => {
+        assert.equal(action, 'mergeImportedPlaylist', 'Matching names must merge rather than create renamed duplicates')
         const index = playlists.value.findIndex(saved => saved._id === playlist._id)
-        playlists.value[index] = playlist
+        playlists.value[index] = mergeImportedPlaylist(playlists.value[index], playlist, mode)
+        return playlists.value[index]
       }
     },
   })

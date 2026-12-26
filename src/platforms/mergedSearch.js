@@ -15,6 +15,7 @@ import { appendPlatformResults } from './results.js'
  * @property {string[]} pending The sources still loading
  * @property {Map<string, unknown>} errors What failed the last page of a source, by its ID
  * @property {boolean} hasMore Whether a source that isn't loading has another page
+ * @property {boolean} paused Whether automatic loading waits for the button after empty pages
  * @property {number} progress Changes when the sources got further, also without new results
  */
 
@@ -23,6 +24,10 @@ import { appendPlatformResults } from './results.js'
  * the first ones, so on a slow connection too, no source fills the start alone.
  */
 const PATIENCE_MS = 2000
+// Pages that filtering emptied still have a continuation, and automatic
+// loading asks for the next one as soon as it shows. After this many in a
+// row from a source it waits for the button instead of paging without end.
+const MAX_EMPTY_PAGES = 5
 
 /**
  * Takes the first result of each page, then the second of each, and so on, as
@@ -53,6 +58,7 @@ export function createMergedSearch({ sources, signal, onChange }) {
     /** @type {any} undefined before the first page */
     continuation: undefined,
     loading: false,
+    emptyPages: 0,
     /** @type {unknown} */
     error: null
   }))
@@ -69,8 +75,12 @@ export function createMergedSearch({ sources, signal, onChange }) {
 
   const isLoading = () => states.some(state => state.loading)
   const readyIndexes = () => [...states.keys()].filter(index => {
-    const { continuation, loading, error } = states[index]
-    return !loading && error === null && continuation !== null && !arrived.has(index)
+    const { continuation, loading, error, emptyPages } = states[index]
+    return !loading && error === null && continuation !== null && emptyPages < MAX_EMPTY_PAGES && !arrived.has(index)
+  })
+  const pausedIndexes = () => [...states.keys()].filter(index => {
+    const { continuation, loading, error, emptyPages } = states[index]
+    return !loading && error === null && continuation !== null && emptyPages >= MAX_EMPTY_PAGES && !arrived.has(index)
   })
 
   function publish() {
@@ -79,7 +89,8 @@ export function createMergedSearch({ sources, signal, onChange }) {
       loading,
       pending: states.filter(state => state.loading).map(state => state.source.id),
       errors: new Map(states.filter(state => state.error !== null).map(state => [state.source.id, state.error])),
-      hasMore: readyIndexes().length > 0,
+      hasMore: readyIndexes().length > 0 || pausedIndexes().length > 0,
+      paused: readyIndexes().length === 0 && pausedIndexes().length > 0,
       progress: shownProgress
     })
   }
@@ -102,9 +113,12 @@ export function createMergedSearch({ sources, signal, onChange }) {
     try {
       const page = await state.source.search(state.continuation ?? null, signal)
       if (signal.aborted) return
-      // A source that repeats its continuation would load the same page in a loop
-      if (page.continuation !== state.continuation) progress++
-      state.continuation = page.continuation
+      // A source that repeats its continuation would load the same page in a
+      // loop, so a repeated (or missing) one ends that source.
+      const continuation = page.continuation ?? null
+      if (continuation !== state.continuation) progress++
+      state.continuation = continuation !== null && continuation === state.continuation ? null : continuation
+      state.emptyPages = page.results.length > 0 ? 0 : state.emptyPages + 1
       if (page.results.length > 0) {
         // The wait for a failure to show ends before the results that follow could mix
         startsWait = arrived.size === 0
@@ -131,8 +145,15 @@ export function createMergedSearch({ sources, signal, onChange }) {
   return {
     /** Loads the next page of every source that has one, the first at the start */
     loadMore() {
-      const indexes = readyIndexes()
-      if (loading || indexes.length === 0) return
+      if (loading) return
+      let indexes = readyIndexes()
+      if (indexes.length === 0) {
+        // Automatic loading is paused then, so this is the button asking
+        // for more pages from the sources that only sent empty ones.
+        for (const index of pausedIndexes()) states[index].emptyPages = 0
+        indexes = readyIndexes()
+      }
+      if (indexes.length === 0) return
       loading = true
       for (const index of indexes) loadPage(index)
       publish()
@@ -144,6 +165,7 @@ export function createMergedSearch({ sources, signal, onChange }) {
     retry(id) {
       const index = states.findIndex(state => state.source.id === id && state.error !== null)
       if (index === -1) return
+      states[index].emptyPages = 0
       // Like a page load, so the list shows it loading and loadMore waits
       loading = true
       loadPage(index)

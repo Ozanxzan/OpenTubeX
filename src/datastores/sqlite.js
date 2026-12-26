@@ -1872,12 +1872,33 @@ export class SqliteDatastore {
       await this.openPromise?.catch(() => {})
       // It would write to the dropped database.
       await this.legacyRemoval
-      await this.driver.drop()
-      await this.legacy?.remove?.()
-      await this.legacy?.removeRetired?.()
-      this.dropped = true
-      this.openPromise = null
-      this._cachedMeta = null
+      // The legacy datastore goes first, and the database only once it is
+      // gone: a legacy datastore left behind would be imported again on the
+      // next start, resurrecting what this drop deleted, so a failed legacy
+      // removal keeps the database and the drop can be tried again. The
+      // retired copy is tried either way; it is never imported.
+      let failure
+      let legacyFailure
+      try {
+        await this.legacy?.remove?.()
+      } catch (error) {
+        legacyFailure = error
+      }
+      try {
+        await this.legacy?.removeRetired?.()
+      } catch (error) {
+        failure ??= error
+      }
+      if (legacyFailure) throw legacyFailure
+      try {
+        await this.driver.drop()
+        this.dropped = true
+        this.openPromise = null
+        this._cachedMeta = null
+      } catch (error) {
+        failure ??= error
+      }
+      if (failure) throw failure
     }, 'unopened')
   }
 }

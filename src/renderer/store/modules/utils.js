@@ -106,6 +106,7 @@ const state = {
   television: startsOnTelevision,
   sessionSearchHistory: [],
   popularCache: null,
+  popularCacheInstance: null,
   trendingCache: {
     gaming: null,
     music: null,
@@ -221,8 +222,10 @@ const getters = {
     return state.videoAvatarCache[videoId] ?? null
   },
 
-  getPopularCache(state) {
-    return state.popularCache
+  // Popular results belong to the instance that served them, like the
+  // trending cache belongs to its region.
+  getPopularCacheForInstance: (state) => (instance) => {
+    return state.popularCacheInstance === instance ? state.popularCache : null
   },
 
   getTrendingCacheForRegion: (state) => (region) => {
@@ -1165,8 +1168,9 @@ const mutations = {
     state.newPlaylistVideoObject = payload
   },
 
-  setPopularCache (state, value) {
+  setPopularCache (state, { value, instance }) {
     state.popularCache = value
+    state.popularCacheInstance = instance
   },
 
   setTrendingCache (state, { value, page, region }) {

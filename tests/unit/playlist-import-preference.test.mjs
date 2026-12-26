@@ -7,6 +7,7 @@ import * as playlistPreferences from '../../src/renderer/helpers/playlist-prefer
 import { mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
 import { isRecord } from '../../src/sharedUtils.js'
 import { normalizeImportedPlaylistVideos } from '../../src/renderer/helpers/externalMediaHistory.js'
+import { mergeImportedPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
 
 // Older sources pick through utils.js, newer ones through the platform files module.
 const pickers = pick => ({ pickFilesWithPicker: pick, platformFiles: { pickFiles: pick } })
@@ -40,7 +41,13 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
       isJsonObject: value => value !== null && typeof value === 'object' && !Array.isArray(value),
       deepCopy: structuredClone,
       processToBeAddedPlaylistVideo: () => {},
-      store: { dispatch: (action, payload) => writes.push({ action, payload }) },
+      store: {
+        dispatch: async (action, payload) => {
+          writes.push({ action, payload })
+          // The datastore merges into the saved playlist when it writes.
+          return action === 'mergeImportedPlaylist' ? mergeImportedPlaylist(current, payload.playlist, payload.mode) : true
+        },
+      },
       showToast: value => toasts.push(value),
       createImportWarnings: () => message => toasts.push({ message }),
       t: value => value,
@@ -48,7 +55,7 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
     })
     await run()
     assert.equal(writes.length, 1)
-    const playlist = existing ? { ...current, ...writes[0].payload } : writes[0].payload[0]
+    const playlist = existing ? mergeImportedPlaylist(current, writes[0].payload.playlist, writes[0].payload.mode) : writes[0].payload[0]
     assert.equal(playlist.addVideosToTop, preference === undefined && existing ? true : preference)
     assert.ok(toasts.every(toast => !toast.message.includes('Unknown data key')))
     const expected = !existing ? ['new-a', 'new-b'] : playlist.addVideosToTop ? ['new-a', 'new-b', 'existing'] : ['existing', 'new-a', 'new-b']
@@ -69,7 +76,7 @@ for (const addVideosToTop of [false, true]) {
       allPlaylists: { value: [current] },
       deepCopy: structuredClone,
       processToBeAddedPlaylistVideo: () => {},
-      store: { dispatch: async (action, payload) => { assert.equal(action, 'importPlaylist'); saved = payload } },
+      store: { dispatch: async (action, payload) => { assert.equal(action, 'mergeImportedPlaylist'); saved = mergeImportedPlaylist(current, payload.playlist, payload.mode); return saved } },
     })
     await run({ playlistName: 'My playlist', videos: [{ videoId: 'existing', timeAdded: 1 }, { videoId: 'new-a', timeAdded: 2 }, { videoId: 'new-b', timeAdded: 3 }, { videoId: 'new-a', timeAdded: 2 }] })
     const expected = addVideosToTop ? ['new-a', 'new-b', 'existing', 'existing'] : ['existing', 'existing', 'new-a', 'new-b']
@@ -106,7 +113,10 @@ test('playlist import applies each picked database file to the previous file\'s 
     store: {
       dispatch: async (action, payload) => {
         await new Promise(resolve => setImmediate(resolve))
-        playlists.value = playlists.value.map(playlist => playlist._id === payload._id ? { ...playlist, ...payload } : playlist)
+        assert.equal(action, 'mergeImportedPlaylist')
+        const saved = mergeImportedPlaylist(playlists.value[0], payload.playlist, payload.mode)
+        playlists.value = [saved]
+        return saved
       },
     },
     showToast: () => {},
@@ -179,4 +189,40 @@ test('playlist import stops without writing when the profile changes while thumb
   await run()
   assert.deepEqual(writes, [])
   assert.deepEqual(toasts, ['Settings.Data Settings.Unable to read file: The profile changed during the import'])
+})
+
+test('merging an imported playlist keeps its protection and tells duplicates apart by mode', () => {
+  const current = {
+    _id: 'list',
+    playlistName: 'List',
+    protected: true,
+    createdAt: 1,
+    videos: [
+      { videoId: 'dup', playlistItemId: 'item-1', timeAdded: 1 },
+      { videoId: 'dup', playlistItemId: 'item-2', timeAdded: 2 },
+    ],
+  }
+  const imported = {
+    _id: 'list',
+    playlistName: 'List',
+    protected: false,
+    createdAt: 99,
+    videos: [
+      { videoId: 'dup', playlistItemId: 'item-2', timeAdded: 2 },
+      { videoId: 'dup', timeAdded: 1 },
+      { videoId: 'dup', playlistItemId: 'item-3', timeAdded: 3 },
+    ],
+  }
+  const database = mergeImportedPlaylist(current, imported, 'database')
+  assert.equal(database.protected, true)
+  assert.deepEqual(database.videos.map(video => video.playlistItemId), ['item-1', 'item-2', 'item-3'])
+
+  const external = mergeImportedPlaylist(current, imported, 'external')
+  assert.equal(external.protected, true)
+  assert.equal(external.createdAt, 1)
+  assert.deepEqual(external.videos.map(video => video.timeAdded), [1, 2, 3])
+
+  const byVideoId = mergeImportedPlaylist(current, imported, 'videoId')
+  assert.equal(byVideoId.videos.length, 2)
+  assert.equal(mergeImportedPlaylist(null, imported, 'external'), null)
 })

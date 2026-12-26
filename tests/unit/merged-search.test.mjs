@@ -145,3 +145,34 @@ test('loading more keeps the pages that wait to show, and moves on after one tha
   assert.equal(merged.state.results, results)
   assert.notEqual(merged.state.progress, progress)
 })
+
+test('ends a source that hands back the continuation it was asked with', async t => {
+  const merged = setup(t, ['a'])
+  merged.search.loadMore()
+  merged.request('a').answer([1], 'next')
+  await settle()
+  assert.equal(merged.state.hasMore, true)
+
+  merged.search.loadMore()
+  assert.equal(merged.request('a').continuation, 'next')
+  merged.request('a').answer([1], 'next')
+  await settle()
+  assert.equal(merged.state.hasMore, false)
+  assert.deepEqual(merged.shown(), ['a1'])
+})
+
+test('pauses automatic loading after empty pages, and the button pages on', async t => {
+  const merged = setup(t, ['a'])
+  for (let page = 1; page <= 5; page++) {
+    merged.search.loadMore()
+    merged.request('a').answer([], `page-${page + 1}`)
+    await settle()
+  }
+  assert.deepEqual([merged.state.hasMore, merged.state.paused], [true, true])
+
+  merged.search.loadMore()
+  assert.equal(merged.request('a').continuation, 'page-6')
+  merged.request('a').answer([1])
+  await settle()
+  assert.deepEqual([merged.shown(), merged.state.hasMore, merged.state.paused], [['a1'], false, false])
+})

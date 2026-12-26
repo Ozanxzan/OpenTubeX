@@ -6,7 +6,7 @@ import { PlaylistVideoAddResult } from '../../src/constants.js'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { processToBeAddedPlaylistVideo } from '../../src/renderer/helpers/playlists.js'
-import { mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, withProfileSeparation } from '../../src/renderer/helpers/unifiedBackup.js'
+import { mergeBackupPlaylist, mergeBackupProfile, mergeImportedPlaylist, mergeImportedProfile, withProfileSeparation } from '../../src/renderer/helpers/unifiedBackup.js'
 import { profileSyncSnapshot } from '../../src/renderer/helpers/profileSyncSnapshot.js'
 import { decrementPlaylistVideoCounts, incrementPlaylistVideoCounts } from '../../src/renderer/helpers/playlist-video-counts.js'
 import { toRaw } from 'vue'
@@ -28,6 +28,7 @@ async function fixture(t) {
   const handlers = vm.runInNewContext(handlerSource + '\n({ Profiles, Playlists })', {
     db,
     mergeBackupPlaylist,
+    mergeImportedPlaylist,
     mergeBackupProfile,
     mergeImportedProfile,
     withProfileSeparation,
@@ -203,4 +204,29 @@ test('restoring playlists saves them in the profile they were restored into', as
   assert.equal(await mergePlaylistBackup(context, playlists), true)
   assert.deepEqual(savedIn, ['other-profile', null])
   assert.deepEqual(waitedIn, [null, null])
+})
+
+test('importing into a playlist keeps videos another window adds meanwhile', async (t) => {
+  const { db, Playlists } = await fixture(t)
+  await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', lastUpdatedAt: 1, videos: [{ videoId: 'saved', playlistItemId: 'saved-item', timeAdded: 1 }] })
+  editAfterFirstRead(db.playlists, () => Playlists.upsertVideoByPlaylistId('list', 5, { videoId: 'added-meanwhile', playlistItemId: 'added-item', timeAdded: 2 }))
+
+  const saved = await Playlists.mergeImported(
+    { _id: 'list', playlistName: 'List', lastUpdatedAt: 3, videos: [{ videoId: 'imported', timeAdded: 3 }, { videoId: 'saved', timeAdded: 1 }] },
+    'external'
+  )
+
+  assert.deepEqual(saved.videos.map(video => video.videoId), ['saved', 'added-meanwhile', 'imported'])
+  const stored = await db.playlists.findOneAsync({ _id: 'list' })
+  assert.deepEqual(stored.videos.map(video => video.videoId), ['saved', 'added-meanwhile', 'imported'])
+})
+
+test('importing into a deleted playlist does not recreate it', async (t) => {
+  const { db, Playlists } = await fixture(t)
+  const saved = await Playlists.mergeImported(
+    { _id: 'gone', playlistName: 'Gone', videos: [{ videoId: 'imported', timeAdded: 1 }] },
+    'external'
+  )
+  assert.equal(saved, null)
+  assert.equal(await db.playlists.findOneAsync({ _id: 'gone' }), null)
 })

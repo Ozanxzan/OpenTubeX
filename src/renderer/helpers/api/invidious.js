@@ -27,6 +27,7 @@ import {
   normalizeYatteeVideo
 } from './yattee.js'
 import i18n from '../../i18n/index'
+import { SEARCH_CHAR_LIMIT } from '../../../constants'
 
 const {
   normalizeInvidiousSubscriptionFeed,
@@ -307,11 +308,12 @@ async function yatteeGetChannelId(url, throwOnRequestFailure, signal) {
     const channelId = /^\/channel\/(UC[\w-]{22})(?:\/|$)/.exec(pathname)?.[1]
     if (channelId) return channelId
 
-    const handle = /^\/(@[^/]+)(?:\/|$)/.exec(pathname)?.[1]
+    // Handles can arrive percent-encoded, like `/%40name`
+    const handle = /^\/(?:@|%40)([^/]+)(?:\/|$)/i.exec(pathname)?.[1]
     if (!handle) return null
 
     // The path keeps the handle encoded; the API call encodes it as one segment again
-    const channel = await invidiousAPICall({ resource: 'channels', id: decodeURIComponent(handle), doLogError: false, signal })
+    const channel = await invidiousAPICall({ resource: 'channels', id: '@' + decodeURIComponent(handle), doLogError: false, signal })
     return channel.authorId ?? null
   } catch (error) {
     if (signal?.aborted || (throwOnRequestFailure && isFailedChannelLookup(error))) throw error
@@ -889,6 +891,10 @@ export async function invidiousGetCommentReplies({ id, replyToken }) {
  * @returns {Promise<{ query: string, suggestions: string[]}>}
  */
 export async function getInvidiousSearchSuggestions(query, signal) {
+  // The suggestions endpoint rejects queries longer than SEARCH_CHAR_LIMIT,
+  // like the local one.
+  if (query.length > SEARCH_CHAR_LIMIT) return { query, suggestions: [] }
+
   const response = await invidiousAPICall({
     resource: 'search/suggestions',
     signal,
@@ -898,7 +904,13 @@ export async function getInvidiousSearchSuggestions(query, signal) {
     }
   })
 
-  return isYatteeBackend() ? normalizeYatteeSuggestions(response, query) : response
+  const normalized = isYatteeBackend() ? normalizeYatteeSuggestions(response, query) : response
+  return {
+    query,
+    suggestions: Array.isArray(normalized?.suggestions)
+      ? normalized.suggestions.filter(suggestion => typeof suggestion === 'string')
+      : []
+  }
 }
 
 /**
@@ -923,8 +935,8 @@ export async function getInvidiousPopularFeed() {
     params: {}
   })
 
-  const items = response.filter((item) => {
-    return item.type === 'video' || item.type === 'shortVideo' || item.type === 'channel' || item.type === 'playlist'
+  const items = (Array.isArray(response) ? response : []).filter((item) => {
+    return item?.type === 'video' || item?.type === 'shortVideo' || item?.type === 'channel' || item?.type === 'playlist'
   })
 
   items.forEach((item) => {
@@ -988,7 +1000,7 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
     params: getInvidiousSearchParams(query, page, searchSettings)
   })
 
-  if (!results) {
+  if (!Array.isArray(results)) {
     return {
       results: null,
       validResultsCount: 0,
@@ -998,7 +1010,7 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
 
   const rawResultsCount = results.length
   results = results.filter((item) => {
-    return item.type === 'video' || item.type === 'channel' || item.type === 'playlist' || item.type === 'hashtag'
+    return item?.type === 'video' || item?.type === 'shortVideo' || item?.type === 'channel' || item?.type === 'playlist' || item?.type === 'hashtag'
   })
 
   if (isYatteeBackend()) {
@@ -1006,7 +1018,7 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
   }
 
   results.forEach((item) => {
-    if (item.type === 'video') {
+    if (item.type === 'video' || item.type === 'shortVideo') {
       normalizeOneInvidiousVideoAttributes(item)
       setPublishedTimestamp(item)
     }
@@ -1025,14 +1037,15 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
  * @returns {string}
  */
 export function invidiousImageUrlToInvidious(url, currentInstance = null) {
-  return url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`)
+  return typeof url === 'string' ? url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`) : ''
 }
 
 /**
  * @param {InvidiousCommentResponse} response
  */
 function parseInvidiousCommentData(response) {
-  return response.comments.map((comment) => {
+  return (Array.isArray(response?.comments) ? response.comments : []).map((rawComment) => {
+    const comment = rawComment && typeof rawComment === 'object' ? rawComment : {}
     return {
       id: comment.commentId,
       authorLink: comment.authorId,
@@ -1078,8 +1091,9 @@ export async function invidiousGetCommunityPosts(channelId, continuation = null,
   }
 
   const response = await invidiousAPICall(payload)
-  response.comments = response.comments.map(communityPost => parseInvidiousCommunityData(communityPost))
-  return { posts: response.comments, continuation: response.continuation ?? null }
+  const posts = (Array.isArray(response?.comments) ? response.comments : [])
+    .map(communityPost => parseInvidiousCommunityData(communityPost))
+  return { posts, continuation: response?.continuation ?? null }
 }
 
 /**
@@ -1108,7 +1122,10 @@ export async function getInvidiousCommunityPost(postId, authorId = null, signal 
     signal
   })
 
-  const post = parseInvidiousCommunityData(response.comments[0])
+  const rawPost = Array.isArray(response?.comments) ? response.comments[0] : null
+  if (!rawPost) return null
+
+  const post = parseInvidiousCommunityData(rawPost)
   post.authorId = authorId || response.authorId
 
   return post
@@ -1165,10 +1182,12 @@ export async function getHashtagInvidious(hashtag, page = 1, signal = undefined)
     signal
   })
 
-  normalizeManyInvidiousVideosAttributes(response.results)
-  setMultiplePublishedTimestamps(response.results)
+  const results = (Array.isArray(response?.results) ? response.results : [])
+    .filter(item => item && typeof item === 'object')
+  normalizeManyInvidiousVideosAttributes(results)
+  setMultiplePublishedTimestamps(results)
 
-  return response.results
+  return results
 }
 
 /**

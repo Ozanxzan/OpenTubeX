@@ -469,6 +469,32 @@ const actions = {
     }
   },
 
+  /**
+   * Merges an imported playlist into the saved one it matched. The datastore
+   * reads the saved one when it writes, so edits other windows made since
+   * the import matched it by name are kept.
+   * @param {any} param0
+   * @param {{ playlist: object, mode?: 'external' | 'videoId' | 'database' }} payload
+   * @returns {Promise<object | null | false>} the saved playlist, null when it is gone, false when saving failed
+   */
+  async mergeImportedPlaylist({ commit, dispatch, rootGetters, state }, { playlist, mode = 'external' }) {
+    const scope = getDataScope()
+    if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
+    try {
+      const saved = await withDataScope(scope, () => DBPlaylistHandlers.mergeImported({
+        ...playlist,
+        ...(typeof playlist.playlistName === 'string' ? { playlistName: playlist.playlistName.trim() } : {}),
+        ...(typeof playlist.description === 'string' ? { description: playlist.description.trim() } : {}),
+        lastUpdatedAt: Date.now(),
+      }, mode))
+      if (saved && scope === (rootGetters?.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
+      return saved
+    } catch (errMessage) {
+      console.error(errMessage)
+      return false
+    }
+  },
+
   async updatePlaylistFromSync({ state, commit, dispatch }, { playlist, previous, keepLastUpdatedAt = false }) {
     await whenPlaylistsWritable({ dispatch, state })
     if (!keepLastUpdatedAt) playlist.lastUpdatedAt = Date.now()

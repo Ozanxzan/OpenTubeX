@@ -108,6 +108,68 @@ export function mergeBackupPlaylist(current, backup) {
   return withRestoredPreferencesTime({ ...current, ...imported, ...mergeSourceRead(current, imported), protected: current.protected, videos }, current)
 }
 
+/**
+ * Merges an imported playlist into the saved one it matched, at write time,
+ * so videos another window added since the import read its snapshot stay.
+ * Returns null when the saved playlist is gone, rather than recreating it.
+ * @param {object | null} current the saved playlist
+ * @param {object} imported the imported playlist, with the saved one's `_id`
+ * @param {'external' | 'videoId' | 'database'} mode how entries are told apart:
+ *   `external` by video and add time, `videoId` by video alone for imports
+ *   whose add times are made up, and `database` as a playlist database
+ *   import does, keeping duplicates either side holds
+ */
+export function mergeImportedPlaylist(current, imported, mode = 'external') {
+  if (!current) return null
+  const linkedTo = { ...current, ...imported }
+  const importedVideos = normalizeImportedPlaylistVideos(imported.videos)
+    .filter(video => playlistTakesVideo(linkedTo, video.videoId))
+  const duplicates = mode === 'database' &&
+    (importedVideos.length > new Set(importedVideos.map(video => video.videoId)).size ||
+      current.videos.length > new Set(current.videos.map(video => video.videoId)).size)
+  const key = video => mode === 'videoId' || (mode === 'database' && !duplicates)
+    ? video.videoId
+    : mode === 'database' && video.playlistItemId != null
+      ? `item:${video.videoId}:${video.playlistItemId}`
+      : `time:${video.videoId}:${video.timeAdded}`
+  const known = new Set()
+  const remember = (video) => {
+    known.add(key(video))
+    // An entry without an item ID matches a saved one by its add time,
+    // even when the saved one has an item ID.
+    if (duplicates) known.add(`time:${video.videoId}:${video.timeAdded}`)
+  }
+  current.videos.forEach(remember)
+  const added = importedVideos.filter((video) => {
+    if (known.has(key(video))) return false
+    remember(video)
+    return true
+  })
+  const addVideosToTop = mode === 'database' && Object.hasOwn(imported, 'addVideosToTop')
+    ? imported.addVideosToTop === true
+    : current.addVideosToTop === true
+  const videos = addVideosToTop ? [...added, ...current.videos] : [...current.videos, ...added]
+  if (mode !== 'database') {
+    return withRestoredPreferencesTime(
+      { ...current, ...imported, ...mergeSourceRead(current, imported), createdAt: current.createdAt, protected: current.protected, videos },
+      current
+    )
+  }
+  // A playlist database only updates these attributes, besides the videos.
+  const fields = {}
+  for (const field of [
+    'playlistName', 'description', 'customThumbnail', 'addVideosToTop', 'shuffleByDefault',
+    'removeWatchedVideos', 'removeWatchedVideosThreshold', 'audioOnly', 'musicMode',
+    'sortOrder', 'sourcePlaylistId', 'addNewSourceVideos',
+  ]) {
+    if (Object.hasOwn(imported, field) && imported[field] !== undefined) fields[field] = imported[field]
+  }
+  return withRestoredPreferencesTime(
+    { ...current, ...fields, ...mergeSourceRead(current, imported), protected: current.protected, videos },
+    current
+  )
+}
+
 export function mergeBackupHistoryRecord(current, imported) {
   if (!current) return imported
   // `updateWatchProgress` can create a record with progress but no `timeWatched` or metadata

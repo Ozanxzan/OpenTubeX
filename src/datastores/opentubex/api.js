@@ -267,6 +267,17 @@ export const playlists = defineDatastoreApi('playlist', {
     reply: stringify,
     parse,
   },
+  mergeImported: {
+    options: largePlaylist,
+    validate: ([playlist, mode = 'external']) => check(
+      playlist !== null && typeof playlist === 'object' && typeof playlist._id === 'string' &&
+        Array.isArray(playlist.videos) && ['external', 'videoId', 'database'].includes(mode),
+      'invalid imported playlist'
+    ),
+    broadcast: (_args, playlist) => playlist ? upsert(playlist) : null,
+    reply: stringify,
+    parse,
+  },
 }, {
   repairMetadata: 'applyPlaylistMetadataRepairs',
   [SyncEvents.PLAYLISTS.DELETE_ALL_VIDEOS]: 'removeAllVideos',

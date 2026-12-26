@@ -90,7 +90,7 @@ function applyChange(event, data) {
       if (data.rating.signInId === loadedSignInId) {
         changedDuringRead?.saved.add(data.rating._id)
         // Newer than reads from YouTube that started before it.
-        changedAt.set(data.rating._id, ++changeCount)
+        markChanged(data.rating._id)
         stored.set(data.rating._id, data.rating)
         fromAccount.delete(data.rating._id)
         refresh(data.rating._id)
@@ -120,7 +120,7 @@ function applyChange(event, data) {
  * @param {string} id
  */
 function forget(id) {
-  changedAt.set(id, ++changeCount)
+  markChanged(id)
   stored.delete(id)
   fromAccount.delete(id)
   changedDuringRead?.removed.add(id)
@@ -196,6 +196,15 @@ watch(readsFromAccount, reads => {
 let changeCount = 0
 /** @type {Map<string, number>} */
 const changedAt = new Map()
+
+/** @param {string} id */
+function markChanged(id) {
+  changedAt.delete(id)
+  changedAt.set(id, ++changeCount)
+  // A read from YouTube that started before the oldest change kept here
+  // would have to span every change since, so it cannot still be running.
+  while (changedAt.size > 10000) changedAt.delete(changedAt.keys().next().value)
+}
 
 /** @param {string} id */
 function getKnown(id) {
@@ -337,7 +346,7 @@ export async function changeAccountRating(kind, itemId, getNext, count, send, fa
     const knownDislikes = secondaryCounts.get(id) ?? (readFromAccount ? { count: dislikeCount, includesOwn: confirmed === 'DISLIKE' } : null)
     secondaryCounts.set(id, getChangeCount(knownDislikes, dislikeCount, confirmed === 'DISLIKE'))
   }
-  changedAt.set(id, ++changeCount)
+  markChanged(id)
   ratings.change(id, next, confirmed => send(confirmed, next, account), failedMessage, () => {
     countsFromAccount.delete(id)
     onSent?.(next)
@@ -364,7 +373,7 @@ function saveConfirmed(account, kind, itemId, id, value, shownCount) {
   // Signing out meanwhile deleted the ratings.
   if (store.getters.getYouTubeAccount?.signInId !== account.signInId) return
   // Saved now, which is newer than reads from YouTube that started before.
-  changedAt.set(id, ++changeCount)
+  markChanged(id)
   fromAccount.delete(id)
   if (value === null) {
     stored.delete(id)

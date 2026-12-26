@@ -30,7 +30,7 @@ function searchYouTube(query, type) {
 
   const local = async signal => {
     const { results, continuationData } = await getLocalSearchResults(query, settings, store.getters.getShowFamilyFriendlyOnly, signal)
-    return toPage(results, results.length > 0 && continuationData != null ? { local: continuationData } : null, true)
+    return toPage(results, continuationData != null ? { local: continuationData } : null, true)
   }
   const invidious = async (signal, page = 1) => {
     const { results, rawResultsCount } = await getInvidiousSearchResults(query, page, settings, signal)
@@ -42,7 +42,7 @@ function searchYouTube(query, type) {
     if (query.length > SEARCH_CHAR_LIMIT) return toPage([], null)
     if (continuation?.local) {
       const { results, continuationData } = await getLocalSearchContinuation(continuation.local)
-      return toPage(results, results.length > 0 && continuationData != null ? { local: continuationData } : null, true)
+      return toPage(results, continuationData != null ? { local: continuationData } : null, true)
     }
     if (continuation) return await invidious(signal, continuation.invidiousPage)
     const { result } = await requestWithFallback({ local, invidious }, {

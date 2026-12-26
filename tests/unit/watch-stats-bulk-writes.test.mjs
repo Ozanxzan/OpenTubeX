@@ -45,7 +45,14 @@ test('adjusting the historical playback speed rewrites the estimated days in one
 
 test('resetting watch statistics removes every day', async t => {
   const { db, WatchStats } = await loadDatastoreHandlers(t)
-  await db.watchStats.insertAsync({ date: '2026-01-01', seconds: 10 })
+  const { _id: dayId } = await db.watchStats.insertAsync({ date: '2026-01-01', seconds: 10 })
+  await db.watchStats.insertAsync({ _id: WatchStats.migrationId, completedAt: 1, hadEstimates: true, adjustment: { defaultSpeed: 2 } })
+  const replaceMany = t.mock.method(db.watchStats, 'replaceManyAsync')
   await WatchStats.deleteAll()
   assert.deepEqual(await WatchStats.find(), [])
+  // The days and the migration marker change in one transaction.
+  assert.equal(replaceMany.mock.callCount(), 1)
+  assert.deepEqual(replaceMany.mock.calls[0].arguments[1], [dayId])
+  assert.deepEqual(await db.watchStats.findOneAsync({ _id: WatchStats.migrationId }),
+    { _id: WatchStats.migrationId, completedAt: 1, hadEstimates: false, adjustment: null })
 })

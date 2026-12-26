@@ -141,3 +141,22 @@ test('a link save that finishes late neither outlives a clear or removal nor rol
   assert.notEqual(await SearchHistory.upsert({ ...link, lastUpdatedAt: Date.now() + 1, title: 'Title' }), null)
   assert.equal((await SearchHistory.find()).length, 1)
 })
+
+test('a sync merge with more removals than are remembered does not bring the oldest back', async (t) => {
+  const { SearchHistory } = await loadDatastoreHandlers(t)
+  const { getSearchHistoryEntryKeyFromEntry } = await import('../../src/search-history.js')
+  const removals = Array.from({ length: 10001 }, (_, index) => ({
+    key: getSearchHistoryEntryKeyFromEntry({ query: `removed ${index}` }),
+    at: 10,
+  }))
+  await SearchHistory.mergeSynced({
+    entries: [
+      { _id: 'removed-0', query: 'removed 0', lastUpdatedAt: 1 },
+      { _id: 'synced', query: 'synced', lastUpdatedAt: 20 },
+    ],
+    removals,
+    clearedAt: -Infinity,
+    cutoff: null,
+  })
+  assert.deepEqual((await SearchHistory.find()).map(entry => entry.query), ['synced'])
+})
