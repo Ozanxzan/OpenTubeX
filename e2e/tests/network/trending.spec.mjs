@@ -37,7 +37,7 @@ test.describe('trending page', () => {
     expect(body.formData).toEqual({ selectedValues: [await page.evaluate(() => window.$store.getters.getRegion.toUpperCase())] })
 
     await expect(musicTab).toHaveAttribute('aria-selected', 'true')
-    const videos = page.locator('#trendingPanel .ft-list-video')
+    const videos = page.locator('[data-trending-panel] .ft-list-video')
     await expect(videos.first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await expect(videos.first().locator('.videoDuration')).toBeVisible()
 

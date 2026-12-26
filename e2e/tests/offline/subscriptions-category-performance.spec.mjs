@@ -44,7 +44,7 @@ test('switches New categories without per-card layouts under CPU load', async ({
       while (performance.now() < deadline) {
         await new Promise(resolve => requestAnimationFrame(resolve))
         if (target.getAttribute('aria-selected') === 'true' &&
-          [...document.querySelectorAll('#subscriptionsPanel .ft-list-video .title')]
+          [...document.querySelectorAll('[data-subscriptions-panel] .ft-list-video .title')]
             .some(link => link.textContent.trim() === expectedTitle)) return true
       }
       return false

@@ -460,5 +460,7 @@ export async function checkYatteeServer(serverUrl, authorization, { fetch: fetch
     }
   }
 
-  return { ok: true, version: typeof info.version === 'string' ? info.version.split('-')[0] : null }
+  // The version is shown in Settings, so an absurd one is no version at all
+  const version = typeof info.version === 'string' ? info.version.split('-')[0] : null
+  return { ok: true, version: version !== null && version.length <= 64 ? version : null }
 }

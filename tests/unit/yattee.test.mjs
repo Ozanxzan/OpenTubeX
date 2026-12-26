@@ -341,6 +341,9 @@ test('connection checks report actionable failures', async () => {
   }
   assert.deepEqual(await checkYatteeServer(server, 'Basic dXNlcjpwYXNzd29yZA==', { fetch: info }), { ok: true, version: '1.0.9' })
   assert.equal(authorization, 'Basic dXNlcjpwYXNzd29yZA==')
+  // An absurd version is not shown in Settings
+  const absurdVersion = async () => Response.json({ name: 'Yattee Server', version: '9'.repeat(100000) })
+  assert.deepEqual(await checkYatteeServer(server, null, { fetch: absurdVersion }), { ok: true, version: null })
 
   // On mobile, the API goes through native HTTP while the player needs CORS headers
   const mediaRequests = []

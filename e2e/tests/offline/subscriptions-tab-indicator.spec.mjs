@@ -70,10 +70,10 @@ test.describe('subscriptions feed tab indicator', () => {
     await goTo(page, 'subscriptions')
 
     await expect(page.getByText('video video 000')).toBeVisible()
-    const retainedPanel = await page.locator('#subscriptionsPanel').elementHandle()
+    const retainedPanel = await page.locator('[data-subscriptions-panel]').elementHandle()
 
     await page.locator('[data-subscription-feed-tab="all"]').click()
-    await expect(page.locator('#subscriptionsPanel.newFeed')).toBeVisible()
+    await expect(page.locator('[data-subscriptions-panel].newFeed')).toBeVisible()
     await page.evaluate(channelId => {
       const store = window.$store
       const replacement = {
@@ -168,7 +168,7 @@ test.describe('subscriptions feed tab indicator', () => {
   test('keeps pagination limits separate between feed tabs', async ({ page }) => {
     await goTo(page, 'subscriptions')
 
-    const panelItems = page.locator('#subscriptionsPanel .autoGrid').first().locator(':scope > div')
+    const panelItems = page.locator('[data-subscriptions-panel] .autoGrid').first().locator(':scope > div')
     await expect(panelItems).toHaveCount(100)
     await page.getByRole('button', { name: 'Load More Videos' }).click()
     await expect(panelItems).toHaveCount(150)
@@ -217,7 +217,7 @@ test.describe('subscriptions feed tab indicator', () => {
     })
 
     await expect(page.locator('.tabs [role="tab"]')).toHaveCount(0)
-    await expect(page.locator('#subscriptionsPanel')).toHaveCount(0)
+    await expect(page.locator('[data-subscriptions-panel]')).toHaveCount(0)
     await expect(page.getByText('All subscription tabs are hidden', { exact: false })).toBeVisible()
   })
 })

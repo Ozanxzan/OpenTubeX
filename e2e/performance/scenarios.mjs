@@ -148,7 +148,7 @@ const measureHome = page => measureUntil(page, '.sideNav a[href="#/home"]', () =
   document.querySelector('.tabContent[aria-hidden="false"] .homePage[aria-busy="false"] [data-home-section="newSinceLastVisit"] .mediaGrid li'))
 
 const measureNewFeed = page => measureUntil(page, '.sideNav a[href="#/subscriptions"]', () =>
-  document.querySelector('.tabContent[aria-hidden="false"] #subscriptionsPanel.newFeed .ft-list-video'))
+  document.querySelector('.tabContent[aria-hidden="false"] [data-subscriptions-panel].newFeed .ft-list-video'))
 
 // Pages remount on every navigation, as when switching the Android bottom
 // navigation. The first visits load their code, so measure returning visits.

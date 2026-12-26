@@ -222,7 +222,7 @@ test.describe('with followed feeds', () => {
     const mock = await mockFeeds(page)
     await openRssTab(page)
 
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const titles = panel.locator('.ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
     await expect(panel.locator('.ft-list-item').nth(1).locator('img.thumbnailImage'))
@@ -247,7 +247,7 @@ test.describe('with followed feeds', () => {
   test('adds and removes feeds in the settings', async ({ page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+    const titles = page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
 
     const section = await goToSettingsSection(page, 'subscriptions')
@@ -298,7 +298,7 @@ test.describe('with followed feeds', () => {
   test('lists, searches, adds and removes feeds in the channel list', async ({ page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+    await expect(page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
 
     await goTo(page, 'subscribedchannels')
     await page.getByRole('combobox', { name: 'Platform' }).click()
@@ -337,7 +337,7 @@ test.describe('with followed feeds', () => {
     // A feed opens its items in the RSS tab
     await names.filter({ hasText: "Streamer's Twitch videos" }).click()
     await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/subscriptions')
-    await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+    await expect(page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
   })
 
   test('adds a feed by picking an RSSHub instance, service and creator', async ({ page }) => {
@@ -431,7 +431,7 @@ test.describe('with followed feeds', () => {
   test('retries a failed feed from the feed manager', async ({ page }) => {
     const mock = await mockFeeds(page)
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const titles = panel.locator('.ft-list-item .h3Title')
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
 
@@ -460,7 +460,7 @@ test.describe('with followed feeds', () => {
   test('dismisses the refresh error banner until the failed feeds change', async ({ page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     // The status region stays mounted so that screen readers announce the banner
     const status = panel.getByRole('status').filter({ has: page.locator('.errorBanner') })
     const banner = status.locator('.errorBanner')
@@ -546,7 +546,7 @@ test.describe('with followed feeds', () => {
   test('keeps a feed added while another refresh is running', async ({ page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+    const titles = page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
 
     // Hold the next refresh of the existing feed until the new feed is added
@@ -581,7 +581,7 @@ test.describe('with followed feeds', () => {
   test('keeps a feed retried while another refresh is running', async ({ page }) => {
     const mock = await mockFeeds(page)
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const titles = panel.locator('.ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
@@ -618,7 +618,7 @@ test.describe('with followed feeds', () => {
   test('cancels a running refresh and keeps the previous items', async ({ page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const titles = panel.locator('.ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
@@ -682,7 +682,7 @@ test.describe('with followed feeds', () => {
     await openRssTab(page)
 
     // The feed loaded before, so only the one that never did loads
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Cached VOD'])
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
     expect(requested).toBe(false)
@@ -694,7 +694,7 @@ test.describe('with followed feeds', () => {
   test('loads only the feeds that never loaded after a restart', async ({ page }) => {
     const state = await mockFeeds(page)
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const titles = panel.locator('.ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
@@ -738,7 +738,7 @@ test.describe('with followed feeds', () => {
     test('keeps the items of a feed that fails to refresh after a restart', async ({ page }) => {
       await mockFeeds(page)
       await openRssTab(page)
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       const titles = panel.locator('.ft-list-item .h3Title')
       await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
 
@@ -752,7 +752,7 @@ test.describe('with followed feeds', () => {
     test('keeps the startup refresh running, and canceled once canceled, when another feed opens', async ({ page }) => {
       await mockFeeds(page)
       await openRssTab(page)
-      const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+      const titles = page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')
       await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
 
       // The feed never answers, so only cancelling ends the refresh
@@ -797,7 +797,7 @@ test.describe('with followed feeds', () => {
       await page.route(ATOM_URL, route => route.fulfill({ status: 500, body: 'Server error' }))
       await page.reload()
       await openRssTab(page)
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       await expect(panel.getByText('2 feeds could not be refreshed.')).toBeVisible()
       await expect(panel.locator('.ft-list-item .h3Title', { hasText: 'Atom video' })).toBeVisible()
     })
@@ -808,7 +808,7 @@ test.describe('with followed feeds', () => {
     // A lower watched threshold counts it as watched halfway through
     await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/3', { isWatched: true, watchProgress: 60, lengthSeconds: 120 })
     await openRssTab(page)
-    const items = page.locator('#subscriptionsPanel .ft-list-item')
+    const items = page.locator('[data-subscriptions-panel] .ft-list-item')
     await expect(items).toHaveCount(2)
     await expect(items.first()).toHaveClass(/watched/)
     await expect(items.first().locator('.videoWatched')).toHaveText('Watched')
@@ -834,7 +834,7 @@ test.describe('with followed feeds', () => {
     await mockFeeds(page)
     await saveExternalHistoryEntry(page, olderUrl, { watchProgress: 30, lengthSeconds: 120 })
     await openRssTab(page)
-    const items = page.locator('#subscriptionsPanel .ft-list-item')
+    const items = page.locator('[data-subscriptions-panel] .ft-list-item')
     const [newest, older] = [items.first(), items.nth(1)]
     await expect(items).toHaveCount(2)
     const menu = page.locator('.contextMenu')
@@ -914,7 +914,7 @@ test.describe('with a followed feed', () => {
   test('shows and cancels a refresh running in another window', async ({ app, page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+    await expect(page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
 
     // The feed never answers, so only cancelling ends the refresh
     let aborted = 0
@@ -934,7 +934,7 @@ test.describe('with a followed feed', () => {
       if (request.url() === RSS_URL) otherRequests.push(request.url())
     })
     await openRssTab(other)
-    await expect(other.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+    await expect(other.locator('[data-subscriptions-panel] .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
     const otherLoading = other.locator('[data-rss-feeds-tab] .tabLoadingIndicator')
     await expect(otherLoading).toBeVisible()
 
@@ -989,7 +989,7 @@ test.describe('with new items', () => {
   async function loadNewItems(page) {
     await mockFeeds(page)
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
     // The first load of a feed has nothing to compare to
     await expect(panel.locator('.newContentDot')).toHaveCount(0)
@@ -1002,7 +1002,7 @@ test.describe('with new items', () => {
 
   test('marks items from later refreshes as new until they are seen', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const newItems = panel.locator('.ft-list-item').filter({ has: page.locator('.newContentDot') })
     await expect(newItems.locator('.h3Title')).toHaveText(['Brand new VOD', 'Second new VOD'])
 
@@ -1029,7 +1029,7 @@ test.describe('with new items', () => {
 
   test('marks an item as seen when it is opened', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await panel.locator('.ft-list-item .h3Title', { hasText: 'Brand new VOD' }).click()
     await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.path)).toBe('/external-media')
     await expect.poll(() => cachedNewTitles(page)).toEqual(['Second new VOD'])
@@ -1041,7 +1041,7 @@ test.describe('with new items', () => {
     const emptyFeed = rssFeed.replace(/<item>[\s\S]*<\/item>/, '')
     await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: emptyFeed }))
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.getByText('Your feeds currently do not have any items.')).toBeVisible()
 
     await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: rssFeed }))
@@ -1052,7 +1052,7 @@ test.describe('with new items', () => {
 
   test('lists new items in the New feed', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await page.locator('[data-subscription-feed-tab="all"]').click()
 
     // The combined view has a section for them
@@ -1108,15 +1108,15 @@ test.describe('with new items', () => {
     await expect(rssTab.locator('.newFeedTabDot')).toHaveCount(0)
 
     await page.locator('[data-rss-feeds-tab]').click()
-    await expect(page.locator('#subscriptionsPanel .ft-list-item')).toHaveCount(4)
-    await expect(page.locator('#subscriptionsPanel .newContentDot')).toHaveCount(0)
+    await expect(page.locator('[data-subscriptions-panel] .ft-list-item')).toHaveCount(4)
+    await expect(page.locator('[data-subscriptions-panel] .newContentDot')).toHaveCount(0)
   })
 
   test('refreshes the feeds on their auto refresh interval', async ({ page }) => {
     await mockFeeds(page)
     await page.evaluate(() => window.$store.dispatch('updateRssFeedsAutoRefreshInterval', '1800000'))
     await openRssTab(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
 
     const header = page.locator('.subscriptionsHeader')
@@ -1157,7 +1157,7 @@ test.describe('with new items', () => {
 
   test('marks items as unseen from the context menu', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const newItems = panel.locator('.ft-list-item').filter({ has: page.locator('.newContentDot') })
     const menu = page.locator('.contextMenu')
     const openMenu = title => panel.locator('.ft-list-item', { hasText: title }).locator('.title').click({ button: 'right' })
@@ -1215,7 +1215,7 @@ test.describe('with new items', () => {
     await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Show Tabbed View' }).click()
     const newFeedRssTab = page.locator('[data-new-feed-rss-tab]')
     await newFeedRssTab.click()
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Brand new VOD', 'Second new VOD'])
     await newFeedRssTab.click({ button: 'right' })
     await expect(menu.getByRole('menuitem', { name: 'Reload RSS Feeds' })).toBeVisible()
@@ -1240,7 +1240,7 @@ test.describe('with new items', () => {
 
   test('remembers items marked as seen that leave the feed before the next refresh', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const newItems = panel.locator('.ft-list-item').filter({ has: page.locator('.newContentDot') })
     await panel.locator('.ft-list-item').filter({ hasText: 'Second new VOD' }).locator('.title').click({ button: 'right' })
     await page.locator('.contextMenu').getByRole('menuitem', { name: 'Mark As Seen' }).click()
@@ -1263,7 +1263,7 @@ test.describe('with new items', () => {
 
   test('keeps the seen state of items that leave the feed and come back', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const newItems = panel.locator('.ft-list-item').filter({ has: page.locator('.newContentDot') })
     await expect(newItems.locator('.h3Title')).toHaveText(['Brand new VOD', 'Second new VOD'])
 
@@ -1284,7 +1284,7 @@ test.describe('with new items', () => {
 
   test('brings back unseen items that another device watched earlier', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const menu = page.locator('.contextMenu')
     const item = title => panel.locator('.ft-list-item', { hasText: title })
 
@@ -1315,7 +1315,7 @@ test.describe('with new items', () => {
 
   test('brings back new items that another device watched', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const menu = page.locator('.contextMenu')
     const item = panel.locator('.ft-list-item', { hasText: 'Brand new VOD' })
 
@@ -1350,7 +1350,7 @@ test.describe('with new items', () => {
   test('opens items in a new tab or window from the context menu and marks them as seen', async ({ app, page }) => {
     await loadNewItems(page)
     // The new tab's external media page keeps a Subscriptions page mounted below its player
-    const panel = page.locator(`${activeTab} #subscriptionsPanel`)
+    const panel = page.locator(`${activeTab} [data-subscriptions-panel]`)
     const menu = page.locator('.contextMenu')
     const item = title => panel.locator('.ft-list-item', { hasText: title })
     const tabState = () => page.evaluate(() => window.ftElectron.tabs.getState())
@@ -1379,7 +1379,7 @@ test.describe('with new items', () => {
 
   test('brings back unseen items that another device watched earlier while they were out of their feed', async ({ page }) => {
     await loadNewItems(page)
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const titles = panel.locator('.ft-list-item .h3Title')
     const item = panel.locator('.ft-list-item', { hasText: 'Older VOD' })
     await item.locator('.title').click({ button: 'right' })
@@ -1419,7 +1419,7 @@ test.describe('with new items', () => {
     await loadNewItems(page)
     await mockSyncServer(page, remote)
 
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     const newItems = panel.locator('.ft-list-item').filter({ has: page.locator('.newContentDot') })
     await expect(newItems.locator('.h3Title')).toHaveText(['Brand new VOD', 'Second new VOD'])
 
@@ -1470,7 +1470,7 @@ test.describe('with new items', () => {
     test('filters the items by feed and marks only the shown ones as seen', async ({ page }) => {
       await mockFeeds(page)
       await openRssTab(page)
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       const titles = panel.locator('.ft-list-item .h3Title')
       await expect(titles).toHaveText(['Newest VOD', 'Atom video', 'Older VOD'])
 
@@ -1573,7 +1573,7 @@ test.describe('with new items', () => {
       expect(await history()).toHaveLength(2)
 
       // Marking an item as seen reads its news
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       await panel.locator('.ft-list-item', { hasText: 'Second new VOD' }).locator('.title').click({ button: 'right' })
       await page.locator('.contextMenu').getByRole('menuitem', { name: 'Mark As Seen' }).click()
       await expect.poll(async () => (await history()).filter(({ read }) => !read).map(({ body }) => body)).toEqual(['Brand new VOD'])
@@ -1617,7 +1617,7 @@ test.describe('with new items', () => {
         title: 'Brand new VOD',
         isWatched: true
       })
-      const card = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Brand new VOD' })
+      const card = page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Brand new VOD' })
       await expect(card.locator('.newContentDot')).toHaveCount(0)
       await expect(card).toHaveClass(/watched/)
 
@@ -1636,13 +1636,13 @@ test.describe('with new items', () => {
       // As a sync merges the marks of a device without the notification
       const merge = key => page.evaluate(key => window.$store.dispatch('mergeRssFeedSeenItems', [{ key, seenAt: Date.now() }]), key)
       await merge(`${RSS_URL}\nvod-5`)
-      await expect(page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Second new VOD' }).locator('.newContentDot')).toHaveCount(0)
+      await expect(page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Second new VOD' }).locator('.newContentDot')).toHaveCount(0)
       await expect.poll(unread).toEqual(['Brand new VOD'])
 
       // also once the item left its feed
       await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: rssFeed }))
       await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
-      await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
+      await expect(page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
       await merge(`${RSS_URL}\nvod-4`)
       await expect.poll(unread).toEqual([])
     })
@@ -1663,7 +1663,7 @@ test.describe('after a restart with fetching on startup enabled', () => {
   test('refreshes the feeds', async ({ page }) => {
     await mockFeeds(page)
     await openRssTab(page)
-    const titles = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+    const titles = page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')
     await expect(titles).toHaveText(['Newest VOD', 'Older VOD'])
 
     // Held, so that a refresh stays visible
@@ -1705,7 +1705,7 @@ test.describe('when RSS feeds are the only enabled feeds', () => {
     await expect(page.locator('[data-rss-feeds-tab]')).toBeVisible()
 
     await tabs.click()
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.getByText('There is no new content.')).toBeVisible()
     await expect(panel.getByText('No subscriptions yet')).toHaveCount(0)
     const header = page.locator('.subscriptionsHeader')
@@ -2035,7 +2035,7 @@ test.describe('without followed feeds', () => {
       await page.locator('.settingsCloseButton').click()
 
       await openRssTab(page)
-      await page.locator('#subscriptionsPanel .h3Title', { hasText: 'Relative episode' }).click()
+      await page.locator('[data-subscriptions-panel] .h3Title', { hasText: 'Relative episode' }).click()
       await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.url))
         .toBe(`${origin}/channel/episode/1`)
     } finally {
@@ -2298,7 +2298,7 @@ test.describe('without followed feeds', () => {
 
     await openRssTab(page)
     // Episodes without their own image show the podcast's cover and their length
-    const episode = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Episode 1' })
+    const episode = page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Episode 1' })
     await expect(episode.locator('img.thumbnailImage')).toHaveAttribute('src', 'https://rss.example.test/cover.jpg')
     await expect(episode.locator('.videoDuration')).toHaveText('1:02:03')
     await episode.locator('.h3Title').click()
@@ -2318,7 +2318,7 @@ test.describe('without followed feeds', () => {
     // Streams take their title and image from the feed too, and keep them in the history
     await page.getByRole('button', { name: /^Back/ }).click()
     await expect(page).toHaveURL(/#\/subscriptions/)
-    const stream = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Live stream' })
+    const stream = page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Live stream' })
     await expect(stream.locator('img.thumbnailImage')).toHaveAttribute('src', 'https://rss.example.test/stream.jpg')
     await stream.locator('.h3Title').click()
     await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.url)).toBe(streamUrl)
@@ -2335,7 +2335,7 @@ test.describe('without followed feeds', () => {
         const { path, query } = window.$router.currentRoute.value
         return { path, rssFeed: query.rssFeed }
       })).toEqual({ path: '/subscriptions', rssFeed: 'https://rss.example.test/podcast.xml' })
-      await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Episode 1', 'Live stream'])
+      await expect(page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')).toHaveText(['Episode 1', 'Live stream'])
     }
     await page.locator(`${activeTab} .externalMediaCreatorProfile`).click()
     await showsPodcastEpisodes()
@@ -2429,7 +2429,7 @@ test.describe('with a feed of many items', () => {
     await mockLongFeed(page, 120)
     await openRssTab(page)
 
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     // Rows far from the viewport keep only their windowed shells.
     const rows = panel.locator('[data-feed-item-key]')
     const loadMore = panel.getByRole('button', { name: 'Load more items' })
@@ -2446,7 +2446,7 @@ test.describe('with a feed of many items', () => {
     await mockLongFeed(page, 100)
     await openRssTab(page)
 
-    const rows = page.locator('#subscriptionsPanel [data-feed-item-key]')
+    const rows = page.locator('[data-subscriptions-panel] [data-feed-item-key]')
     await expect(rows).toHaveCount(100)
     // The last control of the first item, so Tab leaves it next.
     await rows.first().evaluate(row => [...row.querySelectorAll('a[href], button:not([disabled])')].at(-1).focus())

@@ -50,19 +50,19 @@ export const largeSubscriptionsSeed = {
 
 const measureVideosSwitch = page => measureUntil(page, '[data-subscription-feed-tab="videos"]', () =>
   document.querySelector('[data-subscription-feed-tab="videos"][aria-selected="true"]') &&
-  document.querySelector('#subscriptionsPanel:not(.newFeed) .ft-list-video'))
+  document.querySelector('[data-subscriptions-panel]:not(.newFeed) .ft-list-video'))
 
 export async function runLargeSubscriptionsBenchmark(page) {
   await goTo(page, 'trending')
   await page.evaluate(() => localStorage.setItem('Subscriptions/currentTab', 'new'))
   await goTo(page, 'subscriptions')
 
-  await expect(page.locator('#subscriptionsPanel.newFeed')).toBeVisible()
+  await expect(page.locator('[data-subscriptions-panel].newFeed')).toBeVisible()
   const firstSwitch = await measureVideosSwitch(page)
   await expect(page.getByText('Video 0-0')).toBeVisible()
 
   await page.locator('[data-subscription-feed-tab="all"]').click()
-  await expect(page.locator('#subscriptionsPanel.newFeed')).toBeVisible()
+  await expect(page.locator('[data-subscriptions-panel].newFeed')).toBeVisible()
   const repeatedSwitch = await measureVideosSwitch(page)
   await expect(page.getByText('Video 0-0')).toBeVisible()
 

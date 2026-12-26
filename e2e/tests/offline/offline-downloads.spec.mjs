@@ -607,7 +607,7 @@ test.describe('downloaded podcast episode', () => {
       : route.abort('internetdisconnected'))
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
-    return page.locator('#subscriptionsPanel .ft-list-item').filter({ hasText: 'Episode 1' })
+    return page.locator('[data-subscriptions-panel] .ft-list-item').filter({ hasText: 'Episode 1' })
   }
 
   /** The downloads that the cleanup is about to remove, also after a restart */

@@ -3677,7 +3677,7 @@ ${EPISODES.map((url, index) => `<item><title>Episode ${index + 1}</title><link>$
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
     for (const title of ['Episode 1', 'Episode 2']) {
-      await page.locator('#subscriptionsPanel .ft-list-item').filter({ hasText: title }).locator('.title').click({ button: 'right' })
+      await page.locator('[data-subscriptions-panel] .ft-list-item').filter({ hasText: title }).locator('.title').click({ button: 'right' })
       await page.locator('.contextMenu').getByRole('menuitem', { name: 'Add to Queue' }).click()
     }
     await page.evaluate(() => window.$store.commit('addVideoToWatchQueue', {

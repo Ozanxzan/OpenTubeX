@@ -67,12 +67,13 @@
                 <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
                 <div
                   v-for="tab in pageTabs"
+                  :id="`${subscriptionsTabsId}-${tab.id}`"
                   :key="tab.id"
                   :ref="element => setFeedTabRef(tab.id, element)"
                   class="tab"
                   role="tab"
                   :aria-selected="selectedTab === tab.id"
-                  aria-controls="subscriptionsPanel"
+                  :aria-controls="`${subscriptionsTabsId}-panel`"
                   :data-subscription-feed-tab="tab.feedTab"
                   :data-platforms-tab="tab.id === 'platforms' ? '' : null"
                   :data-rss-feeds-tab="tab.id === 'feeds' ? '' : null"
@@ -238,13 +239,14 @@
         >
           <button
             v-for="tab in visibleNewFeedTabs"
+            :id="`${subscriptionsTabsId}-new-${tab.id}`"
             :key="tab.id"
             class="newFeedTab"
             :class="{ selectedTab: currentNewFeedTab === tab.id }"
             type="button"
             role="tab"
             :aria-selected="currentNewFeedTab === tab.id"
-            aria-controls="subscriptionsPanel"
+            :aria-controls="`${subscriptionsTabsId}-panel`"
             :data-new-feed-tab="tab.id === 'feeds' || tab.id === 'platforms' ? null : tab.id"
             :data-new-feed-rss-tab="tab.id === 'feeds' ? '' : null"
             :data-new-feed-platforms-tab="tab.id === 'platforms' ? '' : null"
@@ -285,13 +287,14 @@
         >
           <button
             v-for="tab in platformFeedTabs"
+            :id="`${subscriptionsTabsId}-platforms-${tab.id}`"
             :key="tab.id"
             class="newFeedTab"
             :class="{ selectedTab: currentPlatformFeedTab === tab.id }"
             type="button"
             role="tab"
             :aria-selected="currentPlatformFeedTab === tab.id"
-            aria-controls="subscriptionsPanel"
+            :aria-controls="`${subscriptionsTabsId}-panel`"
             :tabindex="currentPlatformFeedTab === tab.id ? 0 : -1"
             @click="changePlatformFeedTab(tab.id)"
             @keydown.left.right.home.end="selectAdjacentTab"
@@ -316,7 +319,7 @@
           v-if="showsGroupBar"
           ref="subscriptionGroupsRef"
           class="subscriptionGroups"
-          panel-id="subscriptionsPanel"
+          :panel-id="`${subscriptionsTabsId}-panel`"
           :single-line="mobileHeader"
         />
         <FtFixedBackground />
@@ -324,52 +327,66 @@
       <KeepAlive>
         <SubscriptionsVideos
           v-if="currentTab === 'videos'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-videos"
           ref="videosPanel"
+          :aria-labelledby="`${subscriptionsTabsId}-${currentTab}`"
+          data-subscriptions-panel
           role="tabpanel"
         />
         <SubscriptionsShorts
           v-else-if="currentTab === 'shorts'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-shorts"
           ref="shortsPanel"
+          :aria-labelledby="`${subscriptionsTabsId}-${currentTab}`"
+          data-subscriptions-panel
           role="tabpanel"
         />
         <SubscriptionsLive
           v-else-if="currentTab === 'live'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-live"
           ref="livePanel"
+          :aria-labelledby="`${subscriptionsTabsId}-${currentTab}`"
+          data-subscriptions-panel
           role="tabpanel"
         />
         <SubscriptionsPosts
           v-else-if="currentTab === 'community'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-community"
           ref="communityPanel"
+          :aria-labelledby="`${subscriptionsTabsId}-${currentTab}`"
+          data-subscriptions-panel
           role="tabpanel"
         />
         <SubscriptionsNew
           v-else-if="currentTab === 'new'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-new"
           ref="newPanel"
+          :aria-labelledby="newFeedView === 'tabbed' ? `${subscriptionsTabsId}-new ${subscriptionsTabsId}-new-${currentNewFeedTab}` : `${subscriptionsTabsId}-new`"
+          data-subscriptions-panel
           role="tabpanel"
           :active-category="newFeedView === 'tabbed' ? currentNewFeedTab : null"
         />
         <SubscriptionsFeeds
           v-else-if="currentTab === 'feeds'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-feeds"
           ref="feedsPanel"
+          :aria-labelledby="`${subscriptionsTabsId}-${currentTab}`"
+          data-subscriptions-panel
           role="tabpanel"
         />
         <SubscriptionsPlatforms
           v-else-if="currentTab === 'platforms'"
-          id="subscriptionsPanel"
+          :id="`${subscriptionsTabsId}-panel`"
           key="subscriptions-platforms"
           ref="platformsPanel"
+          :aria-labelledby="platformFeedView === 'tabbed' ? `${subscriptionsTabsId}-platforms ${subscriptionsTabsId}-platforms-${currentPlatformFeedTab}` : `${subscriptionsTabsId}-platforms`"
+          data-subscriptions-panel
           role="tabpanel"
           :active-category="platformFeedView === 'tabbed' ? currentPlatformFeedTab : null"
         />
@@ -387,7 +404,7 @@
 <script setup>
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -486,6 +503,7 @@ const ASYNC_TAB_COMPONENTS = {
   platforms: SubscriptionsPlatforms
 }
 
+const subscriptionsTabsId = useId()
 const isElectron = process.env.IS_ELECTRON
 const usesLogicalTabs = process.env.IS_NATIVE
 const openMobileContextActions = inject('openMobileContextActions')
@@ -1517,7 +1535,7 @@ function switchTab(event, focusedTab, moveFocus = true) {
   }
 }
 
-usePanelArrowNavigation('#subscriptionsPanel', event => switchTab(event, selectedTab.value, false))
+usePanelArrowNavigation('[data-subscriptions-panel]', event => switchTab(event, selectedTab.value, false))
 
 function refreshCurrentTab() {
   currentTabPanel.value?.refresh()

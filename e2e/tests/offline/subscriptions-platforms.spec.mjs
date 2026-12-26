@@ -197,7 +197,7 @@ test.describe('Channels on other platforms', () => {
 
     await goTo(page, 'subscriptions')
     await page.locator('[data-platforms-tab]').click()
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     // Following loaded the channel, so the tab needs no refresh
     await expect(panel.locator('[data-platform-section]')).toHaveCount(3)
     const live = panel.locator('[data-platform-section="live"]')
@@ -260,7 +260,7 @@ test.describe('Channels on other platforms', () => {
       const requests = await mockTwitch(page, users)
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const titles = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       // Nothing is cached yet, so the tab loads the channel
       await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
       await expect(page.locator('[data-platform-section="live"]')).toHaveCount(0)
@@ -345,7 +345,7 @@ test.describe('Channels on other platforms', () => {
       users[OTHER_CHANNEL.id] = { ...twitchUser(OTHER_CHANNEL), login: 'renamed', displayName: 'Renamed' }
       const requestCount = requests.length
       await page.getByRole('button', { name: /Refresh Platforms/ }).click()
-      await expect(page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Other newest VOD' }).locator('.channelNameText')).toHaveText('Renamed')
+      await expect(page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Other newest VOD' }).locator('.channelNameText')).toHaveText('Renamed')
       expect(requests.slice(requestCount)).toEqual([{ ids: [OTHER_CHANNEL.id] }])
       await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedChannels))
         .toEqual([followed({ ...OTHER_CHANNEL, login: 'renamed', name: 'Renamed' })])
@@ -364,7 +364,7 @@ test.describe('Channels on other platforms', () => {
       await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = '#subscriptionsPanel [data-platform-section="videos"] .h3Title'
+      const titles = '[data-subscriptions-panel] [data-platform-section="videos"] .h3Title'
       await expect(page.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       // Twitch never answers, so only cancelling ends the refresh
@@ -417,7 +417,7 @@ test.describe('Channels on other platforms', () => {
       const requests = await mockTwitch(page, users)
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = '#subscriptionsPanel [data-platform-section="videos"] .h3Title'
+      const titles = '[data-subscriptions-panel] [data-platform-section="videos"] .h3Title'
       await expect(page.locator(titles)).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       // Twitch doesn't answer this window's refresh until it is canceled
@@ -456,7 +456,7 @@ test.describe('Channels on other platforms', () => {
       await mockTwitch(page, users)
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const titles = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       // The refresh gets its answer only after the channel is followed again
@@ -492,7 +492,7 @@ test.describe('Channels on other platforms', () => {
       await mockTwitch(page, users)
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const titles = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       let refreshRoute
@@ -535,7 +535,7 @@ test.describe('Channels on other platforms', () => {
       await page.locator('[data-platforms-tab]').click()
 
       // The cached items cover the followed channel, so it doesn't load
-      await expect(page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')).toHaveText(['Cached VOD'])
+      await expect(page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')).toHaveText(['Cached VOD'])
       expect(requests).toEqual([])
       await expect.poll(async () => (await cachedChannels(page)).map(({ _id, loaded, history }) => ({ _id, loaded, history })))
         .toEqual([{ _id: `platform:${key}`, loaded: true, history: ['99'] }])
@@ -548,7 +548,7 @@ test.describe('Channels on other platforms', () => {
       const requests = await mockTwitch(page, { [CHANNEL.id]: user })
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const videos = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const videos = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       // The first load of a channel has nothing new
       await expect(videos).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
@@ -558,7 +558,7 @@ test.describe('Channels on other platforms', () => {
       await expect(videos).toHaveText(['Streamer brand new VOD', 'Streamer newest VOD', 'Streamer older VOD'])
 
       await page.locator('[data-subscription-feed-tab="all"]').click()
-      const section = page.locator('#subscriptionsPanel [data-new-feed-section="platforms"]')
+      const section = page.locator('[data-subscriptions-panel] [data-new-feed-section="platforms"]')
       await expect(section.locator('.h3Title')).toHaveText(['Back live', 'Streamer brand new VOD'])
       // Clips come from viewers, so they aren't new content
       await expect(section.getByText('Streamer clip')).toHaveCount(0)
@@ -618,20 +618,20 @@ test.describe('Channels on other platforms', () => {
       ]))
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const videos = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const videos = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       // The blocked upload leaves only the newest of the others
       await expect(videos).toHaveText(['Streamer newest VOD'])
 
       await page.evaluate(() => window.$store.dispatch('updateBlockedItemsMode', 'blur'))
       await expect(videos).toHaveText(['Streamer spoiler VOD'])
-      await expect(page.locator('#subscriptionsPanel [data-platform-section="videos"] .blockedItem.covered')).toHaveCount(1)
+      await expect(page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .blockedItem.covered')).toHaveCount(1)
     })
 
     test('brings back uploads that another device marked as unseen after they were watched here', async ({ page }) => {
       await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       const item = panel.locator('[data-platform-section="videos"] .ft-list-item', { hasText: 'Streamer newest VOD' })
       await item.locator('.title').click({ button: 'right' })
       await page.locator('.contextMenu').getByRole('menuitem', { name: 'Mark As Watched' }).click()
@@ -661,7 +661,7 @@ test.describe('Channels on other platforms', () => {
       await goTo(page, 'subscriptions')
       const platformsTab = page.locator('[data-platforms-tab]')
       await platformsTab.click()
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       await expect(panel.locator('[data-platform-section="videos"] .h3Title')).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       // The channel's options add its videos and clips to its live streams
@@ -747,9 +747,9 @@ test.describe('Channels on other platforms', () => {
       await goTo(page, 'subscriptions')
       const platformsTab = page.locator('[data-platforms-tab]')
       await platformsTab.click()
-      const videos = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const videos = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       await expect(videos).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
-      const clips = page.locator('#subscriptionsPanel [data-platform-section="clips"] .h3Title')
+      const clips = page.locator('[data-subscriptions-panel] [data-platform-section="clips"] .h3Title')
       await expect(clips).toHaveText(['Streamer clip'])
       user.videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
       // Twitch's clip service fails now and then, also when the clips load again
@@ -770,7 +770,7 @@ test.describe('Channels on other platforms', () => {
       await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Show tabbed view' }).click()
       const newFeedPlatformsTab = page.locator('[data-new-feed-platforms-tab]')
       await newFeedPlatformsTab.click()
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Streamer brand new VOD'])
       await newFeedPlatformsTab.click({ button: 'right' })
       await expect(menu.getByRole('menuitem', { name: 'Reload Platforms' })).toBeVisible()
@@ -832,7 +832,7 @@ test.describe('Channels on other platforms', () => {
       // The feed loads the channel, so its next broadcast is new there
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      await expect(page.locator('#subscriptionsPanel [data-platform-section="live"] .h3Title')).toHaveText(['Going live'])
+      await expect(page.locator('[data-subscriptions-panel] [data-platform-section="live"] .h3Title')).toHaveText(['Going live'])
 
       // Following another channel checks again, and the channel went live with another broadcast
       await setMainUsers({
@@ -863,7 +863,7 @@ test.describe('Channels on other platforms', () => {
       await page.locator('[data-subscription-feed-tab="all"]').click()
       await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Show tabbed view' }).click()
       await page.locator('[data-new-feed-platforms-tab]').click()
-      const panel = page.locator('#subscriptionsPanel')
+      const panel = page.locator('[data-subscriptions-panel]')
       await expect(panel.locator('.ft-list-item .h3Title')).toContainText(['Live again'])
       await page.getByRole('button', { name: 'Mark all as seen' }).click()
       await expect(panel.getByText('There is no new content.')).toBeVisible()
@@ -1186,7 +1186,7 @@ test.describe('Channels on other platforms', () => {
 
     await goTo(page, 'subscriptions')
     await page.locator('[data-platforms-tab]').click()
-    const panel = page.locator('#subscriptionsPanel')
+    const panel = page.locator('[data-subscriptions-panel]')
     await expect(panel.locator('[data-platform-section="live"] .h3Title')).toHaveText(['Kicker live'])
     await expect(panel.locator('[data-platform-section="videos"] .h3Title')).toHaveText(['Kicker broadcast'])
     await expect(panel.locator('[data-platform-section="clips"]')).toHaveCount(0)
@@ -1285,7 +1285,7 @@ test.describe('Channels on other platforms', () => {
       })
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      await page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Makers video 1' }).locator('.channelName').click()
+      await page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Makers video 1' }).locator('.channelName').click()
       await expect(page.locator('.channelHeader .channelName')).toHaveText('Makers')
       await expect(page.locator('.ft-list-item .h3Title')).toHaveText(['Makers video 1', 'Makers video 2', 'Makers video 3'])
       await expect(page.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)
@@ -1293,7 +1293,7 @@ test.describe('Channels on other platforms', () => {
       // Going back to the channel shows the pages it loaded, without loading them again
       const requestCount = apiRequests.length
       await page.locator(sel.backButton).click()
-      await expect(page.locator('#subscriptionsPanel')).toBeVisible()
+      await expect(page.locator('[data-subscriptions-panel]')).toBeVisible()
       await page.locator(sel.forwardButton).click()
       await expect(page.locator('.channelHeader .channelName')).toHaveText('Makers')
       await expect(page.locator('.ft-list-item .h3Title')).toHaveText(['Makers video 1', 'Makers video 2', 'Makers video 3'])
@@ -1340,7 +1340,7 @@ test.describe('Channels on other platforms', () => {
       })
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      await page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Old video 1' }).locator('.channelName').click()
+      await page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Old video 1' }).locator('.channelName').click()
       await expect(page.locator('.ft-list-item .h3Title')).toHaveText(['Old video 1', 'Old video 2'])
       await expect.poll(() => finishOldPage !== null).toBe(true)
 
@@ -1354,7 +1354,7 @@ test.describe('Channels on other platforms', () => {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve))))
 
       await page.locator(sel.backButton).click()
-      await expect(page.locator('#subscriptionsPanel')).toBeVisible()
+      await expect(page.locator('[data-subscriptions-panel]')).toBeVisible()
       await page.locator(sel.forwardButton).click()
       await expect(page.locator('.channelHeader .channelName')).toHaveText('Makers')
       await expect(page.locator('.ft-list-item .h3Title')).toHaveText(titles)
@@ -1396,7 +1396,7 @@ test.describe('Channels on other platforms', () => {
       })
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const titles = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       await goTo(page, 'subscribedchannels')
@@ -1431,7 +1431,7 @@ test.describe('Channels on other platforms', () => {
 
       // The channel's first page fails once, and loads when tried again
       failingVideoRequests = 1
-      await page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Makers newest video' }).locator('.channelName').click()
+      await page.locator('[data-subscriptions-panel] .ft-list-item', { hasText: 'Makers newest video' }).locator('.channelName').click()
       await expect.poll(() => page.evaluate(() => {
         const { path, query } = window.$router.currentRoute.value
         return { path, query }
@@ -1448,21 +1448,21 @@ test.describe('Channels on other platforms', () => {
       await header.getByRole('button', { name: 'Show tabbed view' }).click()
       const tabs = page.getByRole('tablist', { name: 'Platform content tabs' }).getByRole('tab')
       await expect(tabs).toHaveText(['Videos', 'Live'])
-      const shown = page.locator('#subscriptionsPanel .ft-list-item .h3Title')
+      const shown = page.locator('[data-subscriptions-panel] .ft-list-item .h3Title')
       await expect(shown).toHaveText(['Makers newest video', 'Makers older video'])
       await page.getByRole('combobox', { name: 'Platform' }).click()
       await page.getByRole('option', { name: 'All platforms' }).click()
       await expect(tabs).toHaveText(['Videos', 'Live', 'Clips'])
       await tabs.filter({ hasText: 'Clips' }).click()
       await expect(shown).toHaveText(['Streamer clip'])
-      await expect(page.locator('#subscriptionsPanel [data-platform-section] > h3')).toHaveCount(0)
+      await expect(page.locator('[data-subscriptions-panel] [data-platform-section] > h3')).toHaveCount(0)
       await header.getByRole('button', { name: 'Show combined view' }).click()
-      await expect(page.locator('#subscriptionsPanel [data-platform-section] > h3')).toHaveText(['Videos', 'Clips'])
+      await expect(page.locator('[data-subscriptions-panel] [data-platform-section] > h3')).toHaveText(['Videos', 'Clips'])
 
       // Channels on a platform the user stops using leave the feed and the
       // channels page, but stay saved for when they use it again
       await page.evaluate(() => window.$store.dispatch('updateDisabledPlatforms', ['twitch']))
-      await expect(page.locator('#subscriptionsPanel [data-platform-section]')).toHaveAttribute('data-platform-section', 'videos')
+      await expect(page.locator('[data-subscriptions-panel] [data-platform-section]')).toHaveAttribute('data-platform-section', 'videos')
       await expect(shown).toHaveText(['Makers newest video', 'Makers older video'])
       await goTo(page, 'subscribedchannels')
       await expect(rows.locator('.channelName')).toHaveText(['Makers'])
@@ -1491,7 +1491,7 @@ test.describe('Channels on other platforms', () => {
       await mockTwitch(page, users)
       await goTo(page, 'subscriptions')
       await page.locator('[data-platforms-tab]').click()
-      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      const titles = page.locator('[data-subscriptions-panel] [data-platform-section="videos"] .h3Title')
       await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
 
       const header = page.locator('.subscriptionsHeader')

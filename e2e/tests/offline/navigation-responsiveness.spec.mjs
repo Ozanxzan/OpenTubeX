@@ -6,7 +6,7 @@ test.describe('Videos feed navigation', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.locator('[data-subscription-feed-tab="videos"]').click()
-    await expect(page.locator('#subscriptionsPanel .ft-list-video').first()).toBeVisible()
+    await expect(page.locator('[data-subscriptions-panel] .ft-list-video').first()).toBeVisible()
   })
 
   test('reuses the unchanged feed when returning from Playlists', { tag: '@performance' }, async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe('Videos feed navigation', () => {
     })
     try {
       await goTo(page, 'subscriptions')
-      await expect(page.locator('#subscriptionsPanel .ft-list-video').first()).toBeVisible()
+      await expect(page.locator('[data-subscriptions-panel] .ft-list-video').first()).toBeVisible()
       expect(await page.evaluate(() => window.navigationFeedSorts)).toBe(0)
     } finally {
       await page.evaluate(() => {
@@ -60,7 +60,7 @@ test.describe('Videos feed navigation', () => {
       store.commit('upsertProfileToList', { ...store.getters.getActiveProfile, subscriptions: [] })
     })
     await goTo(page, 'subscriptions')
-    await expect(page.locator('#subscriptionsPanel .ft-list-video')).toHaveCount(0)
+    await expect(page.locator('[data-subscriptions-panel] .ft-list-video')).toHaveCount(0)
   })
 })
 

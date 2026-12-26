@@ -121,5 +121,5 @@ test('an RSS item swipe restyles only the moving card, without laying out on eve
   await page.setViewportSize({ width: 412, height: 915 })
   await goTo(page, 'subscriptions')
   await page.locator('[data-rss-feeds-tab]').click()
-  expectLocalWork(await measureSwipe(page, page.locator('#subscriptionsPanel .ft-list-item').nth(1)))
+  expectLocalWork(await measureSwipe(page, page.locator('[data-subscriptions-panel] .ft-list-item').nth(1)))
 })

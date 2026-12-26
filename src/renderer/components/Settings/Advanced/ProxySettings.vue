@@ -145,7 +145,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
@@ -161,6 +161,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import store from '../../../store/index'
 import { normalizeProxyPort, proxyHostnameForUrl } from '../../../../settingChoice.js'
 import { getProxyTestUrl } from '../../../helpers/proxy-test'
+import { boundEntryTextValue } from '../../../helpers/api/invidious-feed-parsers.js'
 import { capacitorHttpFetch } from '../../../helpers/api/capacitor-http'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../../platforms/request.js'
 
@@ -185,6 +186,19 @@ const PROTOCOL_VALUES = [
 
 const isLoading = ref(false)
 const dataAvailable = ref(false)
+// A test that finishes after a newer one started, or after the proxy was
+// switched off and on, must not publish its result over the current state.
+let proxyTestGeneration = 0
+
+// A result measured through settings that have since changed, including
+// changed back, or with the proxy switched off and on meanwhile, describes
+// a proxy that is no longer the one shown. The loader goes with it, as the
+// dropped test's finally must not clear a newer test's loader.
+function invalidateProxyTest() {
+  proxyTestGeneration++
+  isLoading.value = false
+  dataAvailable.value = false
+}
 const proxyIp = ref('')
 const proxyCountry = ref('')
 const proxyRegion = ref('')
@@ -194,6 +208,9 @@ const proxyCity = ref('')
 const useProxy = computed(() => {
   return store.getters.getUseProxy
 })
+
+// Quick Settings can switch the proxy without going through the toggle here
+watch(useProxy, invalidateProxyTest)
 
 /** @type {import('vue').ComputedRef<string>} */
 const proxyProtocol = computed(() => {
@@ -237,6 +254,7 @@ const areCredentialsSupported = computed(() => {
  * @param {boolean} enabled
  */
 function handleUpdateProxy(enabled) {
+  invalidateProxyTest()
   if (enabled) {
     enableProxy()
   } else {
@@ -252,6 +270,7 @@ function handleUpdateProxy(enabled) {
  * @param {string} value
  */
 function handleUpdateProxyProtocol(value) {
+  invalidateProxyTest()
   if (useProxy.value) {
     // apply the new protocol, not the one that is still saved
     enableProxy(value)
@@ -264,6 +283,7 @@ function handleUpdateProxyProtocol(value) {
  * @param {string} value
  */
 function handleUpdateProxyHostname(value) {
+  invalidateProxyTest()
   if (useProxy.value) {
     debouncedEnableProxy()
   }
@@ -285,6 +305,7 @@ onBeforeUnmount(() => {
  * @param {string} value
  */
 function handleUpdateProxyPort(value) {
+  invalidateProxyTest()
   if (useProxy.value) {
     debouncedEnableProxy()
   }
@@ -296,6 +317,7 @@ function handleUpdateProxyPort(value) {
  * @param {string} value
  */
 function handleUpdateProxyUsername(value) {
+  invalidateProxyTest()
   if (useProxy.value) {
     debouncedEnableProxy()
   }
@@ -307,6 +329,7 @@ function handleUpdateProxyUsername(value) {
  * @param {string} value
  */
 function handleUpdateProxyPassword(value) {
+  invalidateProxyTest()
   if (useProxy.value) {
     debouncedEnableProxy()
   }
@@ -356,6 +379,15 @@ function disableProxy() {
 }
 
 async function testProxy() {
+  const generation = ++proxyTestGeneration
+  // The proxy this test measures; editing a field during it makes the
+  // result describe a proxy that is no longer the one shown.
+  const testedProxy = () => JSON.stringify([
+    proxyProtocol.value, proxyHostname.value, proxyPort.value,
+    proxyUsername.value, proxyPassword.value, proxyTestUrl.value
+  ])
+  const snapshot = testedProxy()
+  const isCurrent = () => generation === proxyTestGeneration && useProxy.value && testedProxy() === snapshot
   isLoading.value = true
 
   try {
@@ -366,16 +398,22 @@ async function testProxy() {
       await store.dispatch('waitForAndroidProxySettings')
       if (!useProxy.value) return
     }
+    // Do not send the test request at all once it would no longer measure
+    // the proxy shown, such as after switching it off during the test
+    if (!isCurrent()) return
     const response = await (IS_CAPACITOR ? capacitorHttpFetch : fetch)(proxyTestUrl.value)
     if (!response.ok) throw new Error('Proxy test request failed')
     const json = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
+    if (!isCurrent()) return
 
-    proxyIp.value = json.ip
-    proxyCountry.value = json.country
-    proxyRegion.value = json.region
-    proxyCity.value = json.city
+    const field = value => typeof value === 'string' ? boundEntryTextValue(value, 200) : ''
+    proxyIp.value = field(json?.ip)
+    proxyCountry.value = field(json?.country)
+    proxyRegion.value = field(json?.region)
+    proxyCity.value = field(json?.city)
     dataAvailable.value = true
   } catch (error) {
+    if (!isCurrent()) return
     console.error('errored while testing proxy:', error)
     showToast({
       message: t('Settings.Proxy Settings["Error getting network information. Is your proxy configured properly?"]'),
@@ -387,7 +425,9 @@ async function testProxy() {
       disableProxy()
     }
 
-    isLoading.value = false
+    if (generation === proxyTestGeneration) {
+      isLoading.value = false
+    }
   }
 }
 </script>

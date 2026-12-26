@@ -20,7 +20,7 @@ import org.junit.runner.RunWith;
 public class NavigationResponsivenessTest {
     @Test
     public void returningToSubscriptionsReusesTheProcessedFeed() throws Exception {
-        assertFeedNavigation("subscriptions", "#subscriptionsPanel .ft-list-video");
+        assertFeedNavigation("subscriptions", "[data-subscriptions-panel] .ft-list-video");
     }
 
     @Test

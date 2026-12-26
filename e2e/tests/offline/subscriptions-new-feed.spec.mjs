@@ -210,7 +210,7 @@ test.describe('Reactive subscription title filtering', () => {
       } else {
         await page.locator('[data-subscription-feed-tab="shorts"]').click()
       }
-      const entries = page.locator('#subscriptionsPanel [data-feed-item-key]')
+      const entries = page.locator('[data-subscriptions-panel] [data-feed-item-key]')
       await expect(page.getByText('New short', { exact: true })).toBeVisible()
       await expect(entries).toHaveCount(100)
       for (const title of ['Blocked updated short', 'Allowed updated short']) {
@@ -223,7 +223,7 @@ test.describe('Reactive subscription title filtering', () => {
         }, { channelId: CHANNEL_ID, title })
         // Parent filtering must refill the page, not just hide the blocked card.
         await expect(entries).toHaveCount(100)
-        await expect(page.locator('#subscriptionsPanel [data-video-id="filter-short-100"]'))
+        await expect(page.locator('[data-subscriptions-panel] [data-video-id="filter-short-100"]'))
           .toHaveCount(title.startsWith('Blocked') ? 1 : 0)
       }
       await expect(page.getByText('Allowed updated short', { exact: true })).toBeVisible()
@@ -1717,7 +1717,7 @@ test.describe('large combined new feed', () => {
   test('mounts cards in later sections when scrolled into view', async ({ page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
-    const feed = page.locator('.tabContent[aria-hidden="false"] #subscriptionsPanel.newFeed')
+    const feed = page.locator('.tabContent[aria-hidden="false"] [data-subscriptions-panel].newFeed')
     await expect(feed.getByText('New video 0', { exact: true })).toBeVisible()
     await expect(feed.locator('.mediaSection')).toHaveCount(2)
     await expect(feed.locator('.postsSection')).toHaveCount(1)
@@ -1731,7 +1731,7 @@ test.describe('large combined new feed', () => {
   test('releases distant video cards after scrolling through the feed', async ({ page }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="videos"]').click()
-    const panel = page.locator('.tabContent[aria-hidden="false"] #subscriptionsPanel:not(.newFeed)')
+    const panel = page.locator('.tabContent[aria-hidden="false"] [data-subscriptions-panel]:not(.newFeed)')
     await expect(panel.getByText('New video 0', { exact: true })).toBeVisible()
 
     const metrics = await page.evaluate(async () => {
@@ -1742,7 +1742,7 @@ test.describe('large combined new feed', () => {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       }
       const reachedLastVideo = [...document.querySelectorAll(
-        '.tabContent[aria-hidden="false"] #subscriptionsPanel:not(.newFeed) .ft-list-video'
+        '.tabContent[aria-hidden="false"] [data-subscriptions-panel]:not(.newFeed) .ft-list-video'
       )].some(card => card.textContent.includes('New video 99'))
       scroller.scrollTo(0, 0)
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))

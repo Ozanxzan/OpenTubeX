@@ -49,7 +49,7 @@ const groups = page => page.getByRole('tablist', { name: 'Groups' })
 const channelNames = page => page.locator('#subscribedChannelsList .channelName')
 const editorChannels = editor => editor.locator('.channelPicker').getByRole('checkbox')
 const storedGroups = page => page.evaluate(() => window.$store.getters.getSubscriptionGroupList)
-const feedVideo = (page, title) => page.locator('#subscriptionsPanel .ft-list-video').filter({ hasText: title })
+const feedVideo = (page, title) => page.locator('[data-subscriptions-panel] .ft-list-video').filter({ hasText: title })
 
 test.describe('creating subscription groups', () => {
   test.use({ seed: seed() })

@@ -23,12 +23,13 @@
               <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
               <div
                 v-for="(tab, index) in tabs"
+                :id="`${trendingTabsId}-${tab.id}`"
                 :key="tab.id"
                 ref="tabElements"
                 class="tab"
                 role="tab"
                 :aria-selected="currentTab === tab.id"
-                aria-controls="trendingPanel"
+                :aria-controls="`${trendingTabsId}-panel`"
                 :tabindex="currentTab === tab.id ? 0 : -1"
                 :class="{ selectedTab: currentTab === tab.id }"
                 @click="changeTab(tab.id)"
@@ -54,8 +55,10 @@
         <FtFixedBackground />
       </div>
       <div
-        id="trendingPanel"
+        :id="`${trendingTabsId}-panel`"
         role="tabpanel"
+        :aria-labelledby="`${trendingTabsId}-${currentTab}`"
+        data-trending-panel
       >
         <FtLoader
           v-if="isLoading[currentTab]"
@@ -93,7 +96,7 @@
 <script setup>
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtRetryButton from '../../components/FtRetryButton.vue'
@@ -116,6 +119,7 @@ import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safeLocalStorage'
 
 const { t } = useI18n()
+const trendingTabsId = useId()
 const showTabToast = useTabToast()
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */

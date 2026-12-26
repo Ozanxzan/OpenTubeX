@@ -355,19 +355,29 @@ async function testYatteeConnection() {
   yatteeConnectionTesting.value = true
   yatteeConnectionStatus.value = t('Settings.General Settings.Yattee Server.Testing')
 
+  const serverUrl = normalizeServerUrl(yatteeServerUrl.value)
+  const username = yatteeUsername.value
+  const password = yatteePassword.value
+
   try {
     const result = await checkYatteeServer(
-      normalizeServerUrl(yatteeServerUrl.value),
-      createYatteeAuthorization(yatteeUsername.value, yatteePassword.value),
+      serverUrl,
+      createYatteeAuthorization(username, password),
       // Like the API requests, the check uses native HTTP on mobile, but the player uses the WebView
       IS_CAPACITOR
         ? { fetch: (url, init) => capacitorHttpFetch(url, { ...init, allowHttp: true }), mediaFetch: fetch, requireHttps: !IS_IOS }
         : undefined
     )
 
-    yatteeConnectionStatus.value = result.ok
-      ? t('Settings.General Settings.Yattee Server.Connected', { version: result.version ?? '' }).trim()
-      : getYatteeConnectionErrorMessage(result)
+    // The fields may name a different server or credentials by now, whose
+    // connection this result says nothing about.
+    const unchanged = normalizeServerUrl(yatteeServerUrl.value) === serverUrl &&
+      yatteeUsername.value === username && yatteePassword.value === password
+    yatteeConnectionStatus.value = !unchanged
+      ? ''
+      : result.ok
+        ? t('Settings.General Settings.Yattee Server.Connected', { version: result.version ?? '' }).trim()
+        : getYatteeConnectionErrorMessage(result)
   } finally {
     yatteeConnectionTesting.value = false
   }

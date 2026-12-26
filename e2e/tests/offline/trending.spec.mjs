@@ -3,7 +3,7 @@ import { controlTrendingRequests, trendingCache, trendingTimestamps, videoIds } 
 
 test('keeps concurrent out-of-order category results with their requests', async ({ page }) => {
   const controlled = await controlTrendingRequests(page)
-  const panel = page.locator('#trendingPanel')
+  const panel = page.locator('[data-trending-panel]')
 
   await goTo(page, 'trending')
   await expect.poll(() => controlled.count('gaming')).toBe(1)
@@ -66,7 +66,7 @@ test('keeps concurrent out-of-order category results with their requests', async
 
 test('a failed hidden category request does not finish the active category request', async ({ page }) => {
   const controlled = await controlTrendingRequests(page)
-  const panel = page.locator('#trendingPanel')
+  const panel = page.locator('[data-trending-panel]')
 
   await goTo(page, 'trending')
   await expect.poll(() => controlled.count('gaming')).toBe(1)
@@ -135,7 +135,7 @@ test.describe('without a supported backend', () => {
       sports: null,
       podcasts: null
     })
-    await expect(page.locator('#trendingPanel [role="status"]')).toContainText(
+    await expect(page.locator('[data-trending-panel] [role="status"]')).toContainText(
       'Trending requires the Local API'
     )
   })

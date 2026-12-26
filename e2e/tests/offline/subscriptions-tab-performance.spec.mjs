@@ -74,10 +74,10 @@ test('opens background videos from a large subscriptions feed without rebuilding
   for (const reducedMotion of ['off', 'on']) {
     await page.evaluate(async value => { await window.$store.dispatch('updateReducedMotion', value) }, reducedMotion)
     for (let index = 0; index < 3; index++) {
-      const link = page.locator('#subscriptionsPanel .ft-list-video .title')
+      const link = page.locator('[data-subscriptions-panel] .ft-list-video .title')
         .nth(index + (reducedMotion === 'on' ? 3 : 0) + 1)
       const videoId = /\/watch\/([^?]+)/.exec(await link.getAttribute('href'))[1]
-      const cards = await page.evaluateHandle(() => [...document.querySelectorAll('#subscriptionsPanel .ft-list-video')])
+      const cards = await page.evaluateHandle(() => [...document.querySelectorAll('[data-subscriptions-panel] .ft-list-video')])
       expect(await cards.evaluate(elements => elements.length)).toBeGreaterThan(0)
       const tabCount = await page.locator(sel.tabs).count()
       await link.click({ button: 'middle' })
@@ -102,7 +102,7 @@ test('keeps the feed behind Watch as it was while a video opens and on Back', as
     if (!window.$store.getters.getIsSideNavOpen) window.$store.commit('toggleSideNav')
   })
   await goTo(page, 'subscriptions')
-  await expect(page.locator('#subscriptionsPanel .ft-list-video').first()).toBeVisible()
+  await expect(page.locator('[data-subscriptions-panel] .ft-list-video').first()).toBeVisible()
   // Scroll like a reader, several screens down the feed.
   await page.evaluate(async () => {
     for (let top = 0; top <= 4000; top += 400) {
@@ -110,9 +110,9 @@ test('keeps the feed behind Watch as it was while a video opens and on Back', as
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     }
   })
-  await expect(page.locator('#subscriptionsPanel .feed-enter-active, #subscriptionsPanel .feed-enter-from')).toHaveCount(0)
+  await expect(page.locator('[data-subscriptions-panel] .feed-enter-active, [data-subscriptions-panel] .feed-enter-from')).toHaveCount(0)
   await page.evaluate(() => {
-    const panel = document.querySelector('#subscriptionsPanel')
+    const panel = document.querySelector('[data-subscriptions-panel]')
     window.__behindWatchPanel = panel
     const count = nodes => [...nodes].reduce((total, node) => total + (node instanceof Element
       ? Number(node.matches('.ft-list-video')) + node.querySelectorAll('.ft-list-video').length
@@ -142,14 +142,14 @@ test('keeps the feed behind Watch as it was while a video opens and on Back', as
   const takeWork = () => page.evaluate(() => {
     // A replaced panel would hide its new cards from the observers.
     const panel = window.__behindWatchPanel
-    const work = { ...window.__behindWatchWork, panelKept: panel.isConnected && panel === document.querySelector('#subscriptionsPanel') }
+    const work = { ...window.__behindWatchWork, panelKept: panel.isConnected && panel === document.querySelector('[data-subscriptions-panel]') }
     window.__behindWatchWork = { cardMounts: 0, cardUnmounts: 0, gridResizes: 0 }
     return work
   })
-  const visibleCard = await page.evaluate(() => [...document.querySelectorAll('#subscriptionsPanel .ft-list-video')]
+  const visibleCard = await page.evaluate(() => [...document.querySelectorAll('[data-subscriptions-panel] .ft-list-video')]
     .find(card => card.getBoundingClientRect().top > 200).querySelector('.title').getAttribute('href'))
 
-  await page.locator(`#subscriptionsPanel .ft-list-video .title[href="${visibleCard}"]`).click()
+  await page.locator(`[data-subscriptions-panel] .ft-list-video .title[href="${visibleCard}"]`).click()
   await expect(page).toHaveURL(/#\/watch\//)
   await expect(page.locator('.tabContent[aria-hidden="false"] .browsingBehindWatch')).toHaveCount(1)
   await settle()

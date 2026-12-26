@@ -21,7 +21,7 @@ for (const feed of ['videos', 'shorts']) {
     await page.route(/^https?:\/\//, abortUnmockedRequest)
     await goTo(page, 'subscriptions')
     await page.locator(`[data-subscription-feed-tab="${feed}"]`).click()
-    await expect(page.locator('#subscriptionsPanel:not(.newFeed)')).toBeVisible()
+    await expect(page.locator('[data-subscriptions-panel]:not(.newFeed)')).toBeVisible()
     if (feed !== 'shorts') await expect(page.getByText('Video 0-0', { exact: true })).toBeVisible()
 
     const metrics = await page.evaluate(async (feed) => {

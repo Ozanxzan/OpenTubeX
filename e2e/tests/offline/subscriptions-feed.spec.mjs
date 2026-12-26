@@ -381,7 +381,7 @@ test.describe('subscriptions feed from cache', () => {
     for (const tab of ['videos', 'shorts', 'live', 'posts']) {
       await page.locator(`[data-subscription-feed-tab="${tab}"]`).click()
       // The panel that the tabs control, which the arrow keys switch tabs from
-      await expect(page.locator('#subscriptionsPanel[role="tabpanel"]')).toBeVisible()
+      await expect(page.locator('[data-subscriptions-panel][role="tabpanel"]')).toBeVisible()
 
       const lastRefresh = page.locator('.headerRefreshWidget .lastRefreshTimestamp')
       await expect(lastRefresh).toBeVisible()

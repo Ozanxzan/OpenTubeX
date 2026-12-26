@@ -292,7 +292,7 @@ test.describe('with RSS feeds refreshed together with the videos', () => {
     await page.route(RSS_URL, route => route.fulfill({ contentType: 'application/rss+xml', body: RSS_BODY }))
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
-    await expect(page.locator('#subscriptionsPanel').getByText('Example item')).toBeVisible()
+    await expect(page.locator('[data-subscriptions-panel]').getByText('Example item')).toBeVisible()
 
     await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
     // The RSS feed refreshes at once, while the videos still load
@@ -313,7 +313,7 @@ test.describe('with RSS feeds refreshed together with the videos', () => {
     await page.route(RSS_URL, route => rssLoads++ === 0 ? route.fulfill({ contentType: 'application/rss+xml', body: RSS_BODY }) : undefined)
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
-    await expect(page.locator('#subscriptionsPanel').getByText('Example item')).toBeVisible()
+    await expect(page.locator('[data-subscriptions-panel]').getByText('Example item')).toBeVisible()
     await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh RSS/ }).click()
     await expect(page.locator('[data-subscription-feed-tab="videos"] .tabLoadingIndicator')).toBeVisible()
 

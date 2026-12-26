@@ -19,7 +19,7 @@ test.use({
 test('updates watched state in the New feed during a large refresh', async ({ page }) => {
   await goTo(page, 'subscriptions')
   await page.locator('[data-subscription-feed-tab="all"]').click()
-  await expect(page.locator('#subscriptionsPanel.newFeed')).toBeVisible()
+  await expect(page.locator('[data-subscriptions-panel].newFeed')).toBeVisible()
   await expect(page.getByText('Video 0-0', { exact: true })).toBeVisible()
 
   await page.evaluate(() => {
@@ -38,7 +38,7 @@ test('updates watched state in the New feed during a large refresh', async ({ pa
 test('updates New feed sort preference during a large refresh', async ({ page }) => {
   await goTo(page, 'subscriptions')
   await page.locator('[data-subscription-feed-tab="all"]').click()
-  const firstEntry = page.locator('#subscriptionsPanel.newFeed .ft-list-video').first()
+  const firstEntry = page.locator('[data-subscriptions-panel].newFeed .ft-list-video').first()
   await expect(firstEntry).toBeVisible()
   await expect(firstEntry).toContainText('Video 0-0')
 
