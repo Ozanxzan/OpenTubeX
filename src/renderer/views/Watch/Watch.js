@@ -171,7 +171,7 @@ import { upcomingVideoComputed, upcomingVideoMethods } from './upcomingVideo'
 import { channelPreferencesComputed, channelPreferencesMethods } from './channelPreferences'
 import { castingComputed, castingMethods } from './casting'
 import { playerHandoffMethods } from './playerHandoff'
-import { videoChaptersMethods } from './videoChapters'
+import { MAX_VIDEO_CHAPTERS, videoChaptersMethods } from './videoChapters'
 
 /**
  * @typedef {{
@@ -2475,6 +2475,7 @@ export default defineComponent({
           if (rawChapters && !avoidTranslation) {
             if (chaptersMarker.marker_key === 'AUTO_CHAPTERS') chaptersKind = 'autoChapters'
             for (const chapter of rawChapters) {
+              if (chapters.length >= MAX_VIDEO_CHAPTERS) break
               const start = chapter.time_range_start_millis / 1000
 
               chapters.push({
@@ -2491,6 +2492,7 @@ export default defineComponent({
 
             if (macroMarkersList && !avoidTranslation) {
               for (const item of macroMarkersList.contents) {
+                if (chapters.length >= MAX_VIDEO_CHAPTERS) break
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({
                     title: item.title.text,
@@ -3330,6 +3332,14 @@ export default defineComponent({
 
         if (groups.hours) {
           start += 3600 * Number(groups.hours)
+        }
+
+        // Past the cap only a chapter replacing the last kept one at its
+        // own start is still read, so the rest of the description is not
+        // scanned for chapters nobody keeps
+        if (chapters.length >= MAX_VIDEO_CHAPTERS &&
+          start !== chapters[chapters.length - 1].startSeconds) {
+          break
         }
 
         // replace previous chapter with current one if they have an identical start time

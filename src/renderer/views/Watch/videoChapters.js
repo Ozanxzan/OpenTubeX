@@ -2,6 +2,8 @@ import { sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
 
 /** Chapter title length, like the podcast and Twitch chapter caps. A real chapter title is far shorter, and every title is retained for the overlay, the seek bar preview and the current-chapter label, so an absurd one from Innertube, the description or SponsorBlock is cut for display. */
 const MAX_CHAPTER_TITLE_LENGTH = 200
+/** Chapters per video, like the podcast and Twitch chapter caps. Every chapter is a row in the overlay, a seek bar marker and a storyboard thumbnail load, and the list is checked on every timeupdate, so a description or marker list with a chapter every second for a day must not be retained whole; a real chapter list stays far below this. */
+export const MAX_VIDEO_CHAPTERS = 500
 
 /**
  * @param {unknown} title
@@ -17,6 +19,8 @@ function capChapterTitle(title) {
 /** Chapters that SponsorBlock users wrote, for videos without their own, and the last steps for every chapter list. */
 export const videoChaptersMethods = {
   finalizeChapters: function (chapters, videoLengthSeconds) {
+    // The readers stop at the cap; this keeps any other list to it too
+    if (chapters.length > MAX_VIDEO_CHAPTERS) chapters.length = MAX_VIDEO_CHAPTERS
     for (const chapter of chapters) {
       chapter.title = capChapterTitle(chapter.title)
     }
@@ -70,6 +74,13 @@ export const videoChaptersMethods = {
       for (const chapter of chapters) {
         if (chapter.startSeconds >= videoLengthSeconds) {
           continue
+        }
+
+        // Sorted, so past the cap only a chapter replacing the last kept
+        // one at its own start is still read
+        if (deduplicatedChapters.length >= MAX_VIDEO_CHAPTERS &&
+          chapter.startSeconds !== deduplicatedChapters.at(-1).startSeconds) {
+          break
         }
 
         if (deduplicatedChapters.length > 0 && deduplicatedChapters.at(-1).startSeconds === chapter.startSeconds) {

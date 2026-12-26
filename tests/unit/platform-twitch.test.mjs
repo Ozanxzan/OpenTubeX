@@ -319,3 +319,26 @@ test('caps category names in search results at a display length, keeping the slu
     ['just-chatting', 'just-chatting']
   ])
 })
+
+test('caps a category description and its tags at what its page can show', async () => {
+  const details = {
+    // The cut falls inside the emoji, which leaves no orphaned half behind
+    description: `${'x'.repeat(1999)}🎉more`,
+    followersCount: 300,
+    tags: [
+      // Broken tags don't use up the cap
+      null,
+      { localizedName: '   ' },
+      ...Array.from({ length: 60 }, (_, index) => ({ localizedName: `Tag ${index} ${'y'.repeat(200)}` }))
+    ]
+  }
+  const { fetcher } = answer(() => ({
+    data: { game: { ...game(), ...details, streams: { pageInfo: { hasNextPage: false }, edges: [] } } }
+  }))
+  const result = await twitch.getCategory(fetcher, 'chess', 'live')
+  assert.equal(result.category.description, 'x'.repeat(1999))
+  assert.equal(result.category.tags.length, 50)
+  assert.equal(result.category.tags[0], `Tag 0 ${'y'.repeat(94)}`)
+  assert.equal(result.category.tags.at(-1).startsWith('Tag 49 '), true)
+  assert.equal(result.category.tags.at(-1).length, 100)
+})

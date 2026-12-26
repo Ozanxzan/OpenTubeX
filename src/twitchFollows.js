@@ -81,15 +81,15 @@ export function getTwitchLiveAutoplayRoute(login, streamId) {
 }
 
 /**
- * A category's name at the chapter title length: a real category name is far
- * shorter, and the name is retained and rendered on every card and category
- * row, while its page is addressed by slug, so an absurd name is cut for
- * display instead of dropping the category.
+ * A category's or channel's name at the chapter title length: a real name is
+ * far shorter, and the name is retained and rendered on every card and row,
+ * while the category is addressed by slug and the channel by login and ID,
+ * so an absurd name is cut for display instead of dropping either.
  * @param {unknown} displayName
  * @param {string} [fallback] for a name Twitch did not send
  * @returns {string}
  */
-export function twitchCategoryName(displayName, fallback = '') {
+export function twitchDisplayName(displayName, fallback = '') {
   // The cut can split an emoji in half; its orphaned half is not a name
   const name = typeof displayName === 'string'
     ? displayName.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
@@ -103,7 +103,7 @@ export function twitchCategoryName(displayName, fallback = '') {
  * @returns {{ category?: string, categoryId?: string }}
  */
 function category(game) {
-  const name = twitchCategoryName(game?.displayName)
+  const name = twitchDisplayName(game?.displayName)
   if (!name) return {}
   return {
     category: name,
@@ -299,7 +299,7 @@ export function parseChannel(user) {
   return {
     id: user.id,
     login: user.login.toLowerCase(),
-    name: typeof user.displayName === 'string' && user.displayName.trim() ? user.displayName.trim() : user.login,
+    name: twitchDisplayName(user.displayName, user.login),
     ...(avatar ? { avatar } : {})
   }
 }

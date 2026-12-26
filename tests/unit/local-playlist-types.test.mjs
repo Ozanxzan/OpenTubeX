@@ -53,3 +53,62 @@ for (const type of ['GridPlaylist', 'Playlist']) {
     }
   })
 }
+
+test('keeps playlist cards with a single or missing thumbnail and no readable count', () => {
+  const station = parseLocalListPlaylist({
+    type: 'CompactStation',
+    title: { text: 'Mix' },
+    thumbnail: [{ url: 'https://example.test/only.jpg' }],
+    endpoint: { payload: { playlistId: 'RD-mix' } },
+    video_count: {}
+  })
+  assert.equal(station.thumbnail, 'https://example.test/only.jpg')
+  assert.equal(station.videoCount, undefined)
+
+  for (const type of ['GridPlaylist', 'Playlist']) {
+    const playlist = parseLocalListPlaylist({
+      type,
+      id: 'PL-bare',
+      title: { text: 'Bare' },
+      thumbnails: [],
+      video_count: {}
+    })
+    assert.equal(playlist.thumbnail, '')
+    assert.equal(playlist.videoCount, undefined)
+  }
+
+  // An empty thumbnail renderer falls back to the playlist thumbnails.
+  const rendered = parseLocalListPlaylist({
+    type: 'Playlist',
+    id: 'PL-rendered',
+    title: { text: 'Rendered' },
+    thumbnails: [{ url: 'https://example.test/fallback.jpg' }],
+    thumbnail_renderer: { thumbnail: [] },
+    video_count: { text: '2' }
+  })
+  assert.equal(rendered.thumbnail, 'https://example.test/fallback.jpg')
+  assert.equal(rendered.videoCount, 2)
+
+  // An empty thumbnail URL falls back the same way.
+  const emptyUrl = parseLocalListPlaylist({
+    type: 'CompactStation',
+    title: { text: 'Mix' },
+    thumbnail: [{ url: 'https://example.test/only.jpg' }, { url: '' }],
+    endpoint: { payload: { playlistId: 'RD-mix' } },
+    video_count: { text: '3' }
+  })
+  assert.equal(emptyUrl.thumbnail, 'https://example.test/only.jpg')
+  assert.equal(parseLocalListPlaylist({
+    type: 'Playlist',
+    id: 'PL-rendered',
+    title: { text: 'Rendered' },
+    thumbnails: [{ url: 'https://example.test/fallback.jpg' }],
+    thumbnail_renderer: { thumbnail: [{ url: '' }] },
+    video_count: { text: '2' }
+  }).thumbnail, 'https://example.test/fallback.jpg')
+
+  // A lockup without a count badge shows no count either.
+  const bare = lockup('PLAYLIST')
+  delete bare.content_image.primary_thumbnail.overlays
+  assert.equal(parseLocalListPlaylist(bare).videoCount, undefined)
+})

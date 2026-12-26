@@ -779,3 +779,12 @@ proxy body request cap 16 MiB 413.
 Peninjau: tanpa regresi terbukti.
 Lint, stylelint, typecheck, test wilayah 50 lulus. Sisa jumlah chapter
 YouTube, displayName channel dan deskripsi/tag kategori Twitch.
+
+### 2026-12-26 ronde 44, commit ronde ini
+
+Pekerja 1: chapter YouTube cap 500, displayName channel Twitch cap 200,
+deskripsi kategori 2000 dan tag 50x100.
+Pekerja 2: kartu playlist lokal thumbnail fallback, Shorts slim judul fallback.
+Peninjau: fallback string kosong thumbnail dan judul Shorts diperbaiki.
+Lint, typecheck, test wilayah 38 lulus. Sisa deskripsi channel Twitch,
+displayName chat/emote/sub-only/yt-dlp, saran pencarian/tag stream.

@@ -11,7 +11,15 @@ const { methods } = await loadWatch({
   sponsorBlockSkipSegments: async () => [
     { description: long, segment: [0, 60] },
     { description: splitEmoji, segment: [60, 90] },
-    { description: ' Community chapter ', segment: [90, 120] }
+    { description: ' Community chapter ', segment: [90, 120] },
+    // Past the 120 seconds the title test asks about, so only the count
+    // test below, with a longer video, reads these
+    ...Array.from({ length: 600 }, (_, index) => ({
+      description: `Chapter ${index}`,
+      segment: [120 + index, 121 + index]
+    })),
+    // Replaces Chapter 496 at its start, the last one the cap keeps below
+    { description: 'Replacement chapter', segment: [616, 617] }
   ]
 })
 
@@ -38,4 +46,39 @@ test('caps SponsorBlock community chapter titles the same way', async () => {
     ['z'.repeat(199), 60, 90],
     ['Community chapter', 90, 120]
   ])
+})
+
+test('keeps at most 500 chapters from the description, the markers and SponsorBlock', async () => {
+  // Every chapter is an overlay row, a seek bar marker and a thumbnail
+  // load, checked on every timeupdate; the podcast and Twitch caps are 500
+  const description = Array.from({ length: 600 }, (_, index) =>
+    `${Math.floor(index / 60)}:${String(index % 60).padStart(2, '0')} Chapter ${index}`).join('\n')
+  const fromDescription = methods.extractChaptersFromDescription(description)
+  // Reading stops at the cap instead of building the whole list first
+  assert.equal(fromDescription.length, 500)
+  methods.finalizeChapters(fromDescription, 600)
+  assert.deepEqual(fromDescription.at(-1), { title: 'Chapter 499', startSeconds: 499, endSeconds: 600 })
+
+  // The Innertube markers reach finalizeChapters as a built list
+  const markers = Array.from({ length: 600 }, (_, index) => ({
+    title: `Chapter ${index}`, startSeconds: index, endSeconds: 0
+  }))
+  methods.finalizeChapters(markers, 600)
+  assert.equal(markers.length, 500)
+  assert.deepEqual(markers.at(-1), { title: 'Chapter 499', startSeconds: 499, endSeconds: 600 })
+
+  const community = await methods.getSponsorBlockCommunityChapters.call(
+    { useSponsorBlock: true, isLive: false, isPostLiveDvr: false, videoId: 'video' },
+    100_000
+  )
+  assert.equal(community.length, 500)
+  assert.deepEqual(community.at(-1), { title: 'Replacement chapter', startSeconds: 616, endSeconds: 617 })
+
+  // A chapter replacing the last kept one at its own start is still read
+  // past the cap, and the one after it is not
+  const replaced = methods.extractChaptersFromDescription(
+    `${description.split('\n').slice(0, 500).join('\n')}\n8:19 Replacement chapter\n8:20 Chapter 500`
+  )
+  assert.equal(replaced.length, 500)
+  assert.deepEqual(replaced.at(-1), { title: 'Replacement chapter', startSeconds: 499, endSeconds: 0 })
 })

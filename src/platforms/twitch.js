@@ -6,7 +6,7 @@ import {
   parseTwitchClip,
   parseTwitchUser,
   parseTwitchVideo,
-  twitchCategoryName,
+  twitchDisplayName,
   STREAM_FIELDS,
   VIDEO_DETAIL_FIELDS
 } from '../twitchFollows.js'
@@ -80,6 +80,16 @@ const FILTER_LANGUAGES = [
 const TWITCH_LANGUAGES = { yue: 'ZH_HK', ase: 'ASL' }
 const MAX_TAG_LENGTH = 25
 const TAG_SUGGESTIONS = 10
+/**
+ * A category page's description and content tags. A real description is a
+ * paragraph or two and a category carries a handful of taxonomy tags, each
+ * a short label even localized; both render whole on the page, so an absurd
+ * one within the response limit is cut to what the page can show instead of
+ * being retained and laid out entire.
+ */
+const MAX_CATEGORY_DESCRIPTION_LENGTH = 2000
+const MAX_CATEGORY_TAGS = 50
+const MAX_CATEGORY_TAG_LENGTH = 100
 const BROADCASTER_FIELDS = 'id login displayName profileImageURL(width: 70)'
 const STREAM_NODE_FIELDS = `id title createdAt viewersCount previewImageURL(width: 640, height: 360) game { displayName slug } archiveVideo { id } broadcaster { ${BROADCASTER_FIELDS} }`
 
@@ -130,7 +140,7 @@ function withAuthorAvatar(items, { avatar }) {
  */
 function toPlatformCategory(game) {
   if (typeof game?.slug !== 'string' || !TWITCH_CATEGORY_PATTERN.test(game.slug)) return null
-  const name = twitchCategoryName(game.displayName, game.slug)
+  const name = twitchDisplayName(game.displayName, game.slug)
   const viewerCount = game.viewersCount
   return {
     platform: 'twitch',
@@ -149,11 +159,20 @@ function toPlatformCategory(game) {
 function toCategoryPage(game) {
   const category = toPlatformCategory(game)
   if (!category) return null
-  const description = typeof game.description === 'string' ? game.description.trim() : ''
+  // The cuts can split an emoji in half; its orphaned half is not text
+  const description = typeof game.description === 'string'
+    ? game.description.trim().slice(0, MAX_CATEGORY_DESCRIPTION_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    : ''
   const followerCount = game.followersCount
-  const tags = Array.isArray(game.tags)
-    ? game.tags.flatMap(tag => typeof tag?.localizedName === 'string' && tag.localizedName.trim() ? [tag.localizedName.trim()] : [])
-    : []
+  /** @type {string[]} */
+  const tags = []
+  if (Array.isArray(game.tags)) {
+    for (const tag of game.tags) {
+      if (tags.length >= MAX_CATEGORY_TAGS) break
+      if (typeof tag?.localizedName !== 'string' || !tag.localizedName.trim()) continue
+      tags.push(tag.localizedName.trim().slice(0, MAX_CATEGORY_TAG_LENGTH).replace(/[\uD800-\uDBFF]$/, ''))
+    }
+  }
   return {
     ...category,
     ...(count(followerCount) === undefined ? {} : { followerCount: count(followerCount) }),

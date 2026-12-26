@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseTwitchCollaborations, parseTwitchVideo } from '../../src/twitchFollows.js'
+import { fetchTwitchChannels, fetchTwitchStreamInfo, getTwitchLiveNotificationTarget, parseChannel, parseTwitchCollaborations, parseTwitchVideo } from '../../src/twitchFollows.js'
 
 function user(overrides = {}) {
   return {
@@ -452,4 +452,17 @@ test('totals at most 5000 muted segments of a video and stops reading them there
   // The 5000 kept segments cover the last 50000 seconds, 10s each
   assert.equal(video.mutedSeconds, 50_000)
   assert.equal(readPastCap, 0)
+})
+
+test('caps a channel display name at a display length, keeping the login that addresses it', () => {
+  // The name is retained and rendered on every card of the channel, while
+  // its page is addressed by login and ID, like a category by its slug
+  const absurd = parseChannel({ id: '1001', login: 'Streamer', displayName: 'x'.repeat(100_000) })
+  assert.equal(absurd.name, 'x'.repeat(200))
+  assert.equal(absurd.login, 'streamer')
+  // The cut falls inside the emoji, which leaves no orphaned half behind
+  assert.equal(parseChannel({ id: '1001', login: 'streamer', displayName: `${'z'.repeat(199)}🎉more` }).name, 'z'.repeat(199))
+  assert.equal(parseChannel({ id: '1001', login: 'streamer', displayName: ' Streamer ' }).name, 'Streamer')
+  // Without a name, the login names the channel, as before
+  assert.equal(parseChannel({ id: '1001', login: 'Streamer', displayName: '   ' }).name, 'Streamer')
 })

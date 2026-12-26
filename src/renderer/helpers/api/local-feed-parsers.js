@@ -188,6 +188,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     'utm_content',
   ]
 
+  // A playlist card without a readable count shows no count, not NaN.
+  function parsePlaylistVideoCount(text) {
+    const count = extractNumberFromString(text)
+    return isNaN(count) ? undefined : count
+  }
+
   /**
    * @param {YT.Channel} channel
    * @param {boolean} onlyIdNameThumbnail
@@ -457,7 +463,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       return {
         type: 'video',
         videoId: shortsLockupView.on_tap_endpoint.payload.videoId,
-        title: (shortsLockupView.overlay_metadata.primary_text?.text ?? getShortsLockupAccessibleTitle(shortsLockupView))?.trim(),
+        title: (shortsLockupView.overlay_metadata.primary_text?.text?.trim() || getShortsLockupAccessibleTitle(shortsLockupView))?.trim(),
         author: channelName,
         authorId: channelId,
         viewCount: shortsLockupView.overlay_metadata.secondary_text ? parseLocalSubscriberCount(shortsLockupView.overlay_metadata.secondary_text.text) : null,
@@ -515,9 +521,10 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         type: 'playlist',
         dataSource: 'local',
         title: compactStation.title.text,
-        thumbnail: compactStation.thumbnail[1].url,
+        // A station can carry a single thumbnail, or none.
+        thumbnail: compactStation.thumbnail[1]?.url || compactStation.thumbnail[0]?.url || '',
         playlistId: compactStation.endpoint.payload.playlistId,
-        videoCount: extractNumberFromString(compactStation.video_count.text)
+        videoCount: parsePlaylistVideoCount(compactStation.video_count.text)
       }
     } else if (playlist.type === 'GridPlaylist') {
       /** @type {import('youtubei.js').YTNodes.GridPlaylist} */
@@ -527,13 +534,13 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         type: 'playlist',
         dataSource: 'local',
         title: gridPlaylist.title.text,
-        thumbnail: gridPlaylist.thumbnails.at(0).url,
+        thumbnail: gridPlaylist.thumbnails.at(0)?.url ?? '',
         playlistId: gridPlaylist.id,
         channelName: gridPlaylist.author?.name,
         channelId: gridPlaylist.author?.id,
         ...getAuthorVerification(gridPlaylist.author),
         authorThumbnailUrl: getResultAuthorThumbnailUrl(gridPlaylist),
-        videoCount: extractNumberFromString(gridPlaylist.video_count.text),
+        videoCount: parsePlaylistVideoCount(gridPlaylist.video_count.text),
         isAlbum: gridPlaylist.thumbnail_overlays?.some(overlay => overlay.icon_type === 'MUSIC') ?? false
       }
     } else if (playlist.type === 'GridShow') {
@@ -588,13 +595,13 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         type: 'playlist',
         dataSource: 'local',
         title: playlist.title.text,
-        thumbnail: thumbnailRenderer ? thumbnailRenderer.thumbnail[0].url : playlist.thumbnails[0].url,
+        thumbnail: thumbnailRenderer?.thumbnail[0]?.url || playlist.thumbnails[0]?.url || '',
         channelName: internalChannelName,
         channelId: internalChannelId,
         ...getAuthorVerification(playlist.author),
         authorThumbnailUrl: getResultAuthorThumbnailUrl(playlist),
         playlistId: playlist.id,
-        videoCount: extractNumberFromString(playlist.video_count.text),
+        videoCount: parsePlaylistVideoCount(playlist.video_count.text),
         isCourse: playlist.thumbnail_overlays?.some(overlay => overlay.icon_type === 'COURSE') ?? false,
         isAlbum: playlist.thumbnail_overlays?.some(overlay => overlay.icon_type === 'MUSIC') ?? false
       }
@@ -664,7 +671,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       return {
         type: 'video',
         videoId: shortsLockupView.on_tap_endpoint.payload.videoId,
-        title: shortsLockupView.overlay_metadata.primary_text.text?.trim(),
+        // Slim lockups carry the title only in the accessibility text.
+        title: (shortsLockupView.overlay_metadata.primary_text?.text?.trim() || getShortsLockupAccessibleTitle(shortsLockupView))?.trim(),
         viewCount,
         thumbnailUrl: getShortsLockupThumbnailUrl(shortsLockupView),
         lowResolutionThumbnailUrl: getShortsLockupThumbnailUrl(shortsLockupView, -1),
@@ -998,7 +1006,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           channelName,
           channelId,
           ...verification,
-          videoCount: isShow ? undefined : extractNumberFromString(thumbnailOverlayBadgeView?.badges?.[0]?.text),
+          videoCount: isShow ? undefined : parsePlaylistVideoCount(thumbnailOverlayBadgeView?.badges?.[0]?.text),
           ...(isShow ? { itemCountText: thumbnailOverlayBadgeView?.badges?.[0]?.text ?? '' } : {}),
           isPodcast: lockupView.content_type === 'PODCAST',
           isAlbum: lockupView.content_type === 'ALBUM' || (thumbnailOverlayBadgeView?.badges.some(badge => badge.icon_name === 'music') ?? false),
