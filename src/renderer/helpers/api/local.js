@@ -1,6 +1,6 @@
 import { COMMENT_SORT_TIMED, COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
-import { boundLocalEntryText, createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
+import { boundLocalEntryText, boundLocalHtml, createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
@@ -56,7 +56,7 @@ import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
-import { limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
+import { limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
@@ -2664,8 +2664,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
  */
 export function extractLocalContentDisclosures(info) {
   if (info?.page?.[1]?.engagement_panels) {
-    const structuredDescPanel = info.page[1].engagement_panels.find(
-      panel => panel.target_id === 'engagement-panel-structured-description'
+    const structuredDescPanel = limitMediaList(info.page[1].engagement_panels, MAX_ENGAGEMENT_PANELS).find(
+      panel => panel?.target_id === 'engagement-panel-structured-description'
     )
 
     if (structuredDescPanel?.content?.is(YTNodes.StructuredDescriptionContent)) {
@@ -2883,8 +2883,8 @@ export const getLocalVideoDescription = createWatchNextLookup((response) => {
 
   // YouTube can omit the main watch panels while retaining the description in the description panel
   /** @type {YTNodes.StructuredDescriptionContent | undefined} */
-  const structuredDescription = response.engagement_panels
-    ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+  const structuredDescription = limitMediaList(response.engagement_panels, MAX_ENGAGEMENT_PANELS)
+    .find(panel => panel?.panel_identifier === 'engagement-panel-structured-description')?.content
   return limitMediaList(structuredDescription?.items, MAX_DESCRIPTION_SECTIONS)
     .find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))?.attributed_description_body_text
 })
@@ -4129,7 +4129,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
     // Skip Autolinker on plain comments without URL/email/phone markers.
     text: (() => {
       const parsed = parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()
-      return mightContainAutolink(parsed) ? commentAutolinker.link(parsed) : parsed
+      return mightContainAutolink(parsed) ? boundLocalHtml(commentAutolinker.link(parsed)) : parsed
     })(),
     translationText: getCommentTranslationSource(commentTextRuns),
     imageAttachment: parseLocalCommentImageAttachment(comment.image_attachment),

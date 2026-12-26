@@ -31,6 +31,14 @@ export const MAX_DESCRIPTION_SECTION_ITEMS = 100
 // a parser skips spend the bound too, instead of being swept whole
 // before a later section is reached.
 export const MAX_DESCRIPTION_SECTIONS = 32
+// A watch page carries a handful of engagement panels (the structured
+// description, transcript, chapters, comments), like its description
+// sections, so a panel past that many is not swept for.
+export const MAX_ENGAGEMENT_PANELS = 32
+// The primary column of a watch page lists a handful of results (the
+// title, description, summary, and comments among them), so no more
+// than a page of entries is examined or copied looking for one.
+export const MAX_WATCH_RESULTS = 100
 export const MAX_CHANNEL_TABS = 32
 export const MAX_CHANNEL_TAGS = 100
 export const MAX_ALLOWED_REGIONS = 256

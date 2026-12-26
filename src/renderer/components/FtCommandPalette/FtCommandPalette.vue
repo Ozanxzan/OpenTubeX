@@ -545,12 +545,13 @@ function selectBoundary(index) {
 
 /**
  * Home and End move the cursor in the search field, and with Ctrl (or
- * Command) select the first or last result.
+ * Command) select the first or last result. Adding Shift extends the
+ * text selection instead, and adding Alt is a different shortcut.
  * @param {KeyboardEvent} event
  * @param {number} index
  */
 function selectBoundaryByKey(event, index) {
-  if (event.altKey || (!event.ctrlKey && !event.metaKey)) return
+  if (event.altKey || event.shiftKey || (!event.ctrlKey && !event.metaKey)) return
   event.preventDefault()
   selectBoundary(index)
 }

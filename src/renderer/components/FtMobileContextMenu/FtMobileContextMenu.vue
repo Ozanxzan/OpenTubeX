@@ -484,7 +484,11 @@ function closeMobileLinkActions() {
  * @param {KeyboardEvent} event
  */
 function handleMobileContextKeydown(event) {
-  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  // Ctrl/Alt/Meta+arrows and Ctrl/Shift+Home/End belong to the browser
+  // and page; Shift+arrows still move, as in FtContextMenu.
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) ||
+    event.ctrlKey || event.altKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   const sheet = mobileLinkActionsRef.value
   if (!sheet) return
   event.preventDefault()

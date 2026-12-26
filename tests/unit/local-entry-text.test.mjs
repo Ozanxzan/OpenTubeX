@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { YTNodes } from 'youtubei.js'
-import { boundLocalEntryText, createLocalFeedParsers, parseLocalShowSeasons } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { Misc, YTNodes } from 'youtubei.js'
+import { boundLocalEntryText, boundLocalHtml, createLocalFeedParsers, parseLocalShowSeasons } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
 
 const fixture = JSON.parse(await readFile(new URL('../../e2e/fixtures/innertube/watch/review-channel-lockup.json', import.meta.url), 'utf8'))
@@ -117,4 +117,57 @@ test('cuts an absurd accessibility label a short icon-link run expands into', ()
   }])
   assert.ok(html.length < 600)
   assert.ok(html.endsWith('</a>'))
+})
+
+test('bounds HTML expanded after the runs without splitting markup or an emoji', () => {
+  // Autolinker turns each address in a comment into a link around it,
+  // expanding HTML that already fit the bound
+  const linked = boundLocalHtml('<a href="https://example.com">example.com</a> '.repeat(2000))
+  assert.ok(linked.length <= 20_000)
+  assert.ok(linked.endsWith('</a>'))
+  assert.ok(!/<[^>]*$/.test(linked))
+  // Trimming for the closers drops a closing tag, leaving its tag
+  // open again; the result still fits the bound
+  const nested = boundLocalHtml(`<b><i>${'x'.repeat(19_990)}</i>${'y'.repeat(100)}`)
+  assert.equal(nested.length, 20_000)
+  assert.ok(nested.endsWith('</i></b>'))
+  assert.equal(boundLocalHtml('real <b>text</b>'), 'real <b>text</b>')
+  assert.equal(boundLocalHtml(`${'x'.repeat(19_999)}😀${big}`).length, 19_999)
+})
+
+test('joins only the emoji search terms that fit the alt text', () => {
+  const emojiRun = (searchTerms) => new Misc.EmojiRun({
+    text: ':cat:',
+    emoji: {
+      emojiId: ':cat:',
+      shortcuts: [],
+      searchTerms,
+      image: { thumbnails: [{ url: 'https://example.com/cat.png', width: 16, height: 16 }] },
+      isCustomEmoji: true
+    }
+  })
+
+  assert.match(parseLocalTextRuns([emojiRun(['cat', 'dog'])]), /alt="cat, dog"/)
+
+  // Terms past the alt bound are not swept: joining them whole would
+  // build the absurd string the bound then cuts
+  const run = emojiRun(['a'.repeat(600)])
+  Object.defineProperty(run.emoji.search_terms, '1', {
+    get() { throw new Error('search term past the bound was examined') }
+  })
+  run.emoji.search_terms.length = 2
+  assert.match(parseLocalTextRuns([run]), new RegExp(`alt="${'a'.repeat(500)}"`))
+
+  // The separator itself is cut at the bound, as a whole join then cut would
+  assert.match(
+    parseLocalTextRuns([emojiRun(['b'.repeat(499), 'xyz'])]),
+    new RegExp(`alt="${'b'.repeat(499)},"`)
+  )
+
+  // A cut inside an emoji drops its orphaned half, as a whole join then
+  // bound would, instead of leaving it in the alt text at the bound
+  assert.match(
+    parseLocalTextRuns([emojiRun([`${'c'.repeat(499)}😀`])]),
+    new RegExp(`alt="${'c'.repeat(499)}"`)
+  )
 })

@@ -130,7 +130,7 @@ import {
 } from '../../helpers/player/utils'
 import { buildCaptionList } from '../../helpers/player/captionTracks'
 import { getCaptionTranslationSource, isDubbedCaptionLanguage, isSameLanguage } from '../../../captionLanguages'
-import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from '../../helpers/api/invidious-feed-parsers.js'
 import { preloadRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
@@ -2223,8 +2223,8 @@ export default defineComponent({
 
         // YouTube can omit the main watch panels while retaining metadata in the description panel.
         /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
-        const structuredDescription = result.page[1]?.engagement_panels
-          ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+        const structuredDescription = limitMediaList(result.page[1]?.engagement_panels, MAX_ENGAGEMENT_PANELS)
+          .find(panel => panel?.panel_identifier === 'engagement-panel-structured-description')?.content
         const descriptionSections = limitMediaList(structuredDescription?.items, MAX_DESCRIPTION_SECTIONS)
         const titleHeader = descriptionSections.find(item => item.is(YTNodes.VideoTitleHeaderView))
         const descriptionHeader = descriptionSections.find(item => item.is(YTNodes.VideoDescriptionHeader))
@@ -2559,8 +2559,8 @@ export default defineComponent({
             }
           } else {
             /** @type {import('youtubei.js').YTNodes.MacroMarkersList | null | undefined} */
-            const macroMarkersList = result.page[1]?.engagement_panels
-              ?.find(pannel => pannel.panel_identifier === 'engagement-panel-macro-markers-auto-chapters')?.content
+            const macroMarkersList = limitMediaList(result.page[1]?.engagement_panels, MAX_ENGAGEMENT_PANELS)
+              .find(pannel => pannel?.panel_identifier === 'engagement-panel-macro-markers-auto-chapters')?.content
 
             if (macroMarkersList && !avoidTranslation) {
               for (const item of macroMarkersList.contents) {

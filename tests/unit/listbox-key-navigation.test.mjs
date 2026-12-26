@@ -19,6 +19,14 @@ test('modified and unrelated keys are left to the browser', () => {
   assert.equal(nextListboxOptionIndex({ key: 'ArrowDown', altKey: true }, 0, 100), -1)
   assert.equal(nextListboxOptionIndex({ key: 'Home', ctrlKey: true }, 50, 100), -1)
   assert.equal(nextListboxOptionIndex({ key: 'End', metaKey: true }, 50, 100), -1)
+  // Shift+Home/End extends a text selection or is a shortcut, so every
+  // listbox using this helper leaves it alone; Shift+arrows still move,
+  // as on a native select.
+  assert.equal(nextListboxOptionIndex({ key: 'Home', shiftKey: true }, 50, 100), -1)
+  assert.equal(nextListboxOptionIndex({ key: 'End', shiftKey: true }, 50, 100), -1)
+  assert.equal(nextListboxOptionIndex({ key: 'Home', shiftKey: true }, 5, 8, { horizontal: true }), -1)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowDown', shiftKey: true }, 0, 100), 1)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowRight', shiftKey: true }, 0, 8, { horizontal: true }), 1)
   assert.equal(nextListboxOptionIndex({ key: 'Enter' }, 0, 100), -1)
   assert.equal(nextListboxOptionIndex({ key: 'ArrowDown' }, 0, 0), -1)
 })

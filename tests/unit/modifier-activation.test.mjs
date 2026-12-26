@@ -449,13 +449,15 @@ test('command palette arrows and pages do not move on modified keys', () => {
   }
 
   // Ctrl/Cmd+Home/End select the boundary on purpose, but adding Alt makes
-  // it a different shortcut again.
+  // it a different shortcut again, and adding Shift extends the text
+  // selection in the search field instead.
   const code = source.slice(source.indexOf('function selectBoundaryByKey'), source.indexOf('\nfunction selectCommand'))
   const calls = []
   const api = vm.runInNewContext(`${code}\n;({ selectBoundaryByKey })`, {
     selectBoundary: index => calls.push(index),
   })
-  for (const modifiers of [{ altKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true }, {}]) {
+  for (const modifiers of [{ altKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true },
+    { shiftKey: true }, { ctrlKey: true, shiftKey: true }, { metaKey: true, shiftKey: true }, {}]) {
     const event = keyEvent('Home', modifiers)
     api.selectBoundaryByKey(event, 0)
     assert.equal(event.defaultPrevented, false)
@@ -628,4 +630,171 @@ test('settings search leaves Shift+Enter to text selection', () => {
   assert.deepEqual(opened, [])
   assert.equal(press('Enter').defaultPrevented, true)
   assert.deepEqual(opened, [['general', 'theme']])
+})
+
+test('emote picker grid and search leave modified keys alone', () => {
+  const source = read('src/renderer/components/FtEmotePicker/FtEmotePicker.vue')
+  const gridCode = source.slice(source.indexOf('function handleGridKeydown'), source.indexOf('\n/**', source.indexOf('function handleGridKeydown')))
+  const focused = []
+  const buttons = [0, 1, 2].map(index => ({
+    index,
+    getBoundingClientRect: () => ({ top: 0, left: index * 40, width: 40 }),
+  }))
+  const gridApi = vm.runInNewContext(`${gridCode}\n;({ handleGridKeydown })`, {
+    emoteButtons: () => buttons,
+    getComputedStyle: () => ({ direction: 'ltr' }),
+    focusButton: button => focused.push(button?.index),
+    searchInput: { value: { focus: () => focused.push('search') } },
+  })
+  const pressGrid = (key, modifiers = {}) => {
+    const event = { ...keyEvent(key, modifiers), target: buttons[1] }
+    gridApi.handleGridKeydown(event)
+    return event
+  }
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End']) {
+      assert.equal(pressGrid(key, modifiers).defaultPrevented, false, key)
+    }
+  }
+  // Shift+Home/End extends a text selection or is a shortcut, so the grid
+  // leaves it alone; Shift+arrows still move, as on a native select.
+  for (const key of ['Home', 'End']) {
+    assert.equal(pressGrid(key, { shiftKey: true }).defaultPrevented, false, key)
+  }
+  assert.deepEqual(focused, [])
+  pressGrid('ArrowRight', { shiftKey: true })
+  pressGrid('Home')
+  pressGrid('End')
+  assert.deepEqual(focused, [2, 0, 2])
+
+  const searchCode = source.slice(source.indexOf('function handleSearchKeydown'), source.indexOf('\ndefineExpose'))
+  const chosen = []
+  const searchApi = vm.runInNewContext(`${searchCode}\n;({ handleSearchKeydown })`, {
+    isComposingKey: () => false,
+    emoteButtons: () => buttons,
+    focusButton: button => chosen.push(['focus', button?.index]),
+    visibleSections: { value: [{ emotes: [{ emote: { locked: false }, source: 'section' }] }] },
+    props: { selectLocked: false },
+    choose: (emote, section) => chosen.push(['choose', section]),
+  })
+  // Shift+Down/Enter belong to text selection in the search field, as in
+  // the FtSelect search field; Ctrl/Alt/Meta presses are shortcuts.
+  for (const modifiers of [...MODIFIERS, { shiftKey: true }]) {
+    for (const key of ['ArrowDown', 'Enter']) {
+      const event = keyEvent(key, modifiers)
+      searchApi.handleSearchKeydown(event)
+      assert.equal(event.defaultPrevented, false, key)
+    }
+  }
+  assert.deepEqual(chosen, [])
+  searchApi.handleSearchKeydown(keyEvent('ArrowDown'))
+  searchApi.handleSearchKeydown(keyEvent('Enter'))
+  assert.deepEqual(chosen, [['focus', 0], ['choose', 'section']])
+})
+
+test('date picker trigger and grid leave modified keys alone', () => {
+  const source = read('src/renderer/components/FtDatePicker/FtDatePicker.vue')
+  const triggerCode = source.slice(source.indexOf('function handleTriggerKeydown'), source.indexOf('\n/**', source.indexOf('function handleTriggerKeydown')))
+  const opened = []
+  const triggerApi = vm.runInNewContext(`${triggerCode}\n;({ handleTriggerKeydown })`, {
+    open: { value: false },
+    openPicker: () => opened.push('open'),
+  })
+  // Alt+Arrow alone opens the calendar, as it does a select; adding
+  // Ctrl, Meta or Shift makes it a different shortcut.
+  for (const modifiers of [{ altKey: true, ctrlKey: true }, { altKey: true, metaKey: true },
+    { altKey: true, shiftKey: true }, { ctrlKey: true }, { shiftKey: true }, {}]) {
+    const event = keyEvent('ArrowDown', modifiers)
+    triggerApi.handleTriggerKeydown(event)
+    assert.equal(event.defaultPrevented, false)
+  }
+  assert.deepEqual(opened, [])
+  triggerApi.handleTriggerKeydown(keyEvent('ArrowDown', { altKey: true }))
+  assert.deepEqual(opened, ['open'])
+
+  const gridCode = source.slice(source.indexOf('function handleGridKeydown'), source.indexOf('\nlet stopOutsidePress'))
+  const shown = []
+  const addDays = (date, days) => new Date(date.getTime() + days * 86400000)
+  const gridApi = vm.runInNewContext(`${gridCode}\n;({ handleGridKeydown })`, {
+    parseDateKey: () => new Date(2026, 0, 15),
+    focusedKey: { value: '2026-01-15' },
+    getComputedStyle: () => ({ direction: 'ltr' }),
+    weekStart: { value: 0 },
+    startOfWeek: date => addDays(date, -3),
+    addDays,
+    moveInMonth: (date, month) => month,
+    makeDate: (year, month, day) => new Date(year, month, day),
+    showMonth: date => shown.push(
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`),
+  })
+  const pressGrid = (key, modifiers = {}) => {
+    const event = { ...keyEvent(key, modifiers), currentTarget: {} }
+    gridApi.handleGridKeydown(event)
+    return event
+  }
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['ArrowRight', 'Home', 'End', 'PageDown']) {
+      assert.equal(pressGrid(key, modifiers).defaultPrevented, false, key)
+    }
+  }
+  // Shift+Home/End extends a text selection or is a shortcut, so the
+  // calendar leaves it alone; Shift+arrows and Shift+PageDown (a year,
+  // as in the APG date picker pattern) still move.
+  for (const key of ['Home', 'End']) {
+    assert.equal(pressGrid(key, { shiftKey: true }).defaultPrevented, false, key)
+  }
+  assert.deepEqual(shown, [])
+  pressGrid('ArrowRight', { shiftKey: true })
+  pressGrid('PageDown', { shiftKey: true })
+  pressGrid('Home')
+  pressGrid('End')
+  assert.deepEqual(shown, ['2026-01-16', '2027-01-01', '2026-01-12', '2026-01-18'])
+})
+
+test('mobile context menu leaves modified keys to the browser and page', () => {
+  const source = read('src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue')
+  const code = source.slice(source.indexOf('function handleMobileContextKeydown'), source.indexOf('\nasync function backMobileContextMenu'))
+  const focused = []
+  const dispatched = []
+  class FakeElement {}
+  const buttons = [0, 1, 2].map(index => Object.assign(new FakeElement(), {
+    closest: () => null,
+    getAttribute: () => null,
+    focus: () => focused.push(index),
+  }))
+  const sheet = {
+    contains: () => true,
+    querySelectorAll: () => buttons,
+  }
+  const api = vm.runInNewContext(`${code}\n;({ handleMobileContextKeydown })`, {
+    mobileLinkActionsRef: { value: sheet },
+    store: { dispatch: name => dispatched.push(name) },
+    document: { activeElement: buttons[1], body: { dir: 'ltr' } },
+    HTMLElement: FakeElement,
+    mobileContextMenuRows: { value: [] },
+    mobileContextMenuStack: { value: [{}] },
+    runMobileContextAction: () => {},
+    backMobileContextMenu: () => {},
+  })
+  const press = (key, modifiers = {}) => {
+    const event = keyEvent(key, modifiers)
+    api.handleMobileContextKeydown(event)
+    return event
+  }
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+      assert.equal(press(key, modifiers).defaultPrevented, false, key)
+    }
+  }
+  // Shift+Home/End extends a text selection or is a shortcut, so the
+  // sheet leaves it alone; Shift+arrows still move, as in FtContextMenu.
+  for (const key of ['Home', 'End']) {
+    assert.equal(press(key, { shiftKey: true }).defaultPrevented, false, key)
+  }
+  assert.deepEqual(focused, [])
+  assert.deepEqual(dispatched, [])
+  press('ArrowDown', { shiftKey: true })
+  press('Home')
+  press('End')
+  assert.deepEqual(focused, [2, 0, 2])
 })

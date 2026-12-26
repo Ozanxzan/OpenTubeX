@@ -374,6 +374,50 @@ test('reads a structured description in another shape as no music instead of thr
   }), [])
 })
 
+test('examines at most 100 cards in one section without starving the next', () => {
+  const portrait = () => rawMusicCard({ imageStyle: 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT' })
+
+  assert.deepEqual(
+    parseLocalVideoMusicTracks(videoInfo({ items: [musicSection([...Array.from({ length: 100 }, portrait), rawMusicCard()])] })),
+    []
+  )
+  assert.deepEqual(
+    parseLocalVideoMusicTracks(videoInfo({ items: [musicSection([...Array.from({ length: 99 }, portrait), rawMusicCard()])] }))
+      .map(track => track.title),
+    ['Brighter Now (107315)']
+  )
+  // A chapters section with more cards than the bound does not spend
+  // the music section's bound
+  assert.deepEqual(
+    parseLocalVideoMusicTracks(videoInfo({
+      items: [musicSection(Array.from({ length: 1000 }, portrait)), musicSection([rawMusicCard()])]
+    })).map(track => track.title),
+    ['Brighter Now (107315)']
+  )
+})
+
+test('examines at most 100 hero section contents in one section', () => {
+  const hero = albumHeroCardSection()
+  const [heroCard] = hero.contents
+
+  hero.contents = [...Array.from({ length: 100 }, () => ({})), heroCard]
+  assert.deepEqual(parseLocalVideoMusicTracks(videoInfo({ items: [hero] })), [])
+
+  hero.contents = [...Array.from({ length: 99 }, () => ({})), heroCard]
+  assert.equal(parseLocalVideoMusicTracks(videoInfo({ items: [hero] }))[0].title, 'Album Title')
+})
+
+test('examines at most 32 engagement panels', () => {
+  const info = videoInfo({ items: [musicSection([rawMusicCard()])] })
+  const [comments, description] = info.page[1].engagement_panels
+
+  info.page[1].engagement_panels = [...Array.from({ length: 31 }, () => comments), description]
+  assert.equal(parseLocalVideoMusicTracks(info).length, 1)
+
+  info.page[1].engagement_panels = [...Array.from({ length: 32 }, () => comments), description]
+  assert.deepEqual(parseLocalVideoMusicTracks(info), [])
+})
+
 test('examines at most 32 structured description sections across types', () => {
   const music = musicSection([rawMusicCard()])
 

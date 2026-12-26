@@ -520,8 +520,10 @@ function chooseDay(day) {
 
 /** @param {KeyboardEvent} event */
 function handleTriggerKeydown(event) {
-  // Alt+Down opens date fields, as it does selects.
-  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !open.value) {
+  // Alt+Down alone opens date fields, as it does selects; adding another
+  // modifier makes it a different shortcut.
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey &&
+    !event.ctrlKey && !event.metaKey && !event.shiftKey && !open.value) {
     event.preventDefault()
     openPicker()
   }
@@ -530,7 +532,10 @@ function handleTriggerKeydown(event) {
 /** @param {KeyboardEvent} event */
 function handleGridKeydown(event) {
   const date = parseDateKey(focusedKey.value)
-  if (date === null || event.ctrlKey || event.metaKey || event.altKey) return
+  // Shift+Home/End extends a text selection or is a shortcut; Shift+arrows
+  // and Shift+PageUp/PageDown (a year) still move in the calendar.
+  if (date === null || event.ctrlKey || event.metaKey || event.altKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
   const days = {
     ArrowLeft: rtl ? 1 : -1,

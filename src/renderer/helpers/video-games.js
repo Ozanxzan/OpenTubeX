@@ -1,6 +1,6 @@
 import { YTNodes } from 'youtubei.js'
 
-import { limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_DESCRIPTION_SECTION_ITEMS } from '../../mediaLimits.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_DESCRIPTION_SECTION_ITEMS, MAX_ENGAGEMENT_PANELS } from '../../mediaLimits.js'
 import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 
 /**
@@ -34,8 +34,8 @@ export function isLocalGamesSection(videoInfo, section, attributes = limitMediaL
  */
 export function parseLocalVideoGames(videoInfo) {
   /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
-  const structuredDescription = videoInfo.page[1]?.engagement_panels
-    ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+  const structuredDescription = limitMediaList(videoInfo.page[1]?.engagement_panels, MAX_ENGAGEMENT_PANELS)
+    .find(panel => panel?.panel_identifier === 'engagement-panel-structured-description')?.content
 
   const games = []
   // The examined items are capped across sections, not just the kept

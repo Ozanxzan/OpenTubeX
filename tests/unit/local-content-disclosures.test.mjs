@@ -4,12 +4,12 @@ import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { YTNodes } from 'youtubei.js'
 import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
-import { limitMediaList, MAX_DESCRIPTION_SECTIONS } from '../../src/mediaLimits.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS } from '../../src/mediaLimits.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 const start = source.indexOf('export function extractLocalContentDisclosures(')
 const end = source.indexOf('\n/**', start)
-const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes', 'boundLocalEntryText', 'limitMediaList', 'MAX_DESCRIPTION_SECTIONS'])(YTNodes, boundLocalEntryText, limitMediaList, MAX_DESCRIPTION_SECTIONS)
+const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes', 'boundLocalEntryText', 'limitMediaList', 'MAX_DESCRIPTION_SECTIONS', 'MAX_ENGAGEMENT_PANELS'])(YTNodes, boundLocalEntryText, limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS)
 
 function videoInfo(items) {
   return {

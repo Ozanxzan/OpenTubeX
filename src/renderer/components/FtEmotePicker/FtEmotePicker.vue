@@ -235,6 +235,10 @@ function focusButton(button) {
  * @param {KeyboardEvent} event
  */
 function handleGridKeydown(event) {
+  // Ctrl/Alt/Meta+arrows and Ctrl/Shift+Home/End belong to the browser
+  // and page; Shift+arrows still move, as on a native select.
+  if (event.ctrlKey || event.altKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   const buttons = emoteButtons()
   const index = buttons.indexOf(/** @type {HTMLElement} */ (event.target))
   if (index === -1) return
@@ -303,6 +307,10 @@ function handleGridKeydown(event) {
 function handleSearchKeydown(event) {
   // These keys pick and confirm candidates while an input method composes text.
   if (isComposingKey(event)) return
+  // Modified Down/Enter are shortcuts or text selection in the search
+  // field, as in the FtSelect search field, so they choose nothing.
+  if (event.ctrlKey || event.altKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'ArrowDown' || event.key === 'Enter'))) return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
     focusButton(emoteButtons()[0])

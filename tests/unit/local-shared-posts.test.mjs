@@ -145,6 +145,17 @@ test('uses the untranslated channel name for the header and own posts when prefe
   assert.equal(shared.postContent.content.author, 'YouTube TV')
 })
 
+test('bounds the HTML Autolinker expands a post into without splitting markup', () => {
+  // The runs fit the post bound, but linking every address in them
+  // expands the HTML well past it
+  const post = backstagePost('links-1', 'example.com '.repeat(2000))
+  const [parsed] = parseLocalCommunityPosts(new YT.Channel(null, { data: postsTab([post]) }))
+
+  assert.ok(parsed.postText.length <= 20_000)
+  assert.ok(parsed.postText.endsWith('</a>'))
+  assert.ok(!/<[^>]*$/.test(parsed.postText))
+})
+
 test('shows channel mentions by their name instead of the channel URL', () => {
   const post = backstagePost('mention-1', '')
   post.backstagePostRenderer.contentText = {

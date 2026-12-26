@@ -48,6 +48,50 @@ export function boundLocalEntryText(entry, depth = 0) {
 }
 
 /**
+ * Cuts parsed post or comment HTML to the post bound without splitting
+ * a tag, entity, or emoji, closing the link and formatting tags still
+ * open at the cut. The runs are already bounded as they are parsed,
+ * but Autolinker then wraps every address in a link of its own, so the
+ * HTML it returns can expand well past the bound; cutting that plain
+ * would split the markup it just added.
+ * @param {string} html
+ * @param {number} [maxLength]
+ * @returns {string}
+ */
+export function boundLocalHtml(html, maxLength = MAX_POST_TEXT_LENGTH) {
+  if (html.length <= maxLength) {
+    return html
+  }
+  const cutAt = (/** @type {number} */ length) => html.slice(0, length)
+    .replace(/<[^>]*$/, '')
+    .replace(/&[#\w]*$/, '')
+    .replace(/[\uD800-\uDBFF]$/, '')
+  const openTagsIn = (/** @type {string} */ text) => {
+    const openTags = []
+    for (const [, closing, tag] of text.matchAll(/<(\/?)(a|b|i|s)(?:\s[^>]*)?>/g)) {
+      if (closing) {
+        if (openTags.at(-1) === tag) openTags.pop()
+      } else {
+        openTags.push(tag)
+      }
+    }
+    return openTags
+  }
+  // Trimming for the closers can drop a closing tag and leave its tag
+  // open again, so trim again until the closers fit within the bound
+  let budget = maxLength
+  while (budget > 0) {
+    const cut = cutAt(budget)
+    const closers = openTagsIn(cut).reverse().map(tag => `</${tag}>`).join('')
+    if (cut.length + closers.length <= maxLength) {
+      return cut + closers
+    }
+    budget = maxLength - closers.length
+  }
+  return ''
+}
+
+/**
  * Whether youtubei.js failed to load a playlist because YouTube shows an error alert,
  * such as that it doesn't exist or that its type is unviewable. Only the alert's type
  * says that, as YouTube translates its message.
@@ -1407,32 +1451,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         return
       }
       if (html.length > remaining) {
-        let cut = html.slice(0, remaining)
-          .replace(/<[^>]*$/, '')
-          .replace(/&[#\w]*$/, '')
-          .replace(/[\uD800-\uDBFF]$/, '')
-        const openTagsIn = (/** @type {string} */ html) => {
-          const openTags = []
-          for (const [, closing, tag] of html.matchAll(/<(\/?)(a|b|i|s)(?:\s[^>]*)?>/g)) {
-            if (closing) {
-              if (openTags.at(-1) === tag) openTags.pop()
-            } else {
-              openTags.push(tag)
-            }
-          }
-          return openTags
-        }
-        const closers = openTagsIn(cut).reverse().map(tag => `</${tag}>`).join('')
-        if (closers) {
-          const trimmed = cut.slice(0, Math.max(0, remaining - closers.length))
-            .replace(/<[^>]*$/, '')
-            .replace(/&[#\w]*$/, '')
-            .replace(/[\uD800-\uDBFF]$/, '')
-          // Trimming for the closers can drop an inner opening tag, so
-          // only the tags still open in what remains are closed
-          cut = trimmed + openTagsIn(trimmed).reverse().map(tag => `</${tag}>`).join('')
-        }
-        html = cut
+        html = boundLocalHtml(html, remaining)
         // The run spent the rest of the bound, even where a partial
         // tag or entity was dropped, so later runs are not swept
         htmlLength = MAX_POST_TEXT_LENGTH
@@ -1462,7 +1481,20 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
             if (emoji.shortcuts.length > 0) {
               altText = emoji.shortcuts[0]
             } else if (emoji.search_terms.length > 0) {
-              altText = emoji.search_terms.join(', ')
+              // Only the terms that fit the alt bound are joined, so an
+              // absurd list is not built whole for the bound to cut
+              altText = ''
+              let joinedTerms = 0
+              for (const term of emoji.search_terms) {
+                if (typeof term !== 'string') continue
+                const remaining = MAX_TITLE_LENGTH - altText.length
+                altText += `${joinedTerms > 0 ? ', ' : ''}${term.slice(0, remaining)}`.slice(0, remaining)
+                joinedTerms++
+                if (altText.length >= MAX_TITLE_LENGTH) break
+              }
+              // The cut can land inside an emoji, and the bound below
+              // only strips an orphaned half when the text is over it
+              altText = altText.replace(/[\uD800-\uDBFF]$/, '')
             } else {
               altText = 'Custom emoji'
             }
@@ -1713,7 +1745,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
    * @param {import('youtubei.js').Misc.Text} content
    */
   function parseLocalPostText(content) {
-    return content.isEmpty() ? '' : Autolinker.link(parseLocalTextRuns(content.runs, 16, { looseChannelNameDetection: true }))
+    return content.isEmpty() ? '' : boundLocalHtml(Autolinker.link(parseLocalTextRuns(content.runs, 16, { looseChannelNameDetection: true })))
   }
 
   /**

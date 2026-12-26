@@ -56,6 +56,36 @@ test('ignores non-watch response contents', () => {
   })), [])
 })
 
+test('examines at most 100 watch results and 32 engagement panels', () => {
+  const filler = { messageRenderer: { text: { simpleText: 'Filler' } } }
+  const within = watchNext([...Array.from({ length: 99 }, () => filler), summary(['Summary'])])
+  assert.deepEqual(parseLocalVideoSummary(within), ['Summary'])
+
+  const beyond = watchNext([...Array.from({ length: 100 }, () => filler), summary(['Summary'])])
+  assert.deepEqual(parseLocalVideoSummary(beyond), [])
+
+  const panel = {
+    engagementPanelSectionListRenderer: {
+      panelIdentifier: 'engagement-panel-structured-description',
+      content: { structuredDescriptionContentRenderer: { items: [summary(['Summary'])] } }
+    }
+  }
+  const otherPanel = {
+    engagementPanelSectionListRenderer: {
+      panelIdentifier: 'engagement-panel-searchable-transcript',
+      content: { structuredDescriptionContentRenderer: { items: [] } }
+    }
+  }
+  assert.deepEqual(
+    parseLocalVideoSummary(Parser.parseResponse({ engagementPanels: [...Array.from({ length: 31 }, () => otherPanel), panel] })),
+    ['Summary']
+  )
+  assert.deepEqual(
+    parseLocalVideoSummary(Parser.parseResponse({ engagementPanels: [...Array.from({ length: 32 }, () => otherPanel), panel] })),
+    []
+  )
+})
+
 test('extracts the summary from the structured description panel used by _PEq2T_iAs4', () => {
   const parsed = Parser.parseResponse({
     engagementPanels: [{

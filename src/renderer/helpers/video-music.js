@@ -1,6 +1,6 @@
 import { YTNodes } from 'youtubei.js'
 
-import { boundedMediaUrl, limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 import { isVideoId } from '../../sharedUtils.js'
 
@@ -41,9 +41,7 @@ function boundedId(value, pattern) {
  * @returns {VideoMusicTrack[]}
  */
 export function parseLocalVideoMusicTracks(videoInfo) {
-  const panels = Array.isArray(videoInfo?.page?.[1]?.engagement_panels)
-    ? videoInfo.page[1].engagement_panels
-    : []
+  const panels = limitMediaList(videoInfo?.page?.[1]?.engagement_panels, MAX_ENGAGEMENT_PANELS)
   /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
   const structuredDescription = panels
     .find(panel => panel?.panel_identifier === 'engagement-panel-structured-description')?.content
@@ -58,7 +56,10 @@ export function parseLocalVideoMusicTracks(videoInfo) {
       continue
     }
 
-    for (const card of Array.isArray(section.cards) ? section.cards : []) {
+    // The examined cards are capped per section, not just the kept
+    // tracks, so a section of other cards is not swept whole and does
+    // not spend a later music section's bound
+    for (const card of limitMediaList(section.cards, MAX_MUSIC_TRACKS)) {
       if (tracks.length >= MAX_MUSIC_TRACKS) {
         break
       }
@@ -97,7 +98,7 @@ export function parseLocalVideoMusicTracks(videoInfo) {
       continue
     }
 
-    for (const card of Array.isArray(section.contents) ? section.contents : []) {
+    for (const card of limitMediaList(section.contents, MAX_MUSIC_TRACKS)) {
       if (tracks.length >= MAX_MUSIC_TRACKS) {
         break
       }
