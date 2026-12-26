@@ -97,7 +97,12 @@ const SABR_LIVE_SOURCES = new Set(['yt_live_broadcast', 'yt_premiere_broadcast']
  * @param {string} url
  */
 export function isSabrLiveBroadcastUrl(url) {
-  return SABR_LIVE_SOURCES.has(new URL(url).searchParams.get('source'))
+  try {
+    return SABR_LIVE_SOURCES.has(new URL(url).searchParams.get('source'))
+  } catch {
+    // A malformed server URL is not a live SABR source; HLS can still play
+    return false
+  }
 }
 
 /**
@@ -115,7 +120,8 @@ export function isSabrLiveBroadcastUrl(url) {
  */
 function ticksToMs(ticks, timescale) {
   const value = Number(ticks)
-  return ticks && timescale > 0 && Number.isFinite(value) ? value * 1000 / timescale : undefined
+  const ms = value * 1000 / timescale
+  return ticks && timescale > 0 && Number.isFinite(ms) ? ms : undefined
 }
 
 /**
@@ -126,13 +132,22 @@ function ticksToMs(ticks, timescale) {
 export function parseSabrLiveHead(liveMetadata, receivedAtMs) {
   const sequenceNumber = Number(liveMetadata.headSequenceNumber)
   const timeMs = Number(liveMetadata.headTimeMs)
-  if (!Number.isSafeInteger(sequenceNumber) || sequenceNumber <= 0 || !Number.isFinite(timeMs)) return null
+  if (!Number.isSafeInteger(sequenceNumber) || sequenceNumber <= 0 || !Number.isSafeInteger(timeMs) || timeMs < 0) return null
+
+  // Seekable times outside the stream would size the live window from them
+  const clampToStream = ms => Math.min(Math.max(ms, 0), timeMs)
+  const minSeekableTimeMs = clampToStream(
+    ticksToMs(liveMetadata.minSeekableTimeTicks, liveMetadata.minSeekableTimescale) ?? timeMs
+  )
+  const maxSeekableTimeMs = Math.max(minSeekableTimeMs, clampToStream(
+    ticksToMs(liveMetadata.maxSeekableTimeTicks, liveMetadata.maxSeekableTimescale) ?? timeMs
+  ))
 
   return {
     sequenceNumber,
     timeMs,
-    minSeekableTimeMs: ticksToMs(liveMetadata.minSeekableTimeTicks, liveMetadata.minSeekableTimescale) ?? timeMs,
-    maxSeekableTimeMs: ticksToMs(liveMetadata.maxSeekableTimeTicks, liveMetadata.maxSeekableTimescale) ?? timeMs,
+    minSeekableTimeMs,
+    maxSeekableTimeMs,
     receivedAtMs,
   }
 }
@@ -213,7 +228,10 @@ export function decodeSabrLiveHead(data) {
  * @returns {number | null} the segment duration of a live stream, in seconds
  */
 export function getSabrLiveTargetDuration(formats) {
-  const durations = formats.map(format => format.target_duration_sec).filter(duration => duration > 0)
+  // Real live segments last seconds; an absurd duration would size the
+  // live window and its delay from it instead of falling back to HLS
+  const durations = formats.map(format => format?.target_duration_sec)
+    .filter(duration => Number.isFinite(duration) && duration >= 0.5 && duration <= 60)
   return durations.length > 0 ? Math.max(...durations) : null
 }
 

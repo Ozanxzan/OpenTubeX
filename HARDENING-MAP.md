@@ -1951,3 +1951,15 @@ Peninjau: cabang mati mainTranslator dihapus;
 seed e2e dibuat semua permutasi berbeda.
 Lint, typecheck, test 17 lulus. Sisa perangkat
 fisik.
+
+### 2026-12-27 ronde 137, commit ronde ini
+
+Pekerja 1: SABR live URL rusak fallback HLS,
+target/seekable di-clamp, jendela dibatasi.
+Pekerja 2: FtIconButton any-pointer coarse,
+pemanggil longgar 48px.
+Peninjau: cap tepat 100.000 segmen, lompatan
+kepala dan minSeekable macet tidak OOM;
+toolbar Watch any-pointer.
+Lint, typecheck, test 111 lulus. Sisa perangkat
+fisik, playback live sungguhan.

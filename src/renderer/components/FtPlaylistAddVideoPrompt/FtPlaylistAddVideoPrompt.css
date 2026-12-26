@@ -93,6 +93,15 @@
   min-inline-size: 0;
 }
 
+/* The phone layout's filter toggle is 40px at rest, beside the search field. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .controlsRow :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}
+
 /* In the phone layout the options scroll with the playlists. The gap adds to
   the space the switches' touch targets leave around the visible track. */
 .optionsRow {

@@ -116,7 +116,7 @@
   vertical-align: 0;
 }
 
-@media (pointer: coarse), (width <= 680px) {
+@media (any-pointer: coarse), (width <= 680px) {
   .iconButton:has(> .icon[data-icon='ellipsis-vertical']) {
     min-inline-size: 48px;
     min-block-size: 48px;

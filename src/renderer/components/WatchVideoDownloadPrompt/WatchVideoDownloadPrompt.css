@@ -96,6 +96,15 @@
   margin-block: 0;
 }
 
+/* Saving or deleting a template is 40px at rest, beside the template select. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .templateActionButton :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}
+
 .fullWidth {
   flex: 1 1 300px;
   inline-size: 100%;

@@ -122,4 +122,13 @@
     block-size: var(--phone-touch-target, 48px);
     line-height: var(--phone-touch-target, 48px);
   }
+
+  /* The open-website button beside the header is 36px at rest. This file
+     also styles the category and playlist headers. */
+  .channelActions :deep(.iconButton),
+  .playlistHeader :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
 }

@@ -155,7 +155,7 @@
   }
 }
 
-@media (pointer: coarse), (width <= 680px) {
+@media (any-pointer: coarse), (width <= 680px) {
   .iconDropdown.kebabMenu {
     &:has(> .list) {
       min-inline-size: min(360px, calc(100vi - 16px));

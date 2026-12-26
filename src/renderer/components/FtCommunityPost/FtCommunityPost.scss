@@ -188,7 +188,7 @@
     }
   }
 
-  @media (pointer: coarse), (width <= 680px) {
+  @media (any-pointer: coarse), (width <= 680px) {
     .postRatingButton {
       min-block-size: 48px;
     }

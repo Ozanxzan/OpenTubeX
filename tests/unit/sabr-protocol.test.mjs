@@ -6,7 +6,10 @@ import { concatenateChunks } from 'googlevideo/utils'
 import {
   createAbandonedSabrResponse,
   createSabrUmpReader,
+  getSabrLiveTargetDuration,
+  isSabrLiveBroadcastUrl,
   parseSabrFormatId,
+  parseSabrLiveHead,
   MAX_SABR_RESPONSE_BYTES
 } from '../../src/renderer/helpers/player/sabrProtocol.js'
 
@@ -53,4 +56,36 @@ test('returns the response shape Shaka expects for an abandoned request', () => 
   assert.equal(response.data.byteLength, 0)
   assert.equal(response.status, 200)
   assert.equal(response.timeMs, 0)
+})
+
+test('malformed live SABR inputs fall back instead of sizing the live window', () => {
+  assert.equal(isSabrLiveBroadcastUrl('https://example.com/videoplayback?source=yt_live_broadcast'), true)
+  assert.equal(isSabrLiveBroadcastUrl('/videoplayback?source=yt_live_broadcast'), false)
+  assert.equal(isSabrLiveBroadcastUrl('not a url'), false)
+
+  assert.equal(getSabrLiveTargetDuration([
+    { target_duration_sec: 5 },
+    { target_duration_sec: Infinity },
+    { target_duration_sec: 0.000001 },
+    { target_duration_sec: 3600 }
+  ]), 5)
+  assert.equal(getSabrLiveTargetDuration([{ target_duration_sec: Infinity }]), null)
+  assert.equal(getSabrLiveTargetDuration([null, { target_duration_sec: 5 }]), 5)
+
+  assert.equal(parseSabrLiveHead({ headSequenceNumber: '1000', headTimeMs: '-5000' }, 0), null)
+  assert.equal(parseSabrLiveHead({ headSequenceNumber: '1000', headTimeMs: '9007199254740993' }, 0), null)
+  assert.deepEqual(parseSabrLiveHead({
+    headSequenceNumber: '1000',
+    headTimeMs: '5000000',
+    minSeekableTimeTicks: '-9000000000000000000',
+    minSeekableTimescale: 1,
+    maxSeekableTimeTicks: '9000000000000000000',
+    maxSeekableTimescale: 1
+  }, 0), {
+    sequenceNumber: 1000,
+    timeMs: 5_000_000,
+    minSeekableTimeMs: 0,
+    maxSeekableTimeMs: 5_000_000,
+    receivedAtMs: 0
+  })
 })

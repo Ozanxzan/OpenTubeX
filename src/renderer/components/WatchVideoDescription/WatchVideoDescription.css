@@ -375,3 +375,26 @@
 .contentDisclosureItem + .contentDisclosureItem {
   margin-block-start: 12px;
 }
+
+/* Copy and translate are 40px at rest in the card's corner, and the expand
+   footer is 40px tall. Grow both, reserving the extra width so the text
+   keeps its gap from the buttons. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .descriptionActions :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .videoDescription {
+    --description-actions-space: var(--phone-touch-target, 48px);
+  }
+
+  .videoDescription:has(.descriptionTranslationButton) {
+    --description-actions-space: calc(var(--phone-touch-target, 48px) * 2 + 4px);
+  }
+
+  .descriptionStatus {
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}

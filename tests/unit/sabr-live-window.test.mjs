@@ -126,6 +126,34 @@ for (const segmentDurationMs of [5040, 4960]) {
   })
 }
 
+test('a live SABR window caps an absurd seekable range', async t => {
+  const { liveWindow, scheme, stream } = await load(t, {
+    ...head(200_000, 1_800_000_000_000),
+    timeMs: 1_000_000_000,
+    minSeekableTimeMs: 0,
+    maxSeekableTimeMs: 999_980_000
+  })
+
+  assert.deepEqual(sequenceNumbers(stream.segmentIndex), [100_001, 200_000])
+  assert.equal(liveWindow.presentationTimeline.getSeekRangeStart(), 500_005)
+
+  // A delivered segment with an absurd start does not re-time the window
+  protocol.sabrLiveSegments.publish(scheme, {
+    windowSequenceNumber: 200_000,
+    windowGeneration: 0,
+    sequenceNumber: 200_000,
+    startMs: -9_000_000_000_000_000
+  })
+  assert.equal(liveWindow.presentationTimeline.getSeekRangeStart(), 500_005)
+})
+
+test('a live SABR window caps a head that jumps absurdly far', async t => {
+  const { scheme, stream } = await load(t)
+
+  protocol.sabrLiveHeads.publish(scheme, head(1_000_000_000))
+  assert.deepEqual(sequenceNumbers(stream.segmentIndex), [999_900_001, 1_000_000_000])
+})
+
 test('live SABR captions land on the media timeline of their segment', async () => {
   const { SabrLiveCaptionParser } = await import('../../src/renderer/helpers/player/SabrLiveCaptionParser.js')
   const box = (type, payload) => {

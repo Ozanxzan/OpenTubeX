@@ -100,6 +100,8 @@ const VIDEO_CODEC_PRIORITIES = [
 const LIVE_UPDATE_INTERVAL_MS = 1000
 /** How many segments past the last reported head to expect before a new report */
 const MAX_PREDICTED_LIVE_SEGMENTS = 3
+/** Days of five-second segments, far past any live DVR window */
+const MAX_LIVE_WINDOW_SEGMENTS = 100_000
 
 /**
  * @implements {shaka.extern.ManifestParser}
@@ -1040,7 +1042,10 @@ class SabrLiveWindow {
     /** @private */
     this._headRefreshedAtMs = 0
 
-    const seekableSegments = Math.floor((head.timeMs - head.minSeekableTimeMs) / 1000 / targetDuration)
+    const seekableSegments = Math.min(
+      MAX_LIVE_WINDOW_SEGMENTS - 1,
+      Math.floor((head.timeMs - head.minSeekableTimeMs) / 1000 / targetDuration)
+    )
     this._appendSegments(Math.max(1, head.sequenceNumber - seekableSegments), head.sequenceNumber)
 
     // Start a few segments behind the head, at or before the maximum seekable
@@ -1126,7 +1131,14 @@ class SabrLiveWindow {
     }
 
     const previousLast = this._segments.at(-1).sequenceNumber
-    const added = this._appendSegments(previousLast + 1, lastSequenceNumber)
+    let firstAdded = previousLast + 1
+    if (lastSequenceNumber - firstAdded + 1 > MAX_LIVE_WINDOW_SEGMENTS) {
+      // A head that jumps absurdly far replaces the window instead of
+      // appending every segment in between
+      this._segments.length = 0
+      firstAdded = lastSequenceNumber - MAX_LIVE_WINDOW_SEGMENTS + 1
+    }
+    const added = this._appendSegments(firstAdded, lastSequenceNumber)
     this.presentationTimeline.notifySegments(added)
     this._updateAvailabilityDuration()
 
@@ -1161,7 +1173,9 @@ class SabrLiveWindow {
     // Segments are numbered consecutively, so their position follows from their number
     const delivered = segments[sequenceNumber - first]
     if (
-      !Number.isFinite(start) ||
+      !Number.isFinite(start) || start < 0 ||
+      // Past the predicted segments, a start time that far out is not this stream's
+      start > this._head.timeMs / 1000 + (MAX_PREDICTED_LIVE_SEGMENTS + 1) * this._targetDuration ||
       // The window already places it there, such as after the other stream reported it
       (delivered && Math.abs(delivered.startTime - start) < this._targetDuration / 2) ||
       // The requested segment left the window, or SABR is ahead of the last head
@@ -1245,8 +1259,15 @@ class SabrLiveWindow {
   /** @private */
   _updateAvailabilityDuration() {
     const end = this._segments.at(-1).endTime
+    // The window may hold fewer segments than the seekable range claims,
+    // and a seekable start that never advances must not keep every
+    // segment the stream ever produces
+    const start = Math.max(this._head.minSeekableTimeMs / 1000, this._segments[0].startTime)
     this.presentationTimeline.setSegmentAvailabilityDuration(
-      Math.max(end - this._head.minSeekableTimeMs / 1000, this._targetDuration)
+      Math.min(
+        Math.max(end - start, this._targetDuration),
+        MAX_LIVE_WINDOW_SEGMENTS * this._targetDuration
+      )
     )
   }
 
