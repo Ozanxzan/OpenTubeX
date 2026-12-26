@@ -157,7 +157,9 @@ function createRefresh(fetch) {
   const refresh = vm.runInNewContext(`${refreshSource}\nrefreshSubscriptionPremieres`, {
     store: { getters, dispatch: async (action, payload) => writes.push(payload) },
     process: { env: { SUPPORTS_LOCAL_API: true } },
-    usesInvidiousApi,
+    // The imported helper reads the outer Node process.env, not this
+    // context's SUPPORTS_LOCAL_API above; pass the same support explicitly
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     AbortSignal,
     RSS_ENRICHMENT_TIMEOUT_MS: 15_000,
     RSS_ENRICHMENT_CONCURRENCY: 3,

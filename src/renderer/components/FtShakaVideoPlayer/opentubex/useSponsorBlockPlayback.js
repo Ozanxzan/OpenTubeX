@@ -1382,14 +1382,18 @@ export function useSponsorBlockPlayback({
       return
     }
 
+    // A segment reported weeks into a video would overflow setTimeout's
+    // signed 32-bit range and fire at once, polling for the whole playback.
+    // Waking at the cap rechecks the boundary and waits again.
+    const waitMs = Math.min(delayMs - SPONSORBLOCK_SKIP_SCHEDULE_LEAD_MS, 2_147_483_647)
     if (!scheduleSponsorBlockSkipTask(
       () => startSponsorBlockSkipPolling(segment),
-      delayMs - SPONSORBLOCK_SKIP_SCHEDULE_LEAD_MS
+      waitMs
     )) {
       sponsorBlockSkipScheduleTimeout = setTimeout(() => {
         sponsorBlockSkipScheduleTimeout = null
         startSponsorBlockSkipPolling(segment)
-      }, delayMs - SPONSORBLOCK_SKIP_SCHEDULE_LEAD_MS)
+      }, waitMs)
     }
   }
 

@@ -233,7 +233,9 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getChannelPlaylistId: id => id,
     showApiErrorToast: (...args) => toasts.push(args),
     showInvidiousFallbackToast: () => warnings.push('direct fallback warning'),
-    usesInvidiousApi,
+    // The imported helper reads the outer Node process.env, not this
+    // context's SUPPORTS_LOCAL_API above; pass the same support explicitly
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     getInvidiousApiErrorMessage: () => 'Invidious API Error (Click to copy)',
     copyToClipboard: text => copied.push(text),
     showToast: (...args) => toasts.push(args),

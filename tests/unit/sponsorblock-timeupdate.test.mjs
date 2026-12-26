@@ -93,6 +93,37 @@ test('a rate change, seek or new next segment reschedules the skip', () => {
   assert.equal(active().length, 0)
 })
 
+test('a segment weeks away does not overflow the skip timer into firing at once', () => {
+  const { context, tasks, active } = setupScheduler()
+  // The user-configurable SponsorBlock server can report a segment far
+  // beyond any video; its delay overflows setTimeout's 32-bit range.
+  context.sponsorBlockSegments[0].startTime = 3_000_000
+  context.sponsorBlockSegments[0].endTime = 3_000_010
+  context.scheduleSponsorBlockSkip()
+  assert.equal(tasks.length, 1)
+  assert.equal(tasks[0].delay, 2_147_483_647)
+
+  // Waking at the clamped delay rechecks and waits again instead of polling.
+  tasks[0].callback()
+  tasks[1].callback()
+  assert.equal(tasks.length, 3)
+  assert.equal(tasks[2].delay, 2_147_483_647)
+  assert.equal(active().length, 1)
+
+  // Without scheduler.postTask the setTimeout fallback clamps the same way.
+  const fallback = setupScheduler()
+  fallback.context.window.scheduler = undefined
+  let fallbackDelay = null
+  fallback.context.setTimeout = (callback, delay) => {
+    fallbackDelay = delay
+    return 1
+  }
+  fallback.context.sponsorBlockSegments[0].startTime = 3_000_000
+  fallback.context.sponsorBlockSegments[0].endTime = 3_000_010
+  fallback.context.scheduleSponsorBlockSkip()
+  assert.equal(fallbackDelay, 2_147_483_647)
+})
+
 test('a task that wakes before the boundary schedules it again', () => {
   const { context, tasks, video, active } = setupScheduler()
   context.scheduleSponsorBlockSkip()

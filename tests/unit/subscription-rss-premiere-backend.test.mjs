@@ -20,7 +20,9 @@ function lookUp(backend, { supportsLocalApi = true, invidiousVideo = null, watch
     RSS_ENRICHMENT_TIMEOUT_MS: 1000,
     process: { env: { SUPPORTS_LOCAL_API: supportsLocalApi } },
     store: { getters: { getBackendPreference: backend, getApiServerUrl: 'https://invidious.example' } },
-    usesInvidiousApi,
+    // The imported helper reads the outer Node process.env, not this
+    // context's SUPPORTS_LOCAL_API above; pass the same support explicitly
+    usesInvidiousApi: value => usesInvidiousApi(value, supportsLocalApi),
     parseRssUpcomingInfo,
     readInvidiousJson: response => response.json(),
     invidiousFetch: async url => {
