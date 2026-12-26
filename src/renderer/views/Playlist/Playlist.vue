@@ -131,6 +131,8 @@
           v-if="loadingPagesForSort"
           class="sortLoadingStatus"
           role="progressbar"
+          :aria-label="t('Downloads.Loading Remaining Videos')"
+          :aria-valuemin="sortLoadingProgress ? 0 : undefined"
           :aria-valuenow="sortLoadingProgress?.loaded"
           :aria-valuemax="sortLoadingProgress?.total"
           :aria-valuetext="sortLoadingProgress?.text"
@@ -974,7 +976,11 @@ const sortLoadingProgress = computed(() => {
   // Like the playlist's video count, the raw local entry count includes hidden entries.
   // It changes together with the loaded videos, which makes this update.
   const loaded = infoSource.value === 'local' ? fetchedLocalPlaylistItemCount : loadedVideos
+  // The reported count can be missing (NaN); without a known total the
+  // progressbar stays indeterminate instead of announcing "of NaN".
+  if (!Number.isFinite(videoCount.value)) return null
   const total = Math.max(loaded, videoCount.value)
+  if (total <= 0) return null
   return {
     loaded,
     total,

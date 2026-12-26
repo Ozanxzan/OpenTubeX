@@ -401,7 +401,10 @@ test.describe('a remote YouTube playlist', () => {
     // Sorting loads page 2 automatically and keeps the list as it was until then,
     // instead of sorting page 1 first and reordering again.
     await chooseSelectOption(sortSelect, 'video_duration_ascending')
-    const sortLoadingStatus = page.locator('.sortLoadingStatus')
+    const sortLoadingStatus = page.getByRole('progressbar', { name: 'Loading the remaining videos…' })
+    await expect(sortLoadingStatus).toHaveAttribute('aria-valuemin', '0')
+    await expect(sortLoadingStatus).toHaveAttribute('aria-valuenow', '100')
+    await expect(sortLoadingStatus).toHaveAttribute('aria-valuemax', '102')
     await expect(sortLoadingStatus).toHaveAttribute('aria-valuetext', 'Loading videos to sort: 100 of 102')
     await chooseSelectOption(sortSelect, 'video_duration_descending')
     await expect(titles(page).first()).toHaveText('Page 1 video 001')
