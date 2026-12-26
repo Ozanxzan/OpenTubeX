@@ -792,11 +792,17 @@ function parseTranscript(transcript) {
       continue
     }
 
+    const start = parseTimestamp(timestamps[1])
+    const end = parseTimestamp(timestamps[2])
+    if (start === null || end === null) {
+      continue
+    }
+
     const cueText = lines.slice(timingIndex + 1).join('\n')
 
     parsedSegments.push({
-      start: parseTimestamp(timestamps[1]),
-      end: parseTimestamp(timestamps[2]),
+      start,
+      end,
       text: cleanCaptionText(cueText),
       hasInlineTimestamps: /<(?:\d+:)?\d{2}:\d{2}[.,]\d{3}>/.test(cueText)
     })
@@ -890,13 +896,20 @@ function removeOverlappingPrefix(previousText, text) {
   return text
 }
 
+/**
+ * @param {string} timestamp
+ * @returns {number | null} seconds, or null for a damaged caption time:
+ *   99 minutes or seconds, or so many hours that the time is not finite
+ *   and sorting cues by it would compare NaN
+ */
 function parseTimestamp(timestamp) {
   const parts = timestamp.replace(',', '.').split(':').map(Number)
   const seconds = parts.pop()
   const minutes = parts.pop() ?? 0
   const hours = parts.pop() ?? 0
 
-  return hours * 3600 + minutes * 60 + seconds
+  const total = hours * 3600 + minutes * 60 + seconds
+  return minutes <= 59 && seconds < 60 && Number.isFinite(total) ? total : null
 }
 
 // The styling tags of WebVTT and SRT cues. They hold no text of their own.

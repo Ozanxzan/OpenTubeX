@@ -1,8 +1,10 @@
-import { gamepadInputLast } from './gamepadInput'
+import { gamepadInputLast, remoteNavigation } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
 import { isCovered } from './player/fullWindowPage'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
+
+export { stopKeyExceptRemoteNavigation } from './gamepadInput'
 
 const GAMEPAD_AXIS_THRESHOLD = 0.55
 const GAMEPAD_REPEAT_DELAY = 350
@@ -96,7 +98,6 @@ const LIST_ITEM_SELECTOR = '.ft-list-video.ft-list-item'
 // A page of a tab, which stays behind the watch page and keeps its place in the tab's history.
 const PAGE_ROOT_SELECTOR = `${PAGE_SELECTOR} > .routerView`
 
-let remoteNavigationActive = false
 let gamepadNavigationActive = false
 /** The last focus of each page, to return to when it shows again. @type {WeakMap<Element, WeakRef<HTMLElement>>} */
 const pageFocus = new WeakMap()
@@ -403,7 +404,7 @@ export function getStickScrollTarget() {
  * @returns {() => void}
  */
 export function initializeRemoteNavigation({ onNavigate }) {
-  remoteNavigationActive = true
+  remoteNavigation.active = true
   /**
    * A press of the D-pad's center on a link or button, which its release
    * activates unless holding it opened a menu.
@@ -521,7 +522,7 @@ export function initializeRemoteNavigation({ onNavigate }) {
   window.addEventListener('opentubex:remote-center-held', openHeldMenu)
   window.addEventListener('blur', cancelPress)
   return () => {
-    remoteNavigationActive = false
+    remoteNavigation.active = false
     press = null
     window.removeEventListener('focusin', rememberPageFocus)
     window.removeEventListener('keydown', handleTabKeydown, true)
@@ -569,7 +570,7 @@ function rememberPageFocus(event) {
  * @returns {boolean} whether the focus returned
  */
 export function restorePageFocus() {
-  if (!remoteNavigationActive && !gamepadNavigationActive) return false
+  if (!remoteNavigation.active && !gamepadNavigationActive) return false
   const focused = document.activeElement
   if (focused instanceof HTMLElement && focused !== document.body && isVisible(focused) &&
     focused.closest('[aria-hidden="true"], [inert]') === null) {
@@ -584,17 +585,6 @@ export function restorePageFocus() {
   target.focus({ preventScroll: true, focusVisible: true })
   getNavigationElement(target).scrollIntoView({ block: 'nearest', inline: 'nearest' })
   return true
-}
-
-/**
- * For controls that keep their keys from the page's shortcuts. A TV remote's
- * D-pad still has to move the focus out of them.
- * @param {KeyboardEvent} event
- */
-export function stopKeyExceptRemoteNavigation(event) {
-  if (!remoteNavigationActive || !Object.hasOwn(ARROW_KEY_DIRECTIONS, event.key)) {
-    event.stopPropagation()
-  }
 }
 
 /**
@@ -682,6 +672,26 @@ function getPressedActions(gamepads, readAxis) {
 }
 
 /**
+ * Sends a control the arrow key a gamepad press stands for. The key is
+ * only for the control and what contains it: page shortcuts listen on
+ * the document for the same arrows, such as the player's seek and
+ * volume, so it stops at the body whether the control took it or not.
+ * @param {HTMLElement} element
+ * @param {string} key
+ * @returns {boolean} whether a handler took the key
+ */
+function dispatchContainedKey(element, key) {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+  const contain = (/** @type {KeyboardEvent} */ keyEvent) => {
+    if (keyEvent === event) keyEvent.stopPropagation()
+  }
+  document.body?.addEventListener('keydown', contain)
+  const handled = !element.dispatchEvent(event)
+  document.body?.removeEventListener('keydown', contain)
+  return handled
+}
+
+/**
  * @param {'up' | 'down' | 'left' | 'right'} direction
  * @param {object} [options]
  * @param {boolean} [options.remote] For a TV remote, which opens the keyboard of text fields with Enter
@@ -709,11 +719,7 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     (direction === 'left' || direction === 'right')
   ) {
     // A custom slider adjusts with left and right; up and down move on.
-    activeElement.dispatchEvent(new KeyboardEvent('keydown', {
-      key: direction === 'left' ? 'ArrowLeft' : 'ArrowRight',
-      bubbles: true,
-      cancelable: true,
-    }))
+    dispatchContainedKey(activeElement, direction === 'left' ? 'ArrowLeft' : 'ArrowRight')
     return true
   }
 
@@ -725,38 +731,21 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     // none, so they move the focus on and close its list instead.
     (direction === 'up' || direction === 'down' || isTextField(activeElement))
   ) {
-    activeElement.dispatchEvent(new KeyboardEvent('keydown', {
-      key: `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`,
-      bubbles: true,
-      cancelable: true,
-    }))
+    dispatchContainedKey(activeElement, `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`)
     return true
   }
 
   // A listbox's options are one focus stop between them, so spatial
   // navigation cannot reach the rest; the list moves between them on the
   // arrow keys, as it does for a remote, which sends those keys itself.
-  // Left and right still move the focus out of the list. The key is only
-  // for the list: page shortcuts listen on the document for the same
-  // arrows, such as the player's volume, so it stops at the body whether
-  // the list took it or not.
+  // Left and right still move the focus out of the list.
   if (
     !remote &&
     activeElement instanceof HTMLElement &&
     activeElement.getAttribute('role') === 'option' &&
     (direction === 'up' || direction === 'down')
   ) {
-    const event = new KeyboardEvent('keydown', {
-      key: direction === 'up' ? 'ArrowUp' : 'ArrowDown',
-      bubbles: true,
-      cancelable: true,
-    })
-    const contain = (/** @type {KeyboardEvent} */ keyEvent) => {
-      if (keyEvent === event) keyEvent.stopPropagation()
-    }
-    document.body?.addEventListener('keydown', contain)
-    const handled = !activeElement.dispatchEvent(event)
-    document.body?.removeEventListener('keydown', contain)
+    const handled = dispatchContainedKey(activeElement, direction === 'up' ? 'ArrowUp' : 'ArrowDown')
     if (handled) return true
   }
 

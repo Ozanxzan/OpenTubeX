@@ -47,6 +47,25 @@ export function isPlainObject(value) {
 }
 
 /**
+ * The external player's custom arguments, as the settings page shows them and
+ * the main process passes them to the player. Both read the stored value
+ * through here, so a damaged one (an import or sync can store any type, and
+ * the legacy migration leaves a string starting with `[` as it is) is
+ * refused the same way instead of throwing in the settings page.
+ * @param {unknown} value the stored JSON array of arguments
+ * @returns {string[] | null} null when the value is not a list of strings
+ */
+export function parseExternalPlayerCustomArgs(value) {
+  if (value == null || value === '') return []
+  try {
+    const parsed = typeof value === 'string' ? JSON.parse(value) : value
+    return Array.isArray(parsed) && parsed.every(argument => typeof argument === 'string') ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * @template T
  * @param {Promise<T> | T} promise
  * @param {number} ms

@@ -21,11 +21,15 @@
       @pointermove="activateTabSwitcherPointer"
       @pointerleave="clearTabSwitcherSelection"
     >
+      <!-- Ctrl+Tab and the pointer move the selection, which
+        aria-activedescendant names; releasing Control commits it, so the
+        options are no Tab stops of their own. -->
       <button
         v-for="(tab, index) in tabSwitcherTabs"
         :id="`tab-switcher-option-${tab.id}`"
         :key="tab.id"
         type="button"
+        tabindex="-1"
         class="tabSwitcherItem"
         :class="{ selected: index === tabSwitcherSelectedIndex }"
         :style="getTabSwitcherItemStyle(tab)"

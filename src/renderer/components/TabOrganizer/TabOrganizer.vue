@@ -225,10 +225,14 @@
                       v-if="editingIconGroupId === section.id"
                       class="groupAppearancePicker"
                     >
+                      <!-- The colors take focus in the listbox's place, one at a time. -->
+                      <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
                       <div
                         class="groupColorPicker"
                         role="listbox"
+                        aria-orientation="horizontal"
                         :aria-label="t('Tab Organizer.Change Group Color', { name: section.name })"
+                        @keydown="handleGroupColorKeydown"
                       >
                         <button
                           v-for="color in editableGroupColors"
@@ -238,7 +242,9 @@
                           :aria-selected="(section.color ?? '') === color.value"
                           :aria-label="color.label"
                           :title="color.label"
+                          :tabindex="color.value === tabbableGroupColor(section) ? 0 : -1"
                           @click="updateGroupColor(section.id, color.value)"
+                          @focus="focusedGroupColor = color.value"
                         >
                           <span
                             class="groupColor"
@@ -661,6 +667,8 @@ import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import { trapTabKey } from '../../helpers/focusTrap'
+import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadInput'
+import { nextListboxOptionIndex } from '../../helpers/listboxKeyNavigation'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import SyncedSessionsPanel from '../TabBar/SyncedSessionsPanel.vue'
@@ -1035,6 +1043,48 @@ function cancelGroupRename() {
 function toggleIconPicker(groupId) {
   cancelGroupRename()
   editingIconGroupId.value = editingIconGroupId.value === groupId ? null : groupId
+  focusedGroupColor.value = null
+}
+
+// The color list is one Tab stop, as in a listbox: left and right move
+// between colors, and Tab returns to the color last focused, or to the
+// group's color before any of them has been.
+const focusedGroupColor = ref(null)
+
+/** @param {{ color?: string | null }} section */
+function tabbableGroupColor(section) {
+  const tabbable = [focusedGroupColor.value, section.color ?? '']
+    .find(value => editableGroupColors.value.some(color => color.value === value))
+  return tabbable ?? editableGroupColors.value[0].value
+}
+
+/** @param {KeyboardEvent} event */
+function handleGroupColorKeydown(event) {
+  // A gamepad sends up and down to the focused option, which a horizontal
+  // list reads as left and right. A real up or down is a remote moving the
+  // focus out of the row, or a keyboard key the player's volume must not take.
+  const rtl = event.currentTarget instanceof Element &&
+    getComputedStyle(event.currentTarget).direction === 'rtl'
+  let keyEvent = event
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    if (event.isTrusted) {
+      if (!event.altKey && !event.ctrlKey && !event.metaKey) stopKeyExceptRemoteNavigation(event)
+      return
+    }
+    // Down is the next color and up the previous, whichever way the row runs
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft'
+    keyEvent = { key: event.key === 'ArrowDown' ? forward : backward }
+  }
+  const options = event.currentTarget?.querySelectorAll('[role="option"]') ?? []
+  const currentOption = event.target instanceof Element ? event.target.closest('[role="option"]') : null
+  const next = nextListboxOptionIndex(keyEvent, Array.from(options).indexOf(currentOption), options.length, { horizontal: true, rtl })
+  if (next === -1) return
+  event.preventDefault()
+  // The key moved within the list, so page shortcuts for it, such as the
+  // player's seek on the arrows, must not take it as well
+  event.stopPropagation()
+  options[next]?.focus()
 }
 
 function closeIconPicker(event) {

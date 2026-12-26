@@ -20,7 +20,11 @@ globalThis.DOMRect ??= class {
 const [{ moveGamepadFocus }] = await importWithStubs(
   [sourceUrl('src/renderer/helpers/gamepadNavigation.js')],
   {
-    [sourceUrl('src/renderer/helpers/gamepadInput.js')]: { gamepadInputLast: { value: false } },
+    [sourceUrl('src/renderer/helpers/gamepadInput.js')]: {
+      gamepadInputLast: { value: false },
+      remoteNavigation: { active: false },
+      stopKeyExceptRemoteNavigation: () => {},
+    },
     [sourceUrl('src/renderer/helpers/focusWithRemote.js')]: {
       focusWithRemote: () => {},
       isTextField: () => false,
@@ -62,5 +66,37 @@ test('an option whose list takes no arrow keys still keeps the gamepad key from 
 
   document.querySelector('[role="option"]').focus()
   moveGamepadFocus('down')
+  assert.deepEqual(pageKeys, [])
+})
+
+test('gamepad left/right on a slider adjusts it without reaching page shortcuts', () => {
+  document.body.innerHTML = '<div role="slider" tabindex="0"></div>'
+  const slider = document.querySelector('[role="slider"]')
+  const sliderKeys = []
+  // A slider that takes the key without preventDefault, so only containment
+  // keeps the player's seek shortcut on the document from taking it too
+  slider.addEventListener('keydown', event => sliderKeys.push(event.key))
+  const pageKeys = []
+  document.addEventListener('keydown', event => pageKeys.push(event.key))
+
+  slider.focus()
+  assert.equal(moveGamepadFocus('right'), true)
+  assert.equal(moveGamepadFocus('left'), true)
+  assert.deepEqual(sliderKeys, ['ArrowRight', 'ArrowLeft'])
+  assert.deepEqual(pageKeys, [])
+})
+
+test('gamepad up/down on an open combobox moves its list without reaching page shortcuts', () => {
+  document.body.innerHTML = '<button role="combobox" aria-expanded="true"></button>'
+  const combobox = document.querySelector('[role="combobox"]')
+  const comboboxKeys = []
+  combobox.addEventListener('keydown', event => comboboxKeys.push(event.key))
+  const pageKeys = []
+  document.addEventListener('keydown', event => pageKeys.push(event.key))
+
+  combobox.focus()
+  assert.equal(moveGamepadFocus('down'), true)
+  assert.equal(moveGamepadFocus('up'), true)
+  assert.deepEqual(comboboxKeys, ['ArrowDown', 'ArrowUp'])
   assert.deepEqual(pageKeys, [])
 })

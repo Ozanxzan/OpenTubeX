@@ -43,6 +43,27 @@ test('transcript cues carry their formatted timestamp from parsing', () => {
   ])
 })
 
+test('transcript cues with damaged times are skipped, valid cues keep their times', () => {
+  const { parseTranscript } = loadParseTranscript()
+  const hugeHours = '9'.repeat(400)
+  const segments = parseTranscript([
+    'WEBVTT',
+    '00:00:02.000 --> 00:00:03.000\nNormal',
+    // 99 minutes or seconds is not a time a caption can name
+    '00:99:00.000 --> 00:99:01.000\nBad minutes',
+    '00:00:99.000 --> 00:01:00.000\nBad seconds',
+    '99:00.000 --> 99:01.000\nBad minutes without hours',
+    // So many hours that the start would be Infinity, and sorting NaN
+    `${hugeHours}:00:00.000 --> ${hugeHours}:00:01.000\nHuge hours`,
+    `00:00:04.000 --> ${hugeHours}:00:01.000\nHuge end`,
+    '59:59.500 --> 01:00:00.000\nLast valid minute',
+  ].join('\n\n'))
+  assert.deepEqual(Array.from(segments, ({ text, start, end }) => ({ text, start, end })), [
+    { text: 'Normal', start: 2, end: 3 },
+    { text: 'Last valid minute', start: 3599.5, end: 3600 },
+  ])
+})
+
 test('lines that styled captions repeat for each highlighted word are one segment', () => {
   const { parseTranscript } = loadParseTranscript()
   const cues = [

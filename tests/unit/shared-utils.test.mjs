@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { isPlainObject, isRecord, isVideoId, sleep, withRequestTimeout, withTimeout, withTimeoutFallback } from '../../src/sharedUtils.js'
+import { isPlainObject, isRecord, isVideoId, parseExternalPlayerCustomArgs, sleep, withRequestTimeout, withTimeout, withTimeoutFallback } from '../../src/sharedUtils.js'
 
 test('recognizes video IDs and objects', () => {
   assert.equal(isVideoId('abc_DEF-123'), true)
@@ -11,6 +11,21 @@ test('recognizes video IDs and objects', () => {
   assert.equal(isPlainObject(new Date()), false)
   assert.equal(isPlainObject(Object.create(null)), true)
   for (const value of [null, [], 'text']) assert.equal(isRecord(value) || isPlainObject(value), false, String(value))
+})
+
+test('external player custom arguments read the same in settings and at launch', () => {
+  // Stored as a JSON array of strings, empty when unset
+  assert.deepEqual(parseExternalPlayerCustomArgs('["--fullscreen","--volume=50"]'), ['--fullscreen', '--volume=50'])
+  assert.deepEqual(parseExternalPlayerCustomArgs('[]'), [])
+  for (const value of [null, undefined, '']) assert.deepEqual(parseExternalPlayerCustomArgs(value), [])
+  // An import or sync can store the list itself
+  assert.deepEqual(parseExternalPlayerCustomArgs(['--fullscreen']), ['--fullscreen'])
+
+  // Damaged values are refused whole, never thrown: the settings page shows
+  // no arguments and the main process refuses to launch
+  for (const value of ['[--fullscreen', '"--fullscreen"', '123', '{"a":1}', '[1,null]', '[["--fullscreen"]]', 123, true, {}]) {
+    assert.equal(parseExternalPlayerCustomArgs(value), null, JSON.stringify(value))
+  }
 })
 
 test('timeouts settle once and stop their timer', async t => {

@@ -654,3 +654,14 @@ tidak crash, teks kosong tidak menyembunyikan semua.
 Peninjau: key gamepad/listbox tidak bocor ke shortcut volume player.
 Lint, typecheck, dan test wilayah 31 lulus. Sisa listbox TabOrganizer/
 TabSwitcherOverlay, externalPlayerCustomArgs JSON mentah.
+
+### 2026-12-26 ronde 31, commit ronde ini
+
+Pekerja 1: listbox warna TabOrganizer roving horizontal RTL,
+TabSwitcherOverlay bukan Tab stop, containment key gamepad
+slider/combobox dan Arrow FtIconButton/FtSelect kecuali remote.
+Pekerja 2: externalPlayerCustomArgs parser bersama main/renderer,
+transkrip menolak menit/detik mustahil dan waktu Infinity.
+Peninjau: tanpa regresi terbukti.
+Lint, typecheck, dan test wilayah lulus. Sisa pembaca JSON mentah
+keyboard shortcuts, quick playback speed, yt-dlp templates, sync session.

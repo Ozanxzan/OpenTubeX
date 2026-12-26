@@ -22,3 +22,20 @@ test('modified and unrelated keys are left to the browser', () => {
   assert.equal(nextListboxOptionIndex({ key: 'Enter' }, 0, 100), -1)
   assert.equal(nextListboxOptionIndex({ key: 'ArrowDown' }, 0, 0), -1)
 })
+
+test('a horizontal listbox moves with left/right and leaves up/down to spatial navigation', () => {
+  const horizontal = { horizontal: true }
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowRight' }, 0, 8, horizontal), 1)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowRight' }, 7, 8, horizontal), 0)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowLeft' }, 0, 8, horizontal), 7)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowDown' }, 0, 8, horizontal), -1)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowUp' }, 0, 8, horizontal), -1)
+  assert.equal(nextListboxOptionIndex({ key: 'Home' }, 5, 8, horizontal), 0)
+  // Right-to-left rows run the other way, as the grid lays them out
+  const rtl = { horizontal: true, rtl: true }
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowLeft' }, 0, 8, rtl), 1)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowRight' }, 0, 8, rtl), 7)
+  // A vertical listbox leaves left/right to spatial navigation
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowRight' }, 0, 8), -1)
+  assert.equal(nextListboxOptionIndex({ key: 'ArrowLeft' }, 0, 8), -1)
+})

@@ -365,6 +365,7 @@ import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext
 import { DEFAULT_SETTINGS } from '../../store/modules/settings'
 import store from '../../store/index'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadInput'
 import { normalizeSearchText } from '../../helpers/textSearch'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -1120,8 +1121,17 @@ function handleFocusOut(event) {
 }
 
 function handlePickerKeydown(event) {
-  if (!phoneLayout.value || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
+  if (!phoneLayout.value || event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    // Left and right do not move in the picker, but they are still its
+    // keys: page shortcuts listen for them, such as the player's seek.
+    // A remote's D-pad moves the focus out with them instead.
+    stopKeyExceptRemoteNavigation(event)
+    return
+  }
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
   event.preventDefault()
+  event.stopPropagation()
   const visibleOptions = filteredOptions.value
   const current = visibleOptions.findIndex(option => getOptionId(option.index) === document.activeElement?.id)
   const next = event.key === 'Home'

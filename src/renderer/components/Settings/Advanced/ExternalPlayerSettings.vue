@@ -80,6 +80,7 @@ import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
+import { parseExternalPlayerCustomArgs } from '../../../../sharedUtils.js'
 
 const { t } = useI18n()
 
@@ -104,7 +105,10 @@ const externalPlayerExecutable = computed(() => store.getters.getExternalPlayerE
 const defaultExecutable = computed(() => store.getters.getExternalPlayerCmdArguments[externalPlayer.value]?.defaultExecutable ?? '')
 
 /** @type {import('vue').ComputedRef<string[]>} */
-const externalPlayerCustomArgs = computed(() => JSON.parse(store.getters.getExternalPlayerCustomArgs))
+// A damaged stored value shows as no arguments, the same refusal the main
+// process makes when launching, instead of throwing and breaking the section.
+// Adding an argument then overwrites the damaged value.
+const externalPlayerCustomArgs = computed(() => parseExternalPlayerCustomArgs(store.getters.getExternalPlayerCustomArgs) ?? [])
 
 const externalPlayerCustomArgsTooltip = computed(() => {
   const tooltip = t('Tooltips.External Player Settings.Custom External Player Arguments')

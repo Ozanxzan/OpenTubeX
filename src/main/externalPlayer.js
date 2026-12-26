@@ -8,7 +8,7 @@ import { getMainTranslator } from './mainTranslator'
 import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { UnsupportedPlayerActions } from '../constants'
 import { isYtDlpMediaUrl } from '../ytDlpArguments'
-import { isVideoId } from '../sharedUtils'
+import { isVideoId, parseExternalPlayerCustomArgs } from '../sharedUtils'
 
 /**
  * @typedef ExternalPlayerPayload
@@ -102,7 +102,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   /** @type {boolean} */
   const ignoreDefaultArgs = await readSetting('externalPlayerIgnoreDefaultArgs')
 
-  const customArgs = parseCustomArguments(await readSetting('externalPlayerCustomArgs'))
+  const customArgs = parseExternalPlayerCustomArgs(await readSetting('externalPlayerCustomArgs'))
   if (customArgs === null) {
     console.error('Invalid external player arguments')
     return refused
@@ -227,20 +227,6 @@ export async function handleOpenInExternalPlayer(event, payload) {
   }
 
   return { externalPlayer, unsupportedActions, isPlaylist: hasValidPlaylistId, status: launchFailed ? 'failed' : 'opened' }
-}
-
-/**
- * @param {unknown} value the stored JSON array of arguments
- * @returns {string[] | null} null when the value is not a list of strings
- */
-function parseCustomArguments(value) {
-  if (value == null || value === '') return []
-  try {
-    const parsed = typeof value === 'string' ? JSON.parse(value) : value
-    return Array.isArray(parsed) && parsed.every(argument => typeof argument === 'string') ? parsed : null
-  } catch {
-    return null
-  }
 }
 
 /**

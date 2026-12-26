@@ -235,6 +235,7 @@ import { finishTransition } from '../../helpers/animationSpeed'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { openMobileContextMenu, usesMobileContextSheet } from '../../helpers/buttonMenu'
+import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadInput'
 
 const props = defineProps({
   mobileSheet: { type: Boolean, default: false },
@@ -636,7 +637,7 @@ async function keepDropdownInViewport() {
  * @param {KeyboardEvent} event
  */
 function handleDropdownKeydown(event) {
-  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) ||
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) ||
     event.altKey || event.ctrlKey || event.metaKey) return
   const target = event.target instanceof Element ? event.target : null
   // Only this dropdown's own options: slot content can hold list items of a
@@ -646,9 +647,17 @@ function handleDropdownKeydown(event) {
       ? ':scope > .listItem:not(.disabled)'
       : ':scope > .list > .listItem:not(.disabled)'
   )]
-  if (target !== event.currentTarget && !options.includes(target?.closest('.listItem'))) return
-  if (options.length === 0) return
+  const ownOption = target === event.currentTarget || options.includes(target?.closest('.listItem'))
+  if (!ownOption || options.length === 0 || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    // A key the dropdown does not move with, such as left and right on its
+    // options, is still the dropdown's: page shortcuts listen for the same
+    // keys, such as the player's seek and volume. A remote's D-pad moves
+    // the focus out with them instead.
+    stopKeyExceptRemoteNavigation(event)
+    return
+  }
   event.preventDefault()
+  event.stopPropagation()
   const index = options.indexOf(target?.closest('.listItem'))
   let next
   if (event.key === 'Home') {
