@@ -1486,3 +1486,15 @@ downloadSettings, asersi sama.
 Lint, typecheck, test 108 lulus. Sisa harness
 yt-dlp-managed-update 3 gagal ronde 96, pilihan Advanced
 mentah lain, verifikasi perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 98, commit ronde ini
+
+Pekerja 1: harness yt-dlp-managed-update helper asli,
+10/10, sapuan sekelas bersih.
+Pekerja 2: external player, browser cookies, protokol
+proxy, backend preference dinormalisasi getter dan pelaku.
+Peninjau: browser cookies masa depan yt-dlp tidak terbuang
+daftar keras, App.vue refresh instance baca getter backend.
+Lint, typecheck, test 83 lulus. Sisa harness yattee 2
+gagal boundInvidiousEntryText, verifikasi perangkat fisik,
+plural i18n menunggu penerjemah.

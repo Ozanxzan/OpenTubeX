@@ -62,7 +62,7 @@ import { getObsidianAppendUri } from './obsidian'
 import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isExternalBrowserUrl, isOpenTubeXUrl } from './utils'
 import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
-import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
+import { normalizeBackendPreference, usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
 import { RendererCors } from './rendererCors'
 import { RequestErrors } from './requestErrors'
 import { TabManager } from './tabs/TabManager'
@@ -1193,7 +1193,7 @@ function runApp() {
             backendFallback = doc.value
             break
           case 'backendPreference':
-            backendPreference = doc.value
+            backendPreference = normalizeBackendPreference(doc.value, true)
             break
         }
       })
@@ -2422,7 +2422,7 @@ function runApp() {
         await setMenu()
         break
       case 'backendPreference':
-        backendPreference = data.value
+        backendPreference = normalizeBackendPreference(data.value, true)
         await setMenu()
         break
       case 'keyboardShortcuts':

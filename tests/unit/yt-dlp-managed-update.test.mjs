@@ -5,6 +5,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { createSerialQueue } from '../../src/serialQueue.js'
+import { normalizeSettingChoice } from '../../src/settingChoice.js'
 import { getPinnedFfmpegBuild, verifyPinnedFfmpegArchive } from '../../src/main/ffmpegBuilds.js'
 
 const source = readFileSync(new URL('../../src/main/ytDlpBinaries.js', import.meta.url), 'utf8')
@@ -23,6 +24,7 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
   const downloadLimits = []
   const context = vm.createContext({
     readSetting: async () => 'stable',
+    normalizeSettingChoice,
     YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
     MAX_MANAGED_YT_DLP_BYTES: 111,
     getYtDlpAssetName: () => 'yt-dlp_linux',
@@ -69,6 +71,7 @@ globalThis.downloadManagedYtDlp = downloadManagedYtDlp`, context)
 async function downloadUnusableYtDlp(binaryExists) {
   const context = vm.createContext({
     readSetting: async () => 'stable',
+    normalizeSettingChoice,
     YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
     MAX_MANAGED_YT_DLP_BYTES: 111,
     getYtDlpAssetName: () => 'yt-dlp.exe',

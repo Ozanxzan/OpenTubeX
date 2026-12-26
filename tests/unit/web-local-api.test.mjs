@@ -71,21 +71,28 @@ test('the web build only offers Invidious instances that allow CORS, even with t
 })
 
 test('a saved local API preference falls back to Invidious while the web app has no local API', async () => {
-  const getterSource = await extract('renderer/store/modules/settings.js', 'getBackendPreference: (state) =>', 'state.backendPreference,\n')
+  const { normalizeBackendPreference } = await import('../../src/apiBackends.js')
+  const getterSource = await extract('renderer/store/modules/settings.js', 'getBackendPreference: (state) =>', '!!process.env.SUPPORTS_LOCAL_API),\n')
   const getBackendPreference = supportsLocalApi => vm.runInNewContext(`({ ${getterSource} })`, {
+    normalizeBackendPreference,
     process: { env: { SUPPORTS_LOCAL_API: supportsLocalApi } }
   }).getBackendPreference
 
   assert.equal(getBackendPreference(false)({ backendPreference: 'local' }), 'invidious')
   assert.equal(getBackendPreference(false)({ backendPreference: 'yattee' }), 'yattee')
   assert.equal(getBackendPreference(true)({ backendPreference: 'local' }), 'local')
+  assert.equal(getBackendPreference(true)({ backendPreference: 'YATTEE' }), 'yattee')
+  assert.equal(getBackendPreference(true)({ backendPreference: 'bogus' }), 'local')
+  assert.equal(getBackendPreference(false)({ backendPreference: 'bogus' }), 'invidious')
 })
 
 test('original titles are not looked up from YouTube while only Invidious may be used', async () => {
   const { getApiOrder } = await import('../../src/apiBackends.js')
+  const { normalizeSettingChoice: settingChoice } = await import('../../src/settingChoice.js')
   const getterSource = await extract('renderer/store/modules/settings.js', 'getAvoidTranslation: (state, getters) =>', "'disabled',\n")
   const getAvoidTranslation = supportsLocalApi => vm.runInNewContext(`({ ${getterSource} })`, {
-    getApiOrder: (backend, fallback) => getApiOrder(backend, fallback, supportsLocalApi)
+    getApiOrder: (backend, fallback) => getApiOrder(backend, fallback, supportsLocalApi),
+    settingChoice
   }).getAvoidTranslation
   const avoidTranslation = (supportsLocalApi, backendPreference, backendFallback) =>
     getAvoidTranslation(supportsLocalApi)({ avoidTranslation: 'entire_app', backendFallback }, { getBackendPreference: backendPreference })

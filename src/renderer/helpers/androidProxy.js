@@ -1,4 +1,5 @@
 import { registerPluginOnce } from './capacitorPlugins.js'
+import { PROXY_PROTOCOL_CHOICES, normalizeSettingChoice } from '../../settingChoice.js'
 
 const AndroidProxy = process.env.IS_ANDROID ? registerPluginOnce('AndroidProxy') : null
 
@@ -13,7 +14,8 @@ export function configureAndroidProxy(settings) {
   if (!AndroidProxy) return Promise.resolve()
   return AndroidProxy.configure({
     enabled: settings.useProxy,
-    protocol: settings.proxyProtocol,
+    // The same choice the picker shows, as the saved state reaches here raw
+    protocol: normalizeSettingChoice(settings.proxyProtocol, PROXY_PROTOCOL_CHOICES, 'socks5'),
     hostname: settings.proxyHostname,
     port: settings.proxyPort,
     username: settings.proxyUsername,

@@ -491,6 +491,65 @@ test('imported advanced choices no picker offers show as their defaults', () => 
     getters.getExternalSoftwareUpdateMode({ externalSoftwareUpdateMode: null }),
     process.env.IS_ELECTRON ? 'automatic' : 'ask'
   )
+
+  // A broken external player was not none, so its rows and menu entries
+  // showed while the main process refused to launch it
+  assert.equal(getters.getExternalPlayer({ externalPlayer: 'mpv' }), 'mpv')
+  assert.equal(getters.getExternalPlayer({ externalPlayer: 'MPV' }), 'mpv')
+  assert.equal(getters.getExternalPlayer({ externalPlayer: ' mpc-hc ' }), 'mpc-hc')
+  assert.equal(getters.getExternalPlayer({ externalPlayer: '' }), '')
+  assert.equal(getters.getExternalPlayer({ externalPlayer: 'bogus' }), '')
+  assert.equal(getters.getExternalPlayer({ externalPlayer: 123 }), '')
+
+  // The picker lists the installed yt-dlp's own browsers, so a browser a
+  // newer yt-dlp adds stays a choice; one that names no browser, or was not
+  // text and broke the section that names it, is none
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: 'firefox' }), 'firefox')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: 'Firefox' }), 'firefox')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: 'whale' }), 'whale')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: ' arc ' }), 'arc')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: '' }), '')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: 'not a browser' }), '')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: 'firefox:profile' }), '')
+  assert.equal(getters.getYtDlpPlaybackCookiesBrowser({ ytDlpPlaybackCookiesBrowser: 123 }), '')
+
+  // A broken proxy protocol left its picker empty while that protocol
+  // went to the proxy
+  assert.equal(getters.getProxyProtocol({ proxyProtocol: 'http' }), 'http')
+  assert.equal(getters.getProxyProtocol({ proxyProtocol: 'SOCKS4' }), 'socks4')
+  assert.equal(getters.getProxyProtocol({ proxyProtocol: 'bogus' }), 'socks5')
+  assert.equal(getters.getProxyProtocol({ proxyProtocol: 123 }), 'socks5')
+  assert.equal(getters.getProxyProtocol({ proxyProtocol: null }), 'socks5')
+
+  // A broken backend acted as the local API behind an empty picker, and
+  // another case hid the Yattee settings; without the local API the
+  // default and a saved local preference both show as Invidious
+  assert.equal(getters.getBackendPreference({ backendPreference: 'yattee' }), 'yattee')
+  assert.equal(getters.getBackendPreference({ backendPreference: 'YATTEE' }), 'yattee')
+  assert.equal(getters.getBackendPreference({ backendPreference: 'invidious' }), 'invidious')
+  assert.equal(
+    getters.getBackendPreference({ backendPreference: 'local' }),
+    process.env.SUPPORTS_LOCAL_API ? 'local' : 'invidious'
+  )
+  assert.equal(
+    getters.getBackendPreference({ backendPreference: 'bogus' }),
+    process.env.SUPPORTS_LOCAL_API ? 'local' : 'invidious'
+  )
+  assert.equal(
+    getters.getBackendPreference({ backendPreference: 123 }),
+    process.env.SUPPORTS_LOCAL_API ? 'local' : 'invidious'
+  )
+})
+
+test('the external player choices are the players the bundled map offers', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { EXTERNAL_PLAYER_CHOICES } = await import('../../src/settingChoice.js')
+  const map = JSON.parse(await readFile(new URL('../../static/external-player-map.json', import.meta.url), 'utf8'))
+
+  assert.deepEqual(
+    [...EXTERNAL_PLAYER_CHOICES].sort(),
+    map.map(entry => entry.value).filter(Boolean).sort()
+  )
 })
 
 test('imported privacy choices no picker offers show as their defaults', () => {

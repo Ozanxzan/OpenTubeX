@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getApiOrder } from '../../src/apiBackends.js'
+import { getApiOrder, normalizeBackendPreference, usesInvidiousApi, usesInvidiousInstance } from '../../src/apiBackends.js'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const events = []
@@ -79,6 +79,18 @@ test('orders the APIs by preference, fallback setting and build support', () => 
   for (const backend of ['local', 'invidious', 'yattee']) {
     assert.deepEqual(getApiOrder(backend, true, false), ['invidious'])
   }
+  // Another case still names its backend, and a broken one acts as the
+  // default the picker shows instead of the local API behind an empty one
+  assert.deepEqual(getApiOrder('YATTEE', false, true), ['invidious'])
+  assert.deepEqual(getApiOrder('bogus', false, true), ['local'])
+  assert.deepEqual(getApiOrder(123, false, true), ['local'])
+  assert.equal(normalizeBackendPreference(' LOCAL ', true), 'local')
+  assert.equal(normalizeBackendPreference('local', false), 'invidious')
+  assert.equal(normalizeBackendPreference('bogus', false), 'invidious')
+  assert.equal(usesInvidiousApi('YATTEE', true), true)
+  assert.equal(usesInvidiousApi('bogus', true), false)
+  assert.equal(usesInvidiousInstance('LOCAL', true, true), true)
+  assert.equal(usesInvidiousInstance('bogus', false, true), false)
 })
 
 test('a successful request neither falls back nor warns', async () => {

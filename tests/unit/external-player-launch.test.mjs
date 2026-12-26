@@ -159,3 +159,15 @@ test('media from other sites opens by its web address, and other addresses are r
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('a broken saved external player is none, and another case still names its player', async () => {
+  settingValues.set('externalPlayerExecutable', process.execPath)
+  settingValues.delete('externalPlayerCustomArgs')
+  // The picker shows none for these, so no launch is asked for or refused
+  for (const externalPlayer of ['bogus', 123, null]) {
+    settingValues.set('externalPlayer', externalPlayer)
+    assert.equal(await handleOpenInExternalPlayer(createEvent(), { videoId: 'dQw4w9WgXcQ' }), null)
+  }
+  settingValues.set('externalPlayer', 'MPV')
+  assert.deepEqual(await handleOpenInExternalPlayer(createEvent(), { videoId: 'dQw4w9WgXcQ' }), result('opened'))
+})

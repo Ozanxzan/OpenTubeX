@@ -29,15 +29,15 @@ const getters = {
   },
 
   /** The server that Invidious-compatible API requests go to. */
-  getApiServerUrl(state, _getters, rootState) {
-    return rootState.settings.backendPreference === 'yattee'
+  getApiServerUrl(state, _getters, rootState, rootGetters) {
+    return rootGetters.getBackendPreference === 'yattee'
       ? normalizeServerUrl(rootState.settings.yatteeServerUrl)
       : state.currentInvidiousInstanceUrl
   },
 
-  getApiServerAuthorization(_state, getters, rootState) {
-    const { backendPreference, yatteeUsername, yatteePassword } = rootState.settings
-    return backendPreference === 'yattee'
+  getApiServerAuthorization(_state, getters, rootState, rootGetters) {
+    const { yatteeUsername, yatteePassword } = rootState.settings
+    return rootGetters.getBackendPreference === 'yattee'
       ? createYatteeAuthorization(yatteeUsername, yatteePassword)
       : getters.getCurrentInvidiousInstanceAuthorization
   }

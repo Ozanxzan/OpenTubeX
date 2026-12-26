@@ -1218,7 +1218,8 @@ onMounted(async () => {
   // including when a settings change makes it do so
   let invidiousInstancesRefreshed = false
   watch(() => {
-    const { backendPreference, backendFallback } = store.state.settings
+    const backendPreference = store.getters.getBackendPreference
+    const { backendFallback } = store.state.settings
     // Yattee requests go to its own server, never to a random instance
     return defaultInvidiousInstance.value === '' && backendPreference !== 'yattee' &&
       (!process.env.SUPPORTS_LOCAL_API || backendPreference === 'invidious' || (backendPreference === 'local' && backendFallback))

@@ -17,7 +17,7 @@ import { downloadManagedYtDlp, getYtDlpVersion, pushProxyArgument, resolveExecut
 import { registerExternalStreamCookies, registerExternalStreamHeaders } from './ytDlpExternalStreams'
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
-import { normalizeSettingChoice } from '../settingChoice.js'
+import { normalizeSettingChoice, normalizeYtDlpCookieBrowser } from '../settingChoice.js'
 import { isVideoId } from '../sharedUtils'
 import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../mediaLimits'
 
@@ -159,7 +159,10 @@ export async function pushYtDlpPlaybackAuthenticationArguments(args) {
   const authenticationValue = authenticationMode === 'file'
     ? await readSetting('ytDlpPlaybackCookiesPath')
     : authenticationMode === 'browser'
-      ? await readSetting('ytDlpPlaybackCookiesBrowser')
+      // The same browser the picker shows, including one a newer yt-dlp
+      // adds; a value that names no browser is not configured instead of
+      // an argument yt-dlp rejects.
+      ? normalizeYtDlpCookieBrowser(await readSetting('ytDlpPlaybackCookiesBrowser'))
       : ''
 
   if (typeof authenticationValue !== 'string' || authenticationValue.trim() === '') {

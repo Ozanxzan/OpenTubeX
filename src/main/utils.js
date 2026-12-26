@@ -1,5 +1,7 @@
 import { BlockList, isIP } from 'node:net'
 
+import { PROXY_PROTOCOL_CHOICES, normalizeSettingChoice } from '../settingChoice.js'
+
 export const DEFAULT_PROXY_SETTINGS = {
   protocol: 'socks5',
   hostname: '127.0.0.1',
@@ -99,7 +101,9 @@ export function isConfiguredProxyChallenge(authInfo, { useProxy, hostname, port 
  * @returns {string}
  */
 export function buildProxyUrl({ protocol, hostname, port, username, password }) {
-  protocol ||= DEFAULT_PROXY_SETTINGS.protocol
+  // The same choice the picker shows, so a broken saved protocol does not
+  // reach the proxy or yt-dlp as itself behind an empty picker.
+  protocol = normalizeSettingChoice(protocol, PROXY_PROTOCOL_CHOICES, DEFAULT_PROXY_SETTINGS.protocol)
   hostname ||= DEFAULT_PROXY_SETTINGS.hostname
   port ||= DEFAULT_PROXY_SETTINGS.port
 

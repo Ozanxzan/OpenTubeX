@@ -1,24 +1,26 @@
-import { usesInvidiousApi } from './apiBackends.js'
+import { normalizeBackendPreference, usesInvidiousApi } from './apiBackends.js'
 
 /**
  * @param {object} options
  * @param {boolean} options.supportsLocalApi
- * @param {'local' | 'invidious' | 'yattee'} options.backendPreference
+ * @param {unknown} options.backendPreference the backendPreference setting
  * @param {boolean} options.backendFallback
  * @returns {boolean}
  */
 export function isTrendingAvailable({ supportsLocalApi, backendPreference, backendFallback }) {
-  return supportsLocalApi && (backendFallback || backendPreference === 'local')
+  return supportsLocalApi && (backendFallback ||
+    normalizeBackendPreference(backendPreference, supportsLocalApi) === 'local')
 }
 
 /**
  * @param {object} options
- * @param {'local' | 'invidious' | 'yattee'} options.backendPreference
+ * @param {boolean} [options.supportsLocalApi]
+ * @param {unknown} options.backendPreference the backendPreference setting
  * @param {boolean} options.backendFallback
  * @returns {boolean}
  */
-export function isMostPopularAvailable({ backendPreference, backendFallback }) {
-  return backendFallback || usesInvidiousApi(backendPreference)
+export function isMostPopularAvailable({ supportsLocalApi, backendPreference, backendFallback }) {
+  return backendFallback || usesInvidiousApi(backendPreference, supportsLocalApi)
 }
 
 /**
@@ -28,7 +30,7 @@ export function isMostPopularAvailable({ backendPreference, backendFallback }) {
  * @param {string[]} items
  * @param {object} options
  * @param {boolean} options.supportsLocalApi
- * @param {'local' | 'invidious' | 'yattee'} options.backendPreference
+ * @param {unknown} options.backendPreference the backendPreference setting
  * @param {boolean} options.backendFallback
  * @param {boolean} options.showWatchStats
  * @param {boolean} options.supportsYtDlp Pages of other platforms play through yt-dlp

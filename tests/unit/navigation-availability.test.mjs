@@ -19,6 +19,13 @@ test('exposes only navigation supported by the selected provider', () => {
   const invidiousOnly = { ...localOnly, backendPreference: 'invidious' }
   assert.equal(isTrendingAvailable(invidiousOnly), false)
   assert.equal(isMostPopularAvailable(invidiousOnly), true)
+
+  // Another case still names its backend, and a broken one follows the
+  // default the picker shows
+  assert.equal(isTrendingAvailable({ ...localOnly, backendPreference: 'LOCAL' }), true)
+  assert.equal(isMostPopularAvailable({ ...localOnly, backendPreference: 'YATTEE' }), true)
+  assert.equal(isTrendingAvailable({ ...localOnly, backendPreference: 'bogus' }), true)
+  assert.equal(isMostPopularAvailable({ ...localOnly, backendPreference: 'bogus' }), false)
 })
 
 test('filters unavailable navigation items without changing their order', () => {

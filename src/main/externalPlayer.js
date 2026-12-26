@@ -9,6 +9,7 @@ import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { UnsupportedPlayerActions } from '../constants'
 import { isYtDlpMediaUrl } from '../ytDlpArguments'
 import { isVideoId, parseExternalPlayerCustomArgs } from '../sharedUtils'
+import { EXTERNAL_PLAYER_CHOICES, normalizeSettingChoice } from '../settingChoice.js'
 
 /**
  * @typedef ExternalPlayerPayload
@@ -57,8 +58,11 @@ const externalPlayerCmdArgs = new Map()
  *   from a window in the background or without an external player
  */
 export async function handleOpenInExternalPlayer(event, payload) {
-  /** @type {string} */
-  const externalPlayer = await readSetting('externalPlayer') || ''
+  // The same choice the picker shows, so a broken saved value is none
+  // here too instead of a launch that is refused as a failure.
+  const externalPlayer = normalizeSettingChoice(
+    await readSetting('externalPlayer'), EXTERNAL_PLAYER_CHOICES, ''
+  )
 
   // External player setting not set or set to "none"
   if (externalPlayer === '') {

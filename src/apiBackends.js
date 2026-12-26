@@ -1,11 +1,36 @@
 // @ts-check
+import { normalizeSettingChoice } from './settingChoice.js'
+
+/**
+ * The backend a saved backendPreference names, whatever its case, or the
+ * default where it names none the picker offers: a broken value acted as
+ * the local API behind an empty picker, and a `YATTEE` hid the Yattee
+ * settings while requests went to the local API instead of the Yattee
+ * server. The web app loses the local API when its browser extension is
+ * removed, so a saved local preference shows and acts as Invidious there
+ * and stays saved for when the extension comes back.
+ * @param {unknown} backend the backendPreference setting
+ * @param {boolean} [supportsLocalApi]
+ * @returns {'local' | 'invidious' | 'yattee'}
+ */
+export function normalizeBackendPreference(backend, supportsLocalApi = !!process.env.SUPPORTS_LOCAL_API) {
+  const normalized = normalizeSettingChoice(
+    backend, ['invidious', 'yattee', 'local'], supportsLocalApi ? 'local' : 'invidious'
+  )
+  return /** @type {'local' | 'invidious' | 'yattee'} */ (
+    !supportsLocalApi && normalized === 'local' ? 'invidious' : normalized
+  )
+}
+
 /**
  * Invidious and Yattee servers share the Invidious-compatible API.
- * @param {string} backend
+ * @param {unknown} backend the backendPreference setting
+ * @param {boolean} [supportsLocalApi]
  * @returns {boolean}
  */
-export function usesInvidiousApi(backend) {
-  return backend === 'invidious' || backend === 'yattee'
+export function usesInvidiousApi(backend, supportsLocalApi) {
+  const normalized = normalizeBackendPreference(backend, supportsLocalApi)
+  return normalized === 'invidious' || normalized === 'yattee'
 }
 
 /** @typedef {'local' | 'invidious'} Api The local API, or the Invidious-compatible API of an Invidious instance or Yattee server */
@@ -14,7 +39,7 @@ export function usesInvidiousApi(backend) {
  * The APIs to request data from, in order: the preferred one and, if the user
  * allows falling back, the other one. Builds without the local API use only
  * the Invidious-compatible API.
- * @param {string} backend the backendPreference setting
+ * @param {unknown} backend the backendPreference setting
  * @param {boolean} fallback the backendFallback setting
  * @param {boolean} [supportsLocalApi]
  * @returns {Api[]}
@@ -22,18 +47,20 @@ export function usesInvidiousApi(backend) {
 export function getApiOrder(backend, fallback, supportsLocalApi = !!process.env.SUPPORTS_LOCAL_API) {
   if (!supportsLocalApi) return ['invidious']
   /** @type {Api[]} */
-  const order = usesInvidiousApi(backend) ? ['invidious', 'local'] : ['local', 'invidious']
+  const order = usesInvidiousApi(backend, supportsLocalApi) ? ['invidious', 'local'] : ['local', 'invidious']
   return fallback ? order : order.slice(0, 1)
 }
 
 /**
  * Whether an Invidious instance serves requests as the preferred or fallback backend.
- * @param {string} backend
+ * @param {unknown} backend the backendPreference setting
  * @param {boolean} fallback
+ * @param {boolean} [supportsLocalApi]
  * @returns {boolean}
  */
-export function usesInvidiousInstance(backend, fallback) {
-  return backend === 'invidious' || (fallback && backend === 'local')
+export function usesInvidiousInstance(backend, fallback, supportsLocalApi) {
+  const normalized = normalizeBackendPreference(backend, supportsLocalApi)
+  return normalized === 'invidious' || (fallback && normalized === 'local')
 }
 
 /**

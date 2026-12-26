@@ -80,6 +80,12 @@ test('falls back to the default proxy settings', () => {
   assert.equal(buildProxyUrl({ protocol: 'http', port: '8080' }), 'http://127.0.0.1:8080')
   assert.equal(buildProxyUrl({ protocol: '', hostname: '', port: '' }), 'socks5://127.0.0.1:9050')
   assert.equal(buildProxyUrl({ username: 'user', password: 'pass' }), 'socks5://user:pass@127.0.0.1:9050')
+  // A broken saved protocol shows as the default in its picker, so it
+  // acts as the default here too instead of reaching the proxy as itself
+  assert.equal(buildProxyUrl({ protocol: 'bogus' }), 'socks5://127.0.0.1:9050')
+  assert.equal(buildProxyUrl({ protocol: 123 }), 'socks5://127.0.0.1:9050')
+  assert.equal(buildProxyUrl({ protocol: 'SOCKS4' }), 'socks4://127.0.0.1:9050')
+  assert.equal(buildProxyUrl({ protocol: ' https ' }), 'https://127.0.0.1:9050')
 })
 
 test('recognizes the configured development server origin', () => {

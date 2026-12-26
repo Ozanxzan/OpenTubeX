@@ -2,8 +2,13 @@ import { createDefaultSettings, resolveDefaultLandingPage } from '../../../setti
 import { startsOnTelevision } from '../../helpers/television'
 import { getTransferableSettings } from '../../../nonTransferableSettings.js'
 import { NON_SYNCABLE_SETTINGS, SHARED_ONLY_SETTINGS, settingTraits } from '../../../settingTraits.js'
-import { normalizeSettingChoice as settingChoice } from '../../../settingChoice.js'
-import { getApiOrder, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
+import {
+  EXTERNAL_PLAYER_CHOICES,
+  PROXY_PROTOCOL_CHOICES,
+  normalizeYtDlpCookieBrowser,
+  normalizeSettingChoice as settingChoice
+} from '../../../settingChoice.js'
+import { getApiOrder, normalizeBackendPreference, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
 import { normalizeMaterialSeedColor } from '../../../materialThemeConstants.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
 import i18n, { activeLocales, loadLocale, rememberStartupLocale, setAITranslationCompletionsEnabled } from '../../i18n/index'
@@ -1229,11 +1234,8 @@ const customGetters = {
   getEnableTwitchPage: (state) => isTwitchPageEnabled(state.enableTwitchPage, state.disabledPlatforms),
   // A synchronized preference must not expose a service absent on this device.
   getUseVoiceOverTranslation: (state) => !process.env.IS_IOS && state.useVoiceOverTranslation,
-  // The web app loses the local API when its browser extension is removed.
-  // Keep the saved choice for when the extension comes back.
-  getBackendPreference: (state) => !process.env.SUPPORTS_LOCAL_API && state.backendPreference === 'local'
-    ? 'invidious'
-    : state.backendPreference,
+  getBackendPreference: (state) =>
+    normalizeBackendPreference(state.backendPreference, !!process.env.SUPPORTS_LOCAL_API),
   // The web build only has YouTube's translation service through the local API extension.
   getTranslationService: (state) => process.env.SUPPORTS_LOCAL_API && state.translationService !== 'device'
     ? 'youtube'
@@ -1446,6 +1448,17 @@ const customGetters = {
     ['automatic', 'ask', 'manual'],
     process.env.IS_ELECTRON ? 'automatic' : 'ask'
   ),
+  // The rest of the advanced pickers, the same way. A broken external
+  // player was not none, so its rows and menu entries showed while the
+  // main process refused to launch it; a cookie browser that was not text
+  // broke the section that names it; a broken proxy protocol left its
+  // picker empty while that protocol went to the proxy. The main and
+  // native processes read the saved values through the same choices, so
+  // what shows is what acts.
+  getExternalPlayer: (state) => settingChoice(state.externalPlayer, EXTERNAL_PLAYER_CHOICES, ''),
+  getYtDlpPlaybackCookiesBrowser: (state) =>
+    normalizeYtDlpCookieBrowser(state.ytDlpPlaybackCookiesBrowser),
+  getProxyProtocol: (state) => settingChoice(state.proxyProtocol, PROXY_PROTOCOL_CHOICES, 'socks5'),
 
   // The privacy, voice-over, and download pickers, the same way. A broken
   // watched-progress mode saved progress without being `auto`, a broken
