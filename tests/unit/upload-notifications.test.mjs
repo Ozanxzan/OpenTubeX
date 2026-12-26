@@ -122,7 +122,7 @@ test('the desktop notifier persists state and shows localized notifications', as
     await notifier.configure({
       enabled: true,
       titles: { live: '{channel} is live' },
-      channels: { UC1: { name: 'One', feedTypes: ['videos'], membersOnly: false } }
+      channels: { UC1: { name: 'One $& $$', feedTypes: ['videos'], membersOnly: false } }
     })
     await notifier.observe({ channelId: 'UC1', feedType: 'videos', entries: [entry('a')] })
     await notifier.observe({ channelId: 'UC1', feedType: 'posts', entries: [entry('p')] })
@@ -133,7 +133,7 @@ test('the desktop notifier persists state and shows localized notifications', as
       enabled: true,
       thumbnailUrl: 'https://i.ytimg.com/vi/{id}/mqdefault.jpg',
       titles: { live: '{channel} is live' },
-      channels: { UC1: { name: 'One', feedTypes: ['videos'], membersOnly: false } }
+      channels: { UC1: { name: 'One $& $$', feedTypes: ['videos'], membersOnly: false } }
     })
     await restarted.observe({
       channelId: 'UC1',
@@ -141,8 +141,8 @@ test('the desktop notifier persists state and shows localized notifications', as
       entries: [entry('m', NOW, { membersOnly: true }), entry('l', Date.now(), { live: true }), entry('w', Date.now()), entry('b', Date.now()), entry('a')]
     })
     assert.deepEqual(shown, [
-      { title: 'One is live', body: 'Title l', url: 'https://www.youtube.com/watch?v=l', silent: false, target: { kind: 'live', path: '/watch/l' }, thumbnail: 'https://i.ytimg.com/vi/l/mqdefault.jpg' },
-      { title: 'One', body: 'Title b', url: 'https://www.youtube.com/watch?v=b', silent: false, target: { kind: 'video', path: '/watch/b' }, thumbnail: 'https://i.ytimg.com/vi/b/mqdefault.jpg' }
+      { title: 'One $& $$ is live', body: 'Title l', url: 'https://www.youtube.com/watch?v=l', silent: false, target: { kind: 'live', path: '/watch/l' }, thumbnail: 'https://i.ytimg.com/vi/l/mqdefault.jpg' },
+      { title: 'One $& $$', body: 'Title b', url: 'https://www.youtube.com/watch?v=b', silent: false, target: { kind: 'video', path: '/watch/b' }, thumbnail: 'https://i.ytimg.com/vi/b/mqdefault.jpg' }
     ])
 
     await restarted.configure({ enabled: false })

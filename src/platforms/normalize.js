@@ -19,10 +19,12 @@ export function text(value) {
 
 /**
  * @param {unknown} value
- * @returns {number | undefined} the value if it is a finite number that isn't negative
+ * @returns {number | undefined} the value if it is a number that isn't negative and can be shown exactly
  */
 export function count(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
+  // Past the safe integers a count is already inexact, and formatting one
+  // such as 1e100 gives a label hundreds of characters long.
+  return typeof value === 'number' && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : undefined
 }
 
 /**
@@ -39,7 +41,11 @@ export function dateTimestamp(value) {
  * @returns {number | null} ms since 1970
  */
 export function unixTimestamp(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value * 1000 : null
+  if (typeof value !== 'number' || !(value > 0)) return null
+  const time = value * 1000
+  // Past the Date range a timestamp formats as nothing and sorts as
+  // Infinity, which makes the newest-first comparison NaN.
+  return time <= 8_640_000_000_000_000 ? time : null
 }
 
 /**
@@ -128,5 +134,6 @@ export function removeAll(value, pattern) {
  * @returns {T[]}
  */
 export function sortNewestFirst(items) {
-  return items.sort((a, b) => (b.published ?? -Infinity) - (a.published ?? -Infinity))
+  const time = item => Number.isFinite(item.published) ? item.published : -Infinity
+  return items.sort((a, b) => time(a) === time(b) ? 0 : time(b) > time(a) ? 1 : -1)
 }

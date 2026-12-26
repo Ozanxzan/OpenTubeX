@@ -44,36 +44,44 @@ function getTabStops(container) {
 /**
  * Keeps Tab and Shift+Tab inside a dialog: they wrap from its last stop to
  * its first and back. Focus on the dialog itself, or outside it, moves to
- * its first or last stop. Leaves keys that another handler took alone.
+ * its first or last stop. A layer above the dialog, such as the toasts,
+ * joins the cycle after it, so its stops stay reachable. Leaves keys that
+ * another handler took alone.
  * @param {KeyboardEvent} event
  * @param {Element | null | undefined} container
+ * @param {Element | null | undefined} [extraContainer] a layer above the dialog
  */
-export function trapTabKey(event, container) {
+export function trapTabKey(event, container, extraContainer = null) {
   if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || !container) return
 
   const stops = getTabStops(container)
-  if (stops.length === 0) {
+  const extraStops = extraContainer ? getTabStops(extraContainer) : []
+  if (stops.length === 0 && extraStops.length === 0) {
     // Nothing to move to, so the focus stays.
     event.preventDefault()
     return
   }
 
-  const first = stops[0]
-  const last = stops[stops.length - 1]
+  const first = stops[0] ?? extraStops[0]
+  const last = extraStops[extraStops.length - 1] ?? stops[stops.length - 1]
   const active = document.activeElement
   const index = active instanceof HTMLElement ? stops.indexOf(active) : -1
+  const extraIndex = active instanceof HTMLElement ? extraStops.indexOf(active) : -1
   /** @type {HTMLElement | null} */
   let target = null
   if (index !== -1) {
     if (event.shiftKey && index === 0) target = last
-    else if (!event.shiftKey && index === stops.length - 1) target = first
+    else if (!event.shiftKey && index === stops.length - 1) target = extraStops[0] ?? first
+  } else if (extraIndex !== -1) {
+    if (event.shiftKey && extraIndex === 0) target = stops[stops.length - 1] ?? last
+    else if (!event.shiftKey && extraIndex === extraStops.length - 1) target = first
   } else if (active === null || active === container || !container.contains(active)) {
     target = event.shiftKey ? last : first
-  } else if (event.shiftKey && first.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_PRECEDING) {
+  } else if (stops.length > 0 && event.shiftKey && stops[0].compareDocumentPosition(active) & Node.DOCUMENT_POSITION_PRECEDING) {
     // An element outside the Tab order, such as a list item that arrow keys move to.
     target = last
-  } else if (!event.shiftKey && last.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING) {
-    target = first
+  } else if (stops.length > 0 && !event.shiftKey && stops[stops.length - 1].compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING) {
+    target = extraStops[0] ?? first
   }
 
   if (target) {

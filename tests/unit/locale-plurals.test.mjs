@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   createPluralRules,
   expandMultipleOnlyPluralMessages,
+  interpolateMessage,
   selectPluralForm
 } from '../../src/renderer/i18n/plurals.js'
 
@@ -133,4 +134,24 @@ test('plural forms may omit the spaces around the separator', () => {
   }
   expandMultipleOnlyPluralMessages('pl', messages)
   assert.equal(messages['Close Multiple Tabs Confirmation'].Message, 'few | few | many')
+})
+
+test('a literal pipe in a plural form is text, not another form', () => {
+  assert.equal(selectPluralForm('en-US', "one {'|'} x | {count} {'|'} y", 1), "one {'|'} x")
+  assert.equal(selectPluralForm('en-US', "one {'|'} x | {count} {'|'} y", 2), "{count} {'|'} y")
+
+  const messages = {
+    'Close Multiple Tabs Confirmation': {
+      Message: "few {'|'} x | many {'|'} y"
+    }
+  }
+  expandMultipleOnlyPluralMessages('pl', messages)
+  assert.equal(messages['Close Multiple Tabs Confirmation'].Message, "few {'|'} x | few {'|'} x | many {'|'} y")
+})
+
+test('main-process messages insert values as they are', () => {
+  assert.equal(
+    interpolateMessage("Done {'|'} {title} ({count}) {missing}", { title: "a $& $$ $' {count}", count: 2 }),
+    "Done | a $& $$ $' {count} (2) {missing}"
+  )
 })

@@ -11,7 +11,7 @@ import {
 } from '../twitchFollows.js'
 import { TWITCH_TV_CLIENT_ID, twitchGqlData } from '../twitchGql.js'
 import { getTwitchChannelUrl, parseTwitchChannelLogin, TWITCH_CATEGORY_PATTERN, TWITCH_ID_PATTERN } from '../twitchUrls.js'
-import { emptyPage, httpsUrl } from './normalize.js'
+import { count, emptyPage, httpsUrl } from './normalize.js'
 import { getPlatformMetadata } from './routes.js'
 
 /**
@@ -100,7 +100,7 @@ function toPlatformChannel(user) {
     ...(channel.avatar ? { avatar: channel.avatar } : {}),
     ...(banner ? { banner } : {}),
     ...(description ? { description } : {}),
-    ...(Number.isFinite(followerCount) && followerCount >= 0 ? { followerCount } : {})
+    ...(count(followerCount) === undefined ? {} : { followerCount: count(followerCount) })
   }
 }
 
@@ -137,7 +137,7 @@ function toPlatformCategory(game) {
     name,
     url: `https://www.twitch.tv/directory/category/${game.slug}`,
     thumbnail: httpsUrl(game.boxArtURL),
-    ...(Number.isFinite(viewerCount) && viewerCount >= 0 ? { viewerCount } : {})
+    ...(count(viewerCount) === undefined ? {} : { viewerCount: count(viewerCount) })
   }
 }
 
@@ -155,7 +155,7 @@ function toCategoryPage(game) {
     : []
   return {
     ...category,
-    ...(Number.isFinite(followerCount) && followerCount >= 0 ? { followerCount } : {}),
+    ...(count(followerCount) === undefined ? {} : { followerCount: count(followerCount) }),
     ...(description ? { description } : {}),
     ...(tags.length > 0 ? { tags } : {})
   }

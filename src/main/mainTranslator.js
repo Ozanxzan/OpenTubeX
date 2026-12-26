@@ -9,7 +9,7 @@ import { readSettings } from './settings'
 import { composeLocaleMessages, resolveSupportedLocale } from '../localeComposition'
 import { resolveSystemLocale } from '../systemLocale'
 import activeLocales from '../../static/locales/activeLocales.json'
-import { expandMultipleOnlyPluralMessages, selectPluralForm } from '../renderer/i18n/plurals'
+import { expandMultipleOnlyPluralMessages, interpolateMessage, selectPluralForm } from '../renderer/i18n/plurals'
 
 const brotliDecompressAsync = promisify(brotliDecompress)
 
@@ -122,10 +122,7 @@ export async function createMainTranslator() {
 
         if (selectedMessage == null) continue
 
-        return Object.entries(parameters).reduce(
-          (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-          selectedMessage
-        )
+        return interpolateMessage(selectedMessage, parameters)
       }
     }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { decodeEntities, httpsUrl, removeAll, siteUrl } from '../../src/platforms/normalize.js'
+import { count, decodeEntities, httpsUrl, removeAll, siteUrl, sortNewestFirst, unixTimestamp } from '../../src/platforms/normalize.js'
 import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
@@ -63,4 +63,15 @@ test('platform responses are bounded and malformed JSON is no data', async () =>
     platformRequest(malformed, 'https://example.com', { platform: 'Example' }),
     { message: 'Example returned no data' }
   )
+})
+
+test('counts and timestamps a platform cannot really have are left out', () => {
+  assert.equal(count(1234), 1234)
+  assert.equal(count(1e100), undefined)
+  assert.equal(unixTimestamp(1_700_000_000), 1_700_000_000_000)
+  // Past the Date range these would sort first forever and format as nothing
+  assert.equal(unixTimestamp(1e305), null)
+  assert.equal(unixTimestamp(1e308), null)
+  const items = [{ id: 'undated', published: null }, { id: 'new', published: 2 }, { id: 'bad', published: Infinity }, { id: 'old', published: 1 }]
+  assert.deepEqual(sortNewestFirst(items).map(item => item.id), ['new', 'old', 'undated', 'bad'])
 })

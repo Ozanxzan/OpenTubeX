@@ -97,8 +97,9 @@
         class="noteGroups"
       >
         <li
-          v-for="group in groups"
+          v-for="group in displayedGroups"
           :key="group.key"
+          :ref="element => setGroupRow(group.key, element)"
           class="noteGroup"
         >
           <div class="noteGroupHeader">
@@ -226,8 +227,22 @@
           </ol>
         </li>
       </ul>
+      <!-- Notes accumulate without a retention limit, so mounting every
+           video group at once would stall the page on a large list. -->
+      <FtAutoLoadNextPageWrapper
+        v-if="hasMoreGroups"
+        :key="groupPage"
+        class="loadMore"
+        @load-next-page="groupPage++"
+      >
+        <FtButton
+          :label="t('Subscriptions.Load More Videos')"
+          :icon="['fas', 'arrow-down']"
+          @click="loadMoreGroups"
+        />
+      </FtAutoLoadNextPageWrapper>
       <FtStatusMessage
-        v-else
+        v-else-if="groups.length === 0"
         tone="neutral"
         :icon="notes.length > 0 ? ['fas', 'magnifying-glass'] : ['fas', 'note-sticky']"
         :message="notes.length > 0 ? t('Timestamp Notes.Empty Search') : t('Timestamp Notes.Empty')"
@@ -304,6 +319,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
+import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
@@ -315,6 +331,7 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtTimestampNotePrompt from '../../components/FtTimestampNotePrompt/FtTimestampNotePrompt.vue'
 
+import { useListPagination } from '../../composables/useListPagination'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 import {
@@ -352,6 +369,32 @@ const groups = computed(() => groupTimestampNotes(notes.value, {
   sort: sortOrder.value,
   locale: locale.value,
 }))
+
+const groupRows = new Map()
+/**
+ * @param {string} key
+ * @param {Element | null} element
+ */
+function setGroupRow(key, element) {
+  if (element) groupRows.set(key, element)
+  else groupRows.delete(key)
+}
+
+const GROUP_PAGE_SIZE = 100
+const {
+  page: groupPage,
+  displayedItems: displayedGroups,
+  hasMore: hasMoreGroups,
+  loadMore: loadMoreGroups,
+} = useListPagination(groups, {
+  pageSize: GROUP_PAGE_SIZE,
+  append: true,
+  resetOn: () => [query.value, typeFilter.value, sortOrder.value],
+  // The Load more button remounts per page, so manual loading would
+  // otherwise drop the focus on the body.
+  focusItem: index => groupRows.get(groups.value[index]?.key)
+    ?.querySelector('.noteGroupTitle')?.focus(),
+})
 
 // #region expanding
 

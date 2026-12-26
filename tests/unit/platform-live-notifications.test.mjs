@@ -6,7 +6,7 @@ import test from 'node:test'
 
 import { createPlatformLiveNotifier } from '../../src/main/platformLiveNotifications.js'
 
-const CHANNEL = { id: '1001', login: 'streamer', name: 'Streamer', notify: true }
+const CHANNEL = { id: '1001', login: 'streamer', name: 'Streamer $& $$', notify: true }
 const OTHER = { id: '1002', login: 'other', name: 'Other', notify: true }
 
 function user({ id, login, name }, stream) {
@@ -103,8 +103,8 @@ test('announces each broadcast once, starting from the streams live at the first
   notifier.configure(configuration)
   await until(() => state.shown.length > 0)
   assert.deepEqual(state.shown, [{
-    title: 'Streamer is live',
-    body: 'Streamer stream',
+    title: 'Streamer $& $$ is live',
+    body: 'Streamer $& $$ stream',
     url: 'https://www.twitch.tv/streamer',
     thumbnail: 'https://cdn.example.test/live.jpg',
     silent: false,
@@ -142,7 +142,7 @@ test('accepts only valid channels and a title for the channel name', async t => 
   notifier.configure({ enabled: true, title: 'Live!', channels: [CHANNEL, OTHER] })
   await until(() => state.shown.length > 0)
   // Titles without the channel fall back to its name
-  assert.deepEqual(state.shown.map(notification => notification.title), ['Streamer'])
+  assert.deepEqual(state.shown.map(notification => notification.title), ['Streamer $& $$'])
 })
 
 test('checks for the channels whose streams play on their own while notifications are off', async t => {
@@ -192,7 +192,7 @@ test('announces only the channels with notifications, and checks the others only
   await until(() => state.shown.length > 0)
   assert.deepEqual(state.checkedIds, [CHANNEL.id, OTHER.id])
   assert.deepEqual(state.live.map(stream => stream.id).sort(), ['o1', 's1'])
-  assert.deepEqual(state.shown.map(notification => notification.title), ['Streamer is live'])
+  assert.deepEqual(state.shown.map(notification => notification.title), ['Streamer $& $$ is live'])
 
   // Without a channel to announce, notifications count as off
   await until(() => state.timers.size > 0)

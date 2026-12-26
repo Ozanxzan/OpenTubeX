@@ -66,6 +66,43 @@ export function getPluralCategories(locale, minimum = 0) {
 }
 
 /**
+ * The plural forms of a message. A literal interpolation such as `{'|'}`
+ * is text vue-i18n renders as a pipe, not a separator between forms.
+ * @param {string} message
+ * @returns {string[]}
+ */
+function splitPluralForms(message) {
+  const forms = []
+  let start = 0
+  for (const match of message.matchAll(/\{'[^']*'\}|\{"[^"]*"\}|\s*\|\s*/g)) {
+    if (match[0].startsWith('{')) continue
+    forms.push(message.slice(start, match.index))
+    start = match.index + match[0].length
+  }
+  forms.push(message.slice(start))
+  return forms
+}
+
+/**
+ * Render a message outside vue-i18n, for the main process: literal
+ * interpolations become their text and placeholders their values. Values
+ * are inserted as they are, so a title containing `$&` or `{count}` does
+ * not expand into the message around it.
+ * @param {string} message
+ * @param {Record<string, unknown>} [parameters]
+ * @returns {string}
+ */
+export function interpolateMessage(message, parameters = {}) {
+  return message.replaceAll(
+    /\{'([^']*)'\}|\{"([^"]*)"\}|\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+    (match, singleQuoted, doubleQuoted, name) => {
+      if (name === undefined) return singleQuoted ?? doubleQuoted
+      return Object.hasOwn(parameters, name) ? String(parameters[name]) : match
+    }
+  )
+}
+
+/**
  * Expand abbreviated multiple-only messages to the locale's complete plural layout.
  * @param {string} locale
  * @param {Record<string, unknown>} messages
@@ -92,8 +129,7 @@ export function expandMultipleOnlyPluralMessages(locale, messages) {
 
     if (parent == null || typeof parent[messageKey] !== 'string') continue
 
-    // vue-i18n splits on the pipe alone, so translations may omit the spaces.
-    const forms = parent[messageKey].split(/\s*\|\s*/)
+    const forms = splitPluralForms(parent[messageKey])
     if (forms.length !== multipleCategories.length) continue
 
     const formsByCategory = new Map(multipleCategories.map((category, index) => [category, forms[index]]))
@@ -113,7 +149,7 @@ export function expandMultipleOnlyPluralMessages(locale, messages) {
  * @returns {string | null}
  */
 export function selectPluralForm(locale, message, choice) {
-  const forms = message.split(/\s*\|\s*/)
+  const forms = splitPluralForms(message)
   if (forms.length === 1) return message
 
   const categories = getPluralCategories(locale)

@@ -111,13 +111,14 @@ import { afterModalLeave, ModalLeaveTransition } from '../../helpers/modalTransi
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { trapTabKey } from '../../helpers/focusTrap'
 import { holdRootClass } from '../../helpers/rootClasses'
 import store from '../../store/index'
 
 import FtCard from '../ft-card/ft-card.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
-import { initialPromptFocusIndex } from './promptFocus'
+import { initialPromptFocusIndex, shouldTrapPromptTab } from './promptFocus'
 import { lockBodyScroll, unlockBodyScroll } from './scrollLock'
 
 const props = defineProps({
@@ -225,6 +226,7 @@ function activatePrompt() {
   if (!settingsOverlayActive.value || !prompt.value?.isConnected) return
   lastActiveElement = document.activeElement
   document.addEventListener('keydown', handleEscape, true)
+  document.addEventListener('keydown', handleTabKey)
   store.commit('addOpenPrompt', id)
   registered = true
   // Lets app-wide overlays such as the connection status go below the prompt.
@@ -254,6 +256,7 @@ function activatePrompt() {
  */
 function deactivatePrompt(vnode) {
   document.removeEventListener('keydown', handleEscape, true)
+  document.removeEventListener('keydown', handleTabKey)
   if (registered) {
     store.commit('removeOpenPrompt', id)
     registered = false
@@ -370,6 +373,29 @@ function handleEscape(event) {
   if (event.key === 'Escape' && !props.inert && !event.defaultPrevented && isTopmostPrompt()) {
     event.preventDefault()
     hide()
+  }
+}
+
+/**
+ * The prompt is modal, so Tab wraps inside it instead of reaching the page
+ * behind it. This runs in the bubble phase, after a select list or menu
+ * above the prompt has closed and returned the focus to its opener.
+ * @param {KeyboardEvent} event
+ */
+function handleTabKey(event) {
+  if (event.key !== 'Tab' || !prompt.value) return
+  const active = document.activeElement
+  const modal = document.querySelector('dialog:modal')
+  if (shouldTrapPromptTab({
+    inert: props.inert,
+    topmost: isTopmostPrompt(),
+    activeInside: active instanceof Element && prompt.value.contains(active),
+    activeIsBody: active === null || active === document.body,
+    activeInToast: active instanceof Element && active.closest('.toast-holder') !== null,
+    modalAbove: modal !== null && !modal.contains(prompt.value),
+  })) {
+    // Toasts show above the prompt, so they join its Tab cycle.
+    trapTabKey(event, prompt.value, document.querySelector('.toast-holder'))
   }
 }
 

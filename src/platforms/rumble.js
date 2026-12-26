@@ -140,7 +140,7 @@ function parseCount(value) {
   const match = /(\d[\d,]*(?:\.\d+)?)\s*([kmb])?(?![a-z])/i.exec(value ?? '')
   if (!match) return undefined
   const number = Number(match[1].replaceAll(',', '')) * (COUNT_SUFFIXES[match[2]?.toLowerCase() ?? ''] ?? 1)
-  return Number.isFinite(number) ? Math.round(number) : undefined
+  return count(Math.round(number))
 }
 
 /**

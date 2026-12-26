@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { count, emptyPage, httpsUrl, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes } from './searchFilters.js'
@@ -166,7 +166,8 @@ function parseItem(claim, now) {
   if (!url) return null
 
   const released = seconds(value.release_time) ?? seconds(content.timestamp)
-  const isUpcoming = released !== null && released > now
+  const published = unixTimestamp(released)
+  const isUpcoming = published !== null && published > now * 1000
   // Scheduled uploads stay hidden until their release when the creator asks for it
   if (isUpcoming && claimTags.includes(SCHEDULED_HIDDEN_TAG)) return null
   const duration = count(value.video?.duration) ?? count(value.audio?.duration)
@@ -178,7 +179,7 @@ function parseItem(claim, now) {
     title: text(value.title) || (typeof content.name === 'string' ? content.name : '') || by.author || content.claim_id,
     ...by,
     thumbnail: httpsUrl(value.thumbnail?.url),
-    published: released === null ? null : released * 1000,
+    published,
     ...(duration === undefined ? {} : { duration }),
     ...(isUpcoming ? { isUpcoming: true } : {}),
     ...(value.stream_type === 'audio' ? { isAudio: true } : {})
