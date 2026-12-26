@@ -113,7 +113,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     // Like YouTube's "Exit precise seeking", Escape returns to where the drag started.
     // Shaka ends a drag when the focused bar loses focus.
     this.eventManager.listen(window, 'keydown', event => {
-      if (event.key !== 'Escape' || !this.filmstripShown || this.dragStartValue === null || document.activeElement !== this.bar) return
+      if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !this.filmstripShown || this.dragStartValue === null || document.activeElement !== this.bar) return
       event.preventDefault()
       event.stopPropagation()
       this.cancelled = true

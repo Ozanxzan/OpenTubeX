@@ -579,7 +579,7 @@ function scrollSelectionIntoView() {
 }
 
 function handleDialogKeydown(event) {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     event.stopPropagation()
     close()

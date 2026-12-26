@@ -250,7 +250,7 @@ function handleOutsidePointerDown(event) {
 
 /** @param {KeyboardEvent} event */
 function handleKeydown(event) {
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
   const focused = popover.value?.contains(document.activeElement)
   // Only the popover closes, not the dialog or player behind it
   event.stopPropagation()

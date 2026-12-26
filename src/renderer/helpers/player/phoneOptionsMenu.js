@@ -228,7 +228,7 @@ export function setupPhoneOptionsMenu(menu, controls, t) {
   })
   dialog.addEventListener('keydown', event => {
     dialog.removeAttribute('data-touch-input')
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       event.preventDefault()
       event.stopPropagation()
       goBack()

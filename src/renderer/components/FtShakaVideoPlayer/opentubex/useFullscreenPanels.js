@@ -13,7 +13,7 @@ import { useFullscreenDocks } from './useFullscreenDocks'
  * @param {() => void} close
  */
 export function closeOnEscape(event, close) {
-  if (isComposingKey(event)) return
+  if (isComposingKey(event) || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
   event.preventDefault()
   close()
 }

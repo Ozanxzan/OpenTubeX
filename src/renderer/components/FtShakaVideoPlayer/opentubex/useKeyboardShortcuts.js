@@ -486,7 +486,7 @@ export function useKeyboardShortcuts({
         scrollMiniPlayer.togglePlayerFullScreen()
         blurTooltipButtons()
         break
-      case event.key.toLowerCase() === 'escape':
+      case event.key.toLowerCase() === 'escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey:
         if (getUi()?.getControls().anyContextMenusAreOpen()) {
           event.preventDefault()
           getUi().getControls().hideContextMenus()

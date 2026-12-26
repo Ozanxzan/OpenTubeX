@@ -623,7 +623,7 @@
       :show-action-button="false"
       @input="newGroupName = $event"
       @click="createGroup"
-      @keydown.tab="handleCreateGroupKeydown"
+      @keydown="handleCreateGroupKeydown"
     />
     <template #footer>
       <FtFlexBox @keydown.tab="handleCreateGroupKeydown">
@@ -1024,7 +1024,9 @@ async function finishGroupRename(groupId) {
 
 function handleGroupRenameKeydown(event, groupId) {
   // An IME confirms or cancels its composition with Enter and Escape.
-  if (event.isComposing) return
+  // Like the template handlers' .exact: modified Enter and Escape are
+  // shortcuts, so they neither finish nor cancel the rename.
+  if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
   if (event.key === 'Enter') {
     event.preventDefault()
     finishGroupRename(groupId)
@@ -1165,6 +1167,14 @@ function handleDialogKeydown(event) {
 }
 
 function handleCreateGroupKeydown(event) {
+  // FtInput submits on Enter, modified or not, unless the keydown it
+  // emits is prevented. Modified Enter is a shortcut, not a creation;
+  // it still propagates, so the shortcut reaches the page.
+  if (event.key === 'Enter' &&
+    (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)) {
+    event.preventDefault()
+    return
+  }
   trapTabKey(event, newGroupNameInput.value?.$el.closest('[role="dialog"]'))
 }
 </script>

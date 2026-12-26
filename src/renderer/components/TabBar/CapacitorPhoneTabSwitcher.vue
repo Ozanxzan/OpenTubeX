@@ -1640,7 +1640,7 @@ function focusActiveTab(options) {
 }
 
 function handleDialogKeydown(event) {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     if (activeView.value === 'history' || activeView.value === 'closed') selectView('open', true)
     else if (selecting.value) cancelSelection()

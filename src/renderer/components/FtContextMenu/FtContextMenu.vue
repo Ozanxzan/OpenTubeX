@@ -942,12 +942,12 @@ function localizedLabel(item) {
 }
 
 function handleKeydown(event) {
-  // Ctrl/Alt/Meta+arrows, Tab and Escape belong to the browser and page.
+  // Ctrl/Alt/Meta+arrows, Tab and modified Escape belong to the browser and page.
   if (!isOpen.value || event.ctrlKey || event.altKey || event.metaKey) return
   // Shift+Home/End extends a text selection or is a shortcut; Shift+arrows
   // still move in the menu, as on a native select.
   if (event.shiftKey && (event.key === 'Home' || event.key === 'End')) return
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !event.shiftKey) {
     // Escape only closes the menu, so the player behind it stays in full window.
     event.preventDefault()
     event.stopPropagation()

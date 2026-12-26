@@ -111,7 +111,7 @@ export function useTouchControlsLock({ isAvailable, getUnlockButton, onLock, onU
 
   /** @param {Event} event */
   function blockInput(event) {
-    if (event instanceof KeyboardEvent && event.key !== 'Escape') return
+    if (event instanceof KeyboardEvent && (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)) return
     event.stopImmediatePropagation()
     if (event.cancelable && !CLICK_PRODUCING_EVENTS.has(event.type)) event.preventDefault()
 

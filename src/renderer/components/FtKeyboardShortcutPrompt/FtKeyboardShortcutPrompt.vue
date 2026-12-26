@@ -533,7 +533,8 @@ function handleShortcutKeydown(event, binding) {
   event.preventDefault()
   event.stopPropagation()
 
-  if (event.key === 'Escape') {
+  // Only plain Escape cancels; a modified Escape is the shortcut being recorded.
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     clearRecordedSequence()
     recordingShortcutPath.value = ''
     event.currentTarget.blur()

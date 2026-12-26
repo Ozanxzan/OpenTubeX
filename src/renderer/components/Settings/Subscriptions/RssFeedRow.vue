@@ -230,7 +230,7 @@ function handleRenameKeydown(event) {
   if (event.key === 'Enter') {
     event.preventDefault()
     finishRename(true)
-  } else if (event.key === 'Escape') {
+  } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     event.stopPropagation()
     stopRename(true)

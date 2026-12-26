@@ -89,7 +89,7 @@ const TOOLTIP_OFFSET_PX = 6
 const resizeObserver = new ResizeObserver(updateTooltipPosition)
 
 function handleKeydown(event) {
-  if (event.key === 'Escape') dismiss()
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) dismiss()
 }
 
 watch(active, async value => {

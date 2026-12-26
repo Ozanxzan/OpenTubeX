@@ -2233,7 +2233,7 @@ function handleComposerKeydown(event) {
       activeSuggestion.value = (activeSuggestion.value + (event.key === 'ArrowDown' ? 1 : count - 1)) % count
     } else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
       insertSuggestion(suggestions.value[activeSuggestion.value])
-    } else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       event.stopPropagation()
       dismissedQueryStart.value = completionQuery.value.start
     } else {
@@ -2253,7 +2253,7 @@ function handleComposerKeydown(event) {
     return
   }
   // Escape leaves the thread or the reply before it closes the chat or leaves fullscreen.
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
   if (userCard.value !== null) {
     event.stopPropagation()
     event.preventDefault()

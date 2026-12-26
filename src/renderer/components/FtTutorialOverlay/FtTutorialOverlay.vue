@@ -694,7 +694,7 @@ async function updatePosition() {
 }
 
 function handleDocumentKeydown(event) {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     // A subpage's own popups close first; handleKeydown closes the subpage itself.
     // Dropdowns move their options outside the card.
     if (event.target.closest?.('.tutorialCard .select.open, .selectDropdownPanel') || currentSubpage.value !== null) return
@@ -712,6 +712,8 @@ function handleDocumentKeydown(event) {
 }
 
 function handleKeydown(event) {
+  // Modified Escape is a shortcut, so it leaves the tutorial untouched.
+  if (event.key === 'Escape' && (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)) return
   event.stopPropagation()
 
   if (event.key === 'Escape' && currentSubpage.value !== null && !event.defaultPrevented &&

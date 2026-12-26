@@ -1025,3 +1025,242 @@ test('contained Space buttons also guard the Space keyup', () => {
     assert.equal(keyups.length, keydowns.length, file)
   }
 })
+
+// Round 71: renaming a tab group finished on Ctrl/Alt/Meta/Shift+Enter
+// and cancelled on modified Escape, swallowing the shortcut, and the
+// create-group field submitted on modified Enter through FtInput.
+test('tab group rename and creation leave modified Enter and Escape alone', () => {
+  const source = read('src/renderer/components/TabOrganizer/TabOrganizer.vue')
+  const renameCode = source.slice(
+    source.indexOf('function handleGroupRenameKeydown'),
+    source.indexOf('function cancelGroupRename')
+  )
+  const calls = []
+  const renameApi = vm.runInNewContext(`${renameCode}\n;({ handleGroupRenameKeydown })`, {
+    finishGroupRename: groupId => calls.push(['finish', groupId]),
+    cancelGroupRename: () => calls.push(['cancel']),
+  })
+  const pressRename = (key, modifiers = {}) => {
+    const event = keyEvent(key, modifiers)
+    renameApi.handleGroupRenameKeydown(event, 'group-1')
+    return event
+  }
+
+  for (const modifiers of [...MODIFIERS, { shiftKey: true }]) {
+    for (const key of ['Enter', 'Escape']) {
+      const event = pressRename(key, modifiers)
+      assert.equal(event.defaultPrevented, false, key)
+      assert.equal(event.stopped, false, key)
+    }
+  }
+  assert.deepEqual(calls, [])
+
+  // An IME still confirms or cancels its composition itself.
+  pressRename('Enter', { isComposing: true })
+  pressRename('Escape', { isComposing: true })
+  assert.deepEqual(calls, [])
+
+  // Plain Enter finishes and plain Escape cancels, as before.
+  assert.equal(pressRename('Enter').defaultPrevented, true)
+  const escape = pressRename('Escape')
+  assert.equal(escape.defaultPrevented, true)
+  assert.equal(escape.stopped, true)
+  assert.deepEqual(calls, [['finish', 'group-1'], ['cancel']])
+
+  // The create-group field hears every keydown FtInput emits, so a
+  // modified Enter can be prevented before FtInput submits it, while
+  // Tab still traps and plain Enter still submits.
+  assert.match(source, /@keydown="handleCreateGroupKeydown"/)
+  const createCode = source.slice(
+    source.indexOf('function handleCreateGroupKeydown'),
+    source.indexOf('</script>')
+  )
+  const trapped = []
+  const createApi = vm.runInNewContext(`${createCode}\n;({ handleCreateGroupKeydown })`, {
+    trapTabKey: event => trapped.push(event.key),
+    newGroupNameInput: { value: { $el: { closest: () => null } } },
+  })
+  const pressCreate = (key, modifiers = {}) => {
+    const event = keyEvent(key, modifiers)
+    createApi.handleCreateGroupKeydown(event)
+    return event
+  }
+
+  for (const modifiers of [...MODIFIERS, { shiftKey: true }]) {
+    const event = pressCreate('Enter', modifiers)
+    // Prevented so FtInput does not create the group, but not stopped,
+    // so the shortcut still reaches the page.
+    assert.equal(event.defaultPrevented, true)
+    assert.equal(event.stopped, false)
+  }
+  assert.deepEqual(trapped, [])
+  assert.equal(pressCreate('Enter').defaultPrevented, false)
+  pressCreate('Tab')
+  pressCreate('Tab', { shiftKey: true })
+  assert.deepEqual(trapped, ['Enter', 'Tab', 'Tab'])
+})
+
+// Round 71: JS Escape handlers (unlike the template ones fixed in rounds
+// 69-70) closed menus, dialogs and sheets on Ctrl/Alt/Meta/Shift+Escape
+// and, with preventDefault/stopPropagation, swallowed the shortcut. Every
+// condition on the Escape key now also requires no modifier, so only plain
+// Escape (including synthetic gamepad/Android-back presses) closes.
+const JS_ESCAPE_FILES = [
+  'src/renderer/App.vue',
+  'src/renderer/components/CommentSection/CommentComposer.vue',
+  'src/renderer/components/FtCommandPalette/FtCommandPalette.vue',
+  'src/renderer/components/FtContextMenu/FtContextMenu.vue',
+  'src/renderer/components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue',
+  'src/renderer/components/FtPrompt/FtPrompt.vue',
+  'src/renderer/components/FtSelect/FtSelect.vue',
+  'src/renderer/components/FtShakaVideoPlayer/opentubex/useKeyboardShortcuts.js',
+  'src/renderer/components/FtShakaVideoPlayer/opentubex/useTouchControlsLock.js',
+  'src/renderer/components/FtShakaVideoPlayer/player-components/SeekPreviewBar.js',
+  'src/renderer/components/FtStreamTogetherPopover/FtStreamTogetherPopover.vue',
+  'src/renderer/components/FtToast/FtToastItem.vue',
+  'src/renderer/components/FtTutorialOverlay/FtTutorialOverlay.vue',
+  'src/renderer/components/Settings/General/ContextMenuSearchSettings.vue',
+  'src/renderer/components/Settings/Subscriptions/RssFeedRow.vue',
+  'src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue',
+  'src/renderer/components/TabBar/TabTooltipOverlay.vue',
+  'src/renderer/composables/useGridReorder.js',
+  'src/renderer/composables/useOrderedItemReorder.js',
+  'src/renderer/helpers/player/fullWindowPage.js',
+  'src/renderer/helpers/player/phoneOptionsMenu.js',
+  'src/renderer/views/ExternalMedia/TwitchChat.vue',
+]
+
+test('JS Escape handlers only close on plain Escape', () => {
+  for (const file of JS_ESCAPE_FILES) {
+    const lines = read(file).split('\n')
+      .filter(line => /key (?:===|!==) 'Escape'|toLowerCase\(\) === 'escape'/.test(line))
+    assert.ok(lines.length > 0, file)
+    for (const line of lines) {
+      // FtContextMenu returns early on Ctrl/Alt/Meta, so its Escape branch
+      // only adds Shift; the tutorial's subpage branch sits behind an
+      // early return for modified Escape.
+      if (file.endsWith('FtContextMenu.vue')) {
+        assert.match(line, /!event\.shiftKey/, `${file}: ${line}`)
+        continue
+      }
+      if (line.includes('currentSubpage')) continue
+      for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'shiftKey']) {
+        assert.ok(line.includes(modifier), `${file}: ${line}`)
+      }
+    }
+  }
+  assert.match(
+    read('src/renderer/components/FtContextMenu/FtContextMenu.vue'),
+    /event\.ctrlKey \|\| event\.altKey \|\| event\.metaKey\) return/
+  )
+  assert.match(
+    read('src/renderer/components/FtTutorialOverlay/FtTutorialOverlay.vue'),
+    /event\.key === 'Escape' && \(event\.ctrlKey \|\| event\.altKey \|\| event\.metaKey \|\| event\.shiftKey\)\) return/
+  )
+  // closeOnEscape is only called from .esc.exact templates, but guards
+  // itself too so a future caller cannot swallow a shortcut.
+  assert.match(
+    read('src/renderer/components/FtShakaVideoPlayer/opentubex/useFullscreenPanels.js'),
+    /isComposingKey\(event\) \|\| event\.ctrlKey \|\| event\.altKey \|\| event\.metaKey \|\| event\.shiftKey/
+  )
+  // In the shortcut recorder a modified Escape falls through and is
+  // recorded as that shortcut instead of cancelling the recording.
+  const recorder = read('src/renderer/components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue')
+  assert.ok(recorder.indexOf("event.key === 'Escape'") < recorder.indexOf('keyboardShortcutFromEvent(event)'))
+})
+
+test('command palette, prompt, phone switcher and tutorial leave modified Escape alone', () => {
+  const allModifiers = [...MODIFIERS, { shiftKey: true }]
+
+  const paletteSource = read('src/renderer/components/FtCommandPalette/FtCommandPalette.vue')
+  const paletteCalls = []
+  const palette = vm.runInNewContext(
+    `${paletteSource.slice(paletteSource.indexOf('function handleDialogKeydown'), paletteSource.indexOf('</script>'))}\n;({ handleDialogKeydown })`,
+    {
+      close: () => paletteCalls.push('close'),
+      inputRef: { value: null },
+      closeButtonRef: { value: null },
+      document: { activeElement: null },
+    }
+  )
+  assert.equal(palette.handleDialogKeydown(keyEvent('Escape')) ?? paletteCalls.length, 1)
+  for (const modifiers of allModifiers) {
+    paletteCalls.length = 0
+    const event = keyEvent('Escape', modifiers)
+    palette.handleDialogKeydown(event)
+    assert.deepEqual(paletteCalls, [])
+    assert.equal(event.defaultPrevented, false)
+    assert.equal(event.stopped, false)
+  }
+
+  const promptSource = read('src/renderer/components/FtPrompt/FtPrompt.vue')
+  const promptCalls = []
+  const prompt = vm.runInNewContext(
+    `${promptSource.slice(promptSource.indexOf('function handleEscape'), promptSource.indexOf('function handleTabKey'))}\n;({ handleEscape })`,
+    {
+      Element: class {},
+      props: { inert: false },
+      isTopmostPrompt: () => true,
+      hide: () => promptCalls.push('hide'),
+    }
+  )
+  prompt.handleEscape({ ...keyEvent('Escape'), target: {} })
+  assert.deepEqual(promptCalls, ['hide'])
+  for (const modifiers of allModifiers) {
+    promptCalls.length = 0
+    const event = { ...keyEvent('Escape', modifiers), target: {} }
+    prompt.handleEscape(event)
+    assert.deepEqual(promptCalls, [])
+    assert.equal(event.defaultPrevented, false)
+  }
+
+  const switcherSource = read('src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue')
+  const switcherCalls = []
+  const switcher = vm.runInNewContext(
+    `${switcherSource.slice(switcherSource.indexOf('function handleDialogKeydown'), switcherSource.indexOf('watch(open,'))}\n;({ handleDialogKeydown })`,
+    {
+      activeView: { value: 'open' },
+      selecting: { value: false },
+      searchOpen: { value: false },
+      selectView: () => switcherCalls.push('view'),
+      cancelSelection: () => switcherCalls.push('cancel'),
+      closeSearch: () => switcherCalls.push('search'),
+      closeSwitcher: () => switcherCalls.push('close'),
+      trapTabKey: event => switcherCalls.push(`trap:${event.key}`),
+      dialogRef: { value: null },
+    }
+  )
+  switcher.handleDialogKeydown(keyEvent('Escape'))
+  assert.deepEqual(switcherCalls, ['close'])
+  for (const modifiers of allModifiers) {
+    switcherCalls.length = 0
+    const event = keyEvent('Escape', modifiers)
+    switcher.handleDialogKeydown(event)
+    assert.deepEqual(switcherCalls, ['trap:Escape'])
+    assert.equal(event.defaultPrevented, false)
+  }
+
+  const tutorialSource = read('src/renderer/components/FtTutorialOverlay/FtTutorialOverlay.vue')
+  const tutorialCalls = []
+  const tutorial = vm.runInNewContext(
+    `${tutorialSource.slice(tutorialSource.indexOf('function handleKeydown'), tutorialSource.indexOf('\n/**', tutorialSource.indexOf('function handleKeydown')))}\n;({ handleKeydown })`,
+    {
+      currentSubpage: { value: 'page' },
+      subpageStack: { value: ['page'] },
+      closeSubpagesFrom: index => tutorialCalls.push(`close:${index}`),
+      moveTabFocus: () => tutorialCalls.push('tab'),
+    }
+  )
+  const plain = { ...keyEvent('Escape'), target: { closest: () => null } }
+  tutorial.handleKeydown(plain)
+  assert.deepEqual(tutorialCalls, ['close:0'])
+  assert.equal(plain.stopped, true)
+  for (const modifiers of allModifiers) {
+    tutorialCalls.length = 0
+    const event = { ...keyEvent('Escape', modifiers), target: { closest: () => null } }
+    tutorial.handleKeydown(event)
+    assert.deepEqual(tutorialCalls, [])
+    assert.equal(event.defaultPrevented, false)
+    assert.equal(event.stopped, false)
+  }
+})

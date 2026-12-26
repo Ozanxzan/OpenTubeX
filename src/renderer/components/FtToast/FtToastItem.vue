@@ -154,7 +154,7 @@ function close() {
  * @param {KeyboardEvent} event
  */
 function onRowKeydown(event) {
-  if (event.key !== 'Escape' || !props.toast.dismissible) { return }
+  if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !props.toast.dismissible) { return }
 
   event.preventDefault()
   close()

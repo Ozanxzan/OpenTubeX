@@ -148,7 +148,7 @@ export function createFullWindowCover(tabId) {
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     // Dialogs and other layers above the cover close first.
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+    if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.defaultPrevented || event.isComposing ||
       document.documentElement.classList.contains('appModalBackdrop')) return
     event.preventDefault()
     handleBack()

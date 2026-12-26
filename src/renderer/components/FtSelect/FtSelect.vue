@@ -1010,7 +1010,7 @@ function handleButtonKeydown(event) {
     return
   }
 
-  if (event.key === 'Escape' && dropdownShown.value) {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && dropdownShown.value) {
     event.preventDefault()
     event.stopPropagation()
     closeDropdown()
@@ -1197,7 +1197,7 @@ function handleSearchKeydown(event) {
     // search field Shift belongs to text selection, so it chooses nothing.
     event.preventDefault()
     if (activeDescendant.value !== null) selectOption(activeIndex.value)
-  } else if (event.key === 'Escape') {
+  } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     event.stopPropagation()
     closeDropdown()

@@ -1821,7 +1821,7 @@ function handleGamepadBack() {
 function handleKeyboardShortcuts(event) {
   if (showTutorial.value) return
 
-  if (event.key === 'Escape' && mobileContextMenuOpen.value) {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && mobileContextMenuOpen.value) {
     event.preventDefault()
     mobileContextMenu.value.back()
     return
@@ -1884,13 +1884,13 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (event.key === 'Escape' && tabSwitcher.value?.isActive()) {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && tabSwitcher.value?.isActive()) {
     event.preventDefault()
     cancelTabSwitcher()
     return
   }
 
-  if (findbarVisible.value && event.key === 'Escape') {
+  if (findbarVisible.value && event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     findBar.value.close()
     return

@@ -337,7 +337,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
 
   /** @param {KeyboardEvent} event */
   function cancelFromKeyboard(event) {
-    if (event.key !== 'Escape' || session?.dropping) return
+    if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || session?.dropping) return
     event.preventDefault()
     event.stopPropagation()
     settle(false)

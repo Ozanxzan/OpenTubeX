@@ -203,7 +203,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
   }
 
   function cancelFromKeyboard(event) {
-    if (event.key !== 'Escape') return
+    if (event.key !== 'Escape' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
     event.stopPropagation()
     stopDragging()

@@ -372,7 +372,7 @@ function handleEscape(event) {
   if (event.target instanceof Element && event.target.closest('dialog[open]')) return
   // An open select closes its options first, after this capturing listener
   if (event.target instanceof Element && event.target.closest('.selectDropdownPanel, [role="combobox"][aria-expanded="true"]')) return
-  if (event.key === 'Escape' && !props.inert && !event.defaultPrevented && isTopmostPrompt()) {
+  if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && !props.inert && !event.defaultPrevented && isTopmostPrompt()) {
     event.preventDefault()
     hide()
   }

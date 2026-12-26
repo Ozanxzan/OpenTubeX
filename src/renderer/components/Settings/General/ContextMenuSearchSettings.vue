@@ -301,7 +301,7 @@ function handleEditKeydown(event, id, field) {
   if (event.key === 'Enter') {
     event.preventDefault()
     finishEdit(id, field, true)
-  } else if (event.key === 'Escape') {
+  } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     event.stopPropagation()
     cancelEdit(id, field)
