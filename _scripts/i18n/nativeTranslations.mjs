@@ -9,15 +9,40 @@ const read = path => readFileSync(new URL(path, root), 'utf8')
 export const locales = JSON.parse(read('static/locales/activeLocales.json'))
 
 export function loadTranslator(locale) {
-  const human = load(read(`static/locales/${locale}.yaml`))
+  // The renderer's composition order: the locale's human catalog, its base
+  // locale's human catalog, then the AI overlays in the same order.
+  const baseLocale = locale.split('-')[0]
+  const hasBaseLocale = baseLocale !== locale && locales.includes(baseLocale)
+  const loadOptional = path => {
+    try { return load(read(path)) ?? {} } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      return null
+    }
+  }
+  const catalogs = [load(read(`static/locales/${locale}.yaml`))]
+  if (hasBaseLocale) catalogs.push(load(read(`static/locales/${baseLocale}.yaml`)))
   // en-GB has no AI overlay and falls back to en-US
-  const overlay = locale === 'en-GB' ? 'en-US' : `ai/${locale}`
-  let fallback = {}
-  try { fallback = load(read(`static/locales/${overlay}.yaml`)) ?? {} } catch (error) { if (error.code !== 'ENOENT') throw error }
+  if (locale === 'en-GB') {
+    catalogs.push(load(read('static/locales/en-US.yaml')))
+  } else {
+    const overlay = loadOptional(`static/locales/ai/${locale}.yaml`)
+    if (overlay) catalogs.push(overlay)
+    if (hasBaseLocale) {
+      const baseOverlay = loadOptional(`static/locales/ai/${baseLocale}.yaml`)
+      if (baseOverlay) catalogs.push(baseOverlay)
+    }
+  }
   return (...path) => {
-    const message = path.reduce((value, key) => value?.[key], human) || path.reduce((value, key) => value?.[key], fallback)
-    if (!message) throw new Error(`Missing ${path.join(' > ')} translation: ${locale}`)
-    return message
+    for (const catalog of catalogs) {
+      // Own string leaves only: inherited members such as `toString` are
+      // not translations, and a subtree is not a message.
+      const message = path.reduce(
+        (value, key) => value && typeof value === 'object' && Object.hasOwn(value, key) ? value[key] : undefined,
+        catalog
+      )
+      if (typeof message === 'string' && message) return message
+    }
+    throw new Error(`Missing ${path.join(' > ')} translation: ${locale}`)
   }
 }
 

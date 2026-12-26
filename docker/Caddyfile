@@ -60,6 +60,11 @@
 			# Acts on this origin, not the upstream: see functions/_shared/upstream.js
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
+			header_down -Strict-Transport-Security
+			header_down -Report-To
+			header_down -Reporting-Endpoints
+			header_down -NEL
+			header_down -Alt-Svc
 			# The upstream's session cookies are not this origin's, as in
 			# functions/_shared/upstream.js
 			header_down -Set-Cookie
@@ -74,6 +79,11 @@
 			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
+			header_down -Strict-Transport-Security
+			header_down -Report-To
+			header_down -Reporting-Endpoints
+			header_down -NEL
+			header_down -Alt-Svc
 			header_down -Set-Cookie
 		}
 	}
@@ -84,6 +94,11 @@
 			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
+			header_down -Strict-Transport-Security
+			header_down -Report-To
+			header_down -Reporting-Endpoints
+			header_down -NEL
+			header_down -Alt-Svc
 			header_down -Set-Cookie
 		}
 	}

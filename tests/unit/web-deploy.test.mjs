@@ -341,6 +341,10 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
   // response URL. The proxy re-emits upstream and redirect-target responses
   // on the app's own origin, so forwarding either would let an image or
   // manifest response wipe the app's stored data or widen a worker's scope.
+  // Strict-Transport-Security would pin this host and its subdomains to
+  // HTTPS on the upstream's terms, the reporting headers would send this
+  // origin's network error reports to an upstream endpoint, and Alt-Svc
+  // would name an alternative service for this host.
   const { forwardToUpstream } = await loadUpstream()
   const originalFetch = globalThis.fetch
   globalThis.fetch = async () => new Response('img', {
@@ -348,6 +352,11 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
     headers: {
       'Clear-Site-Data': '"*"',
       'Service-Worker-Allowed': '/',
+      'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+      'Report-To': '{"group":"default","max_age":31536000,"endpoints":[{"url":"https://upstream.example/report"}]}',
+      'Reporting-Endpoints': 'default="https://upstream.example/report"',
+      NEL: '{"report_to":"default","max_age":31536000}',
+      'Alt-Svc': 'h3=":443"; ma=86400',
       'Set-Cookie': 'session=upstream',
       'Content-Type': 'image/jpeg'
     }
@@ -360,6 +369,11 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
     )
     assert.equal(response.headers.get('Clear-Site-Data'), null)
     assert.equal(response.headers.get('Service-Worker-Allowed'), null)
+    assert.equal(response.headers.get('Strict-Transport-Security'), null)
+    assert.equal(response.headers.get('Report-To'), null)
+    assert.equal(response.headers.get('Reporting-Endpoints'), null)
+    assert.equal(response.headers.get('NEL'), null)
+    assert.equal(response.headers.get('Alt-Svc'), null)
     assert.equal(response.headers.get('Set-Cookie'), null)
     assert.equal(response.headers.get('Content-Type'), 'image/jpeg')
   } finally {
@@ -370,6 +384,11 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
   const caddyfile = await readFile(new URL('../../docker/Caddyfile', import.meta.url), 'utf8')
   assert.equal(caddyfile.match(/header_down -Clear-Site-Data/g)?.length, 3)
   assert.equal(caddyfile.match(/header_down -Service-Worker-Allowed/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Strict-Transport-Security/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Report-To/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Reporting-Endpoints/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -NEL/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Alt-Svc/g)?.length, 3)
   // The upstream's session cookies are not this origin's either: the
   // Cloudflare proxy drops Set-Cookie, so the Docker proxies do too, or
   // an Invidious or Google response sets cookies on the app's origin.

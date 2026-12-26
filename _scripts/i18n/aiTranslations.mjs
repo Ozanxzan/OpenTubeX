@@ -35,6 +35,16 @@ function eligibleLocales() {
   return activeLocales().filter(locale => !EXCLUDED_LOCALES.has(locale))
 }
 
+// A regional locale composes its base locale's human catalog above its AI
+// overlay, so a key the base catalog translates needs no AI entry and an AI
+// entry for it never shows.
+function baseHumanMessages(locale) {
+  const baseLocale = locale.split('-')[0]
+  return baseLocale !== locale && activeLocales().includes(baseLocale)
+    ? readYaml(join(LOCALES_DIR, `${baseLocale}.yaml`))
+    : {}
+}
+
 function flattenStrings(value, path = [], output = new Map()) {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     for (const [key, child] of Object.entries(value)) {
@@ -80,14 +90,16 @@ function sourceFormForCategory(sourceForms, category) {
  * @param {string} locale
  * @param {string} overlayText
  * @param {Record<string, unknown>} humanMessages
+ * @param {Record<string, unknown>} [baseMessages]
  * @returns {{ output: string, removedPaths: string[] }}
  */
-export function cleanupOverlayText(locale, overlayText, humanMessages) {
+export function cleanupOverlayText(locale, overlayText, humanMessages, baseMessages = {}) {
   const document = parseDocument(overlayText)
   if (document.errors.length > 0) throw document.errors[0]
 
   const overlay = flattenStrings(document.toJS() ?? {})
   const human = flattenStrings(humanMessages)
+  for (const path of flattenStrings(baseMessages).keys()) human.set(path, true)
   const removedPaths = [...overlay.keys()].filter(path => human.has(path))
 
   if (removedPaths.length === 0) {
@@ -207,10 +219,11 @@ function validateTranslation(locale, path, source, translation, errors) {
   }
 }
 
-export function validateOverlayMessages(locale, sourceMessages, humanMessages, overlayMessages) {
+export function validateOverlayMessages(locale, sourceMessages, humanMessages, overlayMessages, baseMessages = {}) {
   const source = flattenStrings(sourceMessages)
   source.delete('Locale Name')
   const human = flattenStrings(humanMessages)
+  for (const path of flattenStrings(baseMessages).keys()) human.set(path, true)
   const missing = new Map([...source].filter(([path]) => !human.has(path)))
   const overlay = flattenStrings(overlayMessages)
   const errors = []
@@ -226,7 +239,7 @@ export function validateOverlayMessages(locale, sourceMessages, humanMessages, o
       continue
     }
     if (!missing.has(path)) {
-      errors.push(`${path}: already has a human translation in ${locale}`)
+      errors.push(`${path}: already has a human translation`)
       continue
     }
 
@@ -254,7 +267,8 @@ function validate(locale) {
     locale,
     readYaml(join(LOCALES_DIR, `${SOURCE_LOCALE}.yaml`)),
     readYaml(join(LOCALES_DIR, `${locale}.yaml`)),
-    overlayMessages
+    overlayMessages,
+    baseHumanMessages(locale)
   )
 
   if (errors.length > 0) {
@@ -286,7 +300,7 @@ function cleanup(locale, write, reportUnchanged = true) {
 
   const overlayText = readFileSync(overlayPath, 'utf8')
   const humanMessages = readYaml(join(LOCALES_DIR, `${locale}.yaml`))
-  const { output, removedPaths } = cleanupOverlayText(locale, overlayText, humanMessages)
+  const { output, removedPaths } = cleanupOverlayText(locale, overlayText, humanMessages, baseHumanMessages(locale))
 
   if (removedPaths.length === 0) {
     if (reportUnchanged) console.log(`${locale}: no AI entries overlap human translations`)

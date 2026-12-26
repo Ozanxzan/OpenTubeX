@@ -52,6 +52,12 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 // response URL, which is this site, not the upstream or a redirect target:
 // forwarded, one image or manifest response could wipe the app's stored
 // data (localStorage, IndexedDB, service worker) or widen a worker's scope.
+// The same goes for `strict-transport-security`, which would pin this host
+// (and, with includeSubDomains, everything under it) to HTTPS on the
+// upstream's terms, and the reporting headers, which would send this
+// origin's network error reports, page URLs included, to an endpoint the
+// upstream picks. `alt-svc` likewise names an alternative service for this
+// host, not the upstream's, so it could steer later connections elsewhere.
 const STRIPPED_RESPONSE_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -61,6 +67,11 @@ const STRIPPED_RESPONSE_HEADERS = new Set([
   'set-cookie',
   'clear-site-data',
   'service-worker-allowed',
+  'strict-transport-security',
+  'report-to',
+  'reporting-endpoints',
+  'nel',
+  'alt-svc',
 ])
 
 /**
