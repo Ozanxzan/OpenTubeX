@@ -1,5 +1,19 @@
 export const MAX_STORYBOARD_CUES = 50000
 /**
+ * YouTube sends four storyboard levels (L0-L3) and the other sources
+ * mirror them, so a metadata array naming more specs than this is not
+ * a storyboard list to sweep or build from.
+ */
+export const MAX_STORYBOARD_SPECS = 16
+/**
+ * A storyboard sheet address, signed or relayed, is far shorter; a
+ * longer one is not an image to repeat into every cue.
+ */
+export const MAX_STORYBOARD_URL_LENGTH = 2048
+// yt-dlp lists dozens of formats for a video, storyboard ones among
+// them, so the format list a storyboard is picked from stays that size
+const MAX_STORYBOARD_FORMATS = 128
+/**
  * A storyboard thumbnail is a small tile of a sprite sheet, never larger
  * than a 4K frame, and one sheet cannot contribute more tiles than the
  * cue cap, so a wider, taller, or denser grid is not a storyboard to
@@ -40,7 +54,8 @@ export function isUsableStoryboardIntervalMs(intervalMs) {
 export function isUsableStoryboardSpec(spec, urlRepeats) {
   const { templateUrl, width, height, rows, columns, count, intervalMs } = spec ?? {}
   // A line break or `-->` in the URL would start a new cue in a WebVTT track
-  if (typeof templateUrl !== 'string' || templateUrl === '' || /\s/.test(templateUrl) || templateUrl.includes('-->')) {
+  if (typeof templateUrl !== 'string' || templateUrl === '' || templateUrl.length > MAX_STORYBOARD_URL_LENGTH ||
+    /\s/.test(templateUrl) || templateUrl.includes('-->')) {
     return false
   }
   if (![width, height, rows, columns, count].every(value => Number.isInteger(value) && value > 0) ||
@@ -83,27 +98,44 @@ function formatVttTimestamp(seconds) {
  * @returns {string | null}
  */
 export function buildYtDlpStoryboardVtt(formats, videoDuration) {
-  const storyboards = formats.flatMap((format) => {
-    if (format === null || typeof format !== 'object' || format.protocol !== 'mhtml') return []
+  // Only the largest storyboard is built, so its fragments are the only
+  // ones read: a format list naming more formats, or fragment lists
+  // naming more sheets in total than there are cues to show, is not
+  // swept whole to find it
+  const candidates = (Array.isArray(formats) ? formats : [])
+    .slice(0, MAX_STORYBOARD_FORMATS)
+    .flatMap((format) => {
+      if (format === null || typeof format !== 'object' || format.protocol !== 'mhtml') return []
 
-    const { width, height, rows, columns } = format
-    const fps = finitePositiveNumber(format.fps)
-    if (![width, height, rows, columns].every(value => Number.isInteger(value) && value > 0) ||
-      width > MAX_THUMBNAIL_SIZE || height > MAX_THUMBNAIL_SIZE ||
-      rows * columns > MAX_STORYBOARD_CUES ||
-      fps === null || fps < MIN_STORYBOARD_FPS || fps > MAX_STORYBOARD_FPS ||
-      !Array.isArray(format.fragments)) {
-      return []
-    }
+      const { width, height, rows, columns } = format
+      const fps = finitePositiveNumber(format.fps)
+      if (![width, height, rows, columns].every(value => Number.isInteger(value) && value > 0) ||
+        width > MAX_THUMBNAIL_SIZE || height > MAX_THUMBNAIL_SIZE ||
+        rows * columns > MAX_STORYBOARD_CUES ||
+        fps === null || fps < MIN_STORYBOARD_FPS || fps > MAX_STORYBOARD_FPS ||
+        !Array.isArray(format.fragments)) {
+        return []
+      }
 
-    const fragments = format.fragments.slice(0, MAX_STORYBOARD_CUES).flatMap((fragment) => {
+      return [{ width, height, fps, rows, columns, fragmentList: format.fragments }]
+    })
+    .sort((left, right) => (right.width * right.height) - (left.width * left.height))
+
+  let storyboard
+  let fragmentBudget = MAX_STORYBOARD_CUES
+  for (const candidate of candidates) {
+    if (fragmentBudget <= 0) break
+    const examined = Math.min(candidate.fragmentList.length, fragmentBudget)
+    fragmentBudget -= examined
+    const fragments = candidate.fragmentList.slice(0, examined).flatMap((fragment) => {
       if (fragment === null || typeof fragment !== 'object') {
         return []
       }
 
       // A line break or `-->` in the URL would start a new cue in the generated WebVTT.
       // Such fragments keep their time span, so later thumbnails stay in place.
-      const url = typeof fragment.url === 'string' && /^https?:\/\/\S+$/.test(fragment.url) && !fragment.url.includes('-->')
+      const url = typeof fragment.url === 'string' && fragment.url.length <= MAX_STORYBOARD_URL_LENGTH &&
+        /^https?:\/\/\S+$/.test(fragment.url) && !fragment.url.includes('-->')
         ? fragment.url
         : null
       return [{
@@ -112,14 +144,11 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
       }]
     })
 
-    return fragments.every(fragment => fragment.url === null)
-      ? []
-      : [{ width, height, fps, rows, columns, fragments }]
-  })
-
-  const storyboard = storyboards.sort((left, right) =>
-    (right.width * right.height) - (left.width * left.height)
-  )[0]
+    if (fragments.some(fragment => fragment.url !== null)) {
+      storyboard = { ...candidate, fragments }
+      break
+    }
+  }
   if (storyboard === undefined) return null
 
   const interval = 1 / storyboard.fps
@@ -128,9 +157,10 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
   let currentTime = 0
   let generatedCueCount = 0
   let vtt = 'WEBVTT\n\n'
+  let dataFull = false
 
   for (const fragment of storyboard.fragments) {
-    if (generatedCueCount >= MAX_STORYBOARD_CUES || currentTime >= durationLimit) break
+    if (dataFull || generatedCueCount >= MAX_STORYBOARD_CUES || currentTime >= durationLimit) break
 
     const fragmentDuration = fragment.duration ?? cellsPerFragment * interval
     const cueCount = Math.min(cellsPerFragment, Math.ceil((fragmentDuration / interval) - 1e-6))
@@ -145,6 +175,12 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
       index < cueCount && currentTime < durationLimit && generatedCueCount < MAX_STORYBOARD_CUES;
       index++
     ) {
+      // Every cue repeats the sheet address, so the track itself stays
+      // the size a usable spec's track is bounded to
+      if (vtt.length + fragment.url.length + 96 > MAX_STORYBOARD_DATA_LENGTH) {
+        dataFull = true
+        break
+      }
       const endTime = Math.min(currentTime + interval, durationLimit)
       const x = (index % storyboard.columns) * storyboard.width
       const y = Math.floor(index / storyboard.columns) * storyboard.height

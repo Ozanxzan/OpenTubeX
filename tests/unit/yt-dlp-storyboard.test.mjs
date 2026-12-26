@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import vm from 'node:vm'
 
-import { buildYtDlpStoryboardVtt } from '../../src/main/ytDlpStoryboard.js'
-import { parseYtDlpPlaybackInfo } from '../../src/ytDlpMetadata.js'
+import { buildYtDlpStoryboardVtt, MAX_STORYBOARD_URL_LENGTH } from '../../src/main/ytDlpStoryboard.js'
+import { getExternalStreamRequests, parseYtDlpPlaybackInfo, toReusableStreamRequests } from '../../src/ytDlpMetadata.js'
 
 test('uses an external site storyboard without replacing the selected media metadata', () => {
   const media = { title: 'Twitch VOD', duration: 10, formats: [{ protocol: 'm3u8_native' }], storyboard: { protocol: 'm3u8_native' } }
@@ -166,4 +168,136 @@ test('skips storyboard fragment URLs that could add WebVTT cues', () => {
 
   // a rejected fragment that reaches the end of the video leaves no storyboard
   assert.equal(buildYtDlpStoryboardVtt([{ ...format, fragments: [fragments[1], { url: 'https://example.com/d.jpg', duration: 2 }] }], 2), null)
+})
+
+test('bounds the format and fragment lists a storyboard is picked from', () => {
+  const small = {
+    protocol: 'mhtml',
+    width: 80,
+    height: 45,
+    fps: 0.5,
+    rows: 2,
+    columns: 2,
+    fragments: [{ url: 'https://i.ytimg.com/small.jpg', duration: 8 }]
+  }
+  const large = { ...small, width: 160, height: 90, fragments: [{ url: 'https://i.ytimg.com/large.jpg', duration: 8 }] }
+  const filler = { protocol: 'https', url: 'https://example.com/video.mp4' }
+
+  // Dozens of listed formats are swept; a storyboard past that list is not
+  assert.match(buildYtDlpStoryboardVtt([small, ...Array(126).fill(filler), large], 10), /large\.jpg/)
+  const pastList = buildYtDlpStoryboardVtt([small, ...Array(127).fill(filler), large], 10)
+  assert.match(pastList, /small\.jpg/)
+  assert.doesNotMatch(pastList, /large\.jpg/)
+
+  // Fragment addresses across every candidate stay within the cue cap:
+  // a largest board naming that many unusable sheets leaves no budget
+  // to sweep the next board's sheets for
+  const unusable = {
+    ...large,
+    fragments: Array.from({ length: 50_000 }, () => ({ url: 'javascript:bad', duration: 8 }))
+  }
+  assert.equal(buildYtDlpStoryboardVtt([unusable, small], 10), null)
+  assert.match(buildYtDlpStoryboardVtt([{ ...unusable, fragments: unusable.fragments.slice(0, 10) }, small], 10), /small\.jpg/)
+})
+
+test('bounds storyboard fragment addresses and the track built from them', () => {
+  const format = { protocol: 'mhtml', width: 160, height: 90, fps: 0.5, rows: 1, columns: 1 }
+  const address = length => `https://x.test/${'a'.repeat(length - 'https://x.test/'.length - '.jpg'.length)}.jpg`
+  assert.equal(address(MAX_STORYBOARD_URL_LENGTH).length, MAX_STORYBOARD_URL_LENGTH)
+  assert.match(
+    buildYtDlpStoryboardVtt([{ ...format, fragments: [{ url: address(MAX_STORYBOARD_URL_LENGTH), duration: 2 }] }], 10),
+    /#xywh=0,0,160,90/
+  )
+  // Past the bound the fragment keeps its time span, like any unusable one
+  const vtt = buildYtDlpStoryboardVtt([{
+    ...format,
+    fragments: [
+      { url: address(MAX_STORYBOARD_URL_LENGTH + 1), duration: 2 },
+      { url: 'https://x.test/ok.jpg', duration: 2 }
+    ]
+  }], 10)
+  assert.match(vtt, /^WEBVTT\n\n00:00:02\.000 --> 00:00:04\.000\nhttps:\/\/x\.test\/ok\.jpg#/)
+
+  // Even at the address bound, every cue repeating it cannot grow the
+  // track past the generated-data bound a usable spec is held to
+  const dense = buildYtDlpStoryboardVtt([{
+    protocol: 'mhtml',
+    width: 160,
+    height: 90,
+    fps: 1000,
+    rows: 250,
+    columns: 200,
+    fragments: [{ url: address(MAX_STORYBOARD_URL_LENGTH), duration: 100 }]
+  }], null)
+  assert.ok(dense.length <= 16_000_000, String(dense.length))
+  assert.ok((dense.match(/ --> /g) ?? []).length < 50_000)
+})
+
+test('bounds reusable stream requests and their storyboard fragments', () => {
+  const address = length => `https://x.test/${'a'.repeat(length - 'https://x.test/'.length - '.jpg'.length)}.jpg`
+  const storyboard = {
+    protocol: 'mhtml',
+    url: address(MAX_STORYBOARD_URL_LENGTH + 1),
+    fragments: [
+      { url: address(MAX_STORYBOARD_URL_LENGTH) },
+      { url: address(MAX_STORYBOARD_URL_LENGTH + 1) },
+      ...Array.from({ length: 20_000 }, (_, index) => ({ url: `https://x.test/${index}.jpg` }))
+    ]
+  }
+  const info = {
+    storyboard,
+    formats: Array.from({ length: 2000 }, (_, index) => ({ protocol: 'https', url: `https://x.test/${index}.mp4` })),
+    requested_subtitles: { en: { url: 'https://x.test/en.vtt' } }
+  }
+  const requests = getExternalStreamRequests(info)
+  assert.equal(requests.length, 1000)
+  assert.equal(requests[0].protocol, 'mhtml')
+
+  const reusable = toReusableStreamRequests([storyboard, ...info.formats])
+  assert.equal(reusable.length, 1000)
+  assert.equal(reusable[0].url, null)
+  assert.equal(reusable[0].fragments.length, 10_000)
+  assert.equal(reusable[0].fragments[0].url.length, MAX_STORYBOARD_URL_LENGTH)
+  assert.equal(reusable[0].fragments[1].url, null)
+})
+
+test('bounds the storyboard fragments registered for external headers', async () => {
+  // ytDlpExternalStreams.js imports extensionless, so it is lifted the
+  // way other unit tests lift renderer modules
+  const source = await readFile(new URL('../../src/main/ytDlpExternalStreams.js', import.meta.url), 'utf8')
+  const { registerExternalStreamHeaders, isYtDlpStoryboardUrl } = vm.runInNewContext(
+    source.replace(/^import.*$/gm, '').replaceAll('export function', 'function') +
+    '\n({ registerExternalStreamHeaders, isYtDlpStoryboardUrl })',
+    {
+      EXTERNAL_STREAM_HEADER_NAMES: new Set(['referer']),
+      MAX_STORYBOARD_URL_LENGTH,
+      URL,
+      WeakMap,
+      Map,
+      Set,
+      Object
+    }
+  )
+  const webContents = {}
+  const longAddress = `https://x.test/${'a'.repeat(MAX_STORYBOARD_URL_LENGTH)}.jpg`
+  registerExternalStreamHeaders(webContents, [{
+    protocol: 'mhtml',
+    url: longAddress,
+    http_headers: {},
+    fragments: [
+      { url: longAddress },
+      ...Array.from({ length: 20_000 }, (_, index) => ({ url: `https://x.test/${index}.jpg` }))
+    ]
+  }])
+  assert.equal(isYtDlpStoryboardUrl(webContents, longAddress), false)
+  assert.equal(isYtDlpStoryboardUrl(webContents, 'https://x.test/0.jpg'), true)
+  assert.equal(isYtDlpStoryboardUrl(webContents, 'https://x.test/19999.jpg'), false)
+
+  // A storyboard past the format list an extraction names is not swept
+  const otherTab = {}
+  registerExternalStreamHeaders(otherTab, [
+    ...Array.from({ length: 1000 }, () => ({ protocol: 'https', http_headers: {} })),
+    { protocol: 'mhtml', http_headers: {}, fragments: [{ url: 'https://x.test/late.jpg' }] }
+  ])
+  assert.equal(isYtDlpStoryboardUrl(otherTab, 'https://x.test/late.jpg'), false)
 })

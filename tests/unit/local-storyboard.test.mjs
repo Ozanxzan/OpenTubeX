@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES } from '../../src/main/ytDlpStoryboard.js'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../src/main/ytDlpStoryboard.js'
 
 // utils.js and SabrManifestParser.js pull in the whole renderer, so the
 // storyboard functions are lifted out the way other unit tests do it
@@ -21,7 +21,7 @@ const pickStart = utilsSource.indexOf('export function pickLocalStoryboard(')
 const pickEnd = utilsSource.indexOf('\n/**', pickStart)
 const pickLocalStoryboard = vm.runInNewContext(
   utilsSource.slice(pickStart, pickEnd).replace('export ', '') + '\npickLocalStoryboard',
-  { isUsableStoryboardSpec, MAX_STORYBOARD_CUES }
+  { isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS }
 )
 
 const sabrSource = await readFile(new URL('../../src/renderer/helpers/player/SabrManifestParser.js', import.meta.url), 'utf8')
@@ -50,7 +50,7 @@ const shaka = {
 }
 const createImageStreams = vm.runInNewContext(
   sabrSource.slice(sabrStart, sabrEnd) + '\ncreateImageStreams',
-  { shaka, isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES }
+  { shaka, isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH }
 )
 
 const cueCount = vtt => (vtt.match(/-->/g) ?? []).length
@@ -365,4 +365,39 @@ test('Watch picks the largest usable storyboard board, falling back past an absu
   assert.equal(pickLocalStoryboard([coarsest]), coarsest)
   assert.equal(pickLocalStoryboard([coarsest, { ...large, thumbnail_count: 2_000_000 }]), coarsest)
   assert.equal(cueCount(buildVTTFileLocally(pickLocalStoryboard([coarsest]), 1000)), 100)
+})
+
+test('storyboard spec lists and template addresses stay bounded', async () => {
+  const board = {
+    template_url: 'https://i.ytimg.com/sb/id/M$M.jpg',
+    thumbnail_width: 160,
+    thumbnail_height: 90,
+    thumbnail_count: 200,
+    interval: 5000,
+    columns: 5,
+    rows: 5,
+    storyboard_count: 8
+  }
+  // Four real levels are far inside the list bound; a board past it is
+  // not swept for, however usable it claims to be
+  const boards = Array.from({ length: MAX_STORYBOARD_SPECS + 4 }, () => ({ ...board }))
+  assert.equal(pickLocalStoryboard(boards), boards[MAX_STORYBOARD_SPECS - 1])
+  assert.equal(pickLocalStoryboard([...Array(MAX_STORYBOARD_SPECS).fill(null), board]), undefined)
+
+  const streams = createImageStreams(
+    Array.from({ length: MAX_STORYBOARD_SPECS + 4 }, () => ({ ...sabrBase })),
+    { getDuration: () => 1000 },
+    1
+  )
+  assert.equal(streams.length, MAX_STORYBOARD_SPECS)
+
+  // A template address at the bound still builds; past it, no path
+  // repeats it into cues or segment references
+  const template = length => `https://x.test/${'a'.repeat(length - 'https://x.test/'.length - '/M$M.jpg'.length)}/M$M.jpg`
+  assert.equal(template(MAX_STORYBOARD_URL_LENGTH).length, MAX_STORYBOARD_URL_LENGTH)
+  assert.match(buildVTTFileLocally({ ...board, template_url: template(MAX_STORYBOARD_URL_LENGTH) }, 1000), /#xywh=/)
+  assert.equal(cueCount(buildVTTFileLocally({ ...board, template_url: template(MAX_STORYBOARD_URL_LENGTH + 1) }, 1000)), 0)
+  assert.equal(pickLocalStoryboard([{ ...board, template_url: template(MAX_STORYBOARD_URL_LENGTH + 1) }]), undefined)
+  assert.equal(await imageStream({ ...sabrBase, templateUrl: template(MAX_STORYBOARD_URL_LENGTH + 1) }), null)
+  assert.notEqual(await imageStream({ ...sabrBase, templateUrl: template(MAX_STORYBOARD_URL_LENGTH) }), null)
 })

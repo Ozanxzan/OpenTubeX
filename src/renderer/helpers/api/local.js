@@ -56,6 +56,7 @@ import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
 const commentAutolinker = new Autolinker()
@@ -656,7 +657,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
     throw error
   }
 
-  const htmlPage = await htmlResponse.text()
+  const htmlPage = await readLimitedText(htmlResponse, MAX_PLATFORM_RESPONSE_BYTES)
 
   const ytConfigStr = htmlPage.match(/ytcfg\.set\(({.+?})\);/s)?.[1]
   if (!ytConfigStr) {
@@ -906,7 +907,7 @@ async function fetchVisitorData({ recover = true, signal = AbortSignal.timeout(V
     signal
   })
   if (!response.ok) throw new Error(`visitor_id responded with HTTP ${response.status}`)
-  const visitorData = (await response.json()).responseContext?.visitorData
+  const visitorData = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)).responseContext?.visitorData
   if (typeof visitorData !== 'string') throw new Error('visitor_id responded without visitor data')
   return visitorData
 }
@@ -1064,7 +1065,7 @@ async function requestVisionOsPlayer(videoId, visitor, signal, previewSignal) {
   })
   const response = await (previewSignal ? withoutNetworkRecovery(fetchPlayer) : fetchPlayer())
   if (!response.ok) throw new Error(`visionOS /player responded with HTTP ${response.status}`)
-  return { data: await response.json(), session }
+  return { data: JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)), session }
 }
 
 /**
@@ -1951,7 +1952,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // youtubei.js reports a refusal with its HTTP status. An HTML error page
     // would only fail to parse here.
     if (!response.ok) return response
-    const responseText = await response.text()
+    const responseText = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
 
     responseTime = Date.now()
 
@@ -3172,7 +3173,7 @@ async function executeLocalBrowseRaw(innertube, payload) {
   return {
     success: response.ok,
     status_code: response.status,
-    rawText: await response.text(),
+    rawText: await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES),
     data: null
   }
 }
@@ -4225,5 +4226,5 @@ async function fetchPublicPlayerMetadata(innertube, videoId, signal) {
     body: JSON.stringify({ videoId, contentCheckOk: true, racyCheckOk: true }),
     signal,
   })
-  return response.json()
+  return JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 }

@@ -1,4 +1,5 @@
 import { Player, Utils } from 'youtubei.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 // Shorts preload the next video while the current one loads, so both would
 // otherwise download and parse the same uncached script at the same time.
@@ -12,7 +13,7 @@ function extractPlayer(fetch, playerId, runJob) {
         headers: { 'user-agent': Utils.getRandomUserAgent('desktop') }
       })
       if (!response.ok) throw new Error(`Failed to get player data: ${response.status}`)
-      return runJob('extractPlayer', { playerId, source: await response.text() })
+      return runJob('extractPlayer', { playerId, source: await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES) })
     })()
     pendingExtractions.set(playerId, extraction)
     const forget = () => pendingExtractions.delete(playerId)
@@ -26,7 +27,7 @@ export async function createBackgroundPlayer(cache, fetch, playerId, runJob) {
   if (!playerId) {
     const response = await fetch(new URL('https://www.youtube.com/iframe_api'))
     if (!response.ok) throw new Error(`Failed to get player id: ${response.status}`)
-    playerId = Utils.getStringBetweenStrings(await response.text(), 'player\\/', '\\/')
+    playerId = Utils.getStringBetweenStrings(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES), 'player\\/', '\\/')
     if (!playerId) throw new Error('Failed to get player id')
   }
   const cached = await Player.fromCache(cache, playerId)

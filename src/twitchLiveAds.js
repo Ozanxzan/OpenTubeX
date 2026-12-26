@@ -1,6 +1,7 @@
 import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin } from './twitchUrls.js'
 import { withRequestTimeout } from './sharedUtils.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from './platforms/request.js'
 
 const TOKEN_TIMEOUT_MS = 10_000
 const PLAYLIST_TIMEOUT_MS = 5000
@@ -88,7 +89,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
   }).toString()
   const master = await fetcher(url.href, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
   if (!master.ok) return null
-  const playlist = await master.text()
+  const playlist = await readLimitedText(master, MAX_PLATFORM_RESPONSE_BYTES)
   if (!playlist.startsWith('#EXTM3U')) return null
 
   // Ads apply to the whole session, so one of its playlists shows whether it has any
@@ -96,7 +97,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
   if (!variant || new URL(variant).protocol !== 'https:') return null
   const media = await fetcher(variant, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
   if (!media.ok) return null
-  const mediaPlaylist = await media.text()
+  const mediaPlaylist = await readLimitedText(media, MAX_PLATFORM_RESPONSE_BYTES)
   return mediaPlaylist.startsWith('#EXTM3U') ? { playlist, hasAds: hasTwitchAd(mediaPlaylist) } : null
 }
 

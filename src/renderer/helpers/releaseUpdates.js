@@ -1,4 +1,5 @@
 import { filterReleaseNotesForPlatforms } from './releaseNotePlatforms.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 
 const VERSION_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)(?:-beta|-nightly-(\d+))?$/
 const NOTE_ITEM = /^(?:[-*+]|\d+[.)]) /m
@@ -26,7 +27,7 @@ export async function fetchReleasePages(initialUrl, fetchPage, installedVersion)
     }
 
     /** @type {Array<{ tag_name?: string }>} */
-    const page = await response.json()
+    const page = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
     releases.push(...page)
     const reachedInstalled = installed === null || page.some((release) => {
       const version = parseVersion(release.tag_name ?? '')

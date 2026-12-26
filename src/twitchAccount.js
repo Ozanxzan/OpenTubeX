@@ -4,6 +4,7 @@ import { parseChannel } from './twitchFollows.js'
 import { TWITCH_TV_CLIENT_ID, twitchGql, TwitchUnauthorizedError } from './twitchGql.js'
 import { TWITCH_ID_PATTERN, TWITCH_STREAM_ID_PATTERN } from './twitchUrls.js'
 import { withRequestTimeout } from './sharedUtils.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from './platforms/request.js'
 
 /** Chat, and reading and changing the followed channels */
 const SCOPES = 'chat:read chat:edit user:read:follows user:edit:follows'
@@ -93,7 +94,7 @@ async function postForm(fetcher, path, form, signal) {
  */
 export async function requestTwitchSignInCode(fetcher) {
   const response = await postForm(fetcher, 'device', { client_id: TWITCH_TV_CLIENT_ID, scopes: SCOPES })
-  const data = await response.json().catch(() => null)
+  const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => null)
   if (!response.ok || typeof data?.device_code !== 'string' || typeof data.user_code !== 'string') {
     throw new Error(`Twitch returned HTTP ${response.status}`)
   }
@@ -131,7 +132,7 @@ export async function pollTwitchSignIn(fetcher, deviceCode, signal) {
   }
   if (response.status >= 500) return 'pending'
   if (response.status === 429) return 'slow_down'
-  const data = await response.json().catch(() => null)
+  const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => null)
   if (response.ok && isTwitchAccessToken(data?.access_token)) return { accessToken: data.access_token }
   const message = typeof data?.message === 'string' ? data.message : ''
   if (message === 'authorization_pending') return 'pending'
@@ -157,7 +158,7 @@ async function getHelix(fetcher, accessToken, path, signal) {
   })
   if (response.status === 401) throw new TwitchUnauthorizedError()
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
-  return await response.json()
+  return JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 }
 
 /**

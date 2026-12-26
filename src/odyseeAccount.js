@@ -1,6 +1,6 @@
 // @ts-check
 import { DeviceSignInError } from './deviceSignIn.js'
-import { platformFetch, platformRequest } from './platforms/request.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, platformRequest, readLimitedText } from './platforms/request.js'
 import { text } from './platforms/normalize.js'
 
 /**
@@ -65,7 +65,7 @@ function parseTokens(data) {
  */
 export async function requestOdyseeSignInCode(fetch) {
   const response = await postForm(fetch, 'auth/device', {})
-  const data = await response.json().catch(() => null)
+  const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => null)
   if (!response.ok || typeof data?.device_code !== 'string' || typeof data.user_code !== 'string') {
     throw new Error(`Odysee returned HTTP ${response.status}`)
   }
@@ -102,7 +102,7 @@ export async function pollOdyseeSignIn(fetch, deviceCode, signal) {
   }
   if (response.status >= 500) return 'pending'
   if (response.status === 429) return 'slow_down'
-  const data = await response.json().catch(() => null)
+  const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => null)
   const tokens = response.ok ? parseTokens(data) : null
   if (tokens) return tokens
   switch (data?.error) {
@@ -124,7 +124,7 @@ export async function pollOdyseeSignIn(fetch, deviceCode, signal) {
  */
 export async function refreshOdyseeTokens(fetch, refreshToken) {
   const response = await postForm(fetch, 'token', { grant_type: 'refresh_token', refresh_token: refreshToken })
-  const data = await response.json().catch(() => null)
+  const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => null)
   if (data?.error === 'invalid_grant') throw new OdyseeUnauthorizedError()
   const tokens = response.ok ? parseTokens(data) : null
   if (!tokens) throw new Error(`Odysee returned HTTP ${response.status}`)

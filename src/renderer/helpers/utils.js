@@ -14,7 +14,8 @@ import { clipboard } from '../platform/clipboard'
 import { externalLinks } from '../platform/externalLinks'
 import { files } from '../platform/files'
 import { getAndroidSystemLocale } from './androidUi'
-import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES } from '../../main/ytDlpStoryboard'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS } from '../../main/ytDlpStoryboard'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl }
 export { formatDurationAsTimestamp } from './durationFormat'
 
@@ -79,7 +80,8 @@ export function getIconForSortPreference(sortPreference) {
  * @returns {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData | undefined}
  */
 export function pickLocalStoryboard(boards, maxThumbnailHeight = Infinity) {
-  return (Array.isArray(boards) ? boards : []).filter(board =>
+  // YouTube sends four levels, so a longer board list is not swept whole
+  return (Array.isArray(boards) ? boards : []).slice(0, MAX_STORYBOARD_SPECS).filter(board =>
     board !== null && typeof board === 'object' &&
     board.thumbnail_height <= maxThumbnailHeight &&
     isUsableStoryboardSpec({
@@ -1537,7 +1539,7 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`)
       }
-      const oembedInfo = await response.json()
+      const oembedInfo = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
       if (typeof oembedInfo.title === 'string' && oembedInfo.title.length > 0) {
         const info = {
           title: oembedInfo.title,

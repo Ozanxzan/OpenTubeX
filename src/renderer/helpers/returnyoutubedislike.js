@@ -1,6 +1,7 @@
 import store from '../store/index'
 import { normalizeServerUrl } from '../../apiBackends'
 import { capacitorHttpFetch } from './api/capacitor-http'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 
 /**
  * Hard-coded list of well-known Return YouTube Dislike API instances.
@@ -43,7 +44,7 @@ export async function getVideoDislikes(videoId) {
   const response = await (process.env.IS_CAPACITOR
     ? capacitorHttpFetch(requestUrl, { allowHttp: true })
     : fetch(requestUrl))
-    .then(res => res.json())
+    .then(async res => JSON.parse(await readLimitedText(res, MAX_PLATFORM_RESPONSE_BYTES)))
 
   return response.dislikes
 }

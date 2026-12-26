@@ -1,4 +1,5 @@
 import { encodeProtoParams } from './protobufParams.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 /**
  * Keeps the comment UI and saved pins on the same attachment shape.
@@ -110,7 +111,7 @@ function asThread(item) {
  */
 export async function normalizeCommentFetchResponse(response, onResponse = undefined) {
   if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return response
-  const text = await response.text()
+  const text = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
   let data
   try {
     data = JSON.parse(text)

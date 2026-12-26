@@ -1,4 +1,5 @@
 import { customThemeContentHash, normalizeCustomTheme } from '../../customTheme.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 
 export const THEME_DISCUSSIONS_URL = 'https://github.com/OpenTubeX/OpenTubeX/discussions/categories/themes'
 const DISCUSSION_URL = /^https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/discussions\/([1-9]\d*)$/
@@ -85,5 +86,5 @@ export async function loadThemeFeed(page, signal) {
     response = await fetch(url, options)
   }
   if (!response.ok) throw new Error(`Theme feed returned HTTP ${response.status}`)
-  return parseThemeFeed(await response.text())
+  return parseThemeFeed(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 }

@@ -137,14 +137,9 @@ test('updates from later release pages are included', async () => {
     requestedUrls.push(url)
     const page = pages.get(url)
 
-    return {
-      ok: true,
-      status: 200,
-      headers: {
-        get: () => page.link
-      },
-      json: async () => page.releases
-    }
+    return new Response(JSON.stringify(page.releases), {
+      headers: page.link ? { link: page.link } : {}
+    })
   }, '0.29.0')
 
   assert.deepEqual(requestedUrls, [firstPageUrl, secondPageUrl])
@@ -165,12 +160,9 @@ test('stops paging once a page reaches releases that are not newer than the inst
   const fetchPage = async (url) => {
     requestedUrls.push(url)
     const page = Number(new URL(url).searchParams.get('page'))
-    return {
-      ok: true,
-      status: 200,
-      headers: { get: () => page < pages.length ? `<${pageUrl(page + 1)}>; rel="next"` : null },
-      json: async () => pages[page - 1]
-    }
+    return new Response(JSON.stringify(pages[page - 1]), {
+      headers: page < pages.length ? { link: `<${pageUrl(page + 1)}>; rel="next"` } : {}
+    })
   }
 
   const releases = await fetchReleasePages(pageUrl(1), fetchPage, '0.29.0')
@@ -196,12 +188,9 @@ test('keeps paging past a stable release listed ahead of newer nightlies', async
   const releases = await fetchReleasePages(pageUrl(1), async (url) => {
     requestedUrls.push(url)
     const page = Number(new URL(url).searchParams.get('page'))
-    return {
-      ok: true,
-      status: 200,
-      headers: { get: () => page < pages.length ? `<${pageUrl(page + 1)}>; rel="next"` : null },
-      json: async () => pages[page - 1]
-    }
+    return new Response(JSON.stringify(pages[page - 1]), {
+      headers: page < pages.length ? { link: `<${pageUrl(page + 1)}>; rel="next"` } : {}
+    })
   }, '0.37.2-nightly-2590')
 
   assert.deepEqual(requestedUrls, [pageUrl(1), pageUrl(2), pageUrl(3)])

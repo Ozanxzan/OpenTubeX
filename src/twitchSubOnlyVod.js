@@ -1,9 +1,10 @@
 import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
-import { buildYtDlpStoryboardVtt, MAX_STORYBOARD_CUES } from './main/ytDlpStoryboard.js'
+import { buildYtDlpStoryboardVtt, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS } from './main/ytDlpStoryboard.js'
 import { twitchDisplayName } from './twitchFollows.js'
 import { count, dateTimestamp } from './platforms/normalize.js'
 import { withRequestTimeout } from './sharedUtils.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readBytesPrefix, readLimitedText, readTextPrefix } from './platforms/request.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
 /** A real VOD title is far shorter; the title renders whole on the page. */
@@ -110,7 +111,7 @@ async function probeQuality(url, fetcher, signal) {
       signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
     })
     if (!response.ok) return null
-    const body = await response.text()
+    const body = await readTextPrefix(response, MAX_PLATFORM_RESPONSE_BYTES)
     if (!body.startsWith('#EXTM3U')) return null
     const segmentPath = body.split('\n').map(line => line.trim())
       .find(line => line && !line.startsWith('#') && /\.ts(?:\?.*)?$/.test(line))
@@ -124,7 +125,7 @@ async function probeQuality(url, fetcher, signal) {
         signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
       })
       if (!segment.ok) return null
-      return codecFromTransportStream(new Uint8Array(await segment.arrayBuffer()))
+      return codecFromTransportStream(await readBytesPrefix(segment, MAX_PLATFORM_RESPONSE_BYTES))
     }
     if (body.includes('.mp4')) {
       const initPath = body.match(/^#EXT-X-MAP:.*?\bURI="([^"]+)"/m)?.[1]
@@ -137,7 +138,7 @@ async function probeQuality(url, fetcher, signal) {
         signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
       })
       if (!init.ok) return null
-      return codecFromMp4Init(new Uint8Array(await init.arrayBuffer()))
+      return codecFromMp4Init(await readBytesPrefix(init, MAX_PLATFORM_RESPONSE_BYTES))
     }
   } catch (error) {
     // This quality is unavailable, unless the caller gave up
@@ -154,18 +155,24 @@ async function fetchStoryboard(preview, duration, fetcher, signal) {
   try {
     const response = await fetcher(preview.href, { signal: withRequestTimeout(signal, 1000) })
     if (!response.ok) return null
-    const metadata = await response.json()
+    const metadata = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
     if (!Array.isArray(metadata)) return null
-    const formats = metadata.flatMap(spec => {
+    // A VOD has a few preview sizes, and only the largest is built, so
+    // the specs and the sheet addresses resolved across all of them
+    // stay bounded instead of following the metadata array
+    let imageBudget = MAX_STORYBOARD_CUES
+    const formats = metadata.slice(0, MAX_STORYBOARD_SPECS).flatMap(spec => {
       // More thumbnails than the cue cap, or more sheets than thumbnails,
       // cannot be shown; the count also sets the frame rate, so an absurd
       // one would spread every cue over the same instant
       if (!spec || ![spec.width, spec.height, spec.rows, spec.cols, spec.count].every(value => Number.isInteger(value) && value > 0) ||
         spec.count > MAX_STORYBOARD_CUES ||
-        !Array.isArray(spec.images) || spec.images.length === 0 || spec.images.length > MAX_STORYBOARD_CUES ||
-        !spec.images.every(image => typeof image === 'string' && image !== '')) return []
+        !Array.isArray(spec.images) || spec.images.length === 0 || spec.images.length > imageBudget ||
+        !spec.images.every(image => typeof image === 'string' && image !== '' && image.length <= MAX_IMAGE_URL_LENGTH)) return []
+      imageBudget -= spec.images.length
       const urls = spec.images.map(image => new URL(image, preview))
-      if (urls.some(url => url.origin !== preview.origin || url.username || url.password)) return []
+      if (urls.some(url => url.origin !== preview.origin || url.username || url.password ||
+        url.href.length > MAX_IMAGE_URL_LENGTH)) return []
       return [{
         protocol: 'mhtml',
         width: spec.width,

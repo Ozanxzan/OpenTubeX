@@ -12,6 +12,7 @@ import {
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
 import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const CHANNEL_ID = 'UCabcdefghijklmnopqrstuv'
 
@@ -197,6 +198,8 @@ test('coming back online during a failing download retries once it settles', asy
     removeCachedAiSlopList() {},
     saveCachedAiSlopList() {},
     fetchWithTimeout: () => ++fetches <= 2 ? firstDownload : Promise.resolve({ ok: true, text: async () => CHANNEL_ID }),
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
     window: eventTarget,
     document: eventTarget,
     isAppHidden: () => false,

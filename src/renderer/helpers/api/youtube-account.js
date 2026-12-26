@@ -7,6 +7,7 @@ import { getSettingsNotificationTarget, recordNotification, removeOverNotificati
 import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch, parseLockupView } from './local'
 import { parseInRequestLanguage } from '../youtube-text'
 import { YOUTUBE_USER_AGENT_HEADER, YOUTUBE_USER_AGENTS } from '../../../youTubeUserAgent.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from '../youtube-account-state.js'
 import { DBAccountRatingHandlers } from '../../../datastores/handlers/index'
 import {
@@ -235,7 +236,7 @@ async function refreshCredentials(credentials) {
       grant_type: 'refresh_token'
     })
   })
-  const data = await response.json().catch(() => ({}))
+  const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => ({}))
 
   // The user removed the app from their Google account or changed the password.
   if (data.error === 'invalid_grant' || response.status === 401) {
@@ -408,7 +409,7 @@ export async function completeYouTubeSignIn(code, signal) {
       continue
     }
 
-    const data = await response.json().catch(() => ({}))
+    const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => ({}))
     if (data.error === 'authorization_pending') continue
     if (data.error === 'slow_down') {
       interval += 5000

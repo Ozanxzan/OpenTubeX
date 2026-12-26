@@ -8,6 +8,7 @@ import { DOWNLOAD_HOST, ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL
 import { confirmTranslationDownload, TranslationDownloadNotConfirmedError } from './downloadConfirmation'
 import { getTranslationSteps, MODEL_LANGUAGES, toModelLanguage } from './languages'
 import { TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
+import { readLimitedBytes } from '../../../platforms/request.js'
 import {
   deleteStoredEngine,
   deleteStoredModel,
@@ -154,7 +155,8 @@ async function prepareDownloads(files) {
       })
       const response = await fetch(Capacitor.convertFileSrc(uri))
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const data = await response.arrayBuffer()
+      // The catalog names the exact size, which the worker checks again
+      const data = (await readLimitedBytes(response, file.size)).buffer
       prepared[type] = { ...file, data }
       transfer.push(data)
     } finally {

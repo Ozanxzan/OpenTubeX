@@ -1,4 +1,5 @@
 import { EXTERNAL_STREAM_HEADER_NAMES } from '../ytDlpMetadata'
+import { MAX_STORYBOARD_URL_LENGTH } from './ytDlpStoryboard'
 
 /** Cookies acquired while extracting external media stay in memory. */
 const externalStreamCookies = new WeakMap()
@@ -9,21 +10,36 @@ const externalManifestHeaders = new WeakMap()
 // thousand at most across its formats. The registry is shared by every tab
 // of a window for the whole session, so it keeps the most recent ones.
 const MAX_STORYBOARD_HEADER_URLS = 10_000
+// Dozens of formats and subtitle tracks are what an extraction lists;
+// this is also the most stream requests a later session re-registers
+const MAX_EXTERNAL_STREAM_FORMATS = 1000
+
+/** The sheet addresses of a storyboard format, bounded as the registry is. */
+function storyboardFragmentUrls(format) {
+  return format.protocol === 'mhtml' && Array.isArray(format.fragments)
+    ? format.fragments.slice(0, MAX_STORYBOARD_HEADER_URLS)
+        .map(fragment => typeof fragment?.url === 'string' && fragment.url.length <= MAX_STORYBOARD_URL_LENGTH
+          ? fragment.url
+          : null)
+    : []
+}
 
 export function registerExternalStreamHeaders(webContents, formats) {
   const existing = externalStreamHeaders.get(webContents) ?? new Map()
   const storyboards = externalStoryboardHeaders.get(webContents) ?? new Map()
   const manifestScopes = externalManifestHeaders.get(webContents) ?? new Map()
-  for (const format of formats) {
+  for (const format of formats.slice(0, MAX_EXTERNAL_STREAM_FORMATS)) {
     const headers = Object.fromEntries(Object.entries(format.http_headers ?? {})
       .filter(([name, value]) => EXTERNAL_STREAM_HEADER_NAMES.has(name.toLowerCase()) &&
         typeof value === 'string' && !/[\r\n]/.test(value)))
     if (Object.keys(headers).length === 0 && format.protocol !== 'mhtml') continue
-    const fragmentUrls = format.protocol === 'mhtml' && Array.isArray(format.fragments)
-      ? format.fragments.map(fragment => fragment.url)
-      : []
+    const fragmentUrls = storyboardFragmentUrls(format)
     for (const candidate of [format.url, format.manifest_url, ...fragmentUrls]) {
-      if (typeof candidate !== 'string' || !/^https?:\/\//.test(candidate)) continue
+      // A storyboard format's own address is its first sheet's, so it
+      // is held to the sheet bound too
+      if (typeof candidate !== 'string' ||
+        (format.protocol === 'mhtml' && candidate.length > MAX_STORYBOARD_URL_LENGTH) ||
+        !/^https?:\/\//.test(candidate)) continue
       let streamUrl
       try { streamUrl = new URL(candidate) } catch { continue }
       const exact = format.protocol === 'mhtml' ? storyboards : existing
@@ -74,12 +90,13 @@ export function isYtDlpHttpStoryboardUrl(webContents, requestUrl) {
 
 /** @returns {boolean} whether the streams got any cookies */
 export function registerExternalStreamCookies(webContents, formats, cookieFileContents) {
+  formats = formats.slice(0, MAX_EXTERNAL_STREAM_FORMATS)
   const hosts = new Set(formats.flatMap(format => [
-    format.url,
+    format.protocol === 'mhtml' && typeof format.url === 'string' && format.url.length > MAX_STORYBOARD_URL_LENGTH
+      ? null
+      : format.url,
     format.manifest_url,
-    ...(format.protocol === 'mhtml' && Array.isArray(format.fragments)
-      ? format.fragments.map(fragment => fragment.url)
-      : [])
+    ...storyboardFragmentUrls(format)
   ])
     .filter(url => typeof url === 'string')
     .map(url => {

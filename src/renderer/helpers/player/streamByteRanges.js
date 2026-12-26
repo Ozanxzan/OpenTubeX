@@ -6,6 +6,7 @@
  */
 
 import { fetchGoogleVideo } from './googleVideoFallback'
+import { readBytesPrefix } from '../../../platforms/request.js'
 
 /** @typedef {{ start: number, end: number }} ByteRange */
 /** @typedef {{ initRange: ByteRange, indexRange: ByteRange }} StreamByteRanges */
@@ -229,7 +230,9 @@ export async function probeStreamByteRanges(url, isWebm, useRangeHeader = false)
       throw new Error(`${response.status} ${response.statusText}`)
     }
 
-    const buffer = await response.arrayBuffer()
+    // A server that ignores the range must not send the whole stream,
+    // but its start still holds the sections being probed for
+    const buffer = (await readBytesPrefix(response, MAX_PROBE_BYTES)).buffer
     const result = parseStreamByteRanges(buffer, isWebm)
 
     if (result === null || 'initRange' in result) {

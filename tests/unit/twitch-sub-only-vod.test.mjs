@@ -126,6 +126,51 @@ test('bounds Twitch storyboard counts to the thumbnails that can be shown', asyn
   assert.equal(await storyboardVtt({ ...spec, images: Array.from({ length: 50001 }, (_, i) => `${i}.jpg`) }), null)
 })
 
+test('bounds Twitch storyboard spec lists and sheet addresses', async () => {
+  const segment = Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28])
+  const storyboardVtt = async metadata => {
+    const fetcher = async url => {
+      if (url === 'https://gql.twitch.tv/gql') {
+        return Response.json({
+          data: {
+            video: {
+              lengthSeconds: 10,
+              seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/metadata.json'
+            }
+          }
+        })
+      }
+      if (url.endsWith('/storyboards/metadata.json')) return Response.json(metadata)
+      if (url.endsWith('/720p60/index-dvr.m3u8')) return new Response('#EXTM3U\nsegment-1.ts\n')
+      if (url.endsWith('/720p60/segment-1.ts')) return new Response(segment)
+      return new Response('', { status: 404 })
+    }
+    return (await fetchTwitchSubOnlyVod('12345', fetcher)).storyboardVtt
+  }
+  const small = { width: 80, height: 45, rows: 2, cols: 2, count: 5, images: ['small.jpg'] }
+  const large = { width: 160, height: 90, rows: 2, cols: 2, count: 5, images: ['large.jpg'] }
+
+  // A few preview sizes are real; a larger spec past the list bound is
+  // not swept for
+  assert.match(await storyboardVtt([...Array(15).fill(small), large]), /large\.jpg/)
+  const pastList = await storyboardVtt([...Array(16).fill(small), large])
+  assert.match(pastList, /small\.jpg/)
+  assert.doesNotMatch(pastList, /large\.jpg/)
+
+  // Sheet addresses at the image bound still build; past it, whether
+  // as sent or once resolved against the preview address, they do not
+  const prefix = 'https://example.cloudfront.net/archive-key/storyboards/'
+  const image = length => `${'a'.repeat(length - prefix.length - '.jpg'.length)}.jpg`
+  assert.match(await storyboardVtt([{ ...large, images: [image(2048)] }]), /#xywh=0,0,160,90/)
+  assert.equal(await storyboardVtt([{ ...large, images: [image(2049)] }]), null)
+  assert.equal(await storyboardVtt([{ ...large, images: [`${'a'.repeat(2048)}.jpg`] }]), null)
+
+  // Sheet addresses resolved across every spec stay within the cue
+  // cap, even when the spec naming them turns out unusable
+  const unusable = { ...large, count: 50000, images: Array(50000).fill('https://other.example/0.jpg') }
+  assert.equal(await storyboardVtt([unusable, small]), null)
+})
+
 test('stalled seekbar previews have a short deadline without preventing Twitch VOD playback', async t => {
   for (const stage of ['request', 'body']) {
     await t.test(stage, async t => {
@@ -154,7 +199,7 @@ test('stalled seekbar previews have a short deadline without preventing Twitch V
             previewSignal.addEventListener('abort', () => reject(previewSignal.reason), { once: true })
             deadlines.get(previewSignal).expire()
           })
-          return stage === 'request' ? stalled() : { ok: true, json: stalled }
+          return stage === 'request' ? stalled() : new Response(new ReadableStream({ pull: () => stalled() }))
         }
         if (url.endsWith('/720p60/index-dvr.m3u8')) return new Response('#EXTM3U\nsegment-1.ts\n')
         if (url.endsWith('/720p60/segment-1.ts')) return new Response(Buffer.from([0, 0, 1, 0x67, 0x64, 0, 0x28]))

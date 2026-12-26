@@ -3,7 +3,7 @@ import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
-import { isUsableStoryboardSpec } from '../../../main/ytDlpStoryboard.js'
+import { isUsableStoryboardSpec, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
 
@@ -110,8 +110,8 @@ function hasHtml(html, text) {
 }
 
 /** The record entries of a list field a server sent, or none when it sent another shape. */
-function objectList(value) {
-  return Array.isArray(value) ? value.filter(isRecord) : []
+function objectList(value, limit) {
+  return Array.isArray(value) ? value.slice(0, limit).filter(isRecord) : []
 }
 
 /**
@@ -176,10 +176,20 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
         url: resolve(caption.url),
       }))
       .filter(caption => isAllowed(caption.url)),
-    storyboards: objectList(video.storyboards).map(storyboard => ({
-      ...storyboard,
-      templateUrl: resolve(storyboard.templateUrl),
-    })),
+    // A video has a few storyboard levels, not a list to resolve whole,
+    // and a sheet address past the bound is not one to keep or resolve
+    storyboards: objectList(video.storyboards, MAX_STORYBOARD_SPECS).map(storyboard => {
+      const templateUrl = typeof storyboard.templateUrl === 'string' &&
+        storyboard.templateUrl.length <= MAX_STORYBOARD_URL_LENGTH
+        ? resolve(storyboard.templateUrl)
+        : ''
+      return {
+        ...storyboard,
+        templateUrl: typeof templateUrl === 'string' && templateUrl.length <= MAX_STORYBOARD_URL_LENGTH
+          ? templateUrl
+          : ''
+      }
+    }),
   }
 }
 
@@ -192,8 +202,9 @@ export function getYatteeStoryboard(storyboards) {
   // buildVTTFileLocally generates synchronously and where they land, so
   // only a usable spec is offered, and the next sheet can still win
   const storyboard = (Array.isArray(storyboards) ? storyboards : [])
+    .slice(0, MAX_STORYBOARD_SPECS)
     .filter(sheet => sheet !== null && typeof sheet === 'object' && sheet.height <= 90 &&
-      typeof sheet.templateUrl === 'string' &&
+      typeof sheet.templateUrl === 'string' && sheet.templateUrl.length <= MAX_STORYBOARD_URL_LENGTH &&
       // The coarsest level is a single default.jpg sheet with no $M
       // placeholder; it can only serve that one sheet
       (sheet.templateUrl.includes('$M.jpg') ||

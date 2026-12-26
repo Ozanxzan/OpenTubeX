@@ -11,6 +11,7 @@ import { clipboard } from '../platform/clipboard'
 import { files } from '../platform/files'
 import i18n from '../i18n/index'
 import { getAppLinkUrl } from './youtube-link-context-menu'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../../platforms/request.js'
 
 // Email and number inputs hide their selection from scripts, so they keep the browser's menu
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'tel', 'password'])
@@ -77,7 +78,7 @@ function openInNewTab(url) {
 async function fetchImage(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return response.blob()
+  return new Blob([await readLimitedBytes(response, MAX_PLATFORM_RESPONSE_BYTES)], { type: response.headers.get('content-type') ?? '' })
 }
 
 /**

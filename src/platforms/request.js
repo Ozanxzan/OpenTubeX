@@ -123,38 +123,65 @@ export async function readLimitedBytes(response, maxBytes) {
     try { await response.body?.cancel() } catch { /* Already gone */ }
     throw new ResponseTooLargeError()
   }
+  const { bytes, complete } = await readBytesUpTo(response, maxBytes)
+  if (!complete) throw new ResponseTooLargeError()
+  return bytes
+}
+
+/**
+ * Reads the start of a response's bytes, and cancels the rest. For probes
+ * that asked for a range: a server may ignore it and send the whole
+ * stream, whose start still answers the probe.
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Promise<Uint8Array>}
+ */
+export async function readBytesPrefix(response, maxBytes) {
+  return (await readBytesUpTo(response, maxBytes)).bytes
+}
+
+/**
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Promise<{ bytes: Uint8Array, complete: boolean }>} `complete` is
+ *   false once the body turned out larger, which is then cancelled; the
+ *   bytes are then its first `maxBytes`
+ */
+async function readBytesUpTo(response, maxBytes) {
   if (!response.body) {
     // Capacitor's rawText answers carry only the whole text, as above
     const bytes = typeof response.arrayBuffer === 'function'
       ? new Uint8Array(await response.arrayBuffer())
       : new TextEncoder().encode(await response.text())
-    if (bytes.length > maxBytes) throw new ResponseTooLargeError()
-    return bytes
+    return { bytes: bytes.slice(0, maxBytes), complete: bytes.length <= maxBytes }
   }
   const reader = response.body.getReader()
   const chunks = []
   let size = 0
+  let complete = true
   try {
     for (;;) {
       const { done, value } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > maxBytes) {
-        try { await reader.cancel() } catch { /* Already gone */ }
-        throw new ResponseTooLargeError()
-      }
       chunks.push(value)
+      if (size > maxBytes) {
+        complete = false
+        try { await reader.cancel() } catch { /* Already gone */ }
+        break
+      }
     }
   } finally {
     reader.releaseLock()
   }
-  const bytes = new Uint8Array(size)
+  const bytes = new Uint8Array(Math.min(size, maxBytes))
   let offset = 0
   for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
+    const take = Math.min(chunk.byteLength, bytes.byteLength - offset)
+    bytes.set(chunk.subarray(0, take), offset)
+    offset += take
   }
-  return bytes
+  return { bytes, complete }
 }
 
 /**
@@ -176,8 +203,12 @@ export async function readTextPrefix(response, maxBytes) {
 async function readUpTo(response, maxBytes) {
   if (!response.body) return { text: '', complete: true }
   const reader = response.body.getReader()
-  // As response.text() does, so a page in another charset keeps its text
-  const charset = /charset=([^;\s]+)/i.exec(response.headers?.get('content-type') ?? '')?.[1].replaceAll(/["']/g, '')
+  // As response.text() does, so a page in another charset keeps its text.
+  // JSON is the exception: response.json() always decodes UTF-8, and a
+  // charset a server labels it with must not garble the text it carries
+  const contentType = response.headers?.get('content-type') ?? ''
+  const isJson = /^\s*application\/([^;\s]*\+)?json\s*(;|$)/i.test(contentType)
+  const charset = isJson ? undefined : /charset=([^;\s]+)/i.exec(contentType)?.[1].replaceAll(/["']/g, '')
   let decoder
   try {
     decoder = new TextDecoder(charset)

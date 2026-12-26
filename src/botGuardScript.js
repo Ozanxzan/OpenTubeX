@@ -1,6 +1,7 @@
 import { BotGuardClient } from 'bgutils-js/botguard'
 import { buildURL, GOOG_API_KEY } from 'bgutils-js/utils'
 import { WebPoMinter } from 'bgutils-js/webpo'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText, readTextPrefix } from './platforms/request.js'
 
 // This script has it's own Rspack config, as it gets passed as a string to Electron's evaluateJavaScript function
 // in src/main/poTokenGenerator.js
@@ -83,9 +84,9 @@ export default async function (videoId, context, initialAttestationData, ytConfi
       },
       async challengeResponse => {
         if (!challengeResponse.ok) {
-          throw new Error(`Request to ${challengeResponse.url} failed with status ${challengeResponse.status}\n${await challengeResponse.text()}`)
+          throw new Error(`Request to ${challengeResponse.url} failed with status ${challengeResponse.status}\n${await readTextPrefix(challengeResponse, MAX_PLATFORM_RESPONSE_BYTES)}`)
         }
-        return await challengeResponse.json()
+        return JSON.parse(await readLimitedText(challengeResponse, MAX_PLATFORM_RESPONSE_BYTES))
       }
     )
 
@@ -100,7 +101,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
     interpreterUrl = `https:${interpreterUrl}`
   }
 
-  const interpreterJavascript = await request(requestDeadline, interpreterUrl, {}, response => response.text())
+  const interpreterJavascript = await request(requestDeadline, interpreterUrl, {}, response => readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 
   if (interpreterJavascript) {
     window.yt = { config_: ytConfig } // BotGuard reads the EVENT_ID field
@@ -128,7 +129,7 @@ export default async function (videoId, context, initialAttestationData, ytConfi
       'x-user-agent': 'grpc-web-javascript/0.1',
     },
     body: JSON.stringify([requestKey, botGuardResponse])
-  }, integrityTokenResponse => integrityTokenResponse.json())
+  }, async integrityTokenResponse => JSON.parse(await readLimitedText(integrityTokenResponse, MAX_PLATFORM_RESPONSE_BYTES)))
 
   if (typeof response[0] !== 'string') {
     throw new Error('Could not get integrity token')

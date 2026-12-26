@@ -1,6 +1,7 @@
 import { base64EncodeUtf8, createStaticDataURL, fetchWithTimeout, randomArrayItem } from '../../helpers/utils'
 import { createYatteeAuthorization } from '../../helpers/api/yatteeAuthorization'
 import { getInvidiousInstanceCredentials, normalizeInvidiousInstanceUrl, normalizeServerUrl, splitInvidiousInstanceCredentials } from '../../../apiBackends'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 const state = {
   currentInvidiousInstance: '',
@@ -71,7 +72,7 @@ const actions = {
     const requestUrl = 'https://api.invidious.io/instances.json'
     try {
       const response = await fetchWithTimeout(15_000, requestUrl)
-      const json = await response.json()
+      const json = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
       const instances = json.filter((instance) => {
         return !(instance[0].includes('.onion') ||
           instance[0].includes('.i2p') ||

@@ -162,6 +162,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import store from '../../../store/index'
 import { getProxyTestUrl } from '../../../helpers/proxy-test'
 import { capacitorHttpFetch } from '../../../helpers/api/capacitor-http'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../../platforms/request.js'
 
 import { debounce, showToast } from '../../../helpers/utils'
 
@@ -367,7 +368,7 @@ async function testProxy() {
     }
     const response = await (IS_CAPACITOR ? capacitorHttpFetch : fetch)(proxyTestUrl.value)
     if (!response.ok) throw new Error('Proxy test request failed')
-    const json = await response.json()
+    const json = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 
     proxyIp.value = json.ip
     proxyCountry.value = json.country

@@ -15,6 +15,7 @@ import { getMatchingDownloadValidators, getYtDlpAssetName } from './ytDlpAsset'
 import { verifyYtDlpReleaseAsset } from './ytDlpSignature'
 import { getPinnedFfmpegBuild, verifyPinnedFfmpegArchive } from './ffmpegBuilds'
 import ffmpegBuilds from './ffmpegBuilds.json'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../platforms/request.js'
 
 const execFileAsync = promisify(execFile)
 
@@ -460,7 +461,7 @@ async function fetchBuffer(url) {
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`)
   }
-  return Buffer.from(await response.arrayBuffer())
+  return Buffer.from(await readLimitedBytes(response, MAX_PLATFORM_RESPONSE_BYTES))
 }
 
 /**

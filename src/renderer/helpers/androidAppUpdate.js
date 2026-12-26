@@ -1,5 +1,6 @@
 import { appFetch } from './appFetch.js'
 import { registerPluginOnce } from './capacitorPlugins.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 
 const AppUpdate = process.env.IS_ANDROID ? registerPluginOnce('AppUpdate') : null
 
@@ -138,7 +139,7 @@ export async function installAndroidUpdate(update, onProgress) {
           throwIfCanceled()
           throw Object.assign(error, { code: 'download' })
         })
-      apk = response.ok ? findPromotedApk(await response.json(), await getInstallation(), update.promotedVersion) : null
+      apk = response.ok ? findPromotedApk(JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)), await getInstallation(), update.promotedVersion) : null
       throwIfCanceled()
       if (apk === null) {
         throw Object.assign(new Error(`The F-Droid repository has no ${update.promotedVersion} APK for this app`), { code: 'download' })

@@ -5,6 +5,7 @@
 // Firefox's toolkit/components/translations/bergamot-translator at commit
 // 48d55cf7ec80093903e2ef7f58b61a84a22ef716 and must match ENGINE_MAJOR_VERSION.
 import { TRANSLATION_ATTACHMENTS_HOST } from '../../../translationDownloads.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 const COLLECTIONS_URL = 'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/'
 export const ATTACHMENTS_URL = `https://${TRANSLATION_ATTACHMENTS_HOST}/`
@@ -211,7 +212,7 @@ async function fetchRecords(collection, fetchFunction) {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   })
   if (!response.ok) throw new Error(`Mozilla's model list returned HTTP ${response.status}`)
-  const { data } = await response.json()
+  const { data } = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
   if (!Array.isArray(data)) throw new Error("Mozilla's model list has an unknown format")
   return data
 }

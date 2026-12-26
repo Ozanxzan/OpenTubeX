@@ -231,6 +231,21 @@ test('storyboards skip an unusable sheet for the next one and derive a missing i
   assert.equal(getYatteeStoryboard([null, 'sheet']), null)
 })
 
+test('storyboard lists and template addresses stay bounded', () => {
+  const sheet = { templateUrl: 'https://i.ytimg.com/sb/id/M$M.jpg', width: 160, height: 90, count: 200, interval: 4938, storyboardWidth: 5, storyboardHeight: 5 }
+  // Four real levels are far inside the list bound; neither normalizing
+  // nor picking sweeps a longer list whole
+  assert.equal(normalizeYatteeVideo({ storyboards: Array(20).fill(sheet) }, server, false).storyboards.length, 16)
+  assert.equal(getYatteeStoryboard([...Array(16).fill(null), sheet]), null)
+  assert.equal(getYatteeStoryboard([...Array(15).fill(null), sheet]).thumbnail_height, 90)
+
+  const template = length => `https://x.test/${'a'.repeat(length - 'https://x.test/'.length - '/M$M.jpg'.length)}/M$M.jpg`
+  assert.equal(getYatteeStoryboard([{ ...sheet, templateUrl: template(2048) }]).template_url.length, 2048)
+  assert.equal(getYatteeStoryboard([{ ...sheet, templateUrl: template(2049) }]), null)
+  assert.equal(normalizeYatteeVideo({ storyboards: [{ ...sheet, templateUrl: template(2049) }] }, server, false)
+    .storyboards[0].templateUrl, '')
+})
+
 test('channel search results move the handle and subscriber count into place', () => {
   const channel = {
     type: 'channel',

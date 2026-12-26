@@ -1,3 +1,5 @@
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../platforms/request.js'
+
 const ORIGINAL_TITLE_TIMEOUT_MS = 5000
 
 /**
@@ -23,7 +25,7 @@ export async function fetchOriginalTitle(fetchUrl, videoId) {
         ? null
         : undefined
     }
-    const { title } = await response.json()
+    const { title } = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
     return typeof title === 'string' && title.length > 0 ? title : null
   } catch {
     return undefined

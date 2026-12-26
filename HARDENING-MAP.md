@@ -864,3 +864,16 @@ cap 16 MiB readLimitedText.
 Peninjau: tanpa regresi terbukti, spec board nyata dan fallback
 subscriptions utuh. Lint, typecheck, test wilayah 115 lulus.
 Sisa .text() watch local.js dan jalur lain belum diaudit cap.
+
+### 2026-12-26 ronde 52, commit ronde ini
+
+Pekerja 1: cap 16 MiB sekitar 40 situs text/json/blob remote,
+probe stream 1 MiB, deviceTranslation tepat file.size.
+Pekerja 2: storyboard spec maks 16, URL maks 2048, format yt-dlp
+maks 128, fragment/image lintas spec maks 50000, eksternal maks
+1000 request x 10000 fragment.
+Peninjau: probe Range diabaikan server membaca prefix bukan gagal,
+JSON selalu UTF-8 seperti response.json.
+Lint, typecheck, test wilayah 128 lulus, web-local-api 1 gagal
+pre-existing. Sisa body internal youtubei.js, sync server, binary
+yt-dlp/ffmpeg, array format media umum.

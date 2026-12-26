@@ -2,6 +2,7 @@
 /** @typedef {import('./main/ytDlp').YtDlpPlaybackCaption} YtDlpPlaybackCaption */
 
 import { isDubbedCaptionLanguage, isSameLanguage } from './captionLanguages.js'
+import { MAX_STORYBOARD_URL_LENGTH } from './main/ytDlpStoryboard.js'
 
 const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'format_id',
@@ -215,6 +216,12 @@ export const EXTERNAL_STREAM_HEADER_NAMES = new Set([
   'accept', 'accept-language', 'origin', 'referer', 'sec-fetch-mode', 'user-agent'
 ])
 
+// Dozens of formats and subtitle tracks are what an extraction lists;
+// this is also the most stream requests a later session re-registers,
+// and the most storyboard sheets its header registry keeps
+const MAX_EXTERNAL_STREAM_REQUESTS = 1000
+const MAX_STORYBOARD_FRAGMENT_URLS = 10_000
+
 /**
  * The requests of external media whose headers and cookies the app adds to
  * the player's requests: its formats, storyboard and subtitles.
@@ -227,9 +234,11 @@ export function getExternalStreamRequests(info) {
     : []
   const formats = Array.isArray(info.formats) ? info.formats : []
   const subtitles = info.requested_subtitles && typeof info.requested_subtitles === 'object'
-    ? Object.values(info.requested_subtitles).filter(subtitle => subtitle && typeof subtitle === 'object')
+    ? Object.values(info.requested_subtitles).slice(0, MAX_EXTERNAL_STREAM_REQUESTS)
+        .filter(subtitle => subtitle && typeof subtitle === 'object')
     : []
-  return [...storyboard, ...formats, ...subtitles]
+  return [...storyboard, ...formats.slice(0, MAX_EXTERNAL_STREAM_REQUESTS), ...subtitles]
+    .slice(0, MAX_EXTERNAL_STREAM_REQUESTS)
 }
 
 /**
@@ -238,14 +247,25 @@ export function getExternalStreamRequests(info) {
  * @param {Record<string, any>[]} requests
  */
 export function toReusableStreamRequests(requests) {
-  return requests.map(request => ({
-    url: toNonEmptyString(request.url),
+  return requests.slice(0, MAX_EXTERNAL_STREAM_REQUESTS).map(request => ({
+    // A storyboard request's own address is its first sheet's
+    url: request.protocol === 'mhtml' && typeof request.url === 'string' &&
+      request.url.length > MAX_STORYBOARD_URL_LENGTH
+      ? null
+      : toNonEmptyString(request.url),
     manifest_url: toNonEmptyString(request.manifest_url),
     protocol: typeof request.protocol === 'string' ? request.protocol : '',
     http_headers: Object.fromEntries(Object.entries(request.http_headers ?? {})
       .filter(([name, value]) => EXTERNAL_STREAM_HEADER_NAMES.has(name.toLowerCase()) && typeof value === 'string')),
     ...(request.protocol === 'mhtml' && Array.isArray(request.fragments)
-      ? { fragments: request.fragments.map(fragment => ({ url: toNonEmptyString(fragment?.url) })) }
+      ? {
+          fragments: request.fragments.slice(0, MAX_STORYBOARD_FRAGMENT_URLS)
+            .map(fragment => ({
+              url: typeof fragment?.url === 'string' && fragment.url.length <= MAX_STORYBOARD_URL_LENGTH
+                ? toNonEmptyString(fragment.url)
+                : null
+            }))
+        }
       : {})
   }))
 }

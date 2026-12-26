@@ -10,6 +10,7 @@ import {
 } from '../../helpers/aiSlopList'
 import { fetchWithTimeout } from '../../helpers/utils'
 import { isAppHidden } from '../../helpers/appVisibility'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 const EMPTY_SET = markRaw(new Set())
 
@@ -53,7 +54,7 @@ async function fetchList(url) {
     throw new Error(`${url} returned HTTP ${response.status}`)
   }
 
-  return parseAiSlopList(await response.text())
+  return parseAiSlopList(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 }
 
 const actions = {

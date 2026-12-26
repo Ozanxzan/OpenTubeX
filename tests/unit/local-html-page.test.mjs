@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
@@ -39,6 +40,8 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     WATCH_NEXT_REFUSAL_MEMORY_MS: 10 * 60_000,
     WATCH_NEXT_REFUSED_KEY: 'watchNextRefused',
     classifyRequestFailure,
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
     getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
     console: { warn() {}, error() {} },
   }

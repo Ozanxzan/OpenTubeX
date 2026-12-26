@@ -5,7 +5,7 @@ import { decodeSabrLiveHead, onSabrLiveHead, onSabrLiveSegment } from './sabrPro
 import { getSabrFormatId } from './formatIds'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
 import { toStyledYouTubeCaptionUrl } from './youtubeTimedText'
-import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES } from '../../../main/ytDlpStoryboard'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard'
 
 /**
  * @typedef {{
@@ -690,6 +690,7 @@ function isUsableSabrStoryboard(storyboard) {
   // The coarsest YouTube level is a single default.jpg sheet with no $M
   // placeholder; a template without one can only serve that one sheet
   return typeof storyboard.templateUrl === 'string' &&
+    storyboard.templateUrl.length <= MAX_STORYBOARD_URL_LENGTH &&
     (storyboard.templateUrl.includes('$M') || storyboard.storyboardCount === 1) &&
     isUsableStoryboardSpec({
       templateUrl: storyboard.templateUrl,
@@ -708,7 +709,8 @@ function isUsableSabrStoryboard(storyboard) {
  * @param {number} currentId
  */
 function createImageStreams(storyboards, presentationTimeline, currentId) {
-  return storyboards.filter(isUsableSabrStoryboard).map((storyboard) => {
+  // A video has a few storyboard levels, not a list to build streams for whole
+  return storyboards.slice(0, MAX_STORYBOARD_SPECS).filter(isUsableSabrStoryboard).map((storyboard) => {
     const tilesLayout = `${storyboard.columns}x${storyboard.rows}`
 
     /** @type {shaka.extern.Stream} */

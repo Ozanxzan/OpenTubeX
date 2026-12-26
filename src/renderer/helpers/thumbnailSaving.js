@@ -13,6 +13,7 @@ import {
   MISSING_THUMBNAIL_SIZE,
   parseThumbnailFileName
 } from './thumbnailFileName'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../../platforms/request.js'
 
 export const supportsThumbnailSaving = !!process.env.IS_NATIVE
 // iOS can only write to a folder by overwriting files of the same name, so it asks every time.
@@ -97,7 +98,7 @@ async function fetchThumbnail(urls) {
         continue
       }
 
-      const blob = await response.blob()
+      const blob = new Blob([await readLimitedBytes(response, MAX_PLATFORM_RESPONSE_BYTES)], { type: mimeType })
       // YouTube answers a missing size with a 120x90 placeholder, so try the next size.
       if (index < urls.length - 1 && await isMissingSizePlaceholder(blob)) {
         lastError = new Error('Missing thumbnail size')

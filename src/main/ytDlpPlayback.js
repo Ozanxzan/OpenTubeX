@@ -493,7 +493,9 @@ export function handleYtDlpRegisterStreamRequests(event, requests) {
       isOptionalString(request.manifest_url) &&
       isOptionalString(request.protocol) &&
       (request.http_headers === undefined || (request.http_headers !== null && typeof request.http_headers === 'object')) &&
+      // The header registry keeps at most this many storyboard sheets
       (request.fragments === undefined || (Array.isArray(request.fragments) &&
+        request.fragments.length <= 10_000 &&
         request.fragments.every(fragment => fragment !== null && typeof fragment === 'object'))))
   ) return false
 
