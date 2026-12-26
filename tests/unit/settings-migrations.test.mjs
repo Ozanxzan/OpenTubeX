@@ -167,6 +167,18 @@ test('skips string migrations for stored values of another type', async () => {
   assert.deepEqual(stored, { currentLocale: 123, externalPlayerCustomArgs: null })
 })
 
+test('cleans a Yattee server address that was saved as typed', async () => {
+  const settings = memoryDatastore('settings')
+  await settings.insertAsync([
+    { _id: 'yatteeServerUrl', value: ' https://user:secret@yattee.example:8443/server/?a=1#x ' },
+  ])
+
+  await migrateStoredSettings(settings)
+
+  const stored = Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+  assert.deepEqual(stored, { yatteeServerUrl: 'https://yattee.example:8443/server' })
+})
+
 test('migrates the legacy AI video summary visibility preference', () => {
   assert.deepEqual(migrateLegacySettings({ hideAiVideoSummaries: true }), {
     aiVideoSummaryMode: 'hide',

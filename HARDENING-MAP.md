@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-14, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-15, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -506,3 +506,14 @@ Peninjau: caption tanpa bahasa tidak cocok locale kosong, label kosong
 terakhir, teks tag penuh tidak hilang diam-diam.
 Lint berurutan dan test wilayah 133 lulus. Sisa: URL Yattee tersimpan
 mentah, region impor tak dikenal, visual tablet/HP.
+
+### 2026-12-26 ronde 15, commit ronde ini
+
+Pekerja 1: URL Yattee tersimpan bersih + migrasi, getter region dan
+pilihan General/AlternativeProviders fallback nilai impor tak dikenal.
+Pekerja 2: FtInput tidak membajak shortcut/modifier/IME, parser feed
+viewCount/published bentuk lain tidak crash/NaN, cache teks panjang
+tidak ditahan.
+Peninjau: AltGraph dan Shift seleksi, premiere detik-teks, published
+negatif/tahun, viewCount normalisasi akar, pilihan peka huruf.
+Lint dan test wilayah lulus. Sisa visual/keyboard sungguhan.

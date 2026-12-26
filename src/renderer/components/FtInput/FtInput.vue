@@ -1124,6 +1124,17 @@ function handleKeyDown(event) {
 
   if (visibleDataList.value.length === 0) { return }
 
+  // Shortcuts and IME candidate keys belong to the field: Ctrl+V must paste
+  // instead of appending "v" to a highlighted suggestion, and pressing a
+  // modifier alone must not reopen a dismissed list.
+  // AltGraph arrives as Ctrl+Alt on Windows, but its characters are typing.
+  const altGraph = event.ctrlKey && event.altKey && event.getModifierState?.('AltGraph')
+  if (((event.ctrlKey || event.metaKey || event.altKey) && !altGraph) || isComposingKey(event) ||
+    ['Shift', 'Control', 'Alt', 'Meta'].includes(event.key) ||
+    // Shift with a navigation key selects text instead of moving the highlight.
+    (event.shiftKey && (event.key.startsWith('Arrow') ||
+      ['Home', 'End', 'PageUp', 'PageDown'].includes(event.key)))) return
+
   searchState.showOptions = true
 
   // A TV remote moves the focus into the list instead of highlighting an

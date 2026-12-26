@@ -41,6 +41,7 @@ import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../helpers/playlist-preferenc
 import { CUSTOM_THEMES_SYNC_KEY } from '../../../customTheme.js'
 import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
 import { SYNC_OPTION_REASONS } from '../../helpers/sync-server-scheduling.js'
+import { YOUTUBE_CONTENT_LANGUAGES } from '../../helpers/content-language.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
@@ -1014,6 +1015,20 @@ const customState = {
   },
 }
 
+/**
+ * The choice a saved value names, whatever its case, or the fallback when it
+ * names none the picker offers.
+ * @param {unknown} value
+ * @param {string[]} choices
+ * @param {string} fallback
+ * @returns {string}
+ */
+function settingChoice(value, choices, fallback) {
+  if (typeof value !== 'string') return fallback
+  const normalized = value.trim().toLowerCase()
+  return choices.find(choice => choice.toLowerCase() === normalized) ?? fallback
+}
+
 const customGetters = {
   // The seen marks by ID, which keep their identity across merges, so a card
   // that looks up its own entry updates only when that entry's mark changes.
@@ -1039,8 +1054,21 @@ const customGetters = {
   // then, and the saved choice stays for when YouTube is allowed again.
   getAvoidTranslation: (state, getters) =>
     getApiOrder(getters.getBackendPreference, state.backendFallback).includes('local')
-      ? state.avoidTranslation
+      ? settingChoice(state.avoidTranslation, ['watch_only', 'entire_app'], 'disabled')
       : 'disabled',
+  // Imported or synced values can name no choice the pickers offer. Like the
+  // locale, they show and act as the fallback instead of an empty picker,
+  // and the saved value stays for a version that knows it.
+  getAvoidTranslationLanguages: (state) => settingChoice(state.avoidTranslationLanguages, ['readable'], 'all'),
+  getContentLanguage: (state) => settingChoice(state.contentLanguage, ['app', ...YOUTUBE_CONTENT_LANGUAGES], 'en'),
+  getRegion: (state, _getters, _rootState, rootGetters) => {
+    const region = typeof state.region === 'string' ? state.region.trim().toUpperCase() : ''
+    const values = rootGetters?.getRegionValues
+    return /^[A-Z]{2}$/.test(region) && (!values?.length || values.includes(region)) ? region : 'US'
+  },
+  getPreferredVideoCodec: (state) => settingChoice(state.preferredVideoCodec, ['av1', 'vp9', 'h264'], 'auto'),
+  getFallbackVideoCodec: (state) => settingChoice(state.fallbackVideoCodec, ['av1', 'vp9', 'h264'], 'auto'),
+  getBuiltInStreams: (state) => settingChoice(state.builtInStreams, ['sabr'], 'auto'),
 
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (state) => state.thumbnailDataSaverMode === 'always' ||

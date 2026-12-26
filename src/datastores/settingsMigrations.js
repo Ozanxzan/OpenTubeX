@@ -1,4 +1,4 @@
-import { splitInvidiousInstanceCredentials } from '../apiBackends.js'
+import { normalizeServerUrl, splitInvidiousInstanceCredentials } from '../apiBackends.js'
 import { navigationItemsFromLegacySettings } from '../navigationItems.js'
 import { createDefaultSettings } from '../settingsDefaults.js'
 import { NON_SYNCABLE_SETTINGS } from '../settingTraits.js'
@@ -571,6 +571,7 @@ export function splitOutSettingValues(savedValues) {
 const STORED_MIGRATION_KEYS = [...new Set([
   ...LEGACY_SETTING_RULES.flatMap(rule => rule.to === null ? rule.from : [...rule.from, rule.to]),
   'defaultInvidiousInstance',
+  'yatteeServerUrl',
   'syncServerSettingUpdatedAt',
 ])]
 
@@ -617,6 +618,12 @@ export async function migrateStoredSettings(datastore, prefetchedDocs = null) {
   if (credentials) {
     saved.set('invidiousInstanceCredentials', credentials)
     saved.set('defaultInvidiousInstance', instance)
+  }
+  // The Yattee address was saved as typed, credentials and all, although
+  // requests only ever used its cleaned form.
+  if (stored.has('yatteeServerUrl')) {
+    const cleaned = normalizeServerUrl(stored.get('yatteeServerUrl'))
+    if (cleaned !== stored.get('yatteeServerUrl')) saved.set('yatteeServerUrl', cleaned)
   }
   // Settings derived from a former one keep its sync edit time, so a newer choice
   // from another device still wins over an edit made here before the upgrade.

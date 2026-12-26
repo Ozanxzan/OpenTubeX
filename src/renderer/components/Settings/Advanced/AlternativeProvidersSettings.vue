@@ -225,6 +225,7 @@
           setting-key="yatteeServerUrl"
           :tooltip="t('Tooltips.General Settings.Yattee Server')"
           @input="handleYatteeServerUrlInput"
+          @blur="handleYatteeServerUrlBlur"
           @keydown.enter="testYatteeConnection"
         />
       </FtFlexBox>
@@ -355,11 +356,16 @@ const showProxyVideosAsDisabled = computed(() => {
   return !usesInvidiousInstance(backendPreference.value, backendFallback.value)
 })
 
-// The connection test uses what was typed, even if the settings haven't been saved yet
-const yatteeServerUrl = ref(store.getters.getYatteeServerUrl)
+// The connection test uses what was typed, even if the settings haven't been saved yet.
+// Only the cleaned address is saved, as requests use it: credentials belong
+// in the fields below, and a query or hash would swallow the API path.
+const yatteeServerUrl = ref(normalizeServerUrl(store.getters.getYatteeServerUrl))
 const yatteeUsername = ref(store.getters.getYatteeUsername)
 const yatteePassword = ref(store.getters.getYatteePassword)
-watch(() => store.getters.getYatteeServerUrl, value => { yatteeServerUrl.value = value })
+watch(() => store.getters.getYatteeServerUrl, value => {
+  // Keep what is being typed, such as a trailing slash before a path.
+  if (normalizeServerUrl(yatteeServerUrl.value) !== value) yatteeServerUrl.value = value
+})
 watch(() => store.getters.getYatteeUsername, value => { yatteeUsername.value = value })
 watch(() => store.getters.getYatteePassword, value => { yatteePassword.value = value })
 const yatteeConnectionTesting = ref(false)
@@ -369,9 +375,19 @@ const yatteeConnectionStatus = ref('')
  * @param {string} value
  */
 function handleYatteeServerUrlInput(value) {
-  yatteeServerUrl.value = value.trim()
+  yatteeServerUrl.value = value
   yatteeConnectionStatus.value = ''
-  store.dispatch('updateYatteeServerUrl', yatteeServerUrl.value)
+  const cleaned = normalizeServerUrl(value)
+  // While typing, an address that is not HTTP(S) yet keeps the saved server.
+  if (cleaned === '' && value.trim() !== '') return
+  store.dispatch('updateYatteeServerUrl', cleaned)
+}
+
+function handleYatteeServerUrlBlur() {
+  const cleaned = normalizeServerUrl(yatteeServerUrl.value)
+  yatteeServerUrl.value = cleaned === '' && yatteeServerUrl.value.trim() !== ''
+    ? normalizeServerUrl(store.getters.getYatteeServerUrl)
+    : cleaned
 }
 
 /**

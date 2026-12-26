@@ -138,3 +138,39 @@ test('keeps community posts whose instance left fields out or sent them in anoth
   assert.equal(posts[5].postContent.content[0].length, 0)
   assert.equal(posts[5].postContent.content[1][0].url, 'https://invidious.example/ggpht/x.jpg')
 })
+
+test('keeps recommended and subscription videos whose counts and dates arrive in another shape', () => {
+  const seconds = Math.floor(Date.UTC(2026, 10, 23, 11, 33) / 1000)
+  const recommended = [
+    // The count as a number, the date as seconds in text
+    { viewCountText: 524_000, published: String(seconds), lengthSeconds: 1248 },
+    { viewCountText: -1, published: true, lengthSeconds: 1248 },
+    { viewCountText: '1K', published: Number.NaN, lengthSeconds: 1248 },
+    { viewCountText: '2K', isUpcoming: true, premiereTimestamp: 'soon', lengthSeconds: 0 },
+    // An unknown count in the count field falls back to its text
+    { viewCount: -1, viewCountText: '3K', published: '-5', lengthSeconds: 1248 },
+    { viewCount: '4000', published: '2026', lengthSeconds: 1248 },
+  ]
+  normalizeInvidiousRecommendedVideos(recommended)
+  assert.deepEqual(recommended.map(video => [video.viewCount, video.published]), [
+    [524_000, seconds * 1000],
+    [undefined, undefined],
+    [1000, undefined],
+    [undefined, undefined],
+    [3000, undefined],
+    [4000, Date.UTC(2026, 0, 1)],
+  ])
+
+  const feed = normalizeInvidiousSubscriptionFeed('videos', {
+    videos: [
+      { videoId: 'text-seconds', published: String(seconds) },
+      { videoId: 'iso', published: '2026-11-23T11:33:00Z' },
+      { videoId: 'garbage', published: 'not a date' },
+      { videoId: 'upcoming', isUpcoming: true, premiereTimestamp: null, published: seconds },
+      { videoId: 'upcoming-text', isUpcoming: true, premiereTimestamp: String(seconds), published: 0, viewCount: '12K' },
+    ]
+  }, CHANNEL_ID)
+  assert.deepEqual(feed.map(video => video.published),
+    [seconds * 1000, seconds * 1000, undefined, undefined, seconds * 1000])
+  assert.equal(feed[4].viewCount, 12_000)
+})

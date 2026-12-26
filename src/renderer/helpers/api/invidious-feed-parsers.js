@@ -195,6 +195,13 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     if (!video || typeof video !== 'object') return
     if (video.authorId === '') video.authorId = fallbackAuthorId
 
+    // A count in another shape, such as text or -1 for unknown, must not
+    // reach the cards, which format it as a number.
+    if ('viewCount' in video) {
+      const viewCount = withYouTubeTextLanguage('en', () => parseViewCountText(video.viewCount))
+      video.viewCount = Number.isFinite(viewCount) ? viewCount : undefined
+    }
+
     video.isPremiere = video.liveNow && video.premiereTimestamp > 0
   }
 
@@ -218,6 +225,33 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    *  published: number
    * }} video
    */
+  /**
+   * A timestamp in seconds, as a number or as text, in milliseconds. A short
+   * number in text is a year or a sentinel, not seconds since the epoch.
+   * @param {unknown} value
+   * @returns {number | undefined}
+   */
+  function timestampMs(value) {
+    const seconds = typeof value === 'string' && /^\d{9,}(\.\d+)?$/.test(value.trim())
+      ? Number(value)
+      : value
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 &&
+      seconds * 1000 <= 8.64e15
+      ? seconds * 1000
+      : undefined
+  }
+
+  /**
+   * @param {string} value seconds as text, or an ISO date, depending on the server
+   * @returns {number | undefined}
+   */
+  function publishedTextMs(value) {
+    const text = value.trim()
+    if (/^-?\d+(\.\d+)?$/.test(text) && !/^\d{4}$/.test(text)) return timestampMs(text)
+    const published = Date.parse(text)
+    return Number.isFinite(published) && published <= 8.64e15 ? published : undefined
+  }
+
   function setPublishedTimestamp(video) {
     if (!video || typeof video !== 'object') return
     if (video.liveNow) {
@@ -225,9 +259,16 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     } else if (video.isUpcoming) {
       // Invidious reports the time it parsed the page for upcoming entries, not
       // their announcement, so the subscription feed tracks first-seen time.
-      video.published = video.premiereTimestamp * 1000
+      const premiere = timestampMs(video.premiereTimestamp)
+      video.published = premiere > 0 ? premiere : undefined
     } else if (typeof video.published === 'number') {
-      video.published *= 1000
+      video.published = timestampMs(video.published)
+    } else if (typeof video.published === 'string' && video.published.trim() !== '') {
+      video.published = publishedTextMs(video.published)
+    } else {
+      // Another shape from the instance, such as a boolean, is no date at all;
+      // leaving it in place breaks sorting with NaN comparisons.
+      video.published = undefined
     }
   }
 
@@ -249,9 +290,8 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     videos.forEach((video) => {
       if (!video || typeof video !== 'object') return
       if (typeof video.published === 'string') {
-        // Empty when the date is unknown
-        const published = Date.parse(video.published)
-        video.published = isNaN(published) ? undefined : published
+        // Empty when the date is unknown; seconds as text from some servers
+        video.published = publishedTextMs(video.published)
       } else {
         setPublishedTimestamp(video)
       }

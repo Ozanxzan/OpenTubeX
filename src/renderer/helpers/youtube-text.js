@@ -100,6 +100,9 @@ const NUMBERING_SYSTEMS = ['arab', 'arabext', 'beng', 'deva', 'gujr', 'guru', 'k
 let nativeDigits
 /** @type {Map<string, string>} */
 const normalizedTexts = new Map()
+// Feed texts are short; a server sending a huge one must not make the caches
+// below retain it (and its normalized copy) for the rest of the session.
+const MAX_CACHED_TEXT_LENGTH = 128
 const ASCII_TEXT_REGEX = /^[\x20-\x7E]*$/
 
 function getNativeDigits() {
@@ -121,7 +124,7 @@ function getNativeDigits() {
  * @param {string} text
  */
 export function normalizeYouTubeText(text) {
-  let normalized = normalizedTexts.get(text)
+  let normalized = text.length <= MAX_CACHED_TEXT_LENGTH ? normalizedTexts.get(text) : undefined
   if (normalized !== undefined) return normalized
 
   // Printable ASCII, such as most English texts, has no native digits, marks
@@ -142,8 +145,10 @@ export function normalizeYouTubeText(text) {
   }
 
   // Feeds repeat the same few texts, such as "vor 3 Tagen"
-  if (normalizedTexts.size >= 2000) normalizedTexts.clear()
-  normalizedTexts.set(text, normalized)
+  if (text.length <= MAX_CACHED_TEXT_LENGTH) {
+    if (normalizedTexts.size >= 2000) normalizedTexts.clear()
+    normalizedTexts.set(text, normalized)
+  }
   return normalized
 }
 
@@ -389,13 +394,15 @@ function getRelativeTimePatterns(locale) {
  * @returns {number | null} the time span in milliseconds
  */
 function parseRelativeTime(text, locale, loose) {
-  const key = `${locale}\u0000${loose}\u0000${text}`
-  if (relativeTimeResults.has(key)) return relativeTimeResults.get(key)
+  const key = text.length <= MAX_CACHED_TEXT_LENGTH ? `${locale}\u0000${loose}\u0000${text}` : null
+  if (key !== null && relativeTimeResults.has(key)) return relativeTimeResults.get(key)
 
   const hasDigit = /\d/.test(text)
   if (!hasDigit && locale === 'en') {
-    if (relativeTimeResults.size >= 1000) relativeTimeResults.clear()
-    relativeTimeResults.set(key, null)
+    if (key !== null) {
+      if (relativeTimeResults.size >= 1000) relativeTimeResults.clear()
+      relativeTimeResults.set(key, null)
+    }
     return null
   }
 
@@ -423,8 +430,10 @@ function parseRelativeTime(text, locale, loose) {
   }
 
   // Feeds repeat the same few texts, such as "vor 3 Tagen"
-  if (relativeTimeResults.size >= 1000) relativeTimeResults.clear()
-  relativeTimeResults.set(key, result)
+  if (key !== null) {
+    if (relativeTimeResults.size >= 1000) relativeTimeResults.clear()
+    relativeTimeResults.set(key, result)
+  }
   return result
 }
 
@@ -539,8 +548,8 @@ const COMPACT_NUMBER_CACHE_LIMIT = 512
  */
 export function parseCompactNumber(text) {
   if (typeof text !== 'string' || text.length === 0) return null
-  const cacheKey = `${youTubeTextLanguage}\u0000${text}`
-  const cached = compactNumberResults.get(cacheKey)
+  const cacheKey = text.length <= MAX_CACHED_TEXT_LENGTH ? `${youTubeTextLanguage}\u0000${text}` : null
+  const cached = cacheKey === null ? undefined : compactNumberResults.get(cacheKey)
   if (cached !== undefined) return cached
 
   const normalized = normalizeYouTubeText(text)
@@ -566,10 +575,12 @@ export function parseCompactNumber(text) {
     }
     if (result !== null) break
   }
-  if (compactNumberResults.size >= COMPACT_NUMBER_CACHE_LIMIT) {
-    compactNumberResults.clear()
+  if (cacheKey !== null) {
+    if (compactNumberResults.size >= COMPACT_NUMBER_CACHE_LIMIT) {
+      compactNumberResults.clear()
+    }
+    compactNumberResults.set(cacheKey, result)
   }
-  compactNumberResults.set(cacheKey, result)
   return result
 }
 

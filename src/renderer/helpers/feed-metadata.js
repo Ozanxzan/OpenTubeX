@@ -131,6 +131,8 @@ export function extractNumberFromString(str) {
  * @returns {number} `NaN` when the text has no number, such as for "Views unavailable"
  */
 export function parseViewCountText(text) {
+  // Instances can send the count as a number instead of text.
+  if (typeof text !== 'string') return Number.isFinite(text) && text >= 0 ? text : NaN
   if (text.trim().toLowerCase() === 'no views') return 0
   return parseCompactNumber(text) ?? extractNumberFromString(text)
 }

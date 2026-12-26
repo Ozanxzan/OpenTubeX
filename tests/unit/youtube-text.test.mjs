@@ -138,3 +138,16 @@ test('parses a response in the language it was requested in after the content la
   assert.equal(parseInRequestLanguage(comments, () => parseCompactNumber('1,2 Mio. Aufrufe')), 1_200_000)
   assert.equal(calculatePublishedDate('vor 3 Tagen'), undefined)
 })
+
+test('parses counts and relative times in texts too long to cache', (t) => {
+  inLanguage(t, 'de')
+  const padding = 'x'.repeat(500)
+  assert.equal(parseCompactNumber(`1,2 Mio. Aufrufe ${padding}`), 1_200_000)
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  assert.equal(calculatePublishedDate(`vor 3 Tagen ${padding}`), now - 3 * DAY)
+  // A numeric view count from an instance is already the count
+  assert.equal(parseViewCountText(524_000), 524_000)
+  assert.ok(Number.isNaN(parseViewCountText(-1)))
+  assert.ok(Number.isNaN(parseViewCountText(null)))
+})
