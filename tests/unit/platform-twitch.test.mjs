@@ -341,6 +341,29 @@ test('caps a category description and its tags at what its page can show', async
   assert.equal(result.category.tags[0], `Tag 0 ${'y'.repeat(94)}`)
   assert.equal(result.category.tags.at(-1).startsWith('Tag 49 '), true)
   assert.equal(result.category.tags.at(-1).length, 100)
+
+  // Repeats, also ones the trim or the cut makes alike, show once and don't
+  // use up the cap, so the tags after them still show
+  const repeated = answer(() => ({
+    data: {
+      game: {
+        ...game(),
+        tags: [
+          ...Array.from({ length: 50 }, () => ({ localizedName: ' Strategy ' })),
+          { localizedName: `${'x'.repeat(100)}a` },
+          { localizedName: `${'x'.repeat(100)}b` },
+          { localizedName: 'Puzzle' },
+          // A name that is only half an emoji shows as nothing, and a name
+          // that differs only in case is a different tag
+          { localizedName: '\uD800' },
+          { localizedName: 'strategy' }
+        ],
+        streams: { pageInfo: { hasNextPage: false }, edges: [] }
+      }
+    }
+  }))
+  assert.deepEqual((await twitch.getCategory(repeated.fetcher, 'chess', 'live')).category.tags,
+    ['Strategy', 'x'.repeat(100), 'Puzzle', 'strategy'])
 })
 
 test('caps a channel description and stream tag suggestions at what the page can use', async () => {

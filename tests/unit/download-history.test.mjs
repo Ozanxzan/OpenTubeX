@@ -46,7 +46,26 @@ await symlink(linkTarget, linkedVideo)
 const replacedRecord = {
   id: 405, title: 'Replaced files', status: 'completed', destinations: [replacedVideo, linkedVideo], subtitleFiles: [replacedSubtitles],
 }
-await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord, replacedRecord]))
+// A saved record whose destinations hold non-paths and a repeat of its one file
+const corruptDestinationsFile = join(userData, 'corrupt-destinations.mp4')
+await writeFile(corruptDestinationsFile, '12345')
+const corruptDestinationsRecord = {
+  id: 406,
+  title: 'Corrupt destinations',
+  status: 'completed',
+  destination: corruptDestinationsFile,
+  destinations: [corruptDestinationsFile, 123, corruptDestinationsFile, null],
+}
+// and one whose destinations is not a list at all, so only its older
+// destination names its file
+const nonListDestinationsRecord = {
+  id: 407,
+  title: 'Non-list destinations',
+  status: 'completed',
+  destination: corruptDestinationsFile,
+  destinations: 123,
+}
+await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord, permanentRecord, replacedRecord, corruptDestinationsRecord, nonListDestinationsRecord]))
 
 const broadcasts = []
 const trashedPaths = []
@@ -146,6 +165,27 @@ test('a Twitch VOD the user added stays on the disk, and its chat is served by t
   assert.equal(await downloads.handleYtDlpRemoveDownload(event, id, true), false)
   await downloads.handleYtDlpClearDownloads(event, [id])
   assert.equal(existsSync(path) && existsSync(chatFile), true)
+})
+
+test('a saved record with corrupt destinations lists its one file once', async () => {
+  const [record] = await downloads.handleYtDlpListDownloads(event, [406])
+  // Non-paths would crash the row's path display and count as missing files,
+  // and the repeat would count the file's size twice
+  assert.deepEqual(record.destinations, [corruptDestinationsFile])
+  assert.deepEqual(
+    [record.availability, record.availableDestinationCount, record.destinationCount, record.sizeBytes],
+    ['available', 1, 1, 5]
+  )
+  // A destinations that is not a list leaves the older destination to name
+  // the file, and a record saved without the field keeps its shape
+  const [fallback, legacy] = await downloads.handleYtDlpListDownloads(event, [407, 1])
+  assert.deepEqual(fallback.destinations, [])
+  assert.deepEqual(
+    [fallback.availability, fallback.availableDestinationCount, fallback.destinationCount, fallback.sizeBytes],
+    ['available', 1, 1, 5]
+  )
+  assert.equal('destinations' in legacy, false)
+  await downloads.handleYtDlpClearDownloads(event, [406, 407])
 })
 
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {

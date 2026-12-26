@@ -677,6 +677,17 @@ function loadDownloadRecords() {
         const normalizedRecord = {
           ...record,
           queuePosition: Number.isFinite(record.queuePosition) ? record.queuePosition : record.id,
+          // Saved records keep fields the loader does not validate, so a
+          // destinations list can hold non-paths, which crash the row's path
+          // display and count as missing files, or repeats, which count a
+          // file's size twice. Only each distinct path stays.
+          ...('destinations' in record
+            ? {
+                destinations: Array.isArray(record.destinations)
+                  ? [...new Set(record.destinations.filter(path => typeof path === 'string' && path !== ''))]
+                  : []
+              }
+            : {}),
         }
         if (!downloadRecords.has(record.id)) downloadRecords.set(record.id, normalizedRecord)
         downloadCounter = Math.max(downloadCounter, record.id)

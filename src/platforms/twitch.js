@@ -170,10 +170,17 @@ function toCategoryPage(game) {
   /** @type {string[]} */
   const tags = []
   if (Array.isArray(game.tags)) {
+    // Repeats, also ones the trim or the cut makes alike, show once and
+    // don't use up the cap, so later tags still show; the page keys its
+    // chips by the tag, so a repeat would clash there too
+    const seen = new Set()
     for (const tag of game.tags) {
       if (tags.length >= MAX_CATEGORY_TAGS) break
       if (typeof tag?.localizedName !== 'string' || !tag.localizedName.trim()) continue
-      tags.push(tag.localizedName.trim().slice(0, MAX_CATEGORY_TAG_LENGTH).replace(/[\uD800-\uDBFF]$/, ''))
+      const name = tag.localizedName.trim().slice(0, MAX_CATEGORY_TAG_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+      if (!name || seen.has(name)) continue
+      seen.add(name)
+      tags.push(name)
     }
   }
   return {
