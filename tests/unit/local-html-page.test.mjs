@@ -5,6 +5,7 @@ import { compileFunction } from 'node:vm'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 import { MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../src/mediaLimits.js'
+import { extractAssignedJsonObject } from '../../src/renderer/helpers/assigned-json.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
@@ -33,7 +34,8 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
   }
   const dependencies = {
     process: { env: { IS_ELECTRON: true } },
-    sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    getSessionStorageItem: key => storage.get(key) ?? null,
+    setSessionStorageItem: (key, value) => storage.set(key, value),
     parseLooseJSON: JSON.parse,
     buildSessionFromYtConfig: () => ({}),
     getLocalContentLanguage: () => 'en',
@@ -46,6 +48,7 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     MAX_CAPTION_TRACKS,
     MAX_MEDIA_FORMATS,
     getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
+    extractAssignedJsonObject,
     console: { warn() {}, error() {} },
   }
   const functions = ['limitRawPlayerResponse', 'getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
@@ -112,6 +115,17 @@ test('the watch page gets another try once the home page fallback expires', asyn
 })
 
 const refused = () => Promise.reject(new Error('Request to /next failed with status code 403'))
+
+test('embedded responses survive a closing brace and semicolon inside their strings', async () => {
+  const page = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"challenge":"c"});' +
+    `var ytInitialPlayerResponse = ${JSON.stringify({ videoDetails: { title: 'code }; inside' } })};` +
+    `window["ytInitialData"] = ${JSON.stringify({ contents: { note: 'also }; here' } })};</script>`
+  const { load } = loader({}, page)
+
+  const result = await load('testVideo01')
+  assert.equal(result.playerResponse.videoDetails.title, 'code }; inside')
+  assert.equal(result.nextResponse.contents.note, 'also }; here')
+})
 
 test('a refused /next reads the watch page, which later loads use right away for a while', async () => {
   const { loadWatchNext, requests, storage } = loader({})

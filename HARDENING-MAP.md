@@ -1230,3 +1230,16 @@ tanggal tidak valid tenggelam di sortir dan filter periode.
 Peninjau: record null di downloadFilters diperbaiki.
 Lint, typecheck, test 12 lulus. Sisa verifikasi perangkat
 fisik, plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 80, commit ronde ini
+
+Pekerja 1: playlist-video-counts record rusak tidak crash,
+videoId kosong/non-string tidak terhitung tersimpan.
+Pekerja 2: ekstraksi ytInitialData/PlayerResponse brace-counting,
+judul berisi }; tidak memotong JSON, bentuk window bracket dan
+identifier berprefix ditangani.
+Peninjau: bracket pemilik selain window dan kutip tak berpasangan
+ditolak.
+Lint, typecheck, test 19 lulus. Sisa regex ytcfg.set dan
+ytAtN, harness subscription-network-recovery basi, verifikasi
+perangkat fisik, plural i18n.

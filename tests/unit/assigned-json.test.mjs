@@ -35,6 +35,34 @@ test('returns no object for missing or incomplete assignments', () => {
   assert.equal(extractAssignedJsonObject('ytInitialPlayerResponse = {"open": true', 'ytInitialPlayerResponse'), undefined)
 })
 
+test('extracts the bracket assignment form and skips longer identifiers', () => {
+  const json = '{"contents":{"title":"code }; inside"}}'
+  assert.equal(
+    extractAssignedJsonObject(`window["ytInitialData"] = ${json};`, 'ytInitialData'),
+    json
+  )
+  assert.equal(
+    extractAssignedJsonObject(`var xytInitialData = {"fake":true}; var ytInitialData = ${json};`, 'ytInitialData'),
+    json
+  )
+  assert.equal(
+    extractAssignedJsonObject('"ytInitialData" = {"fake":true};', 'ytInitialData'),
+    undefined
+  )
+  assert.equal(
+    extractAssignedJsonObject(`foo["ytInitialData"] = {"fake":true}; var ytInitialData = ${json};`, 'ytInitialData'),
+    json
+  )
+  assert.equal(
+    extractAssignedJsonObject(`"ytInitialData"] = {"fake":true}; var ytInitialData = ${json};`, 'ytInitialData'),
+    json
+  )
+  assert.equal(
+    extractAssignedJsonObject(`window["ytInitialData'] = {"fake":true}; var ytInitialData = ${json};`, 'ytInitialData'),
+    json
+  )
+})
+
 test('skips non-assignment occurrences before the player response', () => {
   const json = '{"videoDetails":{"isLive":true}}'
   const source = `"ytInitialPlayerResponse is documented here"; ytInitialPlayerResponse = ${json};`

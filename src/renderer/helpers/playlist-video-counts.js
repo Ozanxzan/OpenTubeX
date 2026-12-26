@@ -16,6 +16,16 @@ import { toRaw } from 'vue'
  */
 
 /**
+ * A corrupt playlist record (from a backup, sync, or import) must not crash
+ * the counts or mark a blank ID as saved.
+ * @param {unknown} videoId
+ * @returns {videoId is string}
+ */
+function isCountableVideoId(videoId) {
+  return typeof videoId === 'string' && videoId.trim() !== ''
+}
+
+/**
  * @param {PlaylistVideoCounts} counts
  * @param {{ videoId?: string }[] | null | undefined} videos
  */
@@ -26,8 +36,8 @@ export function incrementPlaylistVideoCounts(counts, videos) {
   }
 
   for (let i = 0; i < rawVideos.length; i++) {
-    const videoId = rawVideos[i].videoId
-    if (videoId == null) {
+    const videoId = rawVideos[i]?.videoId
+    if (!isCountableVideoId(videoId)) {
       continue
     }
 
@@ -46,7 +56,10 @@ export function decrementPlaylistVideoCounts(counts, videos) {
   }
 
   for (let i = 0; i < rawVideos.length; i++) {
-    const videoId = rawVideos[i].videoId
+    const videoId = rawVideos[i]?.videoId
+    if (!isCountableVideoId(videoId)) {
+      continue
+    }
     const count = counts.get(videoId)
 
     if (count === undefined) {
@@ -77,7 +90,7 @@ export function resetPlaylistVideoCounts(counts, playlists) {
   }
 
   for (let i = 0; i < rawPlaylists.length; i++) {
-    incrementPlaylistVideoCounts(counts, rawPlaylists[i].videos)
+    incrementPlaylistVideoCounts(counts, rawPlaylists[i]?.videos)
   }
 }
 
@@ -97,8 +110,10 @@ export function getSavedVideoIds(getters, scope) {
   const ids = new Set()
   for (const playlistId of ['favorites', 'watchLater']) {
     const videos = getters.getPlaylist(playlistId)?.videos
-    if (!videos?.length) continue
-    for (const video of toRaw(videos)) ids.add(video.videoId)
+    if (!Array.isArray(videos) || videos.length === 0) continue
+    for (const video of toRaw(videos)) {
+      if (isCountableVideoId(video?.videoId)) ids.add(video.videoId)
+    }
   }
   return ids
 }

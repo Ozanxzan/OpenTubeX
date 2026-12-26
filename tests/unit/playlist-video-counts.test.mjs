@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   decrementPlaylistVideoCounts,
+  getSavedVideoIds,
   incrementPlaylistVideoCounts,
   resetPlaylistVideoCounts,
 } from '../../src/renderer/helpers/playlist-video-counts.js'
@@ -54,4 +55,25 @@ test('duplicate entries of one video in a single playlist are counted separately
 
   decrementPlaylistVideoCounts(counts, [video('a', 'second')])
   assert.ok(!counts.has('a'))
+})
+
+test('corrupt playlist records neither crash the counts nor mark blank IDs saved', () => {
+  const counts = new Map()
+  const corrupt = [null, undefined, 'text', { }, { videoId: '' }, { videoId: '  ' }, { videoId: 0 }, { videoId: { } }]
+
+  incrementPlaylistVideoCounts(counts, [...corrupt, video('a')])
+  assert.deepEqual([...counts], [['a', 1]])
+
+  decrementPlaylistVideoCounts(counts, corrupt)
+  assert.deepEqual([...counts], [['a', 1]])
+
+  resetPlaylistVideoCounts(counts, [null, undefined, { videos: 'text' }, { videos: [...corrupt, video('b')] }])
+  assert.deepEqual([...counts], [['b', 1]])
+
+  const getters = {
+    getPlaylist: (id) => id === 'favorites'
+      ? { videos: [...corrupt, video('a')] }
+      : { videos: 'text' },
+  }
+  assert.deepEqual([...getSavedVideoIds(getters, 'favoritesAndWatchLater')], ['a'])
 })

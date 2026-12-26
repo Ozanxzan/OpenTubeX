@@ -48,6 +48,7 @@ import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
+import { extractAssignedJsonObject } from '../assigned-json.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { arePreloadsPausedByNetwork, getNetworkQualityLimit, limitQuality } from '../player/networkQualityLimit.js'
@@ -789,7 +790,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
     try {
       ({ htmlPage, ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1&hl=${language}`, 'watch', fetchFunc, language))
 
-      const playerResponseStr = htmlPage.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});/)?.[1]
+      const playerResponseStr = extractAssignedJsonObject(htmlPage, 'ytInitialPlayerResponse')
 
       // not fatal if it is missing as we can retrieve it from Innertube ourselves
       if (playerResponseStr) {
@@ -802,7 +803,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
         console.warn('Could not find /player response in the HTML page')
       }
 
-      const nextResponseStr = htmlPage.match(/(?:window\s*\[\s*["']ytInitialData["']\s*\]|ytInitialData)\s*=\s*(\{.+?\});/)?.[1]
+      const nextResponseStr = extractAssignedJsonObject(htmlPage, 'ytInitialData')
 
       // not fatal if it is missing as we can retrieve it from Innertube ourselves
       if (nextResponseStr) {
@@ -1466,7 +1467,7 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
   if (Date.now() - Number(getSessionStorageItem('playerHtmlHomepageFallback')) < WATCH_PAGE_RETRY_DELAY_MS) return null
   try {
     const { htmlPage } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1&hl=${language}`, 'watch', fetchFunc, language)
-    const nextResponse = htmlPage.match(/(?:window\s*\[\s*["']ytInitialData["']\s*\]|ytInitialData)\s*=\s*(\{.+?\});/)?.[1]
+    const nextResponse = extractAssignedJsonObject(htmlPage, 'ytInitialData')
     const data = nextResponse ? JSON.parse(nextResponse) : null
     const contents = data?.contents?.twoColumnWatchNextResults?.results?.results?.contents
     return Array.isArray(contents) && contents.length > 0 ? data : null
