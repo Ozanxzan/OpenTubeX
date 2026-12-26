@@ -28,6 +28,40 @@ test('normalizes whitespace and case across segment boundaries', () => {
   )
 })
 
+test('dense matches in earlier segments do not leak into later ones', () => {
+  const denseSegments = [
+    ...Array.from({ length: 100 }, (_, index) => ({ index, text: 'aaa' })),
+    { index: 100, text: 'bbb' }
+  ]
+
+  assert.deepEqual(
+    filterTranscriptSegments(denseSegments, 'a'),
+    denseSegments.slice(0, 100)
+  )
+  // Only the last dense segment and its neighbor share the cross-segment match
+  assert.deepEqual(
+    filterTranscriptSegments(denseSegments, 'a b'),
+    denseSegments.slice(99)
+  )
+})
+
+test('empty segments and overlapping occurrences keep old behavior', () => {
+  const withEmpty = [
+    { index: 0, text: 'alpha' },
+    { index: 1, text: '   ' },
+    { index: 2, text: 'beta' }
+  ]
+  assert.deepEqual(filterTranscriptSegments(withEmpty, 'alpha'), [withEmpty[0]])
+  assert.deepEqual(filterTranscriptSegments(withEmpty, 'beta'), [withEmpty[2]])
+
+  const overlapping = [
+    { index: 0, text: 'aa' },
+    { index: 1, text: 'aa' }
+  ]
+  assert.deepEqual(filterTranscriptSegments(overlapping, 'a a'), overlapping)
+  assert.deepEqual(filterTranscriptSegments([{ index: 0, text: 'aaa' }], 'aa'), [{ index: 0, text: 'aaa' }])
+})
+
 test('keeps existing single-segment and empty-query behavior', () => {
   assert.deepEqual(filterTranscriptSegments(segments, 'another caption'), [segments[2]])
   assert.equal(filterTranscriptSegments(segments, '  '), segments)

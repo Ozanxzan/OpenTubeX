@@ -8,36 +8,33 @@ export function filterTranscriptSegments(segments, query) {
     return segments
   }
 
-  const ranges = []
-  let transcript = ''
+  const normalizedTexts = segments.map(segment => normalizeSearchText(segment.text))
+  const transcript = normalizedTexts.join(' ')
+
+  // A segment matches when a query occurrence overlaps it, so the occurrence
+  // must start in [segmentStart - query.length + 1, segmentEnd). Keeping only
+  // the earliest occurrence at or after that lower bound decides the segment,
+  // and jumping straight to the next segment's lower bound skips every
+  // occurrence inside an already matched segment in one native scan instead
+  // of materializing all of them, which for a query like "a" in a long
+  // transcript is one object per character on every keystroke.
+  const matchedSegments = []
+  let matchStart = transcript.indexOf(normalizedQuery)
+  let segmentStart = 0
 
   for (const [index, segment] of segments.entries()) {
-    if (index > 0) {
-      transcript += ' '
+    const segmentEnd = segmentStart + normalizedTexts[index].length
+    const earliestStart = segmentStart - normalizedQuery.length + 1
+
+    if (matchStart !== -1 && matchStart < earliestStart) {
+      matchStart = transcript.indexOf(normalizedQuery, earliestStart)
+    }
+    if (matchStart !== -1 && matchStart < segmentEnd) {
+      matchedSegments.push(segment)
     }
 
-    const start = transcript.length
-    transcript += normalizeSearchText(segment.text)
-    ranges.push({ start, end: transcript.length })
+    segmentStart = segmentEnd + 1
   }
 
-  const matches = []
-  let matchStart = transcript.indexOf(normalizedQuery)
-
-  while (matchStart !== -1) {
-    matches.push({ start: matchStart, end: matchStart + normalizedQuery.length })
-    matchStart = transcript.indexOf(normalizedQuery, matchStart + 1)
-  }
-
-  let matchIndex = 0
-  return segments.filter((_, index) => {
-    const range = ranges[index]
-
-    while (matches[matchIndex]?.end <= range.start) {
-      matchIndex++
-    }
-
-    const match = matches[matchIndex]
-    return match !== undefined && match.start < range.end && match.end > range.start
-  })
+  return matchedSegments
 }

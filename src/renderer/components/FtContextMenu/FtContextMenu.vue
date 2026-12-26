@@ -98,8 +98,10 @@
                 v-else-if="item.submenu"
                 class="submenuContainer"
                 :data-row-index="index"
-                @pointerenter="positionSubmenu"
-                @focusin="positionSubmenu"
+                @pointerenter="onSubmenuPointerEnter(index, $event)"
+                @pointerleave="onSubmenuPointerLeave(index)"
+                @focusin="onSubmenuFocusIn(index, $event)"
+                @focusout="onSubmenuFocusOut(index, $event)"
               >
                 <button
                   class="menuItem"
@@ -108,6 +110,7 @@
                   role="menuitem"
                   :disabled="!item.enabled"
                   aria-haspopup="menu"
+                  :aria-expanded="submenuExpanded(index)"
                   @click="openSubmenuOrRun(item, $event)"
                   @pointerdown.prevent
                 >
@@ -250,6 +253,9 @@ const followingStyle = shallowRef(null)
 const anchor = ref({ x: 0, y: 0 })
 const anchorBottom = ref(false)
 const submenuAnchorBottom = ref(new Set())
+// Rows whose submenu CSS shows via :hover / :focus-within, for aria-expanded
+const hoveredSubmenu = ref(null)
+const focusedSubmenu = ref(null)
 const submenusOpenStart = ref(false)
 const verticalTabLayout = ref(false)
 let openRequest = 0
@@ -725,6 +731,8 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   sessionId.value = menuSessionId
   anchorBottom.value = false
   submenuAnchorBottom.value = new Set()
+  hoveredSubmenu.value = null
+  focusedSubmenu.value = null
   hoverMaxHeight.value = null
   hoverPointerType = null
   stopFollowingTrigger?.()
@@ -795,6 +803,69 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
       : menuRef.value.querySelector('button:enabled')
     ;(targetButton ?? menuRef.value.querySelector('button:enabled'))?.focus({ preventScroll: true })
   }
+  // Replacing the menu or reordering rows for the anchor can put a submenu
+  // under a stationary pointer or keep focus in one without enter/focus
+  // events, so resync aria-expanded (and its position) from the DOM.
+  positionOpenSubmenu()
+}
+
+/**
+ * Submenus open from CSS :hover and :focus-within; mirror both so the
+ * button's aria-expanded matches what is on screen.
+ * @param {number} index
+ */
+function submenuExpanded(index) {
+  return hoveredSubmenu.value === index || focusedSubmenu.value === index
+}
+
+/**
+ * @param {number} index
+ * @param {PointerEvent} event
+ */
+function onSubmenuPointerEnter(index, event) {
+  hoveredSubmenu.value = index
+  positionSubmenu(event)
+}
+
+/**
+ * A tap leaves :hover stuck on the row after the pointer is gone, so the
+ * submenu stays visible; resync from the DOM instead of assuming the
+ * leave collapsed it.
+ */
+function syncHoveredSubmenu() {
+  const hovered = menuRef.value?.querySelector('.submenuContainer:hover')
+  hoveredSubmenu.value = hovered instanceof HTMLElement ? Number(hovered.dataset.rowIndex) : null
+  return hovered
+}
+
+/**
+ * @param {number} index
+ */
+function onSubmenuPointerLeave(index) {
+  if (hoveredSubmenu.value === index) syncHoveredSubmenu()
+}
+
+/**
+ * @param {number} index
+ * @param {FocusEvent} event
+ */
+function onSubmenuFocusIn(index, event) {
+  focusedSubmenu.value = index
+  positionSubmenu(event)
+}
+
+/**
+ * @param {number} index
+ * @param {FocusEvent} event
+ */
+function onSubmenuFocusOut(index, event) {
+  if (focusedSubmenu.value === index &&
+    !event.currentTarget.contains(event.relatedTarget)) {
+    focusedSubmenu.value = null
+    // A tap's stuck :hover can keep this submenu visible after focus moves
+    // on, so aria-expanded must keep reporting it expanded.
+    syncHoveredSubmenu()
+  }
 }
 
 function close(event) {
@@ -811,6 +882,8 @@ function close(event) {
   fullscreenDockTheme.value = false
   anchorBottom.value = false
   submenuAnchorBottom.value = new Set()
+  hoveredSubmenu.value = null
+  focusedSubmenu.value = null
   items.value = []
 }
 
@@ -875,10 +948,15 @@ function rememberPointerType(event) {
 }
 
 function positionOpenSubmenu() {
-  const container = menuRef.value?.querySelector(
-    '.submenuContainer:hover, .submenuContainer:focus-within'
-  )
-  if (container instanceof HTMLElement) positionSubmenu(container)
+  // Scrolling or replacing the menu can move hover/focus to another row
+  // without enter/leave events, so resync aria-expanded from the DOM.
+  const hovered = syncHoveredSubmenu()
+  const focused = menuRef.value?.querySelector('.submenuContainer:focus-within')
+  focusedSubmenu.value = focused instanceof HTMLElement ? Number(focused.dataset.rowIndex) : null
+  // Hover and focus can hold different rows open at once; both fly-outs are
+  // fixed-position, so both need repositioning when the menu moves.
+  if (hovered instanceof HTMLElement) positionSubmenu(hovered)
+  if (focused instanceof HTMLElement && focused !== hovered) positionSubmenu(focused)
 }
 
 /**

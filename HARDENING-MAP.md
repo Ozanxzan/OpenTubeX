@@ -1838,3 +1838,17 @@ pasangan surrogate, premiere masa depan teruji.
 Lint, typecheck, test gabungan peninjau 151 lulus.
 Sisa parseCompactNumber Infinity, e2e sortir,
 perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 128, commit ronde ini
+
+Pekerja 1: submenu FtContextMenu melaporkan
+aria-expanded dari hover dan fokus-di-dalam.
+Pekerja 2: pencarian transkrip tanpa materialisasi
+match, 1 juta a 527 ms jadi 2,9 ms.
+Peninjau: dua submenu hover+fokus sama-sama
+terposisi, sticky hover sesudah tap tidak berbohong,
+ganti menu resync; fuzz transkrip 200.000 nol beda.
+Lint, typecheck, test gabungan peninjau 53 lulus.
+capacitor-tab-actions 17/18 terbukti pra-ada.
+Sisa tombol opsi polos, parseCompactNumber
+Infinity, e2e sortir, perangkat fisik, plural i18n.

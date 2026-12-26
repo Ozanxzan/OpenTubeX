@@ -71,6 +71,8 @@ test('FtContextMenu reports its trigger expanded while open and collapsed on clo
     sessionId: ref(null),
     anchorBottom: ref(false),
     submenuAnchorBottom: ref(new Set()),
+    hoveredSubmenu: ref(null),
+    focusedSubmenu: ref(null),
     hoverMaxHeight: ref(null),
     followingStyle: ref(null),
     position: ref({ x: 0, y: 0 }),
@@ -109,4 +111,147 @@ test('FtContextMenu reports its trigger expanded while open and collapsed on clo
   assert.equal(plain.getAttribute('aria-expanded'), null)
   api.close()
   assert.equal(plain.getAttribute('aria-expanded'), null)
+})
+
+test('a submenu reports aria-expanded while hovered or focused within', () => {
+  // The submenu itself opens from CSS :hover/:focus-within, so the button's
+  // aria-expanded must track both, and stay expanded while either holds.
+  const source = readFileSync(
+    new URL('../../src/renderer/components/FtContextMenu/FtContextMenu.vue', import.meta.url), 'utf8')
+  assert.match(source, /aria-haspopup="menu"\s*\n\s*:aria-expanded="submenuExpanded\(index\)"/)
+  assert.match(source, /@pointerenter="onSubmenuPointerEnter\(index, \$event\)"/)
+  assert.match(source, /@pointerleave="onSubmenuPointerLeave\(index\)"/)
+  assert.match(source, /@focusin="onSubmenuFocusIn\(index, \$event\)"/)
+  assert.match(source, /@focusout="onSubmenuFocusOut\(index, \$event\)"/)
+
+  const start = source.indexOf('function submenuExpanded')
+  const block = source.slice(start, source.indexOf('function close(event)', start))
+  const ref = value => ({ value })
+  const hoveredSubmenu = ref(null)
+  const focusedSubmenu = ref(null)
+  const menuRef = ref(null)
+  const positioned = []
+  class FakeElement {
+    constructor(rowIndex) {
+      this.dataset = { rowIndex: String(rowIndex) }
+    }
+  }
+  const domHover = rowIndex => {
+    menuRef.value = {
+      querySelector: selector => selector.includes(':hover') && rowIndex !== null
+        ? new FakeElement(rowIndex)
+        : null
+    }
+  }
+  const api = vm.runInNewContext(`
+    ${block}
+    ;({ submenuExpanded, onSubmenuPointerEnter, onSubmenuPointerLeave, onSubmenuFocusIn, onSubmenuFocusOut })
+  `, {
+    hoveredSubmenu,
+    focusedSubmenu,
+    menuRef,
+    HTMLElement: FakeElement,
+    positionSubmenu: event => positioned.push(event)
+  })
+
+  assert.equal(api.submenuExpanded(2), false)
+
+  api.onSubmenuPointerEnter(2, 'enter')
+  assert.equal(api.submenuExpanded(2), true)
+  assert.equal(api.submenuExpanded(3), false)
+  assert.deepEqual(positioned, ['enter'])
+
+  // Focus moving in keeps it expanded after the pointer leaves.
+  api.onSubmenuFocusIn(2, 'focus')
+  api.onSubmenuPointerLeave(2)
+  assert.equal(api.submenuExpanded(2), true)
+
+  // Focus moving within the submenu keeps it expanded.
+  const container = { contains: node => node === 'child' }
+  api.onSubmenuFocusOut(2, { currentTarget: container, relatedTarget: 'child' })
+  assert.equal(api.submenuExpanded(2), true)
+
+  // Focus leaving collapses it; a stale leave for another row does not.
+  api.onSubmenuPointerEnter(3, 'enter3')
+  domHover(3)
+  api.onSubmenuFocusOut(2, { currentTarget: container, relatedTarget: 'outside' })
+  assert.equal(api.submenuExpanded(2), false)
+  assert.equal(api.submenuExpanded(3), true)
+  api.onSubmenuPointerLeave(2)
+  assert.equal(api.submenuExpanded(3), true)
+  domHover(null)
+  api.onSubmenuPointerLeave(3)
+  assert.equal(api.submenuExpanded(3), false)
+
+  // A tap leaves :hover stuck on the row, keeping its submenu visible after
+  // the pointer leaves and after focus moves on; aria-expanded must not
+  // report it collapsed while the DOM still shows it hovered.
+  api.onSubmenuPointerEnter(3, 'tap')
+  domHover(3)
+  api.onSubmenuPointerLeave(3)
+  assert.equal(api.submenuExpanded(3), true)
+  domHover(null)
+  api.onSubmenuPointerLeave(3)
+  assert.equal(api.submenuExpanded(3), false)
+  api.onSubmenuFocusIn(3, 'tap-focus')
+  domHover(3)
+  api.onSubmenuFocusOut(3, { currentTarget: container, relatedTarget: 'outside' })
+  assert.equal(api.submenuExpanded(3), true)
+})
+
+test('positionOpenSubmenu resyncs from the DOM and positions hover and focus rows', () => {
+  const source = readFileSync(
+    new URL('../../src/renderer/components/FtContextMenu/FtContextMenu.vue', import.meta.url), 'utf8')
+  const blockStart = source.indexOf('function submenuExpanded')
+  const block = source.slice(blockStart, source.indexOf('function close(event)', blockStart))
+  const posStart = source.indexOf('function positionOpenSubmenu')
+  const posBlock = source.slice(posStart, source.indexOf('/**\n * Entries with their own action', posStart))
+
+  const ref = value => ({ value })
+  const hoveredSubmenu = ref(null)
+  const focusedSubmenu = ref(null)
+  const menuRef = ref(null)
+  const positioned = []
+  class FakeElement {
+    constructor(rowIndex) {
+      this.dataset = { rowIndex: String(rowIndex) }
+    }
+  }
+  const api = vm.runInNewContext(`
+    ${block}
+    ${posBlock}
+    ;({ submenuExpanded, positionOpenSubmenu })
+  `, {
+    hoveredSubmenu,
+    focusedSubmenu,
+    menuRef,
+    HTMLElement: FakeElement,
+    positionSubmenu: container => positioned.push(Number(container.dataset.rowIndex))
+  })
+
+  // Hover and focus hold different rows open; scrolling must reposition
+  // both fixed fly-outs, not just the hovered one.
+  const hovered = new FakeElement(1)
+  const focused = new FakeElement(4)
+  menuRef.value = {
+    querySelector: selector => selector.includes(':hover') ? hovered : focused
+  }
+  api.positionOpenSubmenu()
+  assert.equal(api.submenuExpanded(1), true)
+  assert.equal(api.submenuExpanded(4), true)
+  assert.deepEqual(positioned, [1, 4])
+
+  // The same row hovered and focused is positioned once.
+  positioned.length = 0
+  menuRef.value = { querySelector: () => hovered }
+  api.positionOpenSubmenu()
+  assert.deepEqual(positioned, [1])
+  assert.equal(api.submenuExpanded(4), false)
+
+  // Neither hover nor focus: both collapse, nothing positioned.
+  positioned.length = 0
+  menuRef.value = { querySelector: () => null }
+  api.positionOpenSubmenu()
+  assert.deepEqual(positioned, [])
+  assert.equal(api.submenuExpanded(1), false)
 })
