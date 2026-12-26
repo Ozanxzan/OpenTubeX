@@ -143,13 +143,16 @@
   opacity: 1;
 }
 
-/* Without hovering, the button always shows, beside the message. */
+/* Without hovering, the button always shows, beside the message, at a
+   touch size instead of the hover size. */
 @media (hover: none) {
   .comment:has(> .chatReplyButton) {
-    padding-inline-end: 30px;
+    padding-inline-end: 48px;
   }
 
   .chatReplyButton {
+    inline-size: 44px;
+    block-size: 44px;
     box-shadow: none;
     background: none;
     opacity: 0.7;

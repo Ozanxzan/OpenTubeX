@@ -13,3 +13,25 @@ test('prefers the regional caption among auto-generated ones in the app language
     assert.equal(sortCaptions(captions)[0], regional)
   }
 })
+
+test('captions in the same region sort alphabetically, whatever their order', async () => {
+  const { sortCaptions } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  const first = { label: 'English (US)', language: 'en-US' }
+  const second = { label: 'English (US) CC', language: 'en-us' }
+  for (const captions of [[first, second], [second, first]]) {
+    assert.deepEqual(sortCaptions([...captions]).map(caption => caption.label), [first.label, second.label])
+  }
+})
+
+test('the regional caption is preferred whatever casing the backend uses', async () => {
+  const { sortCaptions } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'pt-br' } } },
+  })
+  const regional = { label: 'Português (Brasil)', language: 'pt-BR' }
+  const other = { label: 'Português (Portugal)', language: 'pt-PT' }
+  for (const captions of [[regional, other], [other, regional]]) {
+    assert.equal(sortCaptions([...captions])[0], regional)
+  }
+})

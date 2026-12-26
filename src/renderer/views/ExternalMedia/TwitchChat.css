@@ -498,3 +498,15 @@
 .comment:has(> .chatReplyButton) > .chatTranslateButton {
   inset-inline-end: 28px;
 }
+
+/* Beside the touch-sized reply button (see TwitchChatMessage.css). */
+@media (hover: none) {
+  .chatTranslateButton {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .comment:has(> .chatReplyButton) > .chatTranslateButton {
+    inset-inline-end: 46px;
+  }
+}

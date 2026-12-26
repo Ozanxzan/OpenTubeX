@@ -300,4 +300,17 @@ onBeforeUnmount(() => {
 .removeTagButton:focus-visible {
   background-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 }
+
+/* The 24px button keeps its size; its touch target grows around it. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .removeTagButton {
+    position: relative;
+  }
+
+  .removeTagButton::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+}
 </style>

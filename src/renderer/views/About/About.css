@@ -152,3 +152,10 @@
     inline-size: 90%;
   }
 }
+
+/* Stacked links need a full touch target each, not just their line height. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .link {
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}

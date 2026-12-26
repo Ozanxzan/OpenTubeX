@@ -51,3 +51,51 @@ test('a combined format leads and suppresses video-only rows', () => {
   ])
   assert.deepEqual(webDownloadOptions({ instance: '', videoId: 'v1', title: 'T' }), [])
 })
+
+test('combined and video-only rows are ordered by quality, not itag', () => {
+  const combined = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    // itag 43 is 360p WebM, itag 22 is 720p MP4
+    formatStreams: [
+      { itag: 43, qualityLabel: '360p', type: 'video/webm', bitrate: '500000' },
+      { itag: 22, qualityLabel: '720p', type: 'video/mp4', bitrate: '2000000' },
+      { itag: 18, qualityLabel: '360p', type: 'video/mp4', bitrate: '600000' }
+    ]
+  })
+  assert.deepEqual(combined.map(option => option.label), [
+    '720p video+audio MP4',
+    '360p video+audio MP4',
+    '360p video+audio WEBM'
+  ])
+
+  const videoOnly = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    adaptiveFormats: [
+      { itag: '137', qualityLabel: '1080p', type: 'video/mp4', bitrate: '4000000' },
+      { itag: '299', qualityLabel: '1080p60', type: 'video/mp4', bitrate: '6000000' },
+      { itag: '140', type: 'audio/mp4' }
+    ]
+  })
+  assert.deepEqual(videoOnly.map(option => option.label), [
+    '1080p60 video only (no audio) MP4',
+    '1080p video only (no audio) MP4',
+    'Audio M4A'
+  ])
+})
+
+test('the file name stays a plain, savable name whatever the instance and title say', () => {
+  const [option] = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: `${'🎬'.repeat(100)}\r\nSet-Cookie: x`,
+    adaptiveFormats: [{ itag: '140', type: 'audio/mp4', bitrate: '128000', container: 'mp4/../../evil' }]
+  })
+
+  assert.ok(option.filename.endsWith('.m4a'))
+  assert.ok(!option.filename.includes('/') && !option.filename.includes('\r'))
+  assert.ok(new TextEncoder().encode(option.filename).length <= 240)
+})

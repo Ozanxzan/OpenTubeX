@@ -14,7 +14,10 @@
 // mistake.
 
 function extensionOf(format) {
-  if (format.container) return String(format.container).toLowerCase()
+  // The container comes from the instance; only a plain extension may
+  // reach the file name, never path separators or header characters.
+  const container = String(format.container ?? '').toLowerCase()
+  if (/^[a-z0-9]{1,5}$/.test(container)) return container
   const mime = String(format.type ?? format.mimeType ?? '').split(';')[0].trim()
   return {
     'video/mp4': 'mp4',
@@ -35,9 +38,42 @@ function qualityOf(format) {
   return format.quality ?? ''
 }
 
-function safeTitle(title, fallback) {
-  const cleaned = String(title ?? '').replaceAll(/[/\\:*?"<>|]/g, '-').trim()
-  return cleaned || fallback
+// Best first means tallest, then smoothest, then fattest. Itag order is
+// not quality order: 43 is 360p WebM, above 22, the 720p MP4.
+function qualityRank(format) {
+  const [, height, fps] = /^(\d+)p(\d+)?/.exec(qualityOf(format)) ?? []
+  return [
+    Number(height ?? format.height) || 0,
+    Number(fps ?? format.fps) || 0,
+    Number(format.bitrate) || 0
+  ]
+}
+
+function byQualityDesc(a, b) {
+  return b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1] || b.rank[2] - a.rank[2]
+}
+
+const MAX_FILENAME_BYTES = 240
+
+function safeTitle(title, fallback, extension) {
+  // Control characters would land in the relay's Content-Disposition
+  // header; a long multibyte title would pass the 255-byte file name
+  // limit of common file systems and lose its extension or fail to save.
+  const cleaned = String(title ?? '')
+    // eslint-disable-next-line no-control-regex
+    .replaceAll(/[/\\:*?"<>|\u0000-\u001f\u007f]/g, '-')
+    .trim()
+  const budget = MAX_FILENAME_BYTES - extension.length - 1
+  const encoder = new TextEncoder()
+  let result = ''
+  let bytes = 0
+  for (const char of cleaned || fallback) {
+    const size = encoder.encode(char).length
+    if (bytes + size > budget) break
+    result += char
+    bytes += size
+  }
+  return result.trimEnd() || fallback
 }
 
 /**
@@ -56,27 +92,31 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
   const option = (format, label) => {
     const itag = Number(format.itag)
     if (!Number.isInteger(itag) || itag <= 0) return null
-    const filename = `${safeTitle(title, videoId)}.${extensionOf(format)}`
+    const extension = extensionOf(format)
+    const filename = `${safeTitle(title, videoId, extension)}.${extension}`
     const url = `${base}/latest_version?id=${encodeURIComponent(videoId)}&itag=${itag}&local=true&title=${encodeURIComponent(filename)}`
-    return { label, url, filename, itag }
+    return { label, url, filename, itag, rank: qualityRank(format) }
   }
+  const plain = ({ label, url, filename }) => ({ label, url, filename })
 
   const combined = formatStreams
     .map(format => option(format, `${qualityOf(format)} video+audio ${extensionOf(format).toUpperCase()}`))
     .filter(Boolean)
-    .sort((a, b) => b.itag - a.itag)
+    .sort(byQualityDesc)
 
   const audioByItag = new Map()
   for (const format of adaptiveFormats.filter(format => mimeOf(format).startsWith('audio/'))) {
     const kbps = Math.round((Number(format.bitrate) || 0) / 1000)
-    const candidate = option(format, `Audio ${kbps} kbps ${extensionOf(format).toUpperCase()}`)
+    const candidate = option(format, kbps > 0
+      ? `Audio ${kbps} kbps ${extensionOf(format).toUpperCase()}`
+      : `Audio ${extensionOf(format).toUpperCase()}`)
     if (!candidate) continue
     const kept = audioByItag.get(candidate.itag)
     if (!kept || kbps > kept.kbps) audioByItag.set(candidate.itag, { ...candidate, kbps })
   }
   const audio = [...audioByItag.values()].sort((a, b) => b.kbps - a.kbps)
 
-  if (combined.length > 0) return [...combined, ...audio]
+  if (combined.length > 0) return [...combined, ...audio].map(plain)
 
   const videoByQuality = new Map()
   for (const format of adaptiveFormats.filter(format => mimeOf(format).startsWith('video/'))) {
@@ -87,10 +127,9 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
     // One row per quality: MP4 first, then bitrate.
     const score = (Number(format.bitrate) || 0) + (extensionOf(format) === 'mp4' ? Number.MAX_SAFE_INTEGER / 2 : 0)
     const kept = videoByQuality.get(quality)
-    if (!kept || score > kept.score) videoByQuality.set(quality, { ...candidate, score, quality })
+    if (!kept || score > kept.score) videoByQuality.set(quality, { ...candidate, score })
   }
-  const video = [...videoByQuality.values()]
-    .sort((a, b) => (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0))
+  const video = [...videoByQuality.values()].sort(byQualityDesc)
 
-  return [...video, ...audio].map(({ label, url, filename }) => ({ label, url, filename }))
+  return [...video, ...audio].map(plain)
 }
