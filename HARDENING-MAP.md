@@ -1607,3 +1607,13 @@ favicon avatar player channel release notes feed.
 Peninjau bersih, fuzz 350 ribu lawan regex lama sama.
 Lint, typecheck, test 141 lulus. Sisa caption/SVG tanpa
 batas, e2e sortir, perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 109, commit ronde ini
+
+Pekerja 1: caption lokal maks 16 MiB sebelum dibaca.
+Pekerja 2: SVG ikon profil/bookmark maks 8 MiB sebelum
+dibaca.
+Peninjau bersih dengan bukti.
+Lint, typecheck, test 46 lulus. Sisa raster ikon tanpa
+batas, jumlah caption lokal, e2e sortir, perangkat
+fisik, plural i18n.

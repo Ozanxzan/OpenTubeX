@@ -4,6 +4,22 @@ export const LOCAL_CAPTION_FILE_TYPES = Object.freeze({
   'application/x-subrip': '.srt',
 })
 
+// The same limit a caption response may hold (`MAX_PLATFORM_RESPONSE_BYTES`).
+// A picked subtitle file is read whole into memory and kept as a data URL,
+// so without it a file of any size is read, normalized, encoded, and parsed.
+export const MAX_LOCAL_CAPTION_FILE_SIZE = 16 * 1024 * 1024
+
+/**
+ * The text of a picked subtitle file, rejected before it is read when it is
+ * larger than a caption response may be.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+export async function readLocalCaptionFileText(file) {
+  if (file.size > MAX_LOCAL_CAPTION_FILE_SIZE) throw new Error('Subtitle file is too large')
+  return file.text()
+}
+
 /** The MIME types Shaka's text parsers are registered for */
 const MIME_TYPES_BY_EXTENSION = Object.freeze({
   vtt: 'text/vtt',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { cropKeyDelta, cropPositionPercents } from '../../src/renderer/helpers/cropPosition.js'
+import { cropKeyDelta, cropPositionPercents, MAX_ICON_SVG_FILE_SIZE, readIconSvgText } from '../../src/renderer/helpers/cropPosition.js'
 
 test('arrow keys move the crop image the way they point', () => {
   assert.deepEqual(cropKeyDelta({ key: 'ArrowLeft' }), { x: -4, y: 0 })
@@ -70,4 +70,14 @@ test('crop position is a percentage of the room to move', () => {
   // No image yet, and offsets past the edge, stay in range
   assert.deepEqual(cropPositionPercents({ x: 999, y: 0 }, null, 1), { x: 50, y: 50 })
   assert.deepEqual(cropPositionPercents({ x: 999, y: 0 }, wide, 1), { x: 100, y: 50 })
+})
+
+test('an icon SVG larger than the cap is rejected before it is read', async () => {
+  let reads = 0
+  const file = size => ({ name: 'icon.svg', size, text: async () => { reads++; return '<svg />' } })
+  await assert.rejects(readIconSvgText(file(MAX_ICON_SVG_FILE_SIZE + 1)), /too large/)
+  assert.equal(reads, 0)
+  // A valid SVG at the cap still reads, so the limit only stops oversized files
+  assert.equal(await readIconSvgText(file(MAX_ICON_SVG_FILE_SIZE)), '<svg />')
+  assert.equal(reads, 1)
 })

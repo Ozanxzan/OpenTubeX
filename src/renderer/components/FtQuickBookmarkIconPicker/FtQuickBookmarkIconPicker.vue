@@ -163,7 +163,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
-import { cropKeyDelta, cropPositionPercents } from '../../helpers/cropPosition'
+import { cropKeyDelta, cropPositionPercents, readIconSvgText } from '../../helpers/cropPosition'
 import { remoteNavigation } from '../../helpers/gamepadInput'
 import { getQuickBookmarkGlyph, QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
 import { pickEmoji } from '../../helpers/strings'
@@ -281,7 +281,7 @@ async function loadCropBitmap(file) {
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
   if (!isSvg) return await createImageBitmap(file)
 
-  const svg = await file.text()
+  const svg = await readIconSvgText(file)
   const visibleSvg = svg.replaceAll(/\bcurrentColor\b/gi, '#FFFFFF')
   const objectUrl = URL.createObjectURL(new Blob([visibleSvg], { type: 'image/svg+xml' }))
 

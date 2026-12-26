@@ -1,5 +1,20 @@
 // @ts-check
 
+// An icon SVG is read whole into memory, copied to recolor it, and decoded,
+// yet it is only rendered at up to 1024px and stored as a 256px icon, so a
+// source past this size is rejected before it is read.
+export const MAX_ICON_SVG_FILE_SIZE = 8 * 1024 * 1024
+
+/**
+ * The text of a picked icon SVG, rejected before it is read when oversized.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+export async function readIconSvgText(file) {
+  if (file.size > MAX_ICON_SVG_FILE_SIZE) throw new Error('SVG file is too large')
+  return file.text()
+}
+
 const CROP_CANVAS_SIZE = 320
 const CROP_ARROW_STEP = 4
 const CROP_ARROW_LARGE_STEP = 32

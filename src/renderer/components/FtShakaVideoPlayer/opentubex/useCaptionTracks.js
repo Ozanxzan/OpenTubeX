@@ -11,6 +11,7 @@ import {
   createLocalCaption,
   LOCAL_CAPTION_FILE_TYPES,
   normalizeLocalCaptionText,
+  readLocalCaptionFileText,
 } from '../../../helpers/player/localCaptions'
 import { showToast } from '../../../helpers/utils'
 
@@ -218,7 +219,7 @@ export function useCaptionTracks({
         return false
       }
 
-      const text = normalizeLocalCaptionText(file.name, await file.text())
+      const text = normalizeLocalCaptionText(file.name, await readLocalCaptionFileText(file))
       if (generation !== getLoadGeneration()) {
         return false
       }

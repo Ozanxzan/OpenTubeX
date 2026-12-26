@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createLocalCaption, normalizeLocalCaptionText } from '../../src/renderer/helpers/player/localCaptions.js'
+import {
+  createLocalCaption,
+  MAX_LOCAL_CAPTION_FILE_SIZE,
+  normalizeLocalCaptionText,
+  readLocalCaptionFileText,
+} from '../../src/renderer/helpers/player/localCaptions.js'
 
 const srt = '1\n00:00:01,000 --> 00:00:02,000\nÜbersetzung & mehr\n'
 
@@ -44,6 +49,14 @@ test('rejects files that are not SRT or WebVTT subtitles', () => {
   for (const fileName of ['movie.ass', 'movie.txt', 'srt', 'movie.srt.zip', 'movie.constructor', 'movie.__proto__']) {
     assert.equal(createLocalCaption(fileName, srt, []), null, fileName)
   }
+})
+
+test('rejects a subtitle file larger than a caption response before reading it', async () => {
+  let reads = 0
+  const file = size => ({ name: 'movie.srt', size, text: async () => { reads++; return srt } })
+  await assert.rejects(readLocalCaptionFileText(file(MAX_LOCAL_CAPTION_FILE_SIZE + 1)), /too large/)
+  assert.equal(reads, 0)
+  assert.equal(await readLocalCaptionFileText(file(MAX_LOCAL_CAPTION_FILE_SIZE)), srt)
 })
 
 test('gives a file loaded again a distinct label', () => {
