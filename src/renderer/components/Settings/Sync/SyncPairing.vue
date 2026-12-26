@@ -462,8 +462,7 @@
 </template>
 
 <script setup>
-import QRCode from 'qrcode'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -471,7 +470,6 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
-import SyncPairingScanner from './SyncPairingScanner.vue'
 
 import {
   bindPairingRequestToAccount,
@@ -530,6 +528,43 @@ const props = defineProps({
     default: '',
   },
 })
+
+// The scanner and the QR encoder load only once pairing reaches them, so
+// opening the sync settings does not parse either library.
+const SyncPairingScanner = defineAsyncComponent({
+  loader: () => import('./SyncPairingScanner.vue'),
+  // A failed chunk load retries, then falls back to entering the code by
+  // hand instead of leaving an empty scanner area.
+  onError: (_error, retry, fail, attempts) => {
+    if (attempts <= 2) {
+      setTimeout(retry, 500)
+    } else {
+      fail()
+      if (receiveStage.value === 'scanning') {
+        openInviteEntry(t('Settings.Sync Settings.Pairing Failed'))
+      } else if (approveStage.value === 'scanning') {
+        openManualEntry()
+        approveError.value = t('Settings.Sync Settings.Pairing Failed')
+      }
+    }
+  }
+})
+
+/** @param {string} code */
+async function qrDataUrl(code) {
+  try {
+    const { default: QRCode } = await import('qrcode')
+    return await QRCode.toDataURL(code, {
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: 320,
+    })
+  } catch {
+    // The text code beside the QR still pairs, so a failed chunk load must
+    // not cancel the session the server already created.
+    return ''
+  }
+}
 
 const emit = defineEmits(['paired'])
 const { locale, t } = useI18n()
@@ -707,15 +742,12 @@ async function startReceiving(invite = null) {
       receiveComparisonCode.value = comparisonCode
     } else {
       const code = createPairingQrPayload(recipient, origin)
-      const image = await QRCode.toDataURL(code, {
-        errorCorrectionLevel: 'M',
-        margin: 2,
-        width: 320,
-      })
+      const image = await qrDataUrl(code)
       if (sequence !== receiveSequence || receiver?.client !== client || !receivePromptOpen.value) {
         return
       }
       qrImage.value = image
+      if (!image) showTextCode.value = true
       pairingCode.value = code
     }
     receiveStage.value = 'waiting'
@@ -969,14 +1001,11 @@ async function showInvite() {
       syncServerTokenAccountId(store.getters.getSyncServerToken)
     )
     const code = createPairingInvitePayload(invite)
-    const image = await QRCode.toDataURL(code, {
-      errorCorrectionLevel: 'M',
-      margin: 2,
-      width: 320,
-    })
+    const image = await qrDataUrl(code)
     if (sequence !== approveSequence || !approvePromptOpen.value) return
     activeInvite = { invite, client: new SyncServerClient(props.serverUrl), approved: false }
     inviteQrImage.value = image
+    if (!image) showInviteText.value = true
     inviteCode.value = code
     inviteExpiresAt.value = Date.now() + INVITE_TTL_MS
     approveStage.value = 'invite'

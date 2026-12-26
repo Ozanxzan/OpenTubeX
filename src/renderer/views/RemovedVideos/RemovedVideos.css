@@ -60,6 +60,12 @@
   border-radius: calc(12px * var(--ui-roundness));
 }
 
+.loadMore {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 16px;
+}
+
 .removedVideo.highlighted {
   background-color: var(--secondary-card-bg-color);
 }

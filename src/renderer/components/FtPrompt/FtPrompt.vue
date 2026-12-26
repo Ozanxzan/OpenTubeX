@@ -117,6 +117,7 @@ import store from '../../store/index'
 import FtCard from '../ft-card/ft-card.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
+import { initialPromptFocusIndex } from './promptFocus'
 import { lockBodyScroll, unlockBodyScroll } from './scrollLock'
 
 const props = defineProps({
@@ -236,7 +237,14 @@ function activatePrompt() {
     if (initialFocus instanceof HTMLElement) {
       initialFocus.focus()
     } else {
-      focusItem(0)
+      const focusIndex = initialPromptFocusIndex(
+        props.optionNames.length,
+        Math.max(props.isFirstOptionDestructive ? 1 : 0, props.destructiveOptionCount)
+      )
+      // Every option is destructive: focus the prompt itself, whose Enter
+      // cancels, instead of an option a held key could confirm.
+      if (focusIndex < 0) prompt.value?.focus()
+      else focusItem(focusIndex)
     }
   })
 }
@@ -329,7 +337,7 @@ function handleClick(event) {
  * @returns {HTMLElement[]}
  */
 function getPromptButtons() {
-  return Array.from(promptCard.value?.$el.querySelectorAll(':is(.btn.ripple, .iconButton, .promptAction):not(:disabled)') ?? [])
+  return Array.from(promptCard.value?.$el.querySelectorAll(':is(.btn.ripple, .iconButton, .promptAction, .listItem:not(.disabled)):not(:disabled)') ?? [])
 }
 
 /**

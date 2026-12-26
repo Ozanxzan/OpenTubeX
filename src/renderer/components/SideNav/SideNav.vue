@@ -20,7 +20,6 @@
           topNavOption: index === 0,
           mobileHidden: !mobilePrimaryItemIds.has(item.id),
         }"
-        role="button"
         :to="`/${item.id}`"
         :title="item.id === 'history' ? historyTitle : item.label"
         :aria-label="item.label"
@@ -62,7 +61,6 @@
           :data-pinned-id="playlist._id"
           class="navChannel channelLink"
           :title="playlist.playlistName"
-          role="button"
           aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
           @keydown="movePinnedWithKeyboard($event, pinnedPlaylistReorder)"
         >
@@ -115,7 +113,6 @@
           :aria-current="shownSubscriptionGroupId === group.id ? 'page' : null"
           :title="group.name"
           :aria-label="group.name"
-          role="button"
           aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
           @keydown="movePinnedWithKeyboard($event, pinnedGroupReorder)"
         >
@@ -152,7 +149,6 @@
           class="navChannel channelLink mobileHidden"
           :title="channel.name"
           :aria-label="channel.name"
-          :role="enableChannelLinks ? 'button' : undefined"
           :aria-keyshortcuts="enableChannelLinks ? 'Alt+ArrowUp Alt+ArrowDown' : undefined"
           @keydown="movePinnedWithKeyboard($event, pinnedChannelReorder)"
         >
@@ -201,7 +197,6 @@
           :class="enableChannelLinks ? '' : 'disabledIcon'"
           class="navChannel channelLink mobileHidden"
           :title="channel.name"
-          :role="enableChannelLinks ? 'button' : undefined"
         >
           <div
             class="thumbnailContainer"

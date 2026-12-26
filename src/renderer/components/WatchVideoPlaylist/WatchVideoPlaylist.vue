@@ -104,23 +104,34 @@
             class="playlistIndex"
             :class="{ isCollapsed: playlistCollapsed }"
           >
-            <label for="playlistProgressBar">
+            <span aria-hidden="true">
               {{ currentPlaylistPosition }} / {{ playlistVideoCount }}
-            </label>
+            </span>
 
-            <!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events, vuejs-accessibility/click-events-have-key-events -->
             <div
               v-if="!playlistCollapsed"
               class="playlistProgressBarContainer"
-              @mouseenter="showProgressBarPreview = true"
-              @mouseleave="showProgressBarPreview = false"
+              @mouseenter="progressBarHovered = true"
+              @mouseleave="progressBarHovered = false"
               @mousemove="updateProgressBarPreview"
+              @focusin="progressBarFocused = true"
+              @focusout="progressBarFocused = false"
             >
               <div
                 ref="playlistProgressBar"
                 class="playlistProgressBar"
                 :class="{ expanded: showProgressBarPreview }"
+                role="slider"
+                tabindex="0"
+                :aria-label="playlistTitle"
+                aria-valuemin="1"
+                :aria-valuemax="Math.max(1, playlistVideoCount)"
+                :aria-valuenow="progressBarValue"
+                :aria-valuetext="`${progressBarValue} / ${playlistVideoCount}`"
                 @click="handleProgressBarClick"
+                @focus="handleProgressBarFocus"
+                @blur="progressBarFocused = false"
+                @keydown="handleProgressBarKeydown"
               >
                 <div
                   class="playlistProgressBarFill"
@@ -465,7 +476,9 @@ const skippedUnavailableItems = new Set()
 let expectedAutoSkipItem = null
 let keptUnavailableItem = null
 /** @import { VideoData } from '../../helpers/dragAndDrop' */
-const showProgressBarPreview = ref(false)
+const progressBarHovered = ref(false)
+const progressBarFocused = ref(false)
+const showProgressBarPreview = computed(() => progressBarHovered.value || progressBarFocused.value)
 const previewPositionPixels = ref(0)
 const previewVideoIndex = ref(1)
 
@@ -574,6 +587,12 @@ const currentVideo = computed(() => playlistItems.value[currentVideoIndexZeroBas
 const playlistVideoCount = computed(() => canLoadMorePlaylistVideos.value && Number.isFinite(playlistTotalVideoCount.value)
   ? Math.max(playlistItems.value.length, playlistTotalVideoCount.value)
   : playlistItems.value.length)
+
+// The progress bar slider's value: the previewed video while it shows.
+const progressBarValue = computed(() => Math.max(1, Math.min(
+  Math.max(1, playlistVideoCount.value),
+  showProgressBarPreview.value ? previewVideoIndex.value : currentPlaylistPosition.value
+)))
 
 const playlistUnavailableVideoCount = computed(() => hasUnloadedPlaylistVideos.value
   ? 0
@@ -2128,16 +2147,65 @@ function cancelProgressBarPreview() {
 
 onBeforeUnmount(cancelProgressBarPreview)
 
+function handleProgressBarFocus() {
+  progressBarFocused.value = true
+  previewVideoIndex.value = Math.max(1, Math.min(playlistVideoCount.value, currentPlaylistPosition.value))
+  positionProgressBarPreview()
+}
+
+/** Places the preview tooltip over the previewed video, as hovering does. */
+function positionProgressBarPreview() {
+  const rect = playlistProgressBar.value?.getBoundingClientRect()
+  if (!rect || playlistVideoCount.value === 0) return
+  previewPointerClientX = rect.left + ((previewVideoIndex.value - 0.5) / playlistVideoCount.value) * rect.width
+  renderProgressBarPreview()
+}
+
+/**
+ * Arrow keys preview a video, Enter or Space scrolls the list to it, as a
+ * click on that part of the bar does.
+ * @param {KeyboardEvent} event
+ */
+function handleProgressBarKeydown(event) {
+  const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    jumpToPlaylistVideo(previewVideoIndex.value)
+  } else if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault()
+    previewVideoIndex.value = event.key === 'Home' ? 1 : playlistVideoCount.value
+    positionProgressBarPreview()
+  } else if (Object.hasOwn(steps, event.key)) {
+    event.preventDefault()
+    previewVideoIndex.value = Math.max(1, Math.min(
+      playlistVideoCount.value,
+      previewVideoIndex.value + steps[event.key]
+    ))
+    positionProgressBarPreview()
+  }
+}
+
 /**
  * @param {PointerEvent} event
  */
 function handleProgressBarClick(event) {
+  // A gamepad or remote press reports no pointer position, so it picks the
+  // previewed video instead of the start of the bar.
+  if (event.detail === 0) {
+    jumpToPlaylistVideo(previewVideoIndex.value)
+    return
+  }
   const rect = event.currentTarget.getBoundingClientRect()
   const clickX = event.clientX - rect.left
   const progressBarWidth = rect.width
   const clickPercentage = clickX / progressBarWidth
 
-  const targetVideoIndex = Math.max(1, Math.min(playlistVideoCount.value, Math.ceil(clickPercentage * playlistVideoCount.value)))
+  jumpToPlaylistVideo(Math.ceil(clickPercentage * playlistVideoCount.value))
+}
+
+/** @param {number} targetVideoIndex one-based position in the whole playlist */
+function jumpToPlaylistVideo(targetVideoIndex) {
+  targetVideoIndex = Math.max(1, Math.min(playlistVideoCount.value, targetVideoIndex))
   const targetArrayIndex = playlistArrayIndex(targetVideoIndex - 1)
 
   if (targetArrayIndex >= 0 && targetArrayIndex < playlistItems.value.length) {

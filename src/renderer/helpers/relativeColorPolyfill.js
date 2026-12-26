@@ -116,8 +116,13 @@ function collectChanges(record) {
   for (const node of record.removedNodes) {
     if (node === output || node === probe || !(node instanceof Element)) continue
     if (node instanceof HTMLStyleElement || node instanceof HTMLLinkElement) pendingAll = true
-    // Rules of removed elements go with the next update.
-    else if (elementRules.size > 0 && (node.matches(TARGET_SELECTOR) || node.querySelector(TARGET_SELECTOR))) pendingElements.add(node)
+    // Rules of removed elements go with the next update, and the attribute
+    // observer lets go of them: observing a detached element keeps it alive,
+    // so every tinted button ever mounted would otherwise stay in memory.
+    else if (node.matches(TARGET_SELECTOR) || node.querySelector(TARGET_SELECTOR)) {
+      if (node.matches(TARGET_SELECTOR)) pendingElements.add(node)
+      for (const element of node.querySelectorAll(TARGET_SELECTOR)) pendingElements.add(element)
+    }
   }
 }
 
@@ -156,7 +161,10 @@ function update(all, elements = []) {
   if (all) elementRules.clear()
   for (const element of new Set(targets)) {
     elementRules.delete(element)
-    if (!element.isConnected) continue
+    if (!element.isConnected) {
+      attributeObserver?.unobserve(element)
+      continue
+    }
     attributeObserver?.observe(element, { attributes: true, attributeFilter: OBSERVED_ATTRIBUTES })
     if (!all && element instanceof HTMLElement) delete element.dataset.relativeColorScope
     const rule = getRule(element)

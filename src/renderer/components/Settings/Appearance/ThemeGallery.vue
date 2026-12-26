@@ -245,11 +245,16 @@
       </div>
     </div>
   </FtSettingsSubpage>
+  <!-- Loaded on first open: discovery brings Swiper for its screenshot
+       preview, which the gallery itself never shows. They stay mounted
+       afterwards so closing keeps its animation and state. -->
   <ThemeDiscovery
+    v-if="themeDiscoveryMounted"
     :open="showThemeDiscovery"
     @close="showThemeDiscovery = false"
   />
   <CustomThemeEditor
+    v-if="customThemeEditorMounted"
     :open="showCustomThemeEditor"
     :theme-id="editingCustomThemeId"
     @close="showCustomThemeEditor = false"
@@ -258,7 +263,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -267,8 +272,6 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtTabs from '../../FtTabs/FtTabs.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import ThemeDiscovery from '../../ThemeDiscovery.vue'
-import CustomThemeEditor from '../../CustomThemeEditor/CustomThemeEditor.vue'
 import AccentColorSettings from './AccentColorSettings.vue'
 import ThemeModePicker from './ThemeModePicker.vue'
 import ThemePreview from './ThemePreview.vue'
@@ -282,10 +285,37 @@ import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES
 import { colors } from '../../../helpers/colors'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { showToast } from '../../../helpers/utils'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
 import { useSystemDarkMode } from '../../../composables/useSystemDarkMode'
+
+// A failed chunk load (offline, or a deploy replaced the hashed files)
+// retries, then resets the mounted flag so the next click loads it again
+// instead of leaving show* true over a subpage that never opens.
+function lazySubpage(loader, reset) {
+  return defineAsyncComponent({
+    loader,
+    onError: (_error, retry, fail, attempts) => {
+      if (attempts <= 2) {
+        setTimeout(retry, 500)
+      } else {
+        fail()
+        reset()
+        showToast({ message: t('Theme Discovery.Load Error'), icon: ['fas', 'circle-exclamation'] })
+      }
+    }
+  })
+}
+const ThemeDiscovery = lazySubpage(
+  () => import('../../ThemeDiscovery.vue'),
+  () => { showThemeDiscovery.value = false; themeDiscoveryMounted.value = false }
+)
+const CustomThemeEditor = lazySubpage(
+  () => import('../../CustomThemeEditor/CustomThemeEditor.vue'),
+  () => { showCustomThemeEditor.value = false; customThemeEditorMounted.value = false }
+)
 
 const { t, tm } = useI18n()
 registerMaterialTheme({ materialColorScheme, materialSeedPalette })
@@ -294,11 +324,15 @@ const usingElectron = process.env.IS_ELECTRON
 
 const open = ref(false)
 const showThemeDiscovery = ref(false)
+const themeDiscoveryMounted = ref(false)
+watch(showThemeDiscovery, show => { if (show) themeDiscoveryMounted.value = true })
 const showCustomThemeEditor = ref(false)
+const customThemeEditorMounted = ref(false)
 const editingCustomThemeId = ref(null)
 
 function openCustomThemeEditor(themeId) {
   editingCustomThemeId.value = themeId
+  customThemeEditorMounted.value = true
   showCustomThemeEditor.value = true
 }
 const contentRef = useTemplateRef('contentRef')

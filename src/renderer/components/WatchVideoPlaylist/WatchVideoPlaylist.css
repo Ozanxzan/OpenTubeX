@@ -56,6 +56,10 @@
   margin-block: -3px;
 }
 
+.playlistProgressBar:focus-visible {
+  outline-offset: 2px;
+}
+
 .playlistProgressBarFill {
   block-size: 100%;
   background-color: var(--accent-color);

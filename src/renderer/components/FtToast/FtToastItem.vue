@@ -11,7 +11,8 @@
         indefinite: !Number.isFinite(toast.duration)
       }"
       :tabindex="toast.action ? 0 : null"
-      role="status"
+      :role="toast.action && toast.buttons.length === 0 ? 'button' : 'status'"
+      :aria-live="toast.action && toast.buttons.length === 0 ? 'polite' : null"
       @click="onClick"
       @keydown.enter.self.prevent="performAction"
       @keydown.space.self.prevent="performAction"

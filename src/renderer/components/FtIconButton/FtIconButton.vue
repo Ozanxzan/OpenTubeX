@@ -23,7 +23,8 @@
         ...(dropdownShown || dropdownRendered ? { anchorName: getDropdownAnchor() } : {})
       }"
       :aria-disabled="disabled"
-      :aria-expanded="ariaExpanded ?? dropdownShown"
+      :aria-haspopup="hasDropdown ? (dropdownOptions.length > 0 && !$slots.default ? 'listbox' : 'true') : null"
+      :aria-expanded="ariaExpanded ?? (hasDropdown ? dropdownShown : null)"
       :data-dropdown-open="dropdownShown || null"
       :aria-pressed="ariaPressed"
       @pointerdown="handleIconPointerDown"
@@ -69,15 +70,17 @@
             v-if="dropdownOptions.length > 0"
             class="list"
             role="listbox"
+            tabindex="-1"
+            @keydown="handleDropdownKeydown"
           >
             <li
               v-for="(option, index) in dropdownOptions"
               :id="getButtonId() + '-' + index"
               :key="index"
-              role="option"
-              :aria-selected="option.active"
+              :role="option.type === 'divider' ? 'separator' : 'option'"
+              :aria-selected="option.type === 'divider' ? null : option.active"
               :aria-disabled="option.disabled"
-              tabindex="-1"
+              :tabindex="index === dropdownTabIndex ? '0' : '-1'"
               :class="{
                 listItemDivider: option.type === 'divider',
                 listItem: option.type !== 'divider',
@@ -150,6 +153,7 @@
               }"
               @focusout="handleDropdownFocusOut"
               @keydown.esc.stop="handleDropdownEscape"
+              @keydown="handleDropdownKeydown"
             >
               <div
                 v-if="$slots['dropdown-header']"
@@ -179,9 +183,9 @@
                     :id="getButtonId() + index"
                     :key="index"
                     :role="option.type === 'divider' ? 'separator' : 'option'"
-                    :aria-selected="option.active"
+                    :aria-selected="option.type === 'divider' ? null : option.active"
                     :aria-disabled="option.disabled"
-                    :tabindex="option.type === 'divider' || option.disabled ? '-1' : '0'"
+                    :tabindex="index === dropdownTabIndex ? '0' : '-1'"
                     :class="{
                       listItemDivider: option.type === 'divider',
                       listItem: option.type !== 'divider',
@@ -332,6 +336,17 @@ const slots = useSlots()
 // buttons in this one's dropdown keep their own layout.
 const labeledButtons = inject('labeledIconButtons', null)
 const showLabel = computed(() => Boolean(labeledButtons?.value))
+// A plain action button expands nothing, so it must not claim to be collapsed.
+const hasDropdown = computed(() => props.forceDropdown || props.dropdownOptions.length > 0 ||
+  props.mobileActions !== null || Boolean(slots.default))
+// One tab stop for the listbox, on the active option or the first enabled
+// one; the arrow keys move between the rest.
+const dropdownTabIndex = computed(() => {
+  const enabled = props.dropdownOptions
+    .map((option, index) => ({ option, index }))
+    .filter(({ option }) => option.type !== 'divider' && !option.disabled)
+  return (enabled.find(({ option }) => option.active) ?? enabled[0])?.index ?? -1
+})
 provide('labeledIconButtons', null)
 let buttonId = null
 function getButtonId() {
@@ -612,6 +627,40 @@ async function keepDropdownInViewport() {
     menu.style.left = `${placement.left}px`
     menu.style.top = `${top}px`
   }
+}
+
+/**
+ * Arrow keys move between the dropdown's options, as in a listbox. Slot
+ * content keeps its own keys, so only the options and the dropdown itself,
+ * which takes the focus when it opens, are handled here.
+ * @param {KeyboardEvent} event
+ */
+function handleDropdownKeydown(event) {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) ||
+    event.altKey || event.ctrlKey || event.metaKey) return
+  const target = event.target instanceof Element ? event.target : null
+  // Only this dropdown's own options: slot content can hold list items of a
+  // nested menu, which keeps its own keys.
+  const options = [...event.currentTarget.querySelectorAll(
+    event.currentTarget.classList.contains('list')
+      ? ':scope > .listItem:not(.disabled)'
+      : ':scope > .list > .listItem:not(.disabled)'
+  )]
+  if (target !== event.currentTarget && !options.includes(target?.closest('.listItem'))) return
+  if (options.length === 0) return
+  event.preventDefault()
+  const index = options.indexOf(target?.closest('.listItem'))
+  let next
+  if (event.key === 'Home') {
+    next = 0
+  } else if (event.key === 'End') {
+    next = options.length - 1
+  } else if (index === -1) {
+    next = event.key === 'ArrowDown' ? 0 : options.length - 1
+  } else {
+    next = (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length
+  }
+  options[next].focus()
 }
 
 function handleDropdownFocusOut(event) {

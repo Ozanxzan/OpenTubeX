@@ -33,8 +33,9 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 
 ## Peta wilayah
 
-Kemajuan: 0 dari 10 wilayah selesai 100% (8 wilayah dikeraskan sebagian
-ronde 1-3, 2 belum disentuh). Pengerasan lanjut sampai 100%, lalu berhenti
+Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
+ronde 1-4, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
 | Wilayah | Cakupan | Status |
@@ -47,13 +48,12 @@ total sesuai aturan 7.
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: _headers, kamera QR, Docker, clean dist, hash aset, SW offline, proxy redirect; build Docker belum dijalankan) |
-| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sedang dikerjakan pekerja 1 2026-12-26 (ronde 4) |
-| performa | daftar panjang, windowing, observer, animasi, beban library besar | sedang dikerjakan pekerja 2 2026-12-26 (ronde 4) |
+| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: prompt, dropdown, aria, gamepad, slider playlist, toast; fokus sesudah navigasi dan skip link dicatat) |
+| performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: observer polyfill, async Swiper/QR/editor, paging RemovedVideos; section Settings async dan FtEmotePicker dicatat) |
 
-Catatan ronde 1: keempat wilayah pertama baru dikeraskan sebagian
-(target sentuh dan logika download/caption). Ronde berikutnya mengambil
-wilayah `belum disentuh` dulu sebelum kembali ke wilayah itu, kecuali
-regresi.
+Catatan: semua wilayah sudah dikeraskan sebagian ronde 1-4.
+Ronde berikutnya menyelesaikan sisa tiap wilayah, paling lama tidak
+disentuh dulu, sampai semua 100% lalu berhenti total.
 
 ## Buku catatan penemuan
 
@@ -258,3 +258,60 @@ sungguhan, e2e/Android regex baru, build Electron/Capacitor hashing.
 Dicatat: setting locale invalid tidak ditulis ulang, nama region
 br/cy/eo jatuh Inggris, format tanggal kustom fa/th kalender lokal,
 pencarian FtSelect tidak melipat aksen.
+
+### 2026-12-26 ronde 3 lanjutan, commit `a2aafdc9e`
+
+49. Verifikasi live: `no-cache` saja kalah Browser Cache TTL zona 4 jam,
+    self-hosted.js menjawab `max-age=14400`. File bernama tetap kini
+    `private, no-cache`, terbukti live sesudah deploy.
+
+### 2026-12-26 ronde 4, commit ronde ini
+
+Pekerja 1 (a11y-keyboard):
+
+50. Prompt destruktif fokus ke tombol hapus saat terbuka, Enter tertahan
+    bisa mengonfirmasi. Fokus awal kini melewati opsi destruktif ke Cancel.
+51. Dropdown FtIconButton modal tidak terjangkau keyboard, divider
+    ber-role option. Kini opsi aktif fokusabel, divider separator.
+52. Dropdown listbox tidak bisa panah/Home/End. Kini bisa.
+53. Tombol ikon tanpa dropdown mengaku `aria-expanded=false`. Kini hanya
+    bila ada dropdown, plus aria-haspopup.
+54. Link navigasi utama SideNav ber-role button. Kini link sungguhan.
+55. Remote/gamepad kiri/kanan terjebak di combobox terbuka, caret tidak
+    bisa digeser. Combobox kini hanya mengambil atas/bawah.
+56. Progress bar playlist hanya mouse dan label menunjuk id tidak ada.
+    Kini slider keyboard/remote sungguhan dengan pratinjau dan Enter.
+57. Toast actionable fokusabel tapi role status. Kini role button +
+    aria-live.
+    Test wilayah 15 lulus, ESLint/stylelint/tsc bersih.
+
+Pekerja 2 (performa):
+
+58. Observer polyfill warna relatif tidak pernah unobserve, elemen
+    terbuang menumpuk di WebView lama. Kini antrean unobserve.
+59. Swiper dan editor tema ikut chunk galeri tema walau belum dibuka.
+    Kini async component, chunk Settings 880 KB bebas swiper-slide.
+60. Library QR ikut chunk sync settings. Scanner async, encoder dinamis.
+61. Removed Videos tanpa batas mount ribuan baris dan timer latar
+    memfilter ulang. Kini paging 100 dan clock bersama berhenti di latar.
+    Build web sukses, test wilayah 41 lulus.
+
+Peninjau ronde 4:
+
+62. Prompt semua-destruktif tetap fokus opsi destruktif. Kini fokus
+    kontainer, Enter berarti batal.
+63. Dropdown semua opsi tabindex 0 jadi puluhan tab stop dan panah
+    menyapu menu bersarang. Kini roving tabindex dan handler terbatas.
+64. Chunk async tema gagal membuat subpage tidak pernah terbuka. Kini
+    retry lalu reset dan toast, klik berikutnya mencoba lagi.
+65. Chunk scanner QR gagal area kosong, chunk QR gagal membatalkan sesi
+    pairing. Kini jatuh ke entri manual/kode teks.
+66. Load More RemovedVideos menghancurkan tombol terfokus. Kini fokus
+    pindah ke judul pertama halaman baru.
+    Test peninjau 29 lulus, ESLint/stylelint bersih.
+
+Belum terverifikasi: browser/HP/screen reader/remote fisik, slider
+playlist saat fokus, subpage async visual. Dicatat: fokus sesudah
+navigasi, skip link, section Settings async, FtEmotePicker ribuan
+tombol, FtAddToPlaylistDropdown tanpa paging, antrian tonton menulis
+JSON penuh tiap mutasi, map sesi kecil tanpa eviksi.

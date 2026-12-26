@@ -605,7 +605,12 @@ export function stopKeyExceptRemoteNavigation(event) {
  */
 function usesArrowKey(element, direction) {
   if (!(element instanceof HTMLElement)) return false
-  if (element.getAttribute('role') === 'combobox' && element.getAttribute('aria-expanded') === 'true') return true
+  // An open combobox takes up and down for its list. Left and right still
+  // move a text field's caret below, or the focus off a select's button.
+  if ((direction === 'up' || direction === 'down') &&
+    element.getAttribute('role') === 'combobox' && element.getAttribute('aria-expanded') === 'true') return true
+  // A custom slider adjusts with left and right; up and down move on.
+  if ((direction === 'left' || direction === 'right') && element.getAttribute('role') === 'slider') return true
   if (element.isContentEditable) return direction === 'left' || direction === 'right'
   // Some fields, such as number fields, have no caret position to check.
   if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) || element.selectionStart === null) {
@@ -700,8 +705,25 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
 
   if (
     activeElement instanceof HTMLElement &&
+    activeElement.getAttribute('role') === 'slider' &&
+    (direction === 'left' || direction === 'right')
+  ) {
+    // A custom slider adjusts with left and right; up and down move on.
+    activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+      key: direction === 'left' ? 'ArrowLeft' : 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    }))
+    return true
+  }
+
+  if (
+    activeElement instanceof HTMLElement &&
     activeElement.getAttribute('role') === 'combobox' &&
-    activeElement.getAttribute('aria-expanded') === 'true'
+    activeElement.getAttribute('aria-expanded') === 'true' &&
+    // Left and right move a text field's caret, but a select's button has
+    // none, so they move the focus on and close its list instead.
+    (direction === 'up' || direction === 'down' || isTextField(activeElement))
   ) {
     activeElement.dispatchEvent(new KeyboardEvent('keydown', {
       key: `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`,

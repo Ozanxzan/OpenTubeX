@@ -64,7 +64,7 @@
         class="removedVideoList"
       >
         <li
-          v-for="video in filteredVideos"
+          v-for="video in displayedVideos"
           :key="video.videoId"
           :ref="element => setRow(video.videoId, element)"
           class="removedVideo"
@@ -177,8 +177,22 @@
           </div>
         </li>
       </ul>
+      <!-- Kept videos accumulate without a retention limit, so mounting every
+           row at once would stall the page on a large list. -->
+      <FtAutoLoadNextPageWrapper
+        v-if="hasMoreVideos"
+        :key="videoPage"
+        class="loadMore"
+        @load-next-page="videoPage++"
+      >
+        <FtButton
+          :label="t('Subscriptions.Load More Videos')"
+          :icon="['fas', 'arrow-down']"
+          @click="loadMoreVideos"
+        />
+      </FtAutoLoadNextPageWrapper>
       <FtStatusMessage
-        v-else-if="loaded"
+        v-if="filteredVideos.length === 0 && loaded"
         tone="neutral"
         :icon="videos.length > 0 ? ['fas', 'magnifying-glass'] : ['fas', 'video-slash']"
         :message="videos.length > 0 ? t('Removed Videos.Empty Filter Message') : t('Removed Videos.Empty')"
@@ -199,6 +213,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
+import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vue'
@@ -208,6 +223,8 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
 import store from '../../store/index'
+import { useListPagination } from '../../composables/useListPagination'
+import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
 import { formatDate } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
@@ -278,9 +295,9 @@ function channelAvatar(channelId) {
   return getKnownResultChannelThumbnail(null, channelId)?.replace(/=s\d+/, '=s48') ?? null
 }
 
-// Videos leave the detected filter as time passes
-const now = ref(Date.now())
-const clock = setInterval(() => { now.value = Date.now() }, 60_000)
+// Videos leave the detected filter as time passes. The shared clock pauses
+// in a background tab, where a private timer would keep refiltering the list.
+const now = useRelativeTimeClock()
 
 const filteredVideos = computed(() => {
   const detectedAfter = detectedFilter.value ? now.value - Number(detectedFilter.value) * DAY_MS : 0
@@ -288,6 +305,28 @@ const filteredVideos = computed(() => {
     (!channelFilter.value || video.channelId === channelFilter.value) &&
     (!statusFilter.value || video.status === statusFilter.value) &&
     video.detectedAt >= detectedAfter)
+})
+
+const rows = new Map()
+function setRow(videoId, element) {
+  if (element) rows.set(videoId, element)
+  else rows.delete(videoId)
+}
+
+const VIDEO_PAGE_SIZE = 100
+const {
+  page: videoPage,
+  displayedItems: displayedVideos,
+  hasMore: hasMoreVideos,
+  loadMore: loadMoreVideos,
+} = useListPagination(filteredVideos, {
+  pageSize: VIDEO_PAGE_SIZE,
+  append: true,
+  resetOn: () => [channelFilter.value, statusFilter.value, detectedFilter.value],
+  // The Load more button remounts per page, so manual loading would
+  // otherwise drop the focus on the body.
+  focusItem: index => rows.get(filteredVideos.value[index]?.videoId)
+    ?.querySelector('.removedVideoTitle')?.focus(),
 })
 
 /**
@@ -307,12 +346,6 @@ function isoDate(timestamp) {
   return new Date(timestamp).toISOString()
 }
 
-const rows = new Map()
-function setRow(videoId, element) {
-  if (element) rows.set(videoId, element)
-  else rows.delete(videoId)
-}
-
 /** Notifications lead here with the video they are about. */
 async function highlightRequestedVideo() {
   const videoId = route.query.video
@@ -322,6 +355,12 @@ async function highlightRequestedVideo() {
   detectedFilter.value = ''
   highlightedVideoId.value = videoId
   await nextTick()
+  // The row only mounts once its page is shown.
+  const index = filteredVideos.value.findIndex(video => video.videoId === videoId)
+  if (index >= displayedVideos.value.length) {
+    videoPage.value = Math.floor(index / VIDEO_PAGE_SIZE)
+    await nextTick()
+  }
   rows.get(videoId)?.scrollIntoView({ block: 'center' })
 }
 
@@ -380,7 +419,6 @@ onMounted(async () => {
   highlightRequestedVideo()
 })
 onBeforeUnmount(() => {
-  clearInterval(clock)
   removeUpdatedListener?.()
   removeClearedListener?.()
 })
