@@ -174,11 +174,14 @@ test('reads the episodes of an Apple Podcasts search like feed items, without th
       { ...episode, trackName: 'The same file' },
       { ...episode, episodeUrl: 'javascript:alert(1)' },
       { ...episode, episodeUrl: 'https://media.example.test/2.mp3', feedUrl: undefined },
-      { trackName: 'Bare', episodeUrl: 'https://media.example.test/3.mp3', feedUrl: 'https://example.test/feed.xml' }
+      { trackName: 'Bare', episodeUrl: 'https://media.example.test/3.mp3', feedUrl: 'https://example.test/feed.xml' },
+      // A day the month does not have is no date, not one in the next month
+      { trackName: 'Impossible', episodeUrl: 'https://media.example.test/4.mp3', feedUrl: 'https://example.test/feed.xml', releaseDate: '2026-02-31T03:00:00Z' }
     ]
   }), [
     { id: 'guid-1', url: 'https://media.example.test/1.mp3', title: 'Episode 1', author: 'Example Podcast', thumbnail: 'https://images.example.test/600.jpg', published: Date.UTC(2026, 11, 20, 3), feedUrl: 'https://example.test/feed.xml', duration: 4587, enclosure: true },
-    { id: 'https://media.example.test/3.mp3', url: 'https://media.example.test/3.mp3', title: 'Bare', author: '', thumbnail: '', published: null, feedUrl: 'https://example.test/feed.xml', enclosure: true }
+    { id: 'https://media.example.test/3.mp3', url: 'https://media.example.test/3.mp3', title: 'Bare', author: '', thumbnail: '', published: null, feedUrl: 'https://example.test/feed.xml', enclosure: true },
+    { id: 'https://media.example.test/4.mp3', url: 'https://media.example.test/4.mp3', title: 'Impossible', author: '', thumbnail: '', published: null, feedUrl: 'https://example.test/feed.xml', enclosure: true }
   ])
   assert.throws(() => parseApplePodcastEpisodes({ errorMessage: 'Invalid term' }))
   // Durations that are not whole safe seconds are left out, and the

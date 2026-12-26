@@ -52,6 +52,8 @@ export function count(value) {
   return typeof value === 'number' && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? Math.floor(value) || 0 : undefined
 }
 
+const MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
 /**
  * @param {unknown} value a date string, such as an ISO 8601 one
  * @returns {number | null} ms since 1970
@@ -61,10 +63,36 @@ export function dateTimestamp(value) {
   // Date.parse rolls a day the month doesn't have into the next month, so
   // 2026-02-31 would publish on 3 March instead of falling back to the
   // next date field or staying undated. An extended year rolls the same
-  // way, signed or not, so the year is not four digits only.
-  const date = /^\s*([+-]?\d{4,})[-/](\d{1,2})[-/](\d{1,2})(?=$|[\sTt])/.exec(value)
+  // way, signed or not, so the year is not four digits only. RSS dates
+  // name the month instead, in either order, and roll the same way.
+  const numeric = /^\s*([+-]?\d{4,})[-/](\d{1,2})[-/](\d{1,2})(?=$|[\sTt])/.exec(value)
+  const monthName = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?'
+  // A time can stand where the year is expected, as in the asctime shape
+  // "Thu Feb 29 10:00:00 2024": the year follows it, and the hour is not
+  // a two-digit year, which would make that leap day impossible.
+  const timeBeforeYear = '(?:\\d{1,2}:\\d{2}(?::\\d{2})?[\\s/-]+)?'
+  const dayFirst = numeric
+    ? null
+    : new RegExp(`\\b(\\d{1,2})[\\s/-]+${monthName},?[\\s/-]+${timeBeforeYear}([+-]?\\d{2,})(?![\\d:])`, 'i').exec(value)
+  const monthFirst = numeric || dayFirst
+    ? null
+    : new RegExp(`\\b${monthName}[\\s/-]+(\\d{1,2})(?:st|nd|rd|th)?,?[\\s/-]+${timeBeforeYear}([+-]?\\d{2,})(?![\\d:])`, 'i').exec(value)
+  const yearFirst = numeric || dayFirst || monthFirst
+    ? null
+    : new RegExp(`\\b([+-]?\\d{4,}),?[\\s/-]+${monthName},?[\\s/-]+(\\d{1,2})\\b`, 'i').exec(value)
+  const named = dayFirst ?? monthFirst ?? yearFirst
+  const date = numeric
+    ? numeric.slice(1).map(Number)
+    : named && (dayFirst
+      ? [Number(named[3]), MONTH_NAMES.indexOf(named[2].slice(0, 3).toLowerCase()) + 1, Number(named[1])]
+      : monthFirst
+        ? [Number(named[3]), MONTH_NAMES.indexOf(named[1].slice(0, 3).toLowerCase()) + 1, Number(named[2])]
+        : [Number(named[1]), MONTH_NAMES.indexOf(named[2].slice(0, 3).toLowerCase()) + 1, Number(named[3])])
   if (date) {
-    const [year, month, day] = date.slice(1).map(Number)
+    let [year, month, day] = date
+    // A two-digit year, as obsolete RSS dates carry, reads as Date.parse
+    // reads it, which decides whether its February has a 29th
+    if (named && Math.abs(year) < 100) year += year >= 50 ? 1900 : 2000
     const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
     const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
     if (daysInMonth === undefined || day < 1 || day > daysInMonth) return null

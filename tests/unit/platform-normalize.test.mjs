@@ -111,6 +111,23 @@ test('counts and timestamps a platform cannot really have are left out', () => {
   // Valid dates in the shapes platforms send are still read
   assert.equal(dateTimestamp('2024-02-29'), Date.UTC(2024, 1, 29))
   assert.equal(dateTimestamp('2024-02-29T10:00:00+07:00'), Date.UTC(2024, 1, 29, 3))
+  // RSS dates name the month, and roll into the next one the same way
+  assert.equal(dateTimestamp('Mon, 31 Feb 2026 10:00:00 GMT'), null)
+  assert.equal(dateTimestamp('31 April 2026'), null)
+  assert.equal(dateTimestamp('February 31, 2026'), null)
+  assert.equal(dateTimestamp('Thu, 29 Feb 2024 10:00:00 GMT'), Date.UTC(2024, 1, 29, 10))
+  // A two-digit year reads as Date.parse reads it for the leap day
+  assert.equal(dateTimestamp('Mon, 31 Feb 26 10:00:00 GMT'), null)
+  assert.equal(dateTimestamp('Thu, 29 Feb 24 10:00:00 GMT'), Date.UTC(2024, 1, 29, 10))
+  assert.equal(dateTimestamp('29 Feb 00'), Date.UTC(2000, 1, 29))
+  assert.equal(dateTimestamp('29 Feb 50'), null)
+  assert.equal(dateTimestamp('31 Feb, 2026'), null)
+  // A time before the year is not a two-digit year: the asctime shape
+  // keeps its leap day, and its impossible day is still no date
+  assert.equal(dateTimestamp('Thu Feb 29 10:00:00 2024'), Date.parse('Thu Feb 29 10:00:00 2024'))
+  assert.equal(dateTimestamp('Mon Feb 31 10:00:00 2026'), null)
+  assert.equal(dateTimestamp('29 Feb 10:00:00 2024'), Date.parse('29 Feb 10:00:00 2024'))
+  assert.equal(dateTimestamp('2024 Feb 29 10:00:00'), Date.parse('2024 Feb 29 10:00:00'))
   assert.notEqual(dateTimestamp('2024/02/29'), null)
   assert.equal(dateTimestamp('2024/02/29 10:00:00 +0000'), Date.UTC(2024, 1, 29, 10))
   assert.equal(unixTimestamp(1_700_000_000), 1_700_000_000_000)

@@ -208,6 +208,32 @@ test('keeps the cached details of feeds with long back catalogs small', () => {
   assert.deepEqual(items.filter(item => item.chapters !== undefined).map(item => item.title), recent)
 })
 
+test('a publication day the month does not have falls back instead of rolling into the next month', () => {
+  const { items } = parseRssFeed(podcastFeed(`
+    <item>
+      <title>March</title>
+      <link>https://feed.example.test/march</link>
+      <pubDate>Mon, 02 Mar 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Impossible</title>
+      <link>https://feed.example.test/impossible</link>
+      <pubDate>Mon, 31 Feb 2026 10:00:00 GMT</pubDate>
+      <updated>2026-02-20T10:00:00Z</updated>
+    </item>
+    <item>
+      <title>Undated</title>
+      <link>https://feed.example.test/undated</link>
+      <published>2026-02-31T10:00:00Z</published>
+    </item>`), FEED_URL)
+
+  assert.deepEqual(items.map(item => [item.title, item.published]), [
+    ['March', Date.UTC(2026, 2, 2, 10)],
+    ['Impossible', Date.UTC(2026, 1, 20, 10)],
+    ['Undated', null],
+  ])
+})
+
 test('turns HTML into lines of text without running or loading anything', () => {
   assert.equal(htmlToPlainText('<h2>Title</h2><div>Body<br/>text</div><iframe src="https://example.test">frame</iframe>'), 'Title\nBody\ntext')
   assert.equal(htmlToPlainText('Introduction <em>here</em><p>First topic</p>Last <b>words</b>'), 'Introduction here\nFirst topic\nLast words')

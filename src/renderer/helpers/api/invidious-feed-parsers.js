@@ -1,7 +1,7 @@
 import { calculatePublishedDate, parseViewCountText } from '../feed-metadata.js'
 import { withYouTubeTextLanguage } from '../youtube-text.js'
 import { limitMediaList, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
-import { count, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
+import { count, dateTimestamp, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 
 // The lists an instance sends are bounded by count, but a page of entries
 // with absurd text fields still fills the response cap, and subscription
@@ -309,8 +309,8 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
   function publishedTextMs(value) {
     const text = value.trim()
     if (/^-?\d+(\.\d+)?$/.test(text) && !/^\d{4}$/.test(text)) return timestampMs(text)
-    const published = Date.parse(text)
-    return Number.isFinite(published) && published <= 8.64e15 ? published : undefined
+    const published = dateTimestamp(text)
+    return published !== null && published <= 8.64e15 ? published : undefined
   }
 
   function setPublishedTimestamp(video) {

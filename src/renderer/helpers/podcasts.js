@@ -2,6 +2,7 @@
 
 import { appFetch, appFetchAllowingHttp } from './appFetch.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
+import { dateTimestamp } from '../../platforms/normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText as readPlatformLimitedText } from '../../platforms/request.js'
 
 const SEARCH_URL = 'https://itunes.apple.com/search'
@@ -227,7 +228,7 @@ export function parseApplePodcastEpisodes(response) {
     const feedUrl = webUrl(result?.feedUrl)
     const title = text(result?.trackName)
     if (!url || !feedUrl || !title || episodes.has(url)) continue
-    const published = Date.parse(result.releaseDate)
+    const published = dateTimestamp(result.releaseDate)
     const duration = typeof result.trackTimeMillis === 'number' ? Math.round(result.trackTimeMillis / 1000) : Number.NaN
     episodes.set(url, {
       id: text(result.episodeGuid) || url,
@@ -235,7 +236,7 @@ export function parseApplePodcastEpisodes(response) {
       title,
       author: text(result.collectionName),
       thumbnail: webUrl(result.artworkUrl600) ?? webUrl(result.artworkUrl160) ?? '',
-      published: Number.isNaN(published) ? null : published,
+      published,
       feedUrl,
       ...(Number.isSafeInteger(duration) && duration > 0 ? { duration } : {}),
       enclosure: true

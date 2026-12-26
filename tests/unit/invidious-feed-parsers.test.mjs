@@ -150,6 +150,8 @@ test('keeps recommended and subscription videos whose counts and dates arrive in
     // An unknown count in the count field falls back to its text
     { viewCount: -1, viewCountText: '3K', published: '-5', lengthSeconds: 1248 },
     { viewCount: '4000', published: '2026', lengthSeconds: 1248 },
+    // A day the month does not have is no date, not one in the next month
+    { viewCount: 5, published: '2026-02-31T10:00:00Z', lengthSeconds: 1248 },
   ]
   normalizeInvidiousRecommendedVideos(recommended)
   assert.deepEqual(recommended.map(video => [video.viewCount, video.published]), [
@@ -159,6 +161,7 @@ test('keeps recommended and subscription videos whose counts and dates arrive in
     [undefined, undefined],
     [3000, undefined],
     [4000, Date.UTC(2026, 0, 1)],
+    [5, undefined],
   ])
 
   const feed = normalizeInvidiousSubscriptionFeed('videos', {

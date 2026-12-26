@@ -1,5 +1,6 @@
 // @ts-check
 
+import { dateTimestamp } from '../../platforms/normalize.js'
 import { chapterTitle, normalizePlainText, orderChapters, parseNormalPlayTime, parsePodcastDuration, truncatePlainText } from './podcasts.js'
 
 /**
@@ -178,8 +179,8 @@ function itemAuthor(item) {
 function itemPublished(item) {
   // Publication dates win over update dates, whatever their order in the feed
   for (const name of ['published', 'pubDate', 'issued', 'date', 'updated']) {
-    const published = Date.parse(childText(item, [name]))
-    if (!Number.isNaN(published)) return published
+    const published = dateTimestamp(childText(item, [name]))
+    if (published !== null) return published
   }
   return null
 }

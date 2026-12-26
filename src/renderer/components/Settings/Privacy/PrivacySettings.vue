@@ -122,6 +122,7 @@
           :show-label="true"
           :allow-action-button-when-empty="true"
           :force-action-button-icon-name="['fas', 'check']"
+          :action-button-label="`${$t('User Playlists.Save')}: ${$t('Settings.Privacy Settings.Watch History Retention')}`"
           @input="historyRetentionDaysInput = $event"
           @click="saveRetention('watch')"
         />
@@ -137,6 +138,7 @@
           :show-label="true"
           :allow-action-button-when-empty="true"
           :force-action-button-icon-name="['fas', 'check']"
+          :action-button-label="`${$t('User Playlists.Save')}: ${$t('Settings.Privacy Settings.Search History Retention')}`"
           @input="searchHistoryRetentionDaysInput = $event"
           @click="saveRetention('search')"
         />
