@@ -42,8 +42,8 @@ total sesuai aturan 7.
 | --- | --- | --- |
 | player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: download/caption/live chat/manifest; playback live SABR dan relay audio se-itage butuh browser/HP)
 | ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
-| settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh chip setting dan tautan About) |
-| platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh tombol hapus tag dan chat Twitch) |
+| settings-about | `views/Settings/`, `views/About/`, komponen setting | sedang dikerjakan pekerja 1 2026-12-26 (ronde 6, penyelesaian sisa)
+| platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sedang dikerjakan pekerja 2 2026-12-26 (ronde 6, penyelesaian sisa)
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
@@ -316,7 +316,7 @@ navigasi, skip link, section Settings async, FtEmotePicker ribuan
 tombol, FtAddToPlaylistDropdown tanpa paging, antrian tonton menulis
 JSON penuh tiap mutasi, map sesi kecil tanpa eviksi.
 
-### 2026-12-26 ronde 5, commit ronde ini
+### 2026-12-26 ronde 5, commit `4ad0d3e3a`
 
 Pekerja 1 (player-watch-download): manifest bahasa invalid crash,
 live chat author tanpa thumbnail crash batch, poller replay kehilangan
