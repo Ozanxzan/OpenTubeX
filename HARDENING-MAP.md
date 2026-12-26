@@ -634,3 +634,13 @@ Pekerja 2: cap RSS lokal dan feed pengguna, rawText Capacitor.
 Peninjau: thumbnail valid terakhir, readLimitedBytes rawText,
 encode teks raksasa dihindari.
 Lint dan test wilayah lulus.
+
+### 2026-12-26 ronde 29, commit ronde ini
+
+Pekerja 1: FtAddToPlaylistDropdown roving tabindex, panah/Home/End,
+aria-multiselectable/setsize/posinset, thumbnail lazy.
+Pekerja 2: count platform pecahan di-floor, tanggal mustahil
+YYYY-MM-DD ditolak, plural tidak mengembalikan indeks pecahan/NaN.
+Peninjau: tanggal t kecil mustahil ditolak, count -0 jadi 0.
+Lint, typecheck, dan test wilayah 17 lulus. Sisa FtQuickSettingsMenuPanel
+listbox pola sama, verifikasi keyboard browser/HP/TV.

@@ -19,12 +19,16 @@ export function text(value) {
 
 /**
  * @param {unknown} value
- * @returns {number | undefined} the value if it is a number that isn't negative and can be shown exactly
+ * @returns {number | undefined} the value as a whole number, if it isn't negative and can be shown exactly
  */
 export function count(value) {
   // Past the safe integers a count is already inexact, and formatting one
-  // such as 1e100 gives a label hundreds of characters long.
-  return typeof value === 'number' && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : undefined
+  // such as 1e100 gives a label hundreds of characters long. A fractional
+  // count such as 1.5 followers is not a count either, and as a plural
+  // choice it makes vue-i18n throw in locales whose fraction category has
+  // no form of its own, such as Polish.
+  // `|| 0` also turns the -0 a response can carry into a plain 0
+  return typeof value === 'number' && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? Math.floor(value) || 0 : undefined
 }
 
 /**
@@ -32,7 +36,18 @@ export function count(value) {
  * @returns {number | null} ms since 1970
  */
 export function dateTimestamp(value) {
-  const time = typeof value === 'string' ? Date.parse(value) : Number.NaN
+  if (typeof value !== 'string') return null
+  // Date.parse rolls a day the month doesn't have into the next month, so
+  // 2026-02-31 would publish on 3 March instead of falling back to the
+  // next date field or staying undated.
+  const date = /^\s*(\d{4})[-/](\d{2})[-/](\d{2})(?=$|[\sTt])/.exec(value)
+  if (date) {
+    const [year, month, day] = date.slice(1).map(Number)
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+    const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+    if (daysInMonth === undefined || day < 1 || day > daysInMonth) return null
+  }
+  const time = Date.parse(value)
   return Number.isNaN(time) ? null : time
 }
 

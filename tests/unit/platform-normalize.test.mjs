@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { count, decodeEntities, httpsUrl, removeAll, siteUrl, sortNewestFirst, unixTimestamp } from '../../src/platforms/normalize.js'
+import { count, dateTimestamp, decodeEntities, httpsUrl, removeAll, siteUrl, sortNewestFirst, unixTimestamp } from '../../src/platforms/normalize.js'
 import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
@@ -67,7 +67,23 @@ test('platform responses are bounded and malformed JSON is no data', async () =>
 
 test('counts and timestamps a platform cannot really have are left out', () => {
   assert.equal(count(1234), 1234)
+  // A fractional follower or viewer count is a whole one or none
+  assert.equal(count(1.5), 1)
+  assert.equal(count(0.5), 0)
   assert.equal(count(1e100), undefined)
+  assert.ok(Object.is(count(-0), 0))
+  assert.equal(count(-1), undefined)
+  assert.equal(count('5'), undefined)
+  // A day the month doesn't have is no date, not one in the next month
+  assert.equal(dateTimestamp('2026-02-31T10:00:00Z'), null)
+  assert.equal(dateTimestamp('2026-02-31t10:00:00z'), null)
+  assert.equal(dateTimestamp('2023/02/29 10:00:00 +0000'), null)
+  assert.equal(dateTimestamp('2024-02-29T10:00:00Z'), Date.UTC(2024, 1, 29, 10))
+  // Valid dates in the shapes platforms send are still read
+  assert.equal(dateTimestamp('2024-02-29'), Date.UTC(2024, 1, 29))
+  assert.equal(dateTimestamp('2024-02-29T10:00:00+07:00'), Date.UTC(2024, 1, 29, 3))
+  assert.notEqual(dateTimestamp('2024/02/29'), null)
+  assert.equal(dateTimestamp('2024/02/29 10:00:00 +0000'), Date.UTC(2024, 1, 29, 10))
   assert.equal(unixTimestamp(1_700_000_000), 1_700_000_000_000)
   // Past the Date range these would sort first forever and format as nothing
   assert.equal(unixTimestamp(1e305), null)

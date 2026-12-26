@@ -180,13 +180,19 @@ function createPluralRule(locale) {
     }
 
     // Only translations that cover every category can be mapped reliably.
+    // The built-in rule returns the choice itself below two, so a fractional
+    // or NaN count from a platform response would reach vue-i18n as a
+    // fractional form index and throw; it only ever sees whole counts.
     if (resolved === null || choicesLength !== resolved.categories.length) {
-      return defaultRule(choice, choicesLength)
+      return Number.isNaN(choice) ? choicesLength - 1 : defaultRule(Math.trunc(choice), choicesLength)
     }
 
     const index = resolved.categories.indexOf(resolved.pluralRules.select(Math.abs(choice)))
 
-    return index === -1 ? defaultRule(choice, choicesLength) : index
+    // Fractions and NaN fall in a category, such as Polish "other", that
+    // the integer categories above don't include. The last form is the one
+    // for counts without a form of their own, so it takes those too.
+    return index === -1 ? choicesLength - 1 : index
   }
 }
 

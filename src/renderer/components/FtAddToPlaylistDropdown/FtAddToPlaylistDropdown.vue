@@ -39,24 +39,32 @@
         <!-- The clamp measures this wrapper, so the Load more row below
              the list is part of the scroll range it keeps. -->
         <div ref="listWrap">
+          <!-- Rows take focus in the listbox's place, one at a time. -->
+          <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
           <ul
             ref="listContent"
             class="playlistListContent"
             role="listbox"
+            aria-multiselectable="true"
             :aria-label="t('User Playlists.Add to Playlist')"
+            @keydown="handleListKeydown"
           >
             <!-- eslint-disable vuejs-accessibility/no-autofocus -->
+            <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- the rows use a roving tabindex, which the rule can't see -->
             <li
-              v-for="playlist in displayedPlaylists"
+              v-for="(playlist, index) in displayedPlaylists"
               :key="playlist._id"
               class="playlistRow"
               :class="{ refused: refusesVideo(playlist) }"
               role="option"
               :aria-selected="containedIds.has(playlist._id)"
               :aria-disabled="refusesVideo(playlist)"
-              tabindex="0"
+              :aria-setsize="filteredPlaylists.length"
+              :aria-posinset="index + 1"
+              :tabindex="playlist._id === tabbablePlaylistId ? 0 : -1"
               :autofocus="playlist._id === televisionStartId"
               @click="togglePlaylist(playlist)"
+              @focus="activePlaylistId = playlist._id"
               @keydown.enter.prevent="togglePlaylist(playlist)"
               @keydown.space.prevent="togglePlaylist(playlist)"
             >
@@ -66,6 +74,7 @@
                 :class="{ blur: store.getters.getBlurThumbnails }"
                 :src="playlistThumbnail(playlist)"
                 sizes="48px"
+                loading="lazy"
               />
               <span class="playlistDetails">
                 <span class="playlistName">{{ playlist.playlistName }}</span>
@@ -136,6 +145,7 @@ import { getSavedVideoThumbnailUrl, showToast } from '../../helpers/utils'
 import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { nextPlaylistRowIndex } from './playlistListNavigation'
 
 const props = defineProps({
   belowPlayer: { type: Boolean, default: true },
@@ -309,6 +319,25 @@ function refusesVideo(playlist) {
 const televisionStartId = computed(() => store.getters.getTelevision
   ? filteredPlaylists.value.slice(0, PLAYLIST_PAGE_SIZE).find(playlist => !refusesVideo(playlist))?._id
   : null)
+
+// A page of rows is one Tab stop, as in a listbox: arrows move between
+// rows, and Tab returns to the row last focused. A row the search filtered
+// out hands the stop back to the first row shown.
+const activePlaylistId = ref(null)
+const tabbablePlaylistId = computed(() =>
+  displayedPlaylists.value.some(playlist => playlist._id === activePlaylistId.value)
+    ? activePlaylistId.value
+    : televisionStartId.value ?? displayedPlaylists.value[0]?._id ?? null)
+
+/** @param {KeyboardEvent} event */
+function handleListKeydown(event) {
+  const rows = listContent.value?.children ?? []
+  const currentRow = event.target instanceof Element ? event.target.closest('.playlistRow') : null
+  const next = nextPlaylistRowIndex(event, Array.from(rows).indexOf(currentRow), rows.length)
+  if (next === -1) return
+  event.preventDefault()
+  rows[next]?.focus()
+}
 
 /**
  * @param {object} playlist

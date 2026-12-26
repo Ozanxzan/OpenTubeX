@@ -123,6 +123,16 @@ test('plural rules fall back when a translation does not cover every form', () =
   )
 })
 
+test('plural rules never return a fractional or NaN form index', () => {
+  // A fractional count from a platform response falls in a category the
+  // integer forms don't cover, such as Polish "other", and the built-in
+  // rule would hand vue-i18n the fraction itself as the form index.
+  assert.deepEqual(selectForms('pl', 3, [0.5, 1.5, 2.5, Number.NaN]), [2, 2, 2, 2])
+  assert.deepEqual(selectForms('cs', 3, [1.5]), [2])
+  // The same for a translation that doesn't cover every form
+  assert.deepEqual(selectForms('ar', 3, [0.5, 1.5, Number.NaN]), [0, 1, 2])
+})
+
 test('plural forms may omit the spaces around the separator', () => {
   assert.equal(selectPluralForm('en-US', '1 video|{count} videos', 1), '1 video')
   assert.equal(selectPluralForm('en-US', '1 video|{count} videos', 2), '{count} videos')
