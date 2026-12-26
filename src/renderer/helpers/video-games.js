@@ -1,5 +1,7 @@
 import { YTNodes } from 'youtubei.js'
 
+import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
+
 /**
  * @typedef {object} LocalVideoGame
  * @property {string} title
@@ -43,8 +45,8 @@ export function parseLocalVideoGames(videoInfo) {
       const boxArt = Array.isArray(attribute.image) ? attribute.image[0]?.url : undefined
 
       games.push({
-        title: attribute.title,
-        subtitle: attribute.subtitle ?? '',
+        title: boundedText(attribute.title, MAX_TITLE_LENGTH),
+        subtitle: boundedText(attribute.subtitle, MAX_TITLE_LENGTH),
         thumbnail: boxArt?.replace(/^\/\//, 'https://') ?? '',
         channelId: attribute.on_tap?.payload?.browseId
       })

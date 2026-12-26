@@ -251,6 +251,174 @@ test('context menu leaves modified keys to the browser and page', () => {
   assert.deepEqual(calls, ['focus-first', 'close', 'restore'])
 })
 
+test('floating mini player reveal button leaves modified Enter and Space alone', () => {
+  const source = read('src/renderer/components/FtShakaVideoPlayer/overlays/FloatingMiniPlayerControls.vue')
+  const code = source.slice(source.indexOf('function handleScrollMiniRevealKeydown'), source.indexOf('\n</script>'))
+  const calls = []
+  const api = vm.runInNewContext(`${code}\n;({ handleScrollMiniRevealKeydown })`, {
+    revealScrollMiniPlayerControls: () => calls.push('reveal'),
+  })
+
+  for (const modifiers of [...MODIFIERS, { shiftKey: true }]) {
+    for (const key of ['Enter', ' ']) {
+      const event = keyEvent(key, modifiers)
+      api.handleScrollMiniRevealKeydown(event)
+      // Prevented so the native button click cannot reveal it either, but
+      // not stopped, so the shortcut still reaches the page.
+      assert.equal(event.defaultPrevented, true)
+      assert.equal(event.stopped, false)
+    }
+  }
+  assert.deepEqual(calls, [])
+
+  // Plain and synthetic gamepad/remote Enter still reveal.
+  const event = keyEvent('Enter')
+  api.handleScrollMiniRevealKeydown(event)
+  assert.equal(event.defaultPrevented, true)
+  assert.equal(event.stopped, true)
+  assert.deepEqual(calls, ['reveal'])
+})
+
+test('select button and search field leave modified navigation keys alone', () => {
+  const source = read('src/renderer/components/FtSelect/FtSelect.vue')
+  const buttonCode = source.slice(source.indexOf('function handleButtonKeydown'), source.indexOf('\nfunction handleTypeahead'))
+  const calls = []
+  const buttonApi = vm.runInNewContext(`${buttonCode}\n;({ handleButtonKeydown })`, {
+    settingsOverlayActive: { value: true },
+    dropdownShown: { value: true },
+    activeIndex: { value: 2 },
+    store: { getters: { getTelevision: false } },
+    props: { selectValues: [0, 1, 2, 3], multiple: false },
+    selectOption: index => calls.push(['select', index]),
+    selectOffset: offset => calls.push(['offset', offset]),
+    moveActiveIndex: offset => calls.push(['move', offset]),
+    enabledIndexFrom: index => index,
+    scrollActiveOptionIntoView: () => {},
+    openDropdown: () => calls.push(['open']),
+    closeDropdown: () => calls.push(['close']),
+    handleTypeahead: () => {},
+  })
+  const navigationKeys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']
+
+  // Alt+Arrow alone is the platform open/close shortcut; every other
+  // Ctrl/Alt/Meta navigation press is a shortcut, not a selection move.
+  for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true }]) {
+    for (const key of navigationKeys) {
+      const event = keyEvent(key, modifiers)
+      buttonApi.handleButtonKeydown(event)
+      assert.equal(event.defaultPrevented, false, key)
+    }
+  }
+  for (const key of ['Home', 'End', 'PageDown', 'PageUp']) {
+    const event = keyEvent(key, { altKey: true })
+    buttonApi.handleButtonKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
+  assert.deepEqual(calls, [])
+
+  buttonApi.handleButtonKeydown(keyEvent('ArrowDown', { altKey: true }))
+  buttonApi.handleButtonKeydown(keyEvent('ArrowDown'))
+  buttonApi.handleButtonKeydown(keyEvent('ArrowDown', { shiftKey: true }))
+  buttonApi.handleButtonKeydown(keyEvent('Home'))
+  buttonApi.handleButtonKeydown(keyEvent('PageDown'))
+  assert.deepEqual(calls, [['close'], ['move', 1], ['move', 1], ['move', 10]])
+
+  const searchCode = source.slice(source.indexOf('function handleSearchKeydown'), source.indexOf('\nfunction removeDropdownListeners'))
+  const searchCalls = []
+  const searchApi = vm.runInNewContext(`${searchCode}\n;({ handleSearchKeydown })`, {
+    searchPanel: { value: true },
+    isComposingKey: () => false,
+    activeDescendant: { value: 'option-2' },
+    activeIndex: { value: 2 },
+    selectOption: index => searchCalls.push(['select', index]),
+    moveActiveIndex: offset => searchCalls.push(['move', offset]),
+    closeDropdown: () => searchCalls.push(['close']),
+    selectButton: { value: { focus: () => searchCalls.push(['focus']) } },
+  })
+
+  for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true }]) {
+    for (const key of navigationKeys) {
+      const event = keyEvent(key, modifiers)
+      searchApi.handleSearchKeydown(event)
+      assert.equal(event.defaultPrevented, false, key)
+    }
+  }
+  for (const key of ['PageDown', 'PageUp', 'Home', 'End']) {
+    const event = keyEvent(key, { altKey: true })
+    searchApi.handleSearchKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
+  // Plain Home/End move the text cursor, so they stay unhandled too.
+  for (const key of ['Home', 'End']) {
+    const event = keyEvent(key)
+    searchApi.handleSearchKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
+  assert.deepEqual(searchCalls, [])
+
+  searchApi.handleSearchKeydown(keyEvent('ArrowDown', { altKey: true }))
+  searchApi.handleSearchKeydown(keyEvent('ArrowDown'))
+  searchApi.handleSearchKeydown(keyEvent('PageUp'))
+  assert.deepEqual(searchCalls, [['close'], ['focus'], ['move', 1], ['move', -10]])
+})
+
+test('command palette arrows and pages do not move on modified keys', () => {
+  const source = read('src/renderer/components/FtCommandPalette/FtCommandPalette.vue')
+  for (const key of ['down', 'up', 'page-down', 'page-up']) {
+    assert.match(source, new RegExp(`@keydown\\.${key}\\.exact\\.prevent=`), key)
+  }
+
+  // Ctrl/Cmd+Home/End select the boundary on purpose, but adding Alt makes
+  // it a different shortcut again.
+  const code = source.slice(source.indexOf('function selectBoundaryByKey'), source.indexOf('\nfunction selectCommand'))
+  const calls = []
+  const api = vm.runInNewContext(`${code}\n;({ selectBoundaryByKey })`, {
+    selectBoundary: index => calls.push(index),
+  })
+  for (const modifiers of [{ altKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true }, {}]) {
+    const event = keyEvent('Home', modifiers)
+    api.selectBoundaryByKey(event, 0)
+    assert.equal(event.defaultPrevented, false)
+  }
+  assert.deepEqual(calls, [])
+  api.selectBoundaryByKey(keyEvent('Home', { ctrlKey: true }), 0)
+  api.selectBoundaryByKey(keyEvent('End', { metaKey: true }), 4)
+  assert.deepEqual(calls, [0, 4])
+})
+
+test('playlist progress slider leaves modified navigation keys alone', () => {
+  const source = read('src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue')
+  const code = source.slice(
+    source.indexOf('function handleProgressBarKeydown'),
+    source.indexOf('\n/**\n * @param {PointerEvent}')
+  )
+  const previewVideoIndex = { value: 3 }
+  const api = vm.runInNewContext(`${code}\n;({ handleProgressBarKeydown })`, {
+    previewVideoIndex,
+    playlistVideoCount: { value: 20 },
+    jumpToPlaylistVideo: () => {},
+    positionProgressBarPreview: () => {},
+  })
+
+  for (const modifiers of MODIFIERS) {
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']) {
+      const event = keyEvent(key, modifiers)
+      api.handleProgressBarKeydown(event)
+      assert.equal(event.defaultPrevented, false, key)
+      assert.equal(previewVideoIndex.value, 3, key)
+    }
+  }
+
+  api.handleProgressBarKeydown(keyEvent('ArrowRight'))
+  assert.equal(previewVideoIndex.value, 4)
+  api.handleProgressBarKeydown(keyEvent('PageUp'))
+  assert.equal(previewVideoIndex.value, 14)
+  api.handleProgressBarKeydown(keyEvent('Home'))
+  assert.equal(previewVideoIndex.value, 1)
+  api.handleProgressBarKeydown(keyEvent('End'))
+  assert.equal(previewVideoIndex.value, 20)
+})
+
 test('bottom sheet close handle is a 48px touch target on coarse pointers', () => {
   const css = read('src/renderer/components/FtBottomSheet/FtBottomSheet.css')
   assert.match(css, /@media \(any-pointer: coarse\) \{\s*\.bottomSheetHandle \{\s*flex-basis: 48px;/)

@@ -129,3 +129,12 @@ test('ignores the people mentioned in a gaming video', () => {
 
   assert.deepEqual(parseLocalVideoGames(videoInfo({ items: [new YTNodes.VideoAttributesSectionView(raw)] })), [])
 })
+
+test('cuts absurd game title and subtitle text', () => {
+  const big = 'x'.repeat(200_000)
+  const section = new YTNodes.VideoAttributesSectionView(rawGamesSection({ title: big, subtitle: big }))
+
+  const [game] = parseLocalVideoGames(videoInfo({ items: [section] }))
+  assert.equal(game.title.length, 500)
+  assert.equal(game.subtitle.length, 500)
+})

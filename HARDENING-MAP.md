@@ -1039,3 +1039,19 @@ Lint, typecheck, test integrasi 17 lulus, test wilayah pekerja 2
 FloatingMiniPlayerControls Enter/Space tanpa .exact, tombol
 navigasi bermodifier, judul/author Watch lokal basic_info belum
 cap, verifikasi perangkat fisik.
+
+### 2026-12-26 ronde 65, commit ronde ini
+
+Pekerja 1: FloatingMiniPlayerControls Enter/Space bermodifier
+tidak reveal dan shortcut lolos; tombol navigasi bermodifier di
+FtSelect, FtCommandPalette, slider WatchVideoPlaylist lolos.
+Pekerja 2: cap teks Watch lokal basic_info judul 500/author
+200/deskripsi 5000/kategori/tag, localizedTitle, license,
+playability, label caption; judul game dan section deskripsi
+cap 500.
+Peninjau: bersih tanpa perbaikan, aktivasi polos/sintetis dan
+fallback metadata utuh, batas persis aman.
+Lint, typecheck, test integrasi lulus. Sisa judul chapter lokal,
+deskripsi terlokalisasi runs, judul anotasi endscreen, jumlah
+item games/sections, Shift+panah kolom search FtSelect,
+verifikasi perangkat fisik.

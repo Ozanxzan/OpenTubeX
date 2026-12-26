@@ -1,4 +1,5 @@
 import { YTNodes } from 'youtubei.js'
+import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 import { isLocalGamesSection } from './video-games.js'
 
 /**
@@ -32,10 +33,10 @@ export function parseLocalVideoDescriptionSections(videoInfo) {
   for (const section of structuredDescription?.items ?? []) {
     if (section.is(YTNodes.VideoAttributesSectionView) && !isLocalGamesSection(videoInfo, section)) {
       sections.push({
-        title: section.header_title,
+        title: boundedText(section.header_title, MAX_TITLE_LENGTH),
         items: section.video_attributes.map(attribute => ({
-          title: attribute.title,
-          details: attribute.subtitle ? [attribute.subtitle] : [],
+          title: boundedText(attribute.title, MAX_TITLE_LENGTH),
+          details: attribute.subtitle ? [boundedText(attribute.subtitle, MAX_TITLE_LENGTH)] : [],
           // `image` is a `ContentPreviewImageView` instead of an array, when YouTube doesn't have an image
           thumbnail: Array.isArray(attribute.image) ? attribute.image[0]?.url.replace(/^\/\//, 'https://') ?? '' : '',
           playlistId: undefined
@@ -43,10 +44,11 @@ export function parseLocalVideoDescriptionSections(videoInfo) {
       })
     } else if (section.is(YTNodes.VideoDescriptionCourseSection)) {
       sections.push({
-        title: section.section_title.text ?? '',
+        title: boundedText(section.section_title.text, MAX_TITLE_LENGTH),
         items: section.media_lockups.filterType(YTNodes.StructuredDescriptionPlaylistLockup).map(lockup => ({
-          title: lockup.title.text ?? '',
-          details: [lockup.short_byline_text?.text, lockup.video_count_short_text?.text].filter(Boolean),
+          title: boundedText(lockup.title.text, MAX_TITLE_LENGTH),
+          details: [lockup.short_byline_text?.text, lockup.video_count_short_text?.text].filter(Boolean)
+            .map(detail => boundedText(detail, MAX_TITLE_LENGTH)),
           // The smallest thumbnail that stays sharp at twice its displayed size
           thumbnail: [...lockup.thumbnail].sort((a, b) => a.width - b.width).find(thumbnail => thumbnail.width >= 160)?.url ??
             lockup.thumbnail[0]?.url ?? '',

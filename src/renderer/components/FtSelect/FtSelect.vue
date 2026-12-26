@@ -939,7 +939,7 @@ function scrollActiveOptionIntoView() {
 function handleButtonKeydown(event) {
   if (!settingsOverlayActive.value) return
   // Alt+Arrow is the platform shortcut for opening/closing a select
-  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey) {
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey) {
     event.preventDefault()
     if (dropdownShown.value) {
       closeDropdown()
@@ -948,6 +948,11 @@ function handleButtonKeydown(event) {
     }
     return
   }
+
+  // Other modified navigation keys are shortcuts, such as Ctrl+Home
+  // scrolling the page or Ctrl+Alt+Arrow switching workspaces.
+  if ((event.ctrlKey || event.altKey || event.metaKey) &&
+    ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(event.key)) return
 
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     // A TV remote's D-pad moves past a closed select, which Enter opens.
@@ -1171,11 +1176,12 @@ function handleDropdownMouseDown(event) {
 function handleSearchKeydown(event) {
   if (!searchPanel.value || isComposingKey(event)) return
 
-  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey) {
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey) {
     event.preventDefault()
     closeDropdown()
     selectButton.value?.focus()
-  } else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key)) {
+  } else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key) &&
+    !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault()
     const step = event.key.startsWith('Page') ? 10 : 1
     moveActiveIndex(event.key === 'ArrowDown' || event.key === 'PageDown' ? step : -step)

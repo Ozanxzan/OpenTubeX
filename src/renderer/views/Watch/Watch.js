@@ -130,7 +130,9 @@ import {
 } from '../../helpers/player/utils'
 import { buildCaptionList } from '../../helpers/player/captionTracks'
 import { getCaptionTranslationSource, isDubbedCaptionLanguage, isSameLanguage } from '../../../captionLanguages'
-import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../../mediaLimits'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits'
+import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
+import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH } from '../../helpers/api/invidious-feed-parsers.js'
 import { preloadRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
@@ -2145,6 +2147,17 @@ export default defineComponent({
         }
         if (result.basic_info) {
           result.basic_info.thumbnail = limitMediaList(result.basic_info.thumbnail, MAX_THUMBNAILS)
+          // The title, author, description, category, and tags render and
+          // are retained whole below, so they are cut like a feed entry's
+          // at this boundary; a missing field stays missing, so the
+          // fallbacks further down still apply
+          if (typeof result.basic_info.title === 'string') result.basic_info.title = boundedText(result.basic_info.title, MAX_TITLE_LENGTH)
+          if (typeof result.basic_info.author === 'string') result.basic_info.author = boundedText(result.basic_info.author, MAX_DISPLAY_NAME_LENGTH)
+          if (typeof result.basic_info.short_description === 'string') result.basic_info.short_description = boundEntryTextValue(result.basic_info.short_description, MAX_ENTRY_DESCRIPTION_LENGTH)
+          if (typeof result.basic_info.category === 'string') result.basic_info.category = boundedText(result.basic_info.category, MAX_TITLE_LENGTH)
+          result.basic_info.keywords = limitMediaList(result.basic_info.keywords, MAX_VIDEO_KEYWORDS)
+            .filter(keyword => typeof keyword === 'string')
+            .map(keyword => boundEntryTextValue(keyword, MAX_TITLE_LENGTH))
         }
         if (!lateWatchNext) this.watchNextPending = !!watchNextPromise
 
@@ -2185,7 +2198,7 @@ export default defineComponent({
         const descriptionBody = structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
         const originalTitle = result.basic_info.title?.trim() ?? ''
         // extract localised title first and fall back to the not localised one
-        const localizedTitle = result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim() || originalTitle
+        const localizedTitle = boundedText(result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim() || originalTitle, MAX_TITLE_LENGTH)
         const localizedDescription = result.secondary_info?.description?.text?.trim()
           ? result.secondary_info.description
           : descriptionBody?.attributed_description_body_text
@@ -2260,7 +2273,7 @@ export default defineComponent({
 
             const cachedTitle = getCachedPreferredVideoTitle(annotation.videoId, annotation.title)
             if (cachedTitle !== null) {
-              return { ...annotation, title: cachedTitle }
+              return { ...annotation, title: boundedText(cachedTitle, MAX_TITLE_LENGTH) }
             }
 
             getPreferredVideoTitle(annotation.videoId, annotation.title).then((title) => {
@@ -2271,7 +2284,7 @@ export default defineComponent({
 
               this.videoAnnotations = this.videoAnnotations.map((currentAnnotation) =>
                 currentAnnotation.id === annotation.id
-                  ? { ...currentAnnotation, title }
+                  ? { ...currentAnnotation, title: boundedText(title, MAX_TITLE_LENGTH) }
                   : currentAnnotation
               )
             })
@@ -2294,7 +2307,7 @@ export default defineComponent({
           // Reuse the cache and in-flight request used by original-language list titles.
           getOembedTitle(videoId).then(title => {
             if (!title || this.hasResolvedVideoTitle || !this.isCurrentVideoLoad(loadGeneration, videoId)) return
-            this.videoTitle = title
+            this.videoTitle = boundedText(title, MAX_TITLE_LENGTH)
             this.hasResolvedVideoTitle = true
             this.updateTitle()
           })
@@ -2305,8 +2318,8 @@ export default defineComponent({
           : localizedViews ? parseInRequestLanguage(result, () => parseViewCountText(localizedViews)) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
         // The row's title is translated, but its text links to YouTube's Creative Commons page
-        this.license = result.secondary_info?.metadata?.rows?.find(element => element.title?.text === 'License' ||
-          element.contents?.some(content => content.endpoint?.metadata?.url?.includes('/t/creative_commons')))?.contents[0]?.text
+        this.license = boundEntryTextValue(result.secondary_info?.metadata?.rows?.find(element => element.title?.text === 'License' ||
+          element.contents?.some(content => content.endpoint?.metadata?.url?.includes('/t/creative_commons')))?.contents[0]?.text, MAX_TITLE_LENGTH)
         this.videoGames = parseLocalVideoGames(result)
         this.videoDescriptionSections = parseLocalVideoDescriptionSections(result)
         this.videoMusicTracks = parseLocalVideoMusicTracks(result)
@@ -2319,7 +2332,7 @@ export default defineComponent({
         const ownerChannelName = ownerAuthor?.name !== 'N/A' ? ownerAuthor?.name : undefined
 
         this.channelId = result.basic_info.channel_id ?? ownerChannelId ?? primaryCollaborator?.id ?? descriptionHeader?.channel_navigation_endpoint?.payload?.browseId ?? ''
-        this.channelName = result.basic_info.author ?? ownerChannelName ?? primaryCollaborator?.name ?? descriptionHeader?.channel.text ?? ''
+        this.channelName = boundedText(result.basic_info.author ?? ownerChannelName ?? primaryCollaborator?.name ?? descriptionHeader?.channel.text ?? '', MAX_DISPLAY_NAME_LENGTH)
         const { authorVerified, authorVerifiedArtist } = getAuthorVerification(ownerAuthor)
         this.channelVerified = authorVerified
         this.channelVerifiedArtist = authorVerifiedArtist
@@ -2582,9 +2595,9 @@ export default defineComponent({
             } else if (isRegionRestricted) {
               errorText = this.getRegionRestrictedMessage(availableCountries)
             } else {
-              errorText = `[${playabilityStatus.status}] ${playabilityStatus.reason}`
+              errorText = `[${playabilityStatus.status}] ${boundedText(playabilityStatus.reason, MAX_TITLE_LENGTH)}`
 
-              const subreason = getPlayabilitySubreason(playabilityStatus)
+              const subreason = boundedText(getPlayabilitySubreason(playabilityStatus), MAX_TITLE_LENGTH)
               if (subreason) {
                 errorText += `: ${subreason}`
               }
@@ -2739,7 +2752,7 @@ export default defineComponent({
                 return {
                   id: caption.vss_id,
                   url: url.toString(),
-                  label: caption.name.text,
+                  label: boundedText(caption.name.text, MAX_TITLE_LENGTH),
                   language: caption.language_code,
                   mimeType: 'text/vtt',
                   isAutoGenerated: caption.kind === 'asr',
@@ -4031,7 +4044,7 @@ export default defineComponent({
      * @returns {null|{ url: string, label: string, language: string, mimeType: string, isAutotranslated: boolean }}
      */
     getTranslatedCaption: function (captions, translationLanguage, originalLanguage) {
-      const translationName = translationLanguage.language_name.text
+      const translationName = boundedText(translationLanguage.language_name.text, MAX_DISPLAY_NAME_LENGTH)
       const translationCode = translationLanguage.language_code
 
       const trackToTranslate = getCaptionTranslationSource(captions.caption_tracks, originalLanguage)
@@ -4047,7 +4060,7 @@ export default defineComponent({
 
       const label = this.t('Video.Player.TranslatedCaptionTemplate', {
         language: translationName,
-        originalLanguage: trackToTranslate.name.text
+        originalLanguage: boundedText(trackToTranslate.name.text, MAX_DISPLAY_NAME_LENGTH)
       })
 
       return {

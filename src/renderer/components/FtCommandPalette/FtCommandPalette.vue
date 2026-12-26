@@ -34,10 +34,10 @@
                 :aria-controls="listId"
                 :aria-activedescendant="activeOptionId"
                 :aria-describedby="statusId"
-                @keydown.down.prevent="moveSelection(1)"
-                @keydown.up.prevent="moveSelection(-1)"
-                @keydown.page-down.prevent="moveSelectionByPage(1)"
-                @keydown.page-up.prevent="moveSelectionByPage(-1)"
+                @keydown.down.exact.prevent="moveSelection(1)"
+                @keydown.up.exact.prevent="moveSelection(-1)"
+                @keydown.page-down.exact.prevent="moveSelectionByPage(1)"
+                @keydown.page-up.exact.prevent="moveSelectionByPage(-1)"
                 @keydown.home="selectBoundaryByKey($event, 0)"
                 @keydown.end="selectBoundaryByKey($event, displayedCommands.length - 1)"
                 @keydown.enter.exact.prevent="runSelectedCommand"
@@ -550,7 +550,7 @@ function selectBoundary(index) {
  * @param {number} index
  */
 function selectBoundaryByKey(event, index) {
-  if (!event.ctrlKey && !event.metaKey) return
+  if (event.altKey || (!event.ctrlKey && !event.metaKey)) return
   event.preventDefault()
   selectBoundary(index)
 }

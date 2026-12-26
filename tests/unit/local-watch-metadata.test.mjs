@@ -672,3 +672,46 @@ test('preserves commentsDisabled until /next arrives', async () => {
   })
   assert.equal(withNext.commentsDisabled, true)
 })
+
+test('cuts absurd local title, author, description, category, tags, and license', async () => {
+  const big = 'x'.repeat(200_000)
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: {
+      title: big,
+      author: big,
+      short_description: big,
+      category: big,
+      keywords: Array.from({ length: 150 }, () => big),
+      duration: 42,
+    },
+    primary_info: { title: { text: big } },
+    secondary_info: {
+      metadata: { rows: [{ title: { text: 'License' }, contents: [{ text: big }] }] },
+    },
+    page: [],
+  })
+  assert.equal(watch.videoTitle.length, 500)
+  assert.equal(watch.channelName.length, 200)
+  assert.equal(watch.videoDescription.length, 5000)
+  assert.equal(watch.videoCategory.length, 500)
+  assert.equal(watch.license.length, 500)
+  assert.equal(watch.videoTags.length, 100)
+  assert.equal(watch.videoTags[0].length, 500)
+  assert.equal(watch.videoMetadataTexts.title.length, 500)
+  assert.equal(watch.videoMetadataTexts.description.length, 5000)
+  assert.equal(watch.videoMetadataTexts.localizedTitle.length, 500)
+})
+
+test('keeps local text at the bound whole and cuts a fallback owner name', async () => {
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 't'.repeat(500), short_description: 'd'.repeat(5000), duration: 42 },
+    secondary_info: { owner: { author: { id: 'UCexample', name: 'n'.repeat(200_000) } } },
+    page: [],
+  })
+  assert.equal(watch.videoTitle, 't'.repeat(500))
+  assert.equal(watch.videoDescription, 'd'.repeat(5000))
+  assert.equal(watch.channelName.length, 200)
+  assert.equal(watch.channelId, 'UCexample')
+})

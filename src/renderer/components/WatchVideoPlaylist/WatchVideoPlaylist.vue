@@ -2172,11 +2172,13 @@ function handleProgressBarKeydown(event) {
     !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     jumpToPlaylistVideo(previewVideoIndex.value)
-  } else if (event.key === 'Home' || event.key === 'End') {
+  } else if ((event.key === 'Home' || event.key === 'End') &&
+    !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault()
     previewVideoIndex.value = event.key === 'Home' ? 1 : playlistVideoCount.value
     positionProgressBarPreview()
-  } else if (Object.hasOwn(steps, event.key)) {
+  } else if (Object.hasOwn(steps, event.key) &&
+    !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault()
     previewVideoIndex.value = Math.max(1, Math.min(
       playlistVideoCount.value,

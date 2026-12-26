@@ -16,7 +16,7 @@
       :tabindex="scrollMiniPlayerStashed ? 0 : -1"
       @pointerdown.stop.prevent="revealScrollMiniPlayerControls"
       @click.stop.prevent="revealScrollMiniPlayerControls"
-      @keydown.enter.space.stop.prevent="revealScrollMiniPlayerControls"
+      @keydown.enter.space="handleScrollMiniRevealKeydown"
       @pointermove="handleScrollMiniControlsPointerMove"
       @wheel.passive="suppressScrollMiniPlayPausePointerReveal"
     />
@@ -289,6 +289,19 @@ const {
   scrollMiniResizeHandleOnLightBg,
   handleScrollMiniResizePointerDown,
 } = props.scrollMiniPlayer
+
+/**
+ * A modified Enter or Space is a shortcut, not an activation. Preventing
+ * the default also keeps the native button click from revealing instead,
+ * while the key still propagates to the shortcut's handler.
+ * @param {KeyboardEvent} event
+ */
+function handleScrollMiniRevealKeydown(event) {
+  event.preventDefault()
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
+  event.stopPropagation()
+  revealScrollMiniPlayerControls(event)
+}
 </script>
 
 <style scoped src="./FloatingMiniPlayerControls.css" />

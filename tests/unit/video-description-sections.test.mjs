@@ -75,3 +75,36 @@ test('extracts the people mentioned and the podcast of a video, also on gaming v
     }
   ])
 })
+
+test('cuts absurd section, item, and detail text', () => {
+  const big = 'x'.repeat(200_000)
+  const people = new YTNodes.VideoAttributesSectionView({
+    headerTitle: big,
+    videoAttributeViewModels: [{
+      videoAttributeViewModel: {
+        image: { sources: [{ url: 'https://example.com/person.jpg' }] },
+        imageStyle: 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE',
+        title: big,
+        subtitle: big,
+        onTap: { innertubeCommand: {} }
+      }
+    }]
+  })
+  const podcast = new YTNodes.VideoDescriptionCourseSection({
+    sectionTitle: { simpleText: big },
+    mediaLockups: [{
+      structuredDescriptionPlaylistLockupRenderer: {
+        thumbnail: { thumbnails: [{ url: 'https://example.com/podcast.jpg', width: 240, height: 240 }] },
+        title: { simpleText: big },
+        shortBylineText: { simpleText: big },
+        videoCountShortText: { simpleText: big },
+        navigationEndpoint: { browseEndpoint: { browseId: 'VLPLexample' } }
+      }
+    }]
+  })
+
+  const sections = parseLocalVideoDescriptionSections(videoInfo('Music', [people, podcast]))
+  assert.deepEqual(sections.map(section => section.title.length), [500, 500])
+  assert.deepEqual(sections.flatMap(section => section.items.map(item => item.title.length)), [500, 500])
+  assert.deepEqual(sections.flatMap(section => section.items.flatMap(item => item.details.map(detail => detail.length))), [500, 500, 500])
+})
