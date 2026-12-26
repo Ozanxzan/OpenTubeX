@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { createStaticDataURL } from '../helpers/utils'
+import { getLocalStorageItem, setLocalStorageItem } from '../helpers/safeLocalStorage'
 import { createPluralRules, expandMultipleOnlyPluralMessages } from './plurals'
 import { composeLocaleMessages, resolveMessagesWithFallback } from '../../localeComposition'
 // List of locales approved for use
@@ -158,12 +159,8 @@ const STARTUP_LOCALE_KEY = 'opentubex-startup-locale'
  * they arrive while the settings that name the locale are still being read.
  */
 export function preloadStartupLocales() {
-  let locale = null
-  try {
-    locale = localStorage.getItem(STARTUP_LOCALE_KEY)
-  } catch {
-    // Storage can be unavailable; the locale then loads once the settings did.
-  }
+  // Storage can be unavailable; the locale then loads once the settings did.
+  const locale = getLocalStorageItem(STARTUP_LOCALE_KEY)
 
   const locales = new Set(['en-US'])
   if (activeLocales.includes(locale)) {
@@ -180,11 +177,8 @@ export function preloadStartupLocales() {
 
 /** @param {string} locale */
 export function rememberStartupLocale(locale) {
-  try {
-    localStorage.setItem(STARTUP_LOCALE_KEY, locale)
-  } catch {
-    // Startup still works when storage is unavailable.
-  }
+  // Startup still works when storage is unavailable.
+  setLocalStorageItem(STARTUP_LOCALE_KEY, locale)
 }
 
 export async function loadLocale(locale) {

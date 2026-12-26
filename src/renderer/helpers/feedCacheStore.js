@@ -1,6 +1,7 @@
 import { SyncEvents } from '../../constants'
 import { DBFeedCacheHandlers } from '../../datastores/handlers/index'
 import { diffFeedCacheDocuments } from '../../feedCache'
+import { removeLocalStorageItem } from './safeLocalStorage'
 
 /**
  * @typedef {Record<string, unknown>} FeedCacheDocument
@@ -196,11 +197,8 @@ function readLocalStorageCache(keys, toDocuments) {
 
 /** @param {string[]} keys */
 function removeLocalStorageCache(keys) {
-  try {
-    for (const key of keys) localStorage.removeItem(key)
-  } catch {
-    // Without access, there is nothing to remove either
-  }
+  // Without access, there is nothing to remove either
+  for (const key of keys) removeLocalStorageItem(key)
 }
 
 /**

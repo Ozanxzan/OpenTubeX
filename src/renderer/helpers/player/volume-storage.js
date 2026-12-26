@@ -1,3 +1,5 @@
+import { getLocalStorageItem } from '../safeLocalStorage.js'
+
 const VOLUME_KEY = 'playerVolume'
 const MUTED_KEY = 'playerMuted'
 const DEVICE_VOLUMES_KEY = 'playerVolumePerOutputDevice'
@@ -7,7 +9,7 @@ const DEVICE_VOLUMES_KEY = 'playerVolumePerOutputDevice'
  */
 function getDeviceVolumes() {
   try {
-    return JSON.parse(localStorage.getItem(DEVICE_VOLUMES_KEY)) ?? {}
+    return JSON.parse(getLocalStorageItem(DEVICE_VOLUMES_KEY)) ?? {}
   } catch {
     return {}
   }
@@ -23,14 +25,14 @@ export function getRememberedPlayerVolume(device) {
   const deviceVolume = device === null ? undefined : getDeviceVolumes()[device]
   const volume = typeof deviceVolume === 'number'
     ? deviceVolume
-    : parseFloat(localStorage.getItem(VOLUME_KEY))
+    : parseFloat(getLocalStorageItem(VOLUME_KEY))
   if (Number.isNaN(volume)) {
     return null
   }
 
   return {
     volume: Math.min(1, Math.max(0, volume)),
-    muted: localStorage.getItem(MUTED_KEY) === 'true'
+    muted: getLocalStorageItem(MUTED_KEY) === 'true'
   }
 }
 

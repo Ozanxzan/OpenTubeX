@@ -81,6 +81,7 @@ import {
 } from './subscriptionUploadCheck'
 import { selectSubscriptionCollaborationChecks } from './subscriptionCollaborationChecks'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
+import { setLocalStorageItem } from './safeLocalStorage'
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
 // Kept in sync with ./subscriptionRefreshEvents.js so components listening for
@@ -311,11 +312,8 @@ export function requestSubscriptionRefreshCancellation() {
     return
   }
 
-  try {
-    localStorage.setItem(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
-  } catch {
-    // Only the refresh of this browser tab can be cancelled then.
-  }
+  // Without storage, only the refresh of this browser tab can be cancelled.
+  setLocalStorageItem(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
 }
 
 /**

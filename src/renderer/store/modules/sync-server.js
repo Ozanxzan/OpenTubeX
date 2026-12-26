@@ -5,6 +5,7 @@ import i18n from '../../i18n/index'
 import { openExternalLink, showToast, showToastOnAllTabs } from '../../helpers/utils'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { isAppHidden } from '../../helpers/appVisibility.js'
+import { getLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage.js'
 import { afterPageGestures } from '../../helpers/pageGestures'
 import {
   holdAndroidBackgroundWork,
@@ -2272,21 +2273,23 @@ const actions = {
             !(process.env.IS_CAPACITOR && isAppHidden())) {
           const receiptKey = `sync-received:${JSON.stringify([settings.syncServerUrl, settings.syncServerUsername, settings.syncServerDeviceId])}`
           let receipts = []
-          try { receipts = JSON.parse(localStorage.getItem(receiptKey) ?? '[]') } catch {}
+          try { receipts = JSON.parse(getLocalStorageItem(receiptKey) ?? '[]') } catch {}
           // The server assigns event ids, so recognize replays by the encrypted request
           // itself (its millisecond expiry is unique per send) until it expires.
           receipts = Array.isArray(receipts) ? receipts.filter(receipt => Array.isArray(receipt) && receipt[1] > Date.now()) : []
           const requestId = `${value?.expiresAt}:${value?.videoId}`
           if (validateDeviceRequest(value, settings.syncServerDeviceId) && !receipts.some(([id]) => id === requestId)) {
             const route = `/watch/${value.videoId}?timestamp=${Math.floor(value.position)}`
-            // Save the receipt first, so a receipt that cannot be saved never lets the
-            // next refresh open the video again. A failed open forgets it for a retry.
-            localStorage.setItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))
+            // Save the receipt first, so the next refresh does not open the video
+            // again. Blocked storage must not stop the open or the acknowledgement
+            // below, which is what normally prevents a replay. A failed open
+            // forgets the receipt for a retry.
+            setLocalStorageItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))
             let opened
             try {
               opened = await platformTabs.create({ route, title: value.title, makeActive: false })
             } finally {
-              if (!opened) localStorage.setItem(receiptKey, JSON.stringify(receipts))
+              if (!opened) setLocalStorageItem(receiptKey, JSON.stringify(receipts))
             }
             if (!opened) {
               // Tabs turned off while it opened, so it waits for them as other requests do

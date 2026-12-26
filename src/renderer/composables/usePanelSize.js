@@ -1,6 +1,8 @@
 // @ts-check
 import { customRef } from 'vue'
 
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from '../helpers/safeLocalStorage.js'
+
 /**
  * @typedef {object} PanelSize
  * @property {import('vue').Ref<number | null>} ref
@@ -23,7 +25,7 @@ function parseSize(stored) {
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (event.key === null) {
-      for (const [key, size] of sizes) size.update(parseSize(localStorage.getItem(key)))
+      for (const [key, size] of sizes) size.update(parseSize(getLocalStorageItem(key)))
     } else {
       sizes.get(event.key)?.update(parseSize(event.newValue))
     }
@@ -42,7 +44,7 @@ export function usePanelSize(storageKey) {
   if (existing) return existing.ref
 
   /** @type {number | null} */
-  let value = parseSize(localStorage.getItem(storageKey))
+  let value = parseSize(getLocalStorageItem(storageKey))
   /** @type {() => void} */
   let notify = () => {}
   /** @param {number | null} next */
@@ -61,14 +63,11 @@ export function usePanelSize(storageKey) {
       set(next) {
         const normalized = next !== null && next > 0 ? Math.round(next) : null
         if (normalized === value) return
-        try {
-          if (normalized === null) {
-            localStorage.removeItem(storageKey)
-          } else {
-            localStorage.setItem(storageKey, String(normalized))
-          }
-        } catch {
-          // Without storage the size still applies until the app reloads.
+        // Without storage the size still applies until the app reloads.
+        if (normalized === null) {
+          removeLocalStorageItem(storageKey)
+        } else {
+          setLocalStorageItem(storageKey, String(normalized))
         }
         update(normalized)
       }

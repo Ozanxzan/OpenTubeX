@@ -1171,3 +1171,15 @@ relatif folder SW untuk deployment subpath.
 Peninjau: bersih tanpa perbaikan.
 Lint, typecheck, test 18 lulus. Sisa localStorage langsung
 sekitar 35 file lain, verifikasi perangkat fisik, plural i18n.
+
+### 2026-12-26 ronde 75, commit ronde ini
+
+Pekerja 1: receipt sync-server lewat safeLocalStorage, storage
+penuh tidak lagi membatalkan refresh dan ack.
+Pekerja 2: usePanelSize, volume, i18n, subscriptions,
+feedCacheStore remove lewat helper; customTheme dan
+CapacitorTabService sengaja tidak dimigrasi karena error-nya
+berarti.
+Peninjau: bersih, keputusan tidak migrasi tepat.
+Lint, typecheck, test 4 lulus. Sisa memilah localStorage
+langsung 36 file, verifikasi perangkat fisik, plural i18n.
