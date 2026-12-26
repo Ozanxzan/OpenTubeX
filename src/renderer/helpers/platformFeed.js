@@ -33,6 +33,7 @@ import {
 import { sortNewestFirst } from '../../platforms/normalize.js'
 import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 /**
  * @typedef {import('../../platforms/types').Platform} Platform
@@ -94,12 +95,12 @@ export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]
 /** When a window refreshes the feed next on its own */
 export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
-export const platformFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
+export const platformFeedFilter = shallowRef(getLocalStorageItem(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} platform */
 export function setPlatformFeedFilter(platform) {
   platformFeedFilter.value = platform
-  localStorage.setItem(FILTER_STORAGE_KEY, platform)
+  setLocalStorageItem(FILTER_STORAGE_KEY, platform)
 }
 
 /** The platforms of the followed channels, in the usual order */

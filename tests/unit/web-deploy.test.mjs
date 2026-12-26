@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
-async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = async () => {}, deleteImpl = async () => true }) {
+async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = async () => {}, deleteImpl = async () => true, location = 'https://example.test/pwabuilder-sw.js?v=test' }) {
   const listeners = {}
   const cache = {
     match: async key => cached.get(String(key.url ?? key)),
@@ -24,7 +24,7 @@ async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = asyn
       delete: async () => true
     },
     self: {
-      location: new URL('https://example.test/pwabuilder-sw.js?v=test'),
+      location: new URL(location),
       addEventListener: (name, listener) => { listeners[name] = listener },
       skipWaiting: async () => {},
       clients: { claim: async () => {} }
@@ -168,6 +168,55 @@ test('the service worker leaves authorized and no-store responses alone', async 
   assert.equal(await (await kept.responded).text(), 'fresh')
   await Promise.all(kept.waited)
   assert.deepEqual(stored, [asset])
+})
+
+test('the service worker leaves range requests to the server', async () => {
+  // Media seeking and stream probes ask for a byte range. Answering from
+  // the cache hands back the whole file instead of the range, a 206 cannot
+  // be stored at all, and a server that ignores the range would have its
+  // full stream stored under the stream's URL.
+  const asset = 'https://example.test/web.0123abcd.js'
+  const dispatchFetch = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh'),
+    cached: new Map([[asset, new Response('cached')]])
+  })
+  const ranged = dispatchFetch({ url: asset, destination: 'video', headers: { Range: 'bytes=100-199' } })
+  assert.equal(ranged.responded, undefined)
+
+  // The same file without a range still comes from the cache.
+  const plain = dispatchFetch({ url: asset, destination: 'script' })
+  assert.equal(await (await plain.responded).text(), 'cached')
+  await Promise.all(plain.waited)
+})
+
+test('the service worker skips the proxied paths under a subpath deployment', async () => {
+  // Deployed under /yt/, the worker lives at /yt/pwabuilder-sw.js and the
+  // proxied Invidious paths move with it. Anchoring the exclusion at the
+  // origin root let /yt/api answers, expiring stream URLs included, into
+  // the cache-first cache.
+  const asset = 'https://example.test/yt/web.0123abcd.js'
+  const dispatchFetch = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh'),
+    cached: new Map([[asset, new Response('cached')]]),
+    location: 'https://example.test/yt/pwabuilder-sw.js?v=test'
+  })
+  for (const path of ['api/v1/search', 'companion/latest_version', 'vi/abc/default.jpg', 'ggpht/ytc/abc', 'sb/abc', 'videoplayback?expire=1', 'latest_version?id=abc']) {
+    const proxied = dispatchFetch({ url: `https://example.test/yt/${path}` })
+    assert.equal(proxied.responded, undefined, path)
+  }
+
+  // The app's own files under the subpath are still cached, and a file
+  // whose name merely starts with a proxied name is not skipped.
+  const served = dispatchFetch({ url: asset, destination: 'script' })
+  assert.equal(await (await served.responded).text(), 'cached')
+  await Promise.all(served.waited)
+  const named = dispatchFetch({ url: 'https://example.test/yt/apiary.0123abcd.js', destination: 'script' })
+  assert.equal(await (await named.responded).text(), 'fresh')
+  await Promise.all(named.waited)
+
+  // A root deployment keeps skipping the same paths at the root.
+  const rootFetch = await loadServiceWorker({ fetchImpl: async () => new Response('fresh') })
+  assert.equal(rootFetch({ url: 'https://example.test/api/v1/search' }).responded, undefined)
 })
 
 async function loadUpstream() {

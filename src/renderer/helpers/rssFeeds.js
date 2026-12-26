@@ -27,6 +27,7 @@ import { withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 /**
@@ -303,12 +304,12 @@ let startupRefreshStarted = false
 export const rssFeedsRefreshing = crossWindowRefresh.refreshing
 export const rssFeedsNextAutoRefresh = nextAutoRefresh.ref
 /** The URL of the feed whose items the RSS tab shows, or `all` */
-const rssFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
+const rssFeedFilter = shallowRef(getLocalStorageItem(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} feedUrl */
 export function setRssFeedFilter(feedUrl) {
   rssFeedFilter.value = feedUrl
-  localStorage.setItem(FILTER_STORAGE_KEY, feedUrl)
+  setLocalStorageItem(FILTER_STORAGE_KEY, feedUrl)
 }
 
 /** The filter, or `all` once the user no longer follows its feed */

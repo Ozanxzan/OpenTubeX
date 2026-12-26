@@ -6,6 +6,7 @@ import { notificationThumbnailsAllowed, supportsNotificationHistory } from './no
 import { isNotificationQuietTime } from './notificationQuietHours'
 import { ANNOUNCED_RSS_FEED_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 import { toRssFeedSeenMarks } from './rssFeedSeenItems'
+import { setLocalStorageItem } from './safeLocalStorage.js'
 
 const ANNOUNCED_LIMIT = 500
 const ANNOUNCE_LOCK_NAME = 'opentubex-rss-feed-notifications'
@@ -36,7 +37,7 @@ export async function takeUnannouncedFeedItems(announcements, storageKey = ANNOU
     const fresh = announcements.filter(({ key }) => !known.has(key) && known.add(key))
     if (fresh.length > 0) {
       // A larger batch stays whole, as another window may take the same one
-      localStorage.setItem(storageKey, JSON.stringify([
+      setLocalStorageItem(storageKey, JSON.stringify([
         ...fresh.map(({ key, item }) => ({ key, url: item.url })),
         ...announced
       ].slice(0, Math.max(ANNOUNCED_LIMIT, fresh.length))))

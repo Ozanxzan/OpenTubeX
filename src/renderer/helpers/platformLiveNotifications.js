@@ -11,6 +11,7 @@ import { applyPlatformLiveStreams, getFollowedChannels, getPlatformChannelNotifi
 import { getAndroidLiveNotification, getLiveNotificationTarget, parseLiveChannel } from '../../liveNotificationTargets'
 import { fetchPlatformLiveStreams, takeNewLiveStreams } from '../../platformLiveStreams'
 import { PLATFORM_METADATA } from '../../platforms/routes'
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 // Notifies about the streams of the channels followed on the platforms with
 // `liveNotifications`. The desktop app checks in its main process, see
@@ -115,10 +116,10 @@ async function checkPlatformLiveStreams(platform, signal) {
     const storageKey = knownStreamsStorageKey(platform)
     let known = {}
     try {
-      known = JSON.parse(localStorage.getItem(storageKey) ?? '{}') ?? {}
+      known = JSON.parse(getLocalStorageItem(storageKey) ?? '{}') ?? {}
     } catch { }
     const fresh = takeNewLiveStreams(known, channelIds, live, failed)
-    localStorage.setItem(storageKey, JSON.stringify(known))
+    setLocalStorageItem(storageKey, JSON.stringify(known))
     for (const stream of fresh) {
       // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
       const current = getLiveConfiguration(platform)
@@ -209,7 +210,7 @@ function startPlatformChecks(platform) {
     }
     // Turning notifications on again starts from the streams that are live then
     knownStreamsGenerations[platform]++
-    localStorage.removeItem(knownStreamsStorageKey(platform))
+    removeLocalStorageItem(knownStreamsStorageKey(platform))
     clearTimeout(timer)
     timer = null
   }, { immediate: true })

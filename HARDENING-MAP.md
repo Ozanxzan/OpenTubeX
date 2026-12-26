@@ -1160,3 +1160,14 @@ revalidasi.
 Lint, typecheck, test 15 lulus. Sisa localStorage tanpa guard
 Subscriptions/platformFeed, Range dan subpath service worker,
 verifikasi perangkat fisik, plural i18n.
+
+### 2026-12-26 ronde 74, commit ronde ini
+
+Pekerja 1: helper safeLocalStorage dipakai Subscriptions,
+platformFeed, rssFeeds, notifikasi RSS/live, storage terblokir
+tidak crash.
+Pekerja 2: service worker Range dilewatkan, pengecualian proxy
+relatif folder SW untuk deployment subpath.
+Peninjau: bersih tanpa perbaikan.
+Lint, typecheck, test 18 lulus. Sisa localStorage langsung
+sekitar 35 file lain, verifikasi perangkat fisik, plural i18n.

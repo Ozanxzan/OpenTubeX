@@ -6,6 +6,7 @@ import { SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../helpers/subscriptionTa
 import { refreshFeedTogether, refreshSubscriptionFeedTogether } from '../helpers/feedsRefreshedTogether'
 import { useRefreshAllSubscriptionFeeds } from './useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from './useVisibleSubscriptionTabs'
+import { getLocalStorageItem } from '../helpers/safeLocalStorage.js'
 
 const TAB_FEEDS = { videos: 'videos', shorts: 'shorts', live: 'live', community: 'posts' }
 
@@ -24,7 +25,7 @@ export function useSubscriptionsHoldRefresh() {
   const refreshAllFeeds = useRefreshAllSubscriptionFeeds()
 
   function refresh() {
-    const savedTab = localStorage.getItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
+    const savedTab = getLocalStorageItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
     const tab = visibleTabs.value.includes(savedTab) ? savedTab : visibleTabs.value[0]
 
     if (tab === 'new') {

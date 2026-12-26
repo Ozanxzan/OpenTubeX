@@ -89,12 +89,23 @@ self.addEventListener('fetch', function (event) {
   // copy would hand back stale private data, and storing it would keep that
   // data in the cache after the credentials change.
   if (event.request.headers.has('authorization')) return
+  // A range request (media seeking, a stream probe) must reach the server:
+  // the cache can only answer with the whole file, a 206 cannot be stored,
+  // and a server that ignores the range would have its full stream stored
+  // under the stream's URL.
+  if (event.request.headers.has('range')) return
   // fetch() calls from the app that must reach the server, such as connectivity checks, skip the cache.
   // Pages and assets the browser revalidates on reload keep it, so the app still opens offline.
   if (event.request.destination === '' && ['no-store', 'no-cache', 'reload'].includes(event.request.cache)) return
   // Self-hosted servers proxy Invidious on the app's origin. Its responses contain
   // expiring stream URLs, and the HTTP cache already handles its images.
-  if (/^\/(api|companion|vi|ggpht|sb|videoplayback|latest_version)(\/|$)/.test(pathname)) return
+  // The proxy paths sit beside the worker, so an app deployed under a
+  // subpath proxies /yt/api/... rather than /api/...; test the path
+  // relative to the worker's folder, keeping the full path for requests
+  // outside it.
+  const basePath = self.location.pathname.replace(/[^/]*$/, '')
+  const appPath = pathname.startsWith(basePath) ? '/' + pathname.slice(basePath.length) : pathname
+  if (/^\/(api|companion|vi|ggpht|sb|videoplayback|latest_version)(\/|$)/.test(appPath)) return
 
   // The page goes network first, so it always loads the newest build's hashed assets when online.
   if (event.request.mode === 'navigate' || comparePaths(event.request.url, networkFirstPaths)) {
