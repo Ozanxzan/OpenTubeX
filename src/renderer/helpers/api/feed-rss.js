@@ -4,6 +4,20 @@ import { getLocalPremiereState } from '../premiere.js'
 
 export { isRssUpcomingPremiereCandidate } from '../premiere.js'
 
+// A channel feed lists the latest uploads, about fifteen entries. An
+// instance answering with far more would otherwise be cached whole and
+// swept entry by entry, premiere lookups included, so only the first
+// entries are kept. Titles and the channel name render in cards and are
+// cut like other feed titles and names; the cut can split an emoji, whose
+// orphaned half is not text.
+const MAX_SUBSCRIPTION_RSS_ENTRIES = 100
+const MAX_RSS_TITLE_LENGTH = 500
+const MAX_RSS_NAME_LENGTH = 200
+
+function capRssText(text, maxLength) {
+  return text.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '')
+}
+
 /** Parse feed entries without DOM access or network enrichment. */
 export function parseSubscriptionRss(rss, channelId) {
   const parser = sax.parser(true, { xmlns: true })
@@ -35,14 +49,18 @@ export function parseSubscriptionRss(rss, channelId) {
     const node = stack.pop()
     if (entry) {
       if (node.local === 'videoId') entry.videoId = node.text.trim()
-      if (node.local === 'title' && stack.at(-1)?.local === 'entry') entry.title = node.text
+      if (node.local === 'title' && stack.at(-1)?.local === 'entry') entry.title = capRssText(node.text, MAX_RSS_TITLE_LENGTH)
       if (node.local === 'published') entry.published = Date.parse(node.text)
       if (node.local === 'entry' && stack.length === 1) {
-        if (!entry.videoId || typeof entry.title !== 'string' || !Number.isFinite(entry.published)) throw new Error('Invalid subscription RSS entry')
-        videos.push(entry)
+        if (videos.length < MAX_SUBSCRIPTION_RSS_ENTRIES) {
+          if (!entry.videoId || typeof entry.title !== 'string' || !Number.isFinite(entry.published)) throw new Error('Invalid subscription RSS entry')
+          // A video ID is eleven characters; a far longer one is not an
+          // identifier to cache or look up, so its entry is skipped
+          if (entry.videoId.length <= 64) videos.push(entry)
+        }
         entry = null
       }
-    } else if (node.local === 'name' && stack.at(-1)?.local === 'author') name = node.text
+    } else if (node.local === 'name' && stack.at(-1)?.local === 'author') name = capRssText(node.text, MAX_RSS_NAME_LENGTH)
   }
   // sax rejects white space before an XML declaration.
   parser.write(rss.trim()).close()

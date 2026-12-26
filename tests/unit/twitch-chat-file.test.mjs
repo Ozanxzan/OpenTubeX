@@ -125,3 +125,36 @@ test('tells a part of a VOD from a whole VOD with a cut chat', () => {
   assert.deepEqual(getLocalVodSection({ start: 10, end: 3600, length: 3600 }, 3600), { startTime: '', endTime: '' })
   assert.deepEqual(getLocalVodSection({ start: 10, end: 3600, length: 3600 }, 3591), { startTime: '0:00:10', endTime: '1:00:00' })
 })
+
+test('stops decompressing a chat file past the whole-library bound', async () => {
+  // One shared chunk stands in for the expansion, so the test counts the
+  // decompressed bytes without holding them. Sixteen chunks are exactly the
+  // 256 MiB bound; a seventeenth passes it and the stream is cancelled
+  // instead of expanding the rest of the file into memory.
+  const chunk = new Uint8Array(16 * 1024 * 1024)
+  const state = { enqueued: 0, cancelled: false }
+  const realDecompressionStream = globalThis.DecompressionStream
+  try {
+    globalThis.DecompressionStream = class {
+      constructor() {
+        this.readable = new ReadableStream({
+          pull(controller) {
+            if (state.enqueued >= 100) controller.close()
+            else {
+              state.enqueued++
+              controller.enqueue(chunk)
+            }
+          },
+          cancel() { state.cancelled = true }
+        })
+        this.writable = new WritableStream({ write() {} })
+      }
+    }
+    const gzip = new Uint8Array(gzipSync('{"comments":[]}')).buffer
+    await assert.rejects(parseTwitchChatFile(gzip), /chat file is too large/)
+    assert.equal(state.cancelled, true)
+    assert.equal(state.enqueued, 17)
+  } finally {
+    globalThis.DecompressionStream = realDecompressionStream
+  }
+})

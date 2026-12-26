@@ -470,3 +470,24 @@ test('stops decompressing an encrypted document past the library bound', async (
     globalThis.DecompressionStream = realDecompressionStream
   }
 })
+
+test('refuses to upload a document past the bound other devices read with', async () => {
+  const privacy = await preparePrivacyKey(null, 'too-large-upload-passphrase')
+  // A Blob that only reports its size stands in for the document, so the
+  // test measures the bound without holding 256 MiB of library. Exactly the
+  // bound still uploads; one byte past it is refused before anything is
+  // compressed or sent, so the local data is untouched.
+  const realBlob = globalThis.Blob
+  try {
+    for (const [size, refused] of [[256 * 1024 * 1024, false], [256 * 1024 * 1024 + 1, true]]) {
+      globalThis.Blob = class extends realBlob {
+        get size() { return size }
+      }
+      const upload = encryptSyncDocumentInline([], privacy.key, privacy.salt, SUBSCRIPTIONS)
+      if (refused) await assert.rejects(upload, /too large to upload/)
+      else assert.equal(typeof await upload, 'string')
+    }
+  } finally {
+    globalThis.Blob = realBlob
+  }
+})

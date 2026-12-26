@@ -339,3 +339,28 @@ test('a body that cannot be cancelled still fails an oversized answer by size or
   const chunked = loadSponsorBlock({ fetchImpl: async () => new Response(stream) })
   await assert.rejects(chunked.sponsorBlockSkipSegments('aa-1', ['sponsor']), /too large/)
 })
+
+test('an oversized segment list is capped before it reaches the seek bar', async () => {
+  // A video carries dozens of segments; each kept one becomes a seek-bar
+  // marker element, so a custom server answering with hundreds of thousands
+  // of minimal segments under the size cap would freeze the player.
+  const sponsorBlock = loadSponsorBlock({
+    responses: {
+      '/api/skipSegments/': [{
+        videoID: 'aa-1',
+        segments: Array.from({ length: 5000 }, (_, i) => ({
+          segment: [i, i + 1],
+          category: 'sponsor',
+          UUID: i === 0 ? 'u'.repeat(5000) : `uuid-${i}`,
+          description: i === 1 ? 'd'.repeat(5000) : '',
+        })),
+      }],
+    },
+  })
+  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'])
+  assert.equal(segments.length, 1000)
+  assert.deepEqual(plain(segments.at(-1).segment), [999, 1000])
+  assert.equal(segments[0].UUID, '')
+  assert.equal(segments[1].description.length, 500)
+  assert.equal(segments[2].UUID, 'uuid-2')
+})

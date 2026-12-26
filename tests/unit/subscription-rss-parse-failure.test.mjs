@@ -42,3 +42,28 @@ test('negative RSS view counts are unknown, not a count', () => {
     '<media:statistics views="-5"/></media:community></media:group></entry></feed>'
   assert.equal(parseSubscriptionRss(withViews, 'UCtest').videos[0].viewCount, null)
 })
+
+test('an oversized subscription feed is capped to the entries a channel feed carries', () => {
+  // YouTube's channel feed lists the latest uploads, about fifteen; an
+  // instance answering with tens of thousands would otherwise be cached
+  // whole and swept entry by entry, premiere lookups included.
+  const entry = i => `<entry><yt:videoId>video${i}</yt:videoId><title>Video ${i}</title>` +
+    '<published>2026-10-09T10:00:00Z</published></entry>'
+  const feed = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author>' +
+    Array.from({ length: 500 }, (_, i) => entry(i)).join('') + '</feed>'
+  const { videos } = parseSubscriptionRss(feed, 'UCtest')
+  assert.equal(videos.length, 100)
+  assert.equal(videos.at(-1).videoId, 'video99')
+})
+
+test('absurd RSS titles, channel names, and video IDs do not reach the feed cache whole', () => {
+  const feed = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">' +
+    `<author><name>${'n'.repeat(5000)}</name></author>` +
+    `<entry><yt:videoId>${'v'.repeat(5000)}</yt:videoId><title>Skipped</title>` +
+    '<published>2026-10-09T10:00:00Z</published></entry>' +
+    `<entry><yt:videoId>video</yt:videoId><title>${'t'.repeat(5000)}</title>` +
+    '<published>2026-10-09T10:00:00Z</published></entry></feed>'
+  const { name, videos } = parseSubscriptionRss(feed, 'UCtest')
+  assert.equal(name.length, 200)
+  assert.deepEqual(videos.map(video => [video.videoId, video.title.length, video.author.length]), [['video', 500, 200]])
+})

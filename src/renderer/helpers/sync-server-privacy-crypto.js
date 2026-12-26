@@ -23,8 +23,9 @@ const GZIP_COMPRESSION = 'gzip'
 // A backup of the whole library may hold 256 MiB, so a synced collection's
 // document stays within that. Without a bound, a payload encrypted with the
 // account's own key, such as one from a compromised device, could gzip-expand
-// far past it into memory before anything checks the document.
-const MAX_DECOMPRESSED_SYNC_BYTES = 256 * 1024 * 1024
+// far past it into memory before anything checks the document. The same bound
+// refuses an upload this device could not read back on another one.
+const MAX_SYNC_DOCUMENT_BYTES = 256 * 1024 * 1024
 
 /**
  * What a payload holds, which its encryption authenticates, so a server cannot
@@ -80,7 +81,7 @@ async function decompressBytes(bytes) {
       total += value.byteLength
       // Stop as soon as the document passes the bound, instead of holding
       // the whole expansion and refusing it afterwards.
-      if (total > MAX_DECOMPRESSED_SYNC_BYTES) throw new Error('Encrypted sync data is too large')
+      if (total > MAX_SYNC_DOCUMENT_BYTES) throw new Error('Encrypted sync data is too large')
       chunks.push(value)
     }
   } catch (error) {
@@ -262,6 +263,13 @@ export async function encryptSyncDocument(data, exportedKey, salt, context, { pa
   const key = await importPrivacyKey(exportedKey)
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const json = JSON.stringify({ version: PRIVACY_VERSION, data })
+  // Refuse before compressing or uploading, so the local data stays as it is
+  // and no other device is handed a document past the bound it reads with.
+  // A Blob measures the UTF-8 bytes the document decompresses to, without
+  // encoding a copy of it.
+  if (new globalThis.Blob([json]).size > MAX_SYNC_DOCUMENT_BYTES) {
+    throw new Error('Encrypted sync data is too large to upload')
+  }
   // A Blob encodes the string itself, without a separate copy of every byte.
   const compressed = typeof globalThis.CompressionStream === 'function'
     ? await compressBytes(json)

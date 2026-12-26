@@ -48,6 +48,11 @@ import { getTwitchReplayEmotes } from '../views/ExternalMedia/twitchEmotes.js'
 /** @type {ChatImageService[]} */
 const SERVICES = ['twitch', 'badges', 'bttv', 'ffz', '7tv']
 const GZIP_MAGIC = [0x1f, 0x8b]
+// A whole chat holds hundreds of thousands of messages, far past the 16 MiB
+// a single platform page may be, so it takes the bound a whole library
+// backup may hold. Without it, a small chosen file could gzip-expand
+// without limit into memory before anything checks it.
+const MAX_CHAT_FILE_BYTES = 256 * 1024 * 1024
 
 /** @param {unknown} value */
 const text = value => typeof value === 'string' && value.trim() !== '' ? value : null
@@ -67,12 +72,41 @@ const list = value => Array.isArray(value) ? value : []
 export async function parseTwitchChatFile(buffer) {
   const bytes = new Uint8Array(buffer)
   const json = bytes[0] === GZIP_MAGIC[0] && bytes[1] === GZIP_MAGIC[1]
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+    ? await decompressChatFile(bytes)
     : new TextDecoder().decode(bytes)
   const root = JSON.parse(json)
   if (!root || typeof root !== 'object' || !Array.isArray(root.comments)) throw new Error('Not a Twitch chat')
   const messages = root.comments.flatMap(parseComment).sort((a, b) => a.offset - b.offset)
   return { video: parseVideo(root), messages, images: parseImages(root.embeddedData ?? root.emotes) }
+}
+
+/**
+ * @param {Uint8Array<ArrayBuffer>} bytes the gzip file
+ * @returns {Promise<string>} its JSON, refused past {@link MAX_CHAT_FILE_BYTES}
+ */
+async function decompressChatFile(bytes) {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
+  const decoder = new TextDecoder()
+  const parts = []
+  let total = 0
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      // Stop as soon as the chat passes the bound, instead of holding the
+      // whole expansion and refusing it afterwards.
+      if (total > MAX_CHAT_FILE_BYTES) throw new Error('The chat file is too large')
+      parts.push(decoder.decode(value, { stream: true }))
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {})
+    throw error
+  } finally {
+    reader.releaseLock()
+  }
+  parts.push(decoder.decode())
+  return parts.join('')
 }
 
 /**

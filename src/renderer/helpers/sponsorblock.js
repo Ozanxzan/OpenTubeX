@@ -26,6 +26,7 @@ const SPONSOR_BLOCK_USER_ID_LENGTH = 30
 const SPONSOR_BLOCK_VIDEO_LABEL_CACHE_SIZE = 256
 /** @type {Map<string, Promise<{ videoID: string, segments: object[] }[]>>} */
 const sponsorBlockVideoLabelCache = new Map()
+const MAX_SPONSOR_BLOCK_SEGMENTS = 1000
 const VIDEO_HASH_CACHE_SIZE = 1024
 /** @type {Map<string, Promise<string>>} */
 const videoHashCache = new Map()
@@ -216,27 +217,41 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
     const json = await readSponsorBlockJson(response)
 
     // The server is user-configurable, so one malformed entry must not
-    // lose every valid segment (skip, mute and chapters alike).
+    // lose every valid segment (skip, mute and chapters alike). A video
+    // carries dozens of segments and each kept one becomes a seek-bar
+    // marker element, so the kept list stops where a real one never
+    // reaches instead of growing with a hostile answer under the size cap.
     if (!Array.isArray(json)) return []
-    return json.flatMap((result) => {
-      if (result?.videoID !== videoId || !Array.isArray(result.segments)) return []
-      return result.segments
-        .filter(segment => Array.isArray(segment?.segment) &&
-          Number.isFinite(segment.segment[0]) && Number.isFinite(segment.segment[1]) &&
-          segment.segment[0] >= 0 && segment.segment[1] >= segment.segment[0] &&
-          categories.includes(segment.category) &&
-          (segment.actionType == null || actionTypes.includes(segment.actionType)))
-        .map(segment => ({
+    const segments = []
+    for (const result of json) {
+      if (segments.length >= MAX_SPONSOR_BLOCK_SEGMENTS) break
+      if (result?.videoID !== videoId || !Array.isArray(result.segments)) continue
+      for (const segment of result.segments) {
+        if (segments.length >= MAX_SPONSOR_BLOCK_SEGMENTS) break
+        if (!Array.isArray(segment?.segment) ||
+          !Number.isFinite(segment.segment[0]) || !Number.isFinite(segment.segment[1]) ||
+          segment.segment[0] < 0 || segment.segment[1] < segment.segment[0] ||
+          !categories.includes(segment.category) ||
+          (segment.actionType != null && !actionTypes.includes(segment.actionType))) continue
+        segments.push({
           ...segment,
-          UUID: typeof segment.UUID === 'string' ? segment.UUID : '',
-          description: typeof segment.description === 'string' ? segment.description : '',
+          // A real UUID is a short hex string; a longer one is not an
+          // identifier to retain or send back when voting
+          UUID: typeof segment.UUID === 'string' && segment.UUID.length <= 128 ? segment.UUID : '',
+          // Chapter descriptions render as titles, so they are cut like one;
+          // the cut can split an emoji, whose orphaned half is not text
+          description: typeof segment.description === 'string'
+            ? segment.description.slice(0, 500).replace(/[\uD800-\uDBFF]$/, '')
+            : '',
           locked: segment.locked ? 1 : 0,
           votes: Number.isFinite(segment.votes) ? segment.votes : 0,
           videoDuration: Number.isFinite(segment.videoDuration) && segment.videoDuration >= 0
             ? segment.videoDuration
             : 0,
-        }))
-    })
+        })
+      }
+    }
+    return segments
   } catch (error) {
     console.error('failed to fetch SponsorBlock segments', requestUrl, error)
     throw error

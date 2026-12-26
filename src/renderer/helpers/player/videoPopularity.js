@@ -2,17 +2,29 @@
  * @typedef {{startSeconds: number, endSeconds: number, intensity: number}} PopularityMarker
  */
 
+// A heatmap carries about a hundred samples, one per slice of the video.
+// More than this only grows the seek-bar path and the most-replayed scan;
+// enough minimal samples fit under the response cap to overflow a spread
+// call, so only the first samples are examined, as sent.
+const MAX_POPULARITY_MARKERS = 1000
+
 /**
  * youtubei.js expects entity field names even inside older player overlays.
  * Normalize the overlay before parsing so its optional samples survive.
  * @param {object} response the raw YouTube watch-next response
  */
 export function normalizeVideoPopularityResponse(response) {
-  const heatmap = response.playerOverlays?.playerOverlayRenderer?.decoratedPlayerBarRenderer?.decoratedPlayerBarRenderer
+  const markersMap = response.playerOverlays?.playerOverlayRenderer?.decoratedPlayerBarRenderer?.decoratedPlayerBarRenderer
     ?.playerBar?.multiMarkersPlayerBarRenderer?.markersMap
-    ?.find(marker => marker.key === 'HEATSEEKER')?.value?.heatmap?.heatmapRenderer
-  for (const { heatMarkerRenderer: marker } of heatmap?.heatMarkers ?? []) {
-    if (!marker) continue
+  const heatmap = (Array.isArray(markersMap) ? markersMap : [])
+    .find(marker => marker?.key === 'HEATSEEKER')?.value?.heatmap?.heatmapRenderer
+  // Cut the list before youtubei.js parses every sample into an object
+  if (Array.isArray(heatmap?.heatMarkers) && heatmap.heatMarkers.length > MAX_POPULARITY_MARKERS) {
+    heatmap.heatMarkers.length = MAX_POPULARITY_MARKERS
+  }
+  for (const entry of Array.isArray(heatmap?.heatMarkers) ? heatmap.heatMarkers : []) {
+    const marker = entry?.heatMarkerRenderer
+    if (!marker || typeof marker !== 'object') continue
     marker.startMillis ??= marker.timeRangeStartMillis
     marker.durationMillis ??= marker.markerDurationMillis
     marker.intensityScoreNormalized ??= marker.heatMarkerIntensityScoreNormalized
@@ -26,12 +38,13 @@ export function normalizeVideoPopularityResponse(response) {
  * @returns {PopularityMarker[]}
  */
 export function getVideoPopularity(info) {
-  const heatmap = info.heat_map ?? info.player_overlays?.decorated_player_bar?.player_bar?.markers_map
-    ?.find(marker => marker.marker_key === 'HEATSEEKER')?.value.heatmap
-  return (heatmap?.heat_markers ?? []).flatMap(marker => {
-    const startSeconds = marker.time_range_start_millis / 1000
-    const endSeconds = startSeconds + marker.marker_duration_millis / 1000
-    const intensity = marker.heat_marker_intensity_score_normalized
+  const markersMap = info.player_overlays?.decorated_player_bar?.player_bar?.markers_map
+  const heatmap = info.heat_map ?? (Array.isArray(markersMap) ? markersMap : [])
+    .find(marker => marker?.marker_key === 'HEATSEEKER')?.value?.heatmap
+  return (Array.isArray(heatmap?.heat_markers) ? heatmap.heat_markers.slice(0, MAX_POPULARITY_MARKERS) : []).flatMap(marker => {
+    const startSeconds = marker?.time_range_start_millis / 1000
+    const endSeconds = startSeconds + marker?.marker_duration_millis / 1000
+    const intensity = marker?.heat_marker_intensity_score_normalized
     if (!Number.isFinite(startSeconds) || startSeconds < 0 || !Number.isFinite(endSeconds) ||
         endSeconds <= startSeconds || !Number.isFinite(intensity)) return []
     return [{ startSeconds, endSeconds, intensity: Math.min(1, Math.max(0, intensity)) }]
@@ -71,7 +84,10 @@ export function createPopularityPath(markers, { start, end }) {
  * @returns {boolean}
  */
 export function isMostReplayed(markers, time) {
-  const maximum = Math.max(0, ...markers.map(marker => marker.intensity))
+  let maximum = 0
+  for (const marker of markers) {
+    if (marker.intensity > maximum) maximum = marker.intensity
+  }
   return maximum > 0 && markers.some(marker =>
     marker.intensity === maximum && time >= marker.startSeconds && time < marker.endSeconds)
 }

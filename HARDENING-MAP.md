@@ -973,3 +973,18 @@ fisik, cancel gagal tidak mengganti error sync.
 Lint, stylelint, typecheck, test wilayah 68 lulus. Sisa cap sisi
 encrypt sync, dekompresi tvOS native, gzip file chat Twitch lokal,
 verifikasi visual RTL/keyboard/gamepad fisik.
+
+### 2026-12-26 ronde 61, commit ronde ini
+
+Pekerja 1: sisi encrypt sync cap 256 MiB sebelum kompresi/upload,
+tepat cap lolos, data lokal utuh; gzip file chat Twitch lokal cap
+hasil 256 MiB per chunk, stream dibatalkan saat lewat.
+Pekerja 2: heatmap most-replayed maks 1000 marker diperiksa dan
+isMostReplayed tanpa spread; segmen SponsorBlock maks 1000,
+deskripsi 500, UUID >128 kosong; entri RSS langganan maks 100,
+judul 500, nama channel 200, videoId >64 dilewati.
+Peninjau: tanpa regresi terbukti, batas persis dan cancel gagal
+tidak mengganti error asli.
+Lint, typecheck, test wilayah 59 lulus. Sisa file chat non-gzip
+tanpa cap, parse RSS/SponsorBlock tetap menyapu sampai cap byte,
+verifikasi browser/HP/live.
