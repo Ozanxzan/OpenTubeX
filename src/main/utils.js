@@ -1,6 +1,12 @@
 import { BlockList, isIP } from 'node:net'
 
-import { PROXY_PROTOCOL_CHOICES, normalizeSettingChoice } from '../settingChoice.js'
+import {
+  PROXY_PROTOCOL_CHOICES,
+  normalizeProxyHostname,
+  normalizeProxyPort,
+  normalizeSettingChoice,
+  proxyHostnameForUrl
+} from '../settingChoice.js'
 
 export const DEFAULT_PROXY_SETTINGS = {
   protocol: 'socks5',
@@ -80,9 +86,11 @@ export function isNonPublicNetworkAddress(address) {
  */
 export function isConfiguredProxyChallenge(authInfo, { useProxy, hostname, port }) {
   if (!authInfo.isProxy || useProxy !== true) return false
-  const normalizeHost = host => String(host).replace(/^\[(.*)\]$/, '$1').toLowerCase()
-  return normalizeHost(authInfo.host) === normalizeHost(hostname || DEFAULT_PROXY_SETTINGS.hostname) &&
-    authInfo.port === Number(port || DEFAULT_PROXY_SETTINGS.port)
+  // The same host and port the proxy URL carries, so a saved value that
+  // names another host in its text never authorizes that host instead.
+  return normalizeProxyHostname(authInfo.host, '') ===
+    normalizeProxyHostname(hostname, DEFAULT_PROXY_SETTINGS.hostname) &&
+    authInfo.port === Number(normalizeProxyPort(port, DEFAULT_PROXY_SETTINGS.port))
 }
 
 /**
@@ -104,19 +112,17 @@ export function buildProxyUrl({ protocol, hostname, port, username, password }) 
   // The same choice the picker shows, so a broken saved protocol does not
   // reach the proxy or yt-dlp as itself behind an empty picker.
   protocol = normalizeSettingChoice(protocol, PROXY_PROTOCOL_CHOICES, DEFAULT_PROXY_SETTINGS.protocol)
-  hostname ||= DEFAULT_PROXY_SETTINGS.hostname
-  port ||= DEFAULT_PROXY_SETTINGS.port
 
-  const credentials = username
-    ? `${encodeURIComponent(username)}:${encodeURIComponent(password ?? '')}@`
+  const credentials = typeof username === 'string' && username
+    ? `${encodeURIComponent(username)}:${encodeURIComponent(typeof password === 'string' ? password : '')}@`
     : ''
 
-  // IPv6 addresses have to be wrapped in brackets to separate them from the port
-  const host = hostname.includes(':') && !hostname.startsWith('[')
-    ? `[${hostname}]`
-    : hostname
+  // The host and port are free text too: only the host and port they name
+  // reach the URL, never URL structure smuggled inside them.
+  const host = proxyHostnameForUrl(normalizeProxyHostname(hostname, DEFAULT_PROXY_SETTINGS.hostname))
+  const normalizedPort = normalizeProxyPort(port, DEFAULT_PROXY_SETTINGS.port)
 
-  return `${protocol}://${credentials}${host}:${port}`
+  return `${protocol}://${credentials}${host}:${normalizedPort}`
 }
 
 /**

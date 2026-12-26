@@ -1813,3 +1813,16 @@ dan spasi sesudah titik dua ditambah, mutasi teruji.
 Lint, typecheck, test 47 lulus. Sisa submenu tanpa
 aria-expanded, tombol opsi polos tanpa semantik
 menu, e2e sortir, perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 126, commit ronde ini
+
+Pekerja 1: host/port proxy dinormalisasi bersama,
+@evil tidak lagi mengalihkan proxy dan kredensial.
+Pekerja 2: functions/** dan public/*.js masuk lint
+CI dengan globals Workers.
+Peninjau: label host dibatasi, WebSocketPair dan
+HTMLRewriter sah, kredensial/enabled non-string
+di Android dan login main dibersihkan.
+Lint, typecheck, test 50 lulus. Sisa zone-id IPv6
+jatuh default, globals Workers false-negative,
+e2e sortir, perangkat fisik, plural i18n.

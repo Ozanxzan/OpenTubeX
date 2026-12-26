@@ -1539,7 +1539,11 @@ function runApp() {
       return
     }
     // Without saved credentials, the challenge is cancelled instead of answered with empty ones.
-    const credential = async id => (await baseHandlers.settings._findOne(id))?.value
+    // A saved value that is not text is no credential, as in the proxy URL.
+    const credential = async id => {
+      const value = (await baseHandlers.settings._findOne(id))?.value
+      return typeof value === 'string' ? value : undefined
+    }
     callback(await credential('proxyUsername'), await credential('proxyPassword'))
   })
 

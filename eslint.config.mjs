@@ -490,7 +490,7 @@ export default defineConfig([
   },
   {
     name: 'browser-globals',
-    files: ['src/renderer/**/*.{js,vue}', 'browser-extension/*.js'],
+    files: ['src/renderer/**/*.{js,vue}', 'browser-extension/*.js', 'public/*.js'],
     languageOptions: {
       globals: nodeOnlyGlobals,
     },
@@ -549,6 +549,28 @@ export default defineConfig([
           Object.keys(globals.browser).filter(name => !(name in globals.serviceworker)).map(name => [name, 'off'])
         ),
         ...globals.serviceworker,
+      },
+    },
+  },
+  {
+    // Cloudflare Pages Functions run in a worker, not Node.js or a browser
+    // page, so neither set of globals exists there beyond what workers share.
+    name: 'pages-functions-globals',
+    files: ['functions/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...nodeOnlyGlobals,
+        ...Object.fromEntries(
+          Object.keys(globals.browser).filter(name => !(name in globals.worker)).map(name => [name, 'off'])
+        ),
+        // In both the browser and Node.js lists, but not in workers
+        localStorage: 'off',
+        sessionStorage: 'off',
+        Storage: 'off',
+        Navigator: 'off',
+        // Cloudflare's own globals, in neither list
+        HTMLRewriter: 'readonly',
+        WebSocketPair: 'readonly',
       },
     },
   },

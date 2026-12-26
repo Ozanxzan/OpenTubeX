@@ -1,5 +1,10 @@
 import { registerPluginOnce } from './capacitorPlugins.js'
-import { PROXY_PROTOCOL_CHOICES, normalizeSettingChoice } from '../../settingChoice.js'
+import {
+  PROXY_PROTOCOL_CHOICES,
+  normalizeProxyHostname,
+  normalizeProxyPort,
+  normalizeSettingChoice
+} from '../../settingChoice.js'
 
 const AndroidProxy = process.env.IS_ANDROID ? registerPluginOnce('AndroidProxy') : null
 
@@ -13,13 +18,17 @@ export function configureAndroidProxy(settings) {
   }
   if (!AndroidProxy) return Promise.resolve()
   return AndroidProxy.configure({
-    enabled: settings.useProxy,
+    // Native rejects a non-boolean enabled and stringifies non-text
+    // credentials, so saved values that are not those types act as off/none.
+    enabled: settings.useProxy === true,
     // The same choice the picker shows, as the saved state reaches here raw
     protocol: normalizeSettingChoice(settings.proxyProtocol, PROXY_PROTOCOL_CHOICES, 'socks5'),
-    hostname: settings.proxyHostname,
-    port: settings.proxyPort,
-    username: settings.proxyUsername,
-    password: settings.proxyPassword,
+    // The host and port the free-text fields name, as the desktop URL
+    // builder reads them, not URL structure smuggled inside them.
+    hostname: normalizeProxyHostname(settings.proxyHostname),
+    port: normalizeProxyPort(settings.proxyPort),
+    username: typeof settings.proxyUsername === 'string' ? settings.proxyUsername : '',
+    password: typeof settings.proxyPassword === 'string' ? settings.proxyPassword : '',
   })
 }
 

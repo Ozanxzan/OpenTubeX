@@ -543,6 +543,7 @@ import { nextListboxOptionIndex } from '../../helpers/listboxKeyNavigation'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { switchActiveProfile, translateProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
+import { normalizeProxyPort, proxyHostnameForUrl } from '../../../settingChoice.js'
 
 const quickHeaderActions = useTemplateRef('quickHeaderActions')
 const props = defineProps({
@@ -680,8 +681,10 @@ const region = computed(() => store.getters.getRegion)
 const regionNames = computed(() => store.getters.getRegionNames)
 const regionValues = computed(() => store.getters.getRegionValues)
 const useProxy = computed(() => store.getters.getUseProxy)
+// The host and port the fields name, as the main process builds the
+// startup proxy URL, brackets around an IPv6 host included.
 const proxyUrl = computed(() => (
-  `${store.getters.getProxyProtocol}://${store.getters.getProxyHostname}:${store.getters.getProxyPort}`
+  `${store.getters.getProxyProtocol}://${proxyHostnameForUrl(store.getters.getProxyHostname)}:${normalizeProxyPort(store.getters.getProxyPort)}`
 ))
 const showDownloadsShortcut = computed(() => (
   supportsYtDlp &&

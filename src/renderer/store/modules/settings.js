@@ -5,6 +5,8 @@ import { NON_SYNCABLE_SETTINGS, SHARED_ONLY_SETTINGS, settingTraits } from '../.
 import {
   EXTERNAL_PLAYER_CHOICES,
   PROXY_PROTOCOL_CHOICES,
+  normalizeProxyHostname,
+  normalizeProxyPort,
   normalizeYtDlpCookieBrowser,
   normalizeSettingChoice as settingChoice
 } from '../../../settingChoice.js'
@@ -1490,6 +1492,16 @@ const customGetters = {
   getYtDlpPlaybackCookiesBrowser: (state) =>
     normalizeYtDlpCookieBrowser(state.ytDlpPlaybackCookiesBrowser),
   getProxyProtocol: (state) => settingChoice(state.proxyProtocol, PROXY_PROTOCOL_CHOICES, 'socks5'),
+  // The host and port fields keep showing the saved text, even a broken
+  // one, so it can be repaired and cleared while typing; every process
+  // that acts on them reads them through the same normalizers instead.
+  // A saved value that is not text at all has nothing to show or repair.
+  getProxyHostname: (state) => typeof state.proxyHostname === 'string'
+    ? state.proxyHostname
+    : normalizeProxyHostname(state.proxyHostname),
+  getProxyPort: (state) => typeof state.proxyPort === 'string'
+    ? state.proxyPort
+    : normalizeProxyPort(state.proxyPort),
 
   // The privacy, voice-over, and download pickers, the same way. A broken
   // watched-progress mode saved progress without being `auto`, a broken
@@ -1964,7 +1976,7 @@ const customActions = {
         commit(defaultMutationId(settingId), value)
         await DBSettingHandlers.upsert(settingId, value)
         if (state.useProxy) {
-          await ensureAndroidLocalNetworkAccess({ hostname: state.proxyHostname, direct: true })
+          await ensureAndroidLocalNetworkAccess({ hostname: normalizeProxyHostname(state.proxyHostname), direct: true })
         }
       }).catch(error => {
         showToast({

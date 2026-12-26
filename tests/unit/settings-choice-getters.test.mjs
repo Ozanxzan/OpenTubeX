@@ -521,6 +521,20 @@ test('imported advanced choices no picker offers show as their defaults', () => 
   assert.equal(getters.getProxyProtocol({ proxyProtocol: 123 }), 'socks5')
   assert.equal(getters.getProxyProtocol({ proxyProtocol: null }), 'socks5')
 
+  // The host and port fields keep showing saved text so it can be repaired
+  // or cleared while typing, but a value that is not text shows the value
+  // that acts instead of breaking the field
+  assert.equal(getters.getProxyHostname({ proxyHostname: 'proxy.example' }), 'proxy.example')
+  assert.equal(getters.getProxyHostname({ proxyHostname: '' }), '')
+  assert.equal(getters.getProxyHostname({ proxyHostname: '127.0.0.1@evil.example' }), '127.0.0.1@evil.example')
+  assert.equal(getters.getProxyHostname({ proxyHostname: 123 }), '127.0.0.1')
+  assert.equal(getters.getProxyHostname({ proxyHostname: null }), '127.0.0.1')
+  assert.equal(getters.getProxyPort({ proxyPort: '8080' }), '8080')
+  assert.equal(getters.getProxyPort({ proxyPort: '' }), '')
+  assert.equal(getters.getProxyPort({ proxyPort: 8080 }), '8080')
+  assert.equal(getters.getProxyPort({ proxyPort: {} }), '9050')
+  assert.equal(getters.getProxyPort({ proxyPort: null }), '9050')
+
   // A broken backend acted as the local API behind an empty picker, and
   // another case hid the Yattee settings; without the local API the
   // default and a saved local preference both show as Invidious

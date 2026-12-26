@@ -105,8 +105,28 @@ test('saving an enabled LAN proxy does not depend on access permission', async (
   const calls = []
   const { configureAndroidProxy } = await loadModule('src/renderer/helpers/androidProxy.js', {
     process: { env: { IS_CAPACITOR: true, IS_ANDROID: true } },
-    registerPluginOnce: () => ({ configure: async options => { calls.push(['configure', options.enabled]) } }),
+    registerPluginOnce: () => ({ configure: async options => { calls.push(options) } }),
   })
   await configureAndroidProxy({ useProxy: true, proxyHostname: '192.168.1.2' })
-  assert.deepEqual(calls, [['configure', true]])
+  assert.equal(calls[0].enabled, true)
+  assert.equal(calls[0].hostname, '192.168.1.2')
+
+  // Saved values of the wrong type reach native as off/default/none, never
+  // as another host or stringified credentials native would reject or send
+  await configureAndroidProxy({
+    useProxy: 'yes',
+    proxyProtocol: 'socks5',
+    proxyHostname: '127.0.0.1@evil.example',
+    proxyPort: '9050@evil.example',
+    proxyUsername: {},
+    proxyPassword: {},
+  })
+  assert.deepEqual(calls[1], {
+    enabled: false,
+    protocol: 'socks5',
+    hostname: '127.0.0.1',
+    port: '9050',
+    username: '',
+    password: '',
+  })
 })

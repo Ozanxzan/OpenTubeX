@@ -160,6 +160,7 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import store from '../../../store/index'
+import { normalizeProxyPort, proxyHostnameForUrl } from '../../../../settingChoice.js'
 import { getProxyTestUrl } from '../../../helpers/proxy-test'
 import { capacitorHttpFetch } from '../../../helpers/api/capacitor-http'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../../platforms/request.js'
@@ -332,7 +333,11 @@ async function handlePickVideoIpBlockRecoveryScriptPath() {
 
 function enableProxy(protocol = proxyProtocol.value) {
   if (process.env.IS_ELECTRON) {
-    return window.ftElectron.enableProxy(`${protocol}://${proxyHostname.value}:${proxyPort.value}`)
+    // The host and port the fields name, as the main process builds the
+    // startup proxy URL, brackets around an IPv6 host included.
+    return window.ftElectron.enableProxy(
+      `${protocol}://${proxyHostnameForUrl(proxyHostname.value)}:${normalizeProxyPort(proxyPort.value)}`
+    )
   }
 }
 
