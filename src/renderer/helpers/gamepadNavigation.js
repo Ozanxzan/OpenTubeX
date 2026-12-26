@@ -7,6 +7,10 @@ import { finishTvRowGlides } from './tvRowScroll'
 export { stopKeyExceptRemoteNavigation } from './gamepadInput'
 
 const GAMEPAD_AXIS_THRESHOLD = 0.55
+// A stick held near the threshold jitters across it, and each crossing back
+// would count as a fresh press that skips the repeat delay, so a direction
+// stays pressed until the stick eases well back toward the center.
+const GAMEPAD_AXIS_RELEASE_THRESHOLD = 0.4
 const GAMEPAD_REPEAT_DELAY = 350
 const GAMEPAD_REPEAT_INTERVAL = 110
 const GAMEPAD_ACTIVE_RANGE_ATTRIBUTE = 'data-gamepad-active'
@@ -142,6 +146,12 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
    */
   const centeredAxes = new Map()
   /**
+   * The direction each gamepad's left stick axes are held in, -1, 0 or 1
+   * for the horizontal and vertical axis, see GAMEPAD_AXIS_RELEASE_THRESHOLD.
+   * @type {Map<number, { id: string, directions: number[] }>}
+   */
+  const axisDirections = new Map()
+  /**
    * @param {Gamepad} gamepad
    * @param {number} axisIndex
    * @returns {number} the axis's value, or 0 until it has been centered
@@ -204,15 +214,19 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     // A gamepad that connects again has to center its axes again. Polling
     // pauses while the window is hidden, so the events below cover that time.
     for (const index of centeredAxes.keys()) {
-      if (!gamepads.some(gamepad => gamepad.index === index)) centeredAxes.delete(index)
+      if (!gamepads.some(gamepad => gamepad.index === index)) {
+        centeredAxes.delete(index)
+        axisDirections.delete(index)
+      }
     }
 
     if (!document.hasFocus()) {
       heldActions.clear()
+      axisDirections.clear()
       stickScroll = null
     } else {
       scrollWithStick(gamepads, timestamp)
-      const pressedActions = getPressedActions(gamepads, readAxis)
+      const pressedActions = getPressedActions(gamepads, readAxis, axisDirections)
 
       for (const action of ACTION_ORDER) {
         if (!pressedActions.has(action)) {
@@ -317,6 +331,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   /** @param {GamepadEvent} event */
   function handleGamepadChange(event) {
     centeredAxes.delete(event.gamepad.index)
+    axisDirections.delete(event.gamepad.index)
     startPolling()
   }
 
@@ -659,8 +674,11 @@ function getConnectedGamepads() {
 /**
  * @param {Gamepad[]} gamepads
  * @param {(gamepad: Gamepad, axisIndex: number) => number} readAxis
+ * @param {Map<number, { id: string, directions: number[] }>} axisDirections
+ *   The direction each gamepad's axes are held in, kept between polls so a
+ *   stick near the threshold does not press again on every jitter across it
  */
-function getPressedActions(gamepads, readAxis) {
+function getPressedActions(gamepads, readAxis, axisDirections) {
   const actions = new Set()
 
   for (const gamepad of gamepads) {
@@ -671,17 +689,40 @@ function getPressedActions(gamepads, readAxis) {
       }
     }
 
-    const horizontalAxis = readAxis(gamepad, 0)
-    const verticalAxis = readAxis(gamepad, 1)
-    if (Math.abs(horizontalAxis) >= GAMEPAD_AXIS_THRESHOLD) {
-      actions.add(horizontalAxis < 0 ? 'left' : 'right')
+    let held = axisDirections.get(gamepad.index)
+    if (held?.id !== gamepad.id) {
+      held = { id: gamepad.id, directions: [0, 0] }
+      axisDirections.set(gamepad.index, held)
     }
-    if (Math.abs(verticalAxis) >= GAMEPAD_AXIS_THRESHOLD) {
-      actions.add(verticalAxis < 0 ? 'up' : 'down')
+    for (const axisIndex of [0, 1]) {
+      const direction = getAxisDirection(readAxis(gamepad, axisIndex), held.directions[axisIndex])
+      held.directions[axisIndex] = direction
+      if (direction !== 0) {
+        actions.add(axisIndex === 0
+          ? (direction < 0 ? 'left' : 'right')
+          : (direction < 0 ? 'up' : 'down'))
+      }
     }
   }
 
   return actions
+}
+
+/**
+ * The direction an axis presses in: past the threshold it presses, and once
+ * pressed it stays pressed until the stick eases back past the release
+ * threshold or pushes past the threshold the other way, which presses that
+ * direction at once.
+ * @param {number} value
+ * @param {number} heldDirection The direction the axis pressed in last poll
+ * @returns {number} -1, 0 or 1
+ */
+function getAxisDirection(value, heldDirection) {
+  if (value >= GAMEPAD_AXIS_THRESHOLD) return 1
+  if (value <= -GAMEPAD_AXIS_THRESHOLD) return -1
+  if (heldDirection === 1 && value > GAMEPAD_AXIS_RELEASE_THRESHOLD) return 1
+  if (heldDirection === -1 && value < -GAMEPAD_AXIS_RELEASE_THRESHOLD) return -1
+  return 0
 }
 
 /**

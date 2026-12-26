@@ -488,7 +488,8 @@ import {
   getLocalPlaylistContinuation,
   parseLocalPlaylistVideos,
   parseChannelHomeTab,
-  isLocalPlaylistAlertError
+  isLocalPlaylistAlertError,
+  MAX_EMPTY_CONTINUATION_PAGES
 } from '../../helpers/api/local'
 import {
   getChannelPlaylistSortFilters,
@@ -2035,7 +2036,7 @@ async function getChannelLiveLocal() {
     // e.g. https://www.youtube.com/@TWLIVES/streams
 
     let videos = liveTab.videos
-    while (videos.length === 0 && liveTab.has_continuation) {
+    for (let emptyPages = 0; videos.length === 0 && liveTab.has_continuation && emptyPages < MAX_EMPTY_CONTINUATION_PAGES; emptyPages++) {
       liveTab = await liveTab.getContinuation()
       if (!isCurrentRequest()) return
       videos = liveTab.videos
@@ -2043,6 +2044,11 @@ async function getChannelLiveLocal() {
 
     latestLive.value = parseInRequestLanguage(liveTab, () => parseLocalChannelVideos(videos, id.value, channelName.value))
     liveContinuationData.value = liveTab.has_continuation ? liveTab : null
+    // Only empty pages came back, so automatic loading would keep asking for
+    // more of them; the Fetch more button stays for a manual retry.
+    if (videos.length === 0 && liveTab.has_continuation && currentTab.value === 'live') {
+      autoLoadPaused.value = true
+    }
     tabApiUsed.set('live', 'local')
     setElementListLoading('live', false)
 
@@ -2728,7 +2734,7 @@ async function getCommunityPostsLocal() {
     // e.g. https://www.youtube.com/@TheLinuxEXP/community
 
     let posts = communityTab.posts
-    while (posts.length === 0 && communityTab.has_continuation) {
+    for (let emptyPages = 0; posts.length === 0 && communityTab.has_continuation && emptyPages < MAX_EMPTY_CONTINUATION_PAGES; emptyPages++) {
       communityTab = await communityTab.getContinuation()
       if (!isCurrentRequest()) return
       posts = communityTab.posts
@@ -2736,6 +2742,11 @@ async function getCommunityPostsLocal() {
 
     latestCommunityPosts.value = parseInRequestLanguage(communityTab, () => parseLocalCommunityPosts(communityTab, channelInstance))
     communityContinuationData.value = communityTab.has_continuation ? communityTab : null
+    // Only empty pages came back, so automatic loading would keep asking for
+    // more of them; the Fetch more button stays for a manual retry.
+    if (posts.length === 0 && communityTab.has_continuation && currentTab.value === 'community') {
+      autoLoadPaused.value = true
+    }
     tabApiUsed.set('community', 'local')
     setElementListLoading('community', false)
 
@@ -2777,7 +2788,7 @@ async function getCommunityPostsLocalMore() {
     // work around YouTube bug where it will return a bunch of responses with only continuations in them
     // e.g. https://www.youtube.com/@TheLinuxEXP/community
     let posts = continuation.posts
-    while (posts.length === 0 && continuation.has_continuation) {
+    for (let emptyPages = 0; posts.length === 0 && continuation.has_continuation && emptyPages < MAX_EMPTY_CONTINUATION_PAGES; emptyPages++) {
       continuation = await continuation.getContinuation()
       if (!isCurrentRequest()) return
       posts = continuation.posts
@@ -3183,6 +3194,13 @@ async function handleFetchMore() {
   isFetchMoreLoading.value = true
   const tab = currentTab.value
   const continuation = tabContinuation(tab)
+  // The live and community tabs can answer with pages that hold only a
+  // continuation, which the loaders follow a few of; a fetch that added
+  // nothing must pause automatic loading below, or it would ask again
+  // without end. Other tabs keep loading automatically as before.
+  const listLengthBefore = tab === 'live'
+    ? latestLive.value.length
+    : tab === 'community' ? latestCommunityPosts.value.length : null
   const useLocalApi = process.env.SUPPORTS_LOCAL_API && tabApiUsed.get(currentTab.value) === 'local'
 
   switch (currentTab.value) {
@@ -3262,7 +3280,11 @@ async function handleFetchMore() {
 
   // A page that failed to load keeps its continuation. Leave the pause alone for a tab selected meanwhile.
   if (currentTab.value === tab) {
-    autoLoadPaused.value = tabContinuation(tab) === continuation
+    const listLengthAfter = tab === 'live'
+      ? latestLive.value.length
+      : tab === 'community' ? latestCommunityPosts.value.length : null
+    autoLoadPaused.value = tabContinuation(tab) === continuation ||
+      (listLengthBefore !== null && listLengthAfter === listLengthBefore && !isNullOrEmpty(tabContinuation(tab)))
   }
   isFetchMoreLoading.value = false
 }

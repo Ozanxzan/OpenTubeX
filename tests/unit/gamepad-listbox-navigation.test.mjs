@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const { window } = new JSDOM('<!doctype html><body></body>')
-for (const name of ['window', 'document', 'Element', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'Node', 'KeyboardEvent', 'getComputedStyle']) {
+for (const name of ['window', 'document', 'Element', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'Node', 'CustomEvent', 'KeyboardEvent', 'getComputedStyle']) {
   globalThis[name] = name === 'window' ? window : window[name]
 }
 
@@ -17,7 +17,7 @@ globalThis.DOMRect ??= class {
   }
 }
 
-const [{ activateGamepadFocus, deactivateActiveRangeInput, initializeRemoteNavigation, moveGamepadFocus }] = await importWithStubs(
+const [{ activateGamepadFocus, deactivateActiveRangeInput, GAMEPAD_ACTION_EVENT, initializeGamepadNavigation, initializeRemoteNavigation, moveGamepadFocus }] = await importWithStubs(
   [sourceUrl('src/renderer/helpers/gamepadNavigation.js')],
   {
     [sourceUrl('src/renderer/helpers/gamepadInput.js')]: {
@@ -324,4 +324,100 @@ test('activating a page control that removes itself keeps the focus on its neigh
   document.getElementById('menu-remove').focus()
   assert.equal(activateGamepadFocus(), true)
   assert.equal(document.activeElement, document.getElementById('menu-last'))
+})
+
+test('a stick jittering around its threshold presses once, then repeats while held', () => {
+  document.body.innerHTML = '<button>Video</button>'
+  const button = document.querySelector('button')
+  const actions = []
+  button.addEventListener(GAMEPAD_ACTION_EVENT, event => {
+    event.preventDefault()
+    const { action, repeat, released } = event.detail
+    actions.push(released === undefined ? [action, repeat] : [action, released])
+  })
+  button.focus()
+
+  const gamepad = {
+    index: 0,
+    id: 'test pad',
+    connected: true,
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })),
+  }
+  const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { getGamepads: () => [gamepad] },
+  })
+  const requestAnimationFrame = globalThis.requestAnimationFrame
+  const cancelAnimationFrame = globalThis.cancelAnimationFrame
+  let poll = null
+  globalThis.requestAnimationFrame = callback => { poll = callback; return 0 }
+  globalThis.cancelAnimationFrame = () => { poll = null }
+  // Poll timestamps are supplied by hand, so no wall-clock duration is asserted.
+  const frame = (timestamp, horizontal, vertical = 0) => {
+    gamepad.axes[0] = horizontal
+    gamepad.axes[1] = vertical
+    const callback = poll
+    poll = null
+    callback(timestamp)
+  }
+
+  const stop = initializeGamepadNavigation({
+    onBack: () => {},
+    onNavigate: () => {},
+    onPlayPause: () => {},
+  })
+  try {
+    // An axis only counts once it has been centered.
+    frame(0, 0)
+    // Jitter across the 0.55 threshold within the repeat delay is one press,
+    // not a fresh press each time the value crosses back over it.
+    frame(16, 0.56)
+    frame(32, 0.48)
+    frame(48, 0.56)
+    frame(64, 0.48)
+    frame(80, 0.56)
+    assert.deepEqual(actions, [['right', false]])
+
+    // Still tilted past the release threshold once the repeat delay has
+    // passed, so the held direction repeats.
+    frame(400, 0.48)
+    assert.deepEqual(actions, [['right', false], ['right', true]])
+
+    // Letting go stops it, and easing back to just under the threshold
+    // does not press again.
+    frame(416, 0)
+    frame(432, 0.48)
+    frame(448, 0.54)
+    assert.deepEqual(actions, [['right', false], ['right', true], ['release', 'right']])
+
+    // A full push the other way presses at once instead of waiting out
+    // the first direction's repeat delay.
+    frame(464, 0.9)
+    frame(480, -0.9)
+    frame(496, 0)
+    assert.deepEqual(actions.slice(3), [
+      ['right', false],
+      ['left', false],
+      ['release', 'right'],
+      ['release', 'left'],
+    ])
+
+    // The vertical axis holds the same way.
+    frame(512, 0, -0.56)
+    frame(528, 0, -0.48)
+    frame(544, 0, -0.56)
+    frame(560, 0, 0)
+    assert.deepEqual(actions.slice(7), [['up', false], ['release', 'up']])
+  } finally {
+    stop()
+    globalThis.requestAnimationFrame = requestAnimationFrame
+    globalThis.cancelAnimationFrame = cancelAnimationFrame
+    if (navigatorDescriptor === undefined) {
+      delete globalThis.navigator
+    } else {
+      Object.defineProperty(globalThis, 'navigator', navigatorDescriptor)
+    }
+  }
 })

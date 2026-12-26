@@ -3442,6 +3442,14 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
 }
 
 /**
+ * Empty channel pages to follow before giving up, as in the other feeds.
+ * YouTube can answer a channel tab with pages that hold only a continuation,
+ * so a few are followed, but one that never holds anything must not keep
+ * requesting pages without end.
+ */
+export const MAX_EMPTY_CONTINUATION_PAGES = 5
+
+/**
  * @param {string} id
  * @param {AbortSignal} [signal]
  */
@@ -3457,7 +3465,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
       })
       let result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'live', channelId: id, language: innertube.session.lang })
       if (result?.alert) throw new Utils.ChannelError(result.alert)
-      while (result && result.videos.length === 0 && result.continuation) {
+      for (let emptyPages = 0; result && result.videos.length === 0 && result.continuation && emptyPages < MAX_EMPTY_CONTINUATION_PAGES; emptyPages++) {
         const page = await executeLocalBrowseRaw(innertube, { continuation: result.continuation })
         const next = await processForegroundSubscriptionResponse({
           format: 'localContinuation',
@@ -3497,7 +3505,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
       // e.g. https://www.youtube.com/@TWLIVES/streams
 
       let tempVideos = liveStreamsTab.videos
-      while (tempVideos.length === 0 && liveStreamsTab.has_continuation) {
+      for (let emptyPages = 0; tempVideos.length === 0 && liveStreamsTab.has_continuation && emptyPages < MAX_EMPTY_CONTINUATION_PAGES; emptyPages++) {
         liveStreamsTab = await liveStreamsTab.getContinuation()
         tempVideos = liveStreamsTab.videos
       }

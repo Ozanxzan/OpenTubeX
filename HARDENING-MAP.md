@@ -1377,3 +1377,17 @@ tidak dicuri fokusnya, test redirect 302 relay ditambah.
 Lint, typecheck, test 60 lulus. Sisa sumbu stik tanpa
 hysteresis, klip Kick, splice rumble 4 level, verifikasi
 perangkat fisik/TV, plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 90, commit ronde ini
+
+Pekerja 1: hysteresis sumbu stik gamepad, ambang masuk 0,55
+keluar 0,4, jitter di sekitar ambang tidak lagi memicu aksi
+berulang melewati repeat-delay.
+Pekerja 2: loop halaman hanya continuation feed live dan
+komunitas channel dibatasi 5 halaman kosong, refresh
+langganan tidak lagi request tanpa akhir.
+Peninjau: auto-load Fetch more sesudah cap dijeda bila daftar
+tidak bertambah, cap tidak dikalahkan siklus auto-load.
+Lint, typecheck, test 85 lulus. Sisa auto-load halaman
+kosong tab Channel lain, klip Kick, splice rumble 4 level,
+verifikasi perangkat fisik/TV, plural i18n.
