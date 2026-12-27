@@ -163,6 +163,7 @@
                   :key="weekday.long"
                   scope="col"
                   :abbr="weekday.long"
+                  :aria-label="weekday.long"
                 >
                   <span aria-hidden="true">{{ weekday.narrow }}</span>
                 </th>
@@ -185,6 +186,7 @@
                     :data-date="day.key"
                     :tabindex="day.key === focusedKey ? 0 : -1"
                     :aria-label="day.label"
+                    :aria-pressed="day.selected"
                     :aria-current="day.today ? 'date' : null"
                     :aria-disabled="day.disabled || null"
                     @click="chooseDay(day)"

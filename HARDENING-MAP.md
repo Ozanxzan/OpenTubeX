@@ -2172,3 +2172,13 @@ Peninjau: CSP frame-ancestors upstream diganti
 'none', report-only dibuang.
 Lint, typecheck, test 78 lulus. Sisa Caddy
 sungguhan, header live, perangkat fisik.
+
+### 2026-12-27 ronde 157, commit ronde ini
+
+Pekerja 1: FtDatePicker aria-pressed hari
+terpilih dan aria-label nama hari.
+Pekerja 2: cache lowercase pencarian komentar,
+sekitar 6x lebih cepat per query.
+Peninjau: tidak ada celah turunan.
+Lint, typecheck, unit penuh 6.938 lulus.
+Sisa screen reader/perangkat fisik.

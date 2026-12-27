@@ -13,8 +13,8 @@ async function createParser () {
       return { body: { textContent: `parsed:${html}` } }
     }
   }
-  const { getCommentPlainText } = await setUpComponent('src/renderer/components/CommentSection/CommentSection.vue', { stand: { DOMParser, store: { getters: { getActiveProfile: {} } }, loadCommentPins: async () => [] } })
-  return { getCommentPlainText, parses: () => parses }
+  const { getCommentPlainText, getCommentSearchText } = await setUpComponent('src/renderer/components/CommentSection/CommentSection.vue', { stand: { DOMParser, store: { getters: { getActiveProfile: {} } }, loadCommentPins: async () => [] } })
+  return { getCommentPlainText, getCommentSearchText, parses: () => parses }
 }
 
 test('parses each HTML comment once while its text is unchanged', async () => {
@@ -34,6 +34,34 @@ test('skips DOMParser for plain text and missing text', async () => {
   assert.equal(getCommentPlainText(reactive({ text: 'see 1:23' })), 'see 1:23')
   assert.equal(getCommentPlainText(reactive({})), '')
   assert.equal(parses(), 0)
+})
+
+test('lowercases each comment search text once while its author and text are unchanged', async () => {
+  const { getCommentSearchText } = await createParser()
+  const comment = reactive({ author: 'Alice', text: 'Hello <b>World</b>' })
+
+  const original = String.prototype.toLocaleLowerCase
+  let lowercases = 0
+  String.prototype.toLocaleLowerCase = function (...args) {
+    lowercases++
+    return original.apply(this, args)
+  }
+  try {
+    assert.equal(getCommentSearchText(comment), 'alice parsed:hello <b>world</b>')
+    assert.equal(getCommentSearchText(comment), 'alice parsed:hello <b>world</b>')
+    assert.equal(getCommentSearchText(toRaw(comment)), 'alice parsed:hello <b>world</b>', 'raw and reactive views share one entry')
+    assert.equal(lowercases, 1)
+
+    comment.author = 'Bob'
+    assert.equal(getCommentSearchText(comment), 'bob parsed:hello <b>world</b>')
+    assert.equal(lowercases, 2)
+
+    comment.text = 'Other <b>Text</b>'
+    assert.equal(getCommentSearchText(comment), 'bob parsed:other <b>text</b>')
+    assert.equal(lowercases, 3)
+  } finally {
+    String.prototype.toLocaleLowerCase = original
+  }
 })
 
 test('re-parses a comment when its text changes', async () => {

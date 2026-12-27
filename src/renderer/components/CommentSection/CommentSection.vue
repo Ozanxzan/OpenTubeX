@@ -994,8 +994,24 @@ function getCommentPlainText(comment) {
   return plainText
 }
 
+// Filtering and counting matches each ask for every loaded comment's search
+// text on each applied query, so keep the lowercased author and text per
+// comment object until either changes, like the plain text above.
+/** @type {WeakMap<object, { author: string, plainText: string, searchText: string }>} */
+const commentSearchTextCache = new WeakMap()
+
 function getCommentSearchText(comment) {
-  return `${comment.author ?? ''} ${getCommentPlainText(comment)}`.toLocaleLowerCase()
+  const author = comment.author ?? ''
+  const plainText = getCommentPlainText(comment)
+  const cacheKey = toRaw(comment)
+  const cached = commentSearchTextCache.get(cacheKey)
+  if (cached !== undefined && cached.author === author && cached.plainText === plainText) {
+    return cached.searchText
+  }
+
+  const searchText = `${author} ${plainText}`.toLocaleLowerCase()
+  commentSearchTextCache.set(cacheKey, { author, plainText, searchText })
+  return searchText
 }
 
 const normalizedCommentSearchQuery = computed(() => {
