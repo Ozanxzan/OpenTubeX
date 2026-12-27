@@ -624,6 +624,7 @@ import {
   deepCopy,
   debounce
 } from '../../helpers/utils.js'
+import { normalizeVideosHidden } from '../../helpers/blockLists.js'
 import { setChannelTagHidden } from '../../helpers/hiddenPlatformChannels.js'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos.js'
 import { share } from '../../platform/share'
@@ -2800,9 +2801,11 @@ async function hideVideo() {
   // The time tells this hide apart from a later one, which Undo must keep.
   const video = { videoId: id.value, title: title.value, author: channelName.value ?? '', hiddenAt: Date.now() }
   // Edit the saved list, which sync or another window may have changed.
+  // A corrupt imported or synced value reads as its usable entries, so the
+  // edit repairs it instead of throwing where nothing else could.
   // A failed save restores the list, so the video stays and nothing is announced.
   const saved = await store.dispatch('updateVideosHidden', saved => JSON.stringify([
-    ...JSON.parse(saved).filter(item => item?.videoId !== video.videoId),
+    ...normalizeVideosHidden(saved).filter(item => item.videoId !== video.videoId),
     video
   ]))
   if (!saved) return
@@ -2815,15 +2818,15 @@ async function hideVideo() {
       label: t('Undo'),
       icon: ['fas', 'arrow-rotate-left'],
       primary: true,
-      action: () => store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved)
-        .filter(item => item?.videoId !== video.videoId || item.hiddenAt !== video.hiddenAt))),
+      action: () => store.dispatch('updateVideosHidden', saved => JSON.stringify(normalizeVideosHidden(saved)
+        .filter(item => item.videoId !== video.videoId || item.hiddenAt !== video.hiddenAt))),
     }],
   })
 }
 
 /** @param {string} videoId */
 async function unhideVideo(videoId) {
-  if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))) return
+  if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(normalizeVideosHidden(saved).filter(item => item.videoId !== videoId)))) return
   showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
 }
 

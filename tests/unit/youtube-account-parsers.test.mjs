@@ -116,6 +116,20 @@ test('lists the Google account channel first, then its brand accounts', () => {
     selectedPageId: null
   })
   assert.equal(parseAccountProfiles(response('111')).selectedPageId, '111')
+  const absurd = parseAccountProfiles({
+    contents: [{
+      accountSectionListRenderer: {
+        contents: [{
+          accountItemSectionRenderer: {
+            contents: [
+              accountItem({ name: 'Absurd', handle: '@' + 'a'.repeat(100_000), pageId: null })
+            ]
+          }
+        }]
+      }
+    }]
+  })
+  assert.equal(absurd.profiles[0].handle, null)
 })
 
 test('lists each subscribed channel once from the TV Subscriptions tabs', () => {

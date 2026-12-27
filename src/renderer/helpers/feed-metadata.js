@@ -7,14 +7,17 @@ import { normalizeYouTubeText, parseCompactNumber, parseRelativeTimeSpan } from 
 export const CHANNEL_HANDLE_REGEX = /^@(?:[\p{L}\p{M}\p{N}_.·-]{3,30}|[\p{scx=Han}\p{scx=Hangul}]{1,2}|[\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Ethiopic}]{2})$/u
 
 /**
- * Servers can send any text in their handle fields, so only handles are kept.
+ * Servers can send any text in their handle fields, so only handles are kept:
+ * a longer or punctuated one, or one carrying control or bidi characters, is
+ * not a handle YouTube issued, and kept whole it would be stored with the
+ * subscription and shown on its cards.
  * @param {unknown} value
  * @returns {string | null} the handle including its leading `@`
  */
 export function normalizeChannelHandle(value) {
   if (typeof value !== 'string') return null
   const handle = value.trim()
-  return /^@[^\s/?#@]+$/u.test(handle) ? handle : null
+  return CHANNEL_HANDLE_REGEX.test(handle) ? handle : null
 }
 
 /**

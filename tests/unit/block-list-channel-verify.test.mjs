@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { mergeVerifiedChannelTag } from '../../src/renderer/helpers/blockLists.js'
+import { mergeVerifiedChannelTag, normalizeChannelsHidden, normalizeVideosHidden } from '../../src/renderer/helpers/blockLists.js'
 
 const tag = {
   name: `UC${'a'.repeat(22)}`,
@@ -57,6 +57,7 @@ test('verify merges into the saved entry, not the snapshot from before the looku
     checkYoutubeChannelId: () => true,
     findChannelTagInfoWrapper: async () => ({ preferredName: 'Fresh Name', icon: '' }),
     mergeVerifiedChannelTag,
+    normalizeChannelsHidden,
     store: {
       dispatch: async (action, update) => {
         dispatched++
@@ -69,5 +70,53 @@ test('verify merges into the saved entry, not the snapshot from before the looku
   assert.equal(dispatched, 1)
   assert.deepEqual(JSON.parse(saved), [
     { name: tag.name, preferredName: 'Fresh Name', icon: 'synced.jpg', iconHref: '/channel/synced' }
+  ])
+})
+
+test('a corrupt saved block list reads as its usable entries, so an edit repairs it', () => {
+  // Imported or synced values can hold anything. Every edit writer
+  // (hide/unhide channel or video, Settings tag removal, channel verify)
+  // edits the normalized list; parsing the saved value raw threw on these
+  // and left the list impossible to repair from the UI.
+  for (const saved of ['not json', '{}', '123', 'null', '"text"']) {
+    assert.deepEqual(normalizeChannelsHidden(saved), [])
+    assert.deepEqual(normalizeVideosHidden(saved), [])
+  }
+  assert.deepEqual(
+    normalizeChannelsHidden(JSON.stringify([null, { name: 1 }, '', tag.name, { ...tag }])),
+    [{ name: tag.name, preferredName: '', icon: '' }]
+  )
+  assert.deepEqual(
+    normalizeVideosHidden(JSON.stringify([null, { videoId: 1 }, { videoId: 'abc', title: 2, hiddenAt: 'x' }])),
+    [{ videoId: 'abc', title: '', author: '' }]
+  )
+})
+
+test('verify repairs a saved list with corrupt entries instead of throwing', async () => {
+  const component = await readFile(
+    new URL('../../src/renderer/components/Settings/Focus/DistractionSettings.vue', import.meta.url), 'utf8'
+  )
+  const start = component.indexOf('async function verifyChannelsHidden()')
+  const method = component.slice(start, component.indexOf('</script>', start))
+
+  let saved = JSON.stringify([null, { name: 1 }, tag.name])
+  const context = vm.createContext({
+    channelsHidden: { value: [{ ...tag, preferredName: '', icon: '' }] },
+    channelHiderDisabled: { value: false },
+    checkYoutubeChannelId: () => true,
+    findChannelTagInfoWrapper: async () => ({ preferredName: 'Fresh Name', icon: 'fresh.jpg' }),
+    mergeVerifiedChannelTag,
+    normalizeChannelsHidden,
+    store: {
+      dispatch: async (action, update) => {
+        saved = update(saved)
+      }
+    }
+  })
+  vm.runInContext(method, context)
+  await context.verifyChannelsHidden()
+  assert.equal(context.channelHiderDisabled.value, false)
+  assert.deepEqual(JSON.parse(saved), [
+    { name: tag.name, preferredName: 'Fresh Name', icon: 'fresh.jpg' }
   ])
 })

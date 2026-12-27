@@ -1,6 +1,6 @@
 import { YTNodes } from 'youtubei.js'
 
-import { calculatePublishedDate } from '../feed-metadata.js'
+import { calculatePublishedDate, normalizeChannelHandle } from '../feed-metadata.js'
 import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
 import { encodeNestedProtoParams, encodeProtoParams as encodeParams } from './protobufParams.js'
@@ -221,13 +221,14 @@ export function parseAccountProfiles(data) {
     .filter(item => item && !item.isDisabled)
 
   const profiles = items.map(item => {
-    const handle = readText(item.channelHandle)
     const pageId = (item.serviceEndpoint?.selectActiveIdentityEndpoint?.supportedTokens ?? [])
       .map(token => token?.pageIdToken?.pageId)
       .find(id => typeof id === 'string' && id !== '') ?? null
     return {
       name: readText(item.accountName),
-      handle: handle.startsWith('@') ? handle : null,
+      // The handle is saved with the account, shown in Settings, and put in
+      // a resolve URL, so text that is no handle is dropped like a feed's.
+      handle: normalizeChannelHandle(readText(item.channelHandle)),
       thumbnail: bestThumbnail(item.accountPhoto?.thumbnails),
       pageId
     }

@@ -127,7 +127,7 @@ async function saveSubscription(queuedProfile, { id, name, thumbnail = null, han
   }
   if (dailyVideoLimit !== undefined) channel.dailyVideoLimit = dailyVideoLimit
   // A saved handle can be newer than the one from a cached result.
-  const channelHandle = saved?.handle ?? normalizeChannelHandle(handle)
+  const channelHandle = normalizeChannelHandle(saved?.handle) ?? normalizeChannelHandle(handle)
   if (channelHandle !== null) channel.handle = channelHandle
 
   if (!await store.dispatch('addChannelToProfiles', { channel, profileIds })) return null

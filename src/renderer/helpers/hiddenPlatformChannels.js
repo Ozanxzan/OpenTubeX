@@ -1,4 +1,5 @@
 import store from '../store/index'
+import { normalizeChannelsHidden } from './blockLists.js'
 import { showToast } from './utils'
 import { findPlatformMetadata, getPlatformChannelKey, getPlatformChannelRoute } from '../../platforms/routes'
 
@@ -56,8 +57,10 @@ export function setPlatformChannelHidden(channel, hidden, t) {
  */
 export async function setChannelTagHidden(tag, hidden, t) {
   // Edit the saved list, which sync or another window may have changed.
+  // A corrupt imported or synced value reads as its usable entries, so the
+  // edit repairs it instead of throwing where nothing else could.
   const saved = await store.dispatch('updateChannelsHidden', saved => {
-    const others = JSON.parse(saved).filter(entry => (typeof entry === 'string' ? entry : entry?.name) !== tag.name)
+    const others = normalizeChannelsHidden(saved).filter(entry => entry.name !== tag.name)
     return JSON.stringify(hidden ? [...others, tag] : others)
   })
   if (!saved) {

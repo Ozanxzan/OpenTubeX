@@ -1,4 +1,4 @@
-import { calculatePublishedDate, parseViewCountText } from '../feed-metadata.js'
+import { calculatePublishedDate, normalizeChannelHandle, parseViewCountText } from '../feed-metadata.js'
 import { withYouTubeTextLanguage } from '../youtube-text.js'
 import { boundedMediaUrl, limitMediaList, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 import { count, dateTimestamp, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
@@ -105,6 +105,11 @@ export function boundInvidiousEntryText(entry) {
   if (!entry || typeof entry !== 'object') return entry
   for (const [field, maxLength] of ENTRY_TEXT_LIMITS) {
     if (field in entry) entry[field] = boundEntryTextValue(entry[field], maxLength)
+  }
+  // A handle is not cut, as a cut one names nothing, so one that is not a
+  // handle at all is dropped instead of reaching the card and the profile.
+  for (const field of ['handle', 'channelHandle']) {
+    if (field in entry && entry[field] !== undefined) entry[field] = normalizeChannelHandle(entry[field])
   }
   return entry
 }

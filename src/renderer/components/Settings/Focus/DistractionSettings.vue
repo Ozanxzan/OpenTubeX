@@ -204,7 +204,7 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultGetterId, defaultUpdaterId } from '../../../store/modules/settings'
 import { getFocusPresets } from '../../../helpers/settingPresets'
 
-import { mergeVerifiedChannelTag, normalizeForbiddenTitles } from '../../../helpers/blockLists'
+import { mergeVerifiedChannelTag, normalizeChannelsHidden, normalizeForbiddenTitles, normalizeVideosHidden } from '../../../helpers/blockLists'
 import { formatNumber, showToast } from '../../../helpers/utils'
 import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-views'
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
@@ -412,11 +412,11 @@ function handleChannelsHidden(value) {
   const removed = new Set([...shown].filter(name => !kept.has(name)))
   const added = value.filter(tag => !shown.has(tag.name))
   // Edit the saved list, which a menu, sync or another window may have changed.
+  // A corrupt imported or synced value reads as its usable entries, so the
+  // edit repairs it instead of throwing where nothing else could.
   store.dispatch('updateChannelsHidden', saved => {
-    const others = JSON.parse(saved).filter(channel => {
-      const name = typeof channel === 'string' ? channel : channel?.name
-      return !removed.has(name) && !added.some(tag => tag.name === name)
-    })
+    const others = normalizeChannelsHidden(saved).filter(channel =>
+      !removed.has(channel.name) && !added.some(tag => tag.name === channel.name))
     return JSON.stringify([...others, ...added])
   })
 }
@@ -437,7 +437,7 @@ function handleVideosHidden(value) {
   const kept = new Set(value.map(tag => tag.name))
   const removed = new Set(videosHidden.value.map(tag => tag.name).filter(videoId => !kept.has(videoId)))
   // Edit the saved list, which sync or another window may have changed.
-  store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(video => !removed.has(video?.videoId))))
+  store.dispatch('updateVideosHidden', saved => JSON.stringify(normalizeVideosHidden(saved).filter(video => !removed.has(video.videoId))))
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -450,7 +450,16 @@ const forbiddenTitles = computed(() => normalizeForbiddenTitles(store.getters.ge
  * @param {string[]} value
  */
 function handleForbiddenTitles(value) {
-  store.dispatch('updateForbiddenTitles', JSON.stringify(value))
+  const shown = new Set(forbiddenTitles.value)
+  const kept = new Set(value)
+  const removed = new Set([...shown].filter(title => !kept.has(title)))
+  const added = value.filter(title => !shown.has(title))
+  // Edit the saved list, which sync or another window may have changed,
+  // instead of overwriting it with this window's snapshot.
+  store.dispatch('updateForbiddenTitles', saved => JSON.stringify([
+    ...normalizeForbiddenTitles(saved).filter(title => !removed.has(title) && !added.includes(title)),
+    ...added
+  ]))
 }
 
 onMounted(() => {
@@ -526,9 +535,9 @@ async function verifyChannelsHidden() {
       // Update on every tag in case it closes. Merge into the saved entry,
       // which sync or another window may have changed during the lookup,
       // so fields the answer lacks keep their current saved values.
-      await store.dispatch('updateChannelsHidden', saved => JSON.stringify(JSON.parse(saved).map(channel => (
-        (typeof channel === 'string' ? channel : channel.name) === tag.name
-          ? mergeVerifiedChannelTag(typeof channel === 'string' ? tag : channel, result) ?? channel
+      await store.dispatch('updateChannelsHidden', saved => JSON.stringify(normalizeChannelsHidden(saved).map(channel => (
+        channel.name === tag.name
+          ? mergeVerifiedChannelTag(channel, result) ?? channel
           : channel
       ))))
     }
