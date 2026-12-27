@@ -2258,3 +2258,14 @@ Peninjau: entri rusak tidak memakan cap;
 parse engine berhenti di 20 custom.
 Lint, typecheck, unit penuh 6.953 lulus.
 Sisa URL kredensial, daftar transien.
+
+### 2026-12-27 ronde 165, commit ronde ini
+
+Pekerja 1: nama grup sampai 255 karakter
+tidak lagi terpotong ke 200.
+Pekerja 2: tag channel lokal dibatasi 100,
+metadata tags ikut ter-cap parser.
+Peninjau: tag kosong/duplikat dibuang;
+surrogate yatim nama grup CSV dibuang.
+Lint, typecheck, unit penuh 6.955 lulus.
+Sisa paragraphs, tag lama storage.

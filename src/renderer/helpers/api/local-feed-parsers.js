@@ -8,6 +8,7 @@ import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
 import { boundEntryTextValue, boundInvidiousEntryText, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers.js'
 import { MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
+import { MAX_CHANNEL_TAGS } from '../../../mediaLimits.js'
 
 /**
  * The text fields of one locally parsed entry, cut like the Invidious
@@ -24,7 +25,21 @@ export function boundLocalEntryText(entry, depth = 0) {
   if (!entry || typeof entry !== 'object') return entry
   boundInvidiousEntryText(entry)
   if (Array.isArray(entry.tags)) {
-    entry.tags = entry.tags.map(tag => boundEntryTextValue(tag, MAX_TITLE_LENGTH))
+    // A channel's tags render as chips and are saved with its index
+    // entry, so they take the same count bound as a Yattee channel's;
+    // only that many are examined, and a tag that is not text, is empty,
+    // or repeats an earlier one (also once the cut makes two alike) is
+    // none, so the saved entry holds no blank or doubled chip.
+    const seen = new Set()
+    const examined = entry.tags.slice(0, MAX_CHANNEL_TAGS)
+    entry.tags = []
+    for (const tag of examined) {
+      if (typeof tag !== 'string') continue
+      const cut = boundEntryTextValue(tag, MAX_TITLE_LENGTH)
+      if (cut === '' || seen.has(cut)) continue
+      seen.add(cut)
+      entry.tags.push(cut)
+    }
   }
   if (Array.isArray(entry.paragraphs)) {
     entry.paragraphs = entry.paragraphs.map(paragraph => boundEntryTextValue(paragraph, MAX_ENTRY_DESCRIPTION_LENGTH))
@@ -464,6 +479,13 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
         break
       }
+    }
+
+    // The channel's own tags ride in its metadata, beside any header
+    // badges; they join here so the entry bound above caps them too,
+    // instead of a caller appending the raw list past that bound.
+    if (!onlyIdNameThumbnail && Array.isArray(channel.metadata?.tags)) {
+      tags.push(...channel.metadata.tags.slice(0, MAX_CHANNEL_TAGS))
     }
 
     // YouTube translates channel names in the header, but not in the microformat.

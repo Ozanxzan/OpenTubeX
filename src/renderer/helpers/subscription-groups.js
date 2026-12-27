@@ -186,8 +186,10 @@ export function addChannelsToNamedGroups(groups, channels, createId = () => cryp
   const byName = new Map(result.map(group => [group.name.toLowerCase(), group]))
   for (const channel of channels) {
     for (const name of channel.groups ?? []) {
-      // The group editor limits names to 255 characters
-      const groupName = name.slice(0, 255)
+      // The group editor limits names to 255 characters; the cut can
+      // split an emoji in half, and its orphaned half is not text, so
+      // the name matches the one normalization reads back
+      const groupName = name.slice(0, 255).replace(/[\uD800-\uDBFF]$/, '')
       let group = byName.get(groupName.toLowerCase())
       if (group === undefined) {
         group = { id: createId(), name: groupName, channelIds: [] }

@@ -42,6 +42,26 @@ test('cuts nested post, poll, and collaborator text with their entry', () => {
   assert.equal(boundLocalEntryText(null), null)
 })
 
+test('caps local channel tags like the Yattee channel tags', () => {
+  const { parseLocalChannelHeader } = createLocalFeedParsers(() => false)
+  const tags = Array.from({ length: 150 }, (_, i) => `tag-${i}-${big}`)
+  const header = parseLocalChannelHeader({
+    header: { type: 'Unknown' },
+    metadata: { tags: [...tags, 42, null] }
+  })
+  assert.equal(header.tags.length, 100)
+  assert.equal(header.tags[0].length, 500)
+  assert.equal(header.tags[99].startsWith('tag-99-'), true)
+
+  const entry = boundLocalEntryText({ tags: [...tags, { text: 'not a tag' }] })
+  assert.equal(entry.tags.length, 100)
+  assert.equal(entry.tags.every(tag => typeof tag === 'string' && tag.length <= 500), true)
+
+  // Blank and repeated tags, also ones the cut makes alike, are no chip
+  const deduped = boundLocalEntryText({ tags: ['a', '', 'a', 42, `${big}1`, `${big}2`, 'b'] })
+  assert.deepEqual(deduped.tags, ['a', 'x'.repeat(500), 'b'])
+})
+
 test('cuts description and comment HTML from text runs without splitting an emoji', () => {
   assert.equal(parseLocalTextRuns([{ text: big }]).length, 20_000)
   const cut = parseLocalTextRuns([{ text: `${'x'.repeat(19_999)}😀${big}` }])

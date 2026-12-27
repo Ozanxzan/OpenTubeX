@@ -41,7 +41,9 @@ export function getGroupIconProp(icon) {
 // (a playlist itself holds at most 50,000 videos), so only the first
 // entries are examined and an absurd ID is not one to store or match.
 const MAX_GROUPS = 1000
-const MAX_GROUP_NAME_LENGTH = 200
+// The group editor and the CSV group import cap names at 255 characters,
+// so reading saved groups must not cut a name they accepted any shorter.
+const MAX_GROUP_NAME_LENGTH = 255
 const MAX_GROUP_ID_LENGTH = 128
 const MAX_IDS = 50_000
 const MAX_ID_LENGTH = 256

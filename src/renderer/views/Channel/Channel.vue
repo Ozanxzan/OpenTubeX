@@ -1240,10 +1240,6 @@ async function getChannelLocal() {
       !!channelInstance.header?.is(YTNodes.CarouselHeader, YTNodes.InteractiveTabbedHeader) ||
       !!(channelInstance.header?.is(YTNodes.PageHeader) && channelInstance.header.content?.animated_image)
 
-    if (channelInstance.metadata.tags) {
-      tags_.push(...channelInstance.metadata.tags)
-    }
-
     // deduplicate tags
     // a Set can only ever contain unique elements,
     // so this is an easy way to get rid of duplicates

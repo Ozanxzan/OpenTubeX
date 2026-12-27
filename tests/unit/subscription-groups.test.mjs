@@ -220,6 +220,26 @@ test('exported group names read back unchanged', () => {
   assert.deepEqual(parseImportedGroupNames(['Tech; News;;', '', 'A\\B']), ['Tech', 'News', 'A\\B'])
 })
 
+test('a group name the editor and CSV import accept survives normalization', () => {
+  // FtGroupEditor and the CSV import both cap names at 255 characters, so a
+  // name that long must not be cut shorter when the saved groups are read,
+  // or the next edit writes the cut name back and an import of the full
+  // name creates a second group with the same displayed name.
+  const name = 'a'.repeat(255)
+  const groups = normalizeSubscriptionGroups([{ id: 'long', name, channelIds: [] }])
+  assert.equal(groups[0].name, name)
+  const imported = addChannelsToNamedGroups(groups, [{ id: 'UCa', groups: [name] }], () => 'new')
+  assert.deepEqual(imported.map(group => [group.id, group.channelIds]), [['long', ['UCa']]])
+
+  // A name whose 255th character is half an emoji reads back without the
+  // orphaned half, so importing it again must match that same group
+  const emojiName = `${'a'.repeat(254)}😀`
+  const created = normalizeSubscriptionGroups(
+    addChannelsToNamedGroups([], [{ id: 'UCa', groups: [emojiName] }], () => 'emoji'))
+  const reimported = addChannelsToNamedGroups(created, [{ id: 'UCb', groups: [emojiName] }], () => 'new')
+  assert.deepEqual(reimported.map(group => [group.id, group.channelIds]), [['emoji', ['UCa', 'UCb']]])
+})
+
 test('bounds absurd synced groups and member lists', () => {
   const big = 'x'.repeat(200_000)
   const groups = normalizeSubscriptionGroups([
@@ -229,7 +249,7 @@ test('bounds absurd synced groups and member lists', () => {
   ])
   // Only the first thousand entries are examined, the huge ID among them
   assert.equal(groups.length, 999)
-  assert.equal(groups[0].name.length, 200)
+  assert.equal(groups[0].name.length, 255)
   assert.deepEqual(groups[0].channelIds, ['UCa', 'UCb'])
   assert.equal(normalizeIds(Array.from({ length: 100_000 }, (_, index) => `id-${index}`)).length, 50_000)
   assert.deepEqual(applyMemberChanges(['a', 'b'], ['b', 'c', 'c'], ['a']), ['b', 'c'])
