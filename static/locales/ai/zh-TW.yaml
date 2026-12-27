@@ -363,6 +363,8 @@ Most Popular Load Error: "無法載入「最熱門」動態消息。"
 Feed:
   Cancel Refresh: 取消重新整理
   Next Auto Refresh: '下次自動重新整理：{date}'
+  Not Updated Yet: 尚未更新
+  Refreshing: 正在重新整理…
 User Playlists:
   Playlist Groups:
     Ungrouped: "未分組"
@@ -636,6 +638,10 @@ Settings:
       Network: 網路
       Disk: 磁碟
     Label: 效能
+  Indicators: 指示標記
+  New Settings:
+    Show New Settings: 標示最新版本中新增的設定
+    Description: 最新版本中新增
   General Settings:
     Vim Navigation:
       Label: 'Vim 風格導覽'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: 在較長的時間長度中顯示天數
       Description: 將 24 小時以上的時間顯示為「1:10:04:50」（天數在前），而不是「34:04:50」。
+    Durations at Playback Speed:
+      Label: 依預設播放速度顯示時間長度
+      Description: 顯示以此速度看完影片所需的時間，例如 2x 時顯示 5:00 而不是 10:00。
+      Tooltip: 將滑鼠停在縮圖上即可查看一般的時間長度。如果頻道有自己儲存的速度，就會使用該速度；音樂則以一般速度計算。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
     Share Menu Playlist: 用於分享影片的播放清單
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: '螢幕鎖定時繼續播放'
     Switch to Audio in Background: '在背景時切換為音訊格式'
     Ignore Headphone Controls: '忽略耳機控制'
+    Seek With Headphone Controls: "使用耳機按鈕倒帶和快轉"
     Pause When Headphones Disconnect: '耳機中斷連線時暫停'
     Music Visualizer: 音樂視覺化工具
     Automatically Open Chapters: 自動開啟章節
@@ -1226,6 +1237,8 @@ Settings:
       Auto Picture in Picture: 自動進入子母畫面
       On Tab Change: 切換頁籤時
       On Window Minimize: 視窗最小化時
+      On Browser Tab Change: 視窗最小化或切換瀏覽器頁籤時
+      Browser Restrictions: 瀏覽器僅在點擊後的幾秒內允許此操作。如果您授予權限，Chrome 在此之後切換頁籤時也會允許。
       On Window Hide: 視窗失去焦點或切換到其他視窗時
       Wayland Minimize Unsupported: Wayland 不會向應用程式回報視窗最小化，因此無法使用這項觸發條件。請改用「視窗失去焦點或切換到其他視窗時」，這也涵蓋視窗最小化的情況。
       On Tab Change Mini Player: 切換頁籤時會改為顯示迷你播放器。若要使用此選項，請關閉「離開影片後繼續播放」。
@@ -1325,6 +1338,8 @@ Settings:
       Seek Bar Filmstrip Description: 拖曳滑桿時顯示其附近的影格
       Center Play Button: 置中播放按鈕
       Center Play Button Description: 在影片上方顯示大型播放按鈕
+      Center Skip Buttons: "置中上一部和下一部按鈕"
+      Center Skip Buttons Description: "在影片上方顯示。也可以透過播放清單、迷你播放器和媒體控制項切換影片。"
       Google Cast: Google Cast
       Google Cast Description: Chromecast 與內建 Google Cast 的電視
       FCast: FCast
@@ -1342,6 +1357,9 @@ Settings:
       Metered: "在計量付費網路上"
       Always: "一律"
       Custom: "自訂"
+      Settings It Changes: "此選項會變更的設定"
+      Only Some Save Data: "這些設定中只有一部分會節省數據用量"
+      Saves Data: "節省數據用量"
     Landscape Rotation Modes:
       Always: '一律'
       Fullscreen Button: '僅限全螢幕按鈕'
@@ -1356,6 +1374,7 @@ Settings:
     Auto Save Audio Track: 自動儲存音訊軌變更
     Auto Save Subtitles State: 自動儲存字幕狀態變更
     Auto Save Volume: 自動儲存音量變更
+    Auto Save Volume Boost: 自動儲存音量增強變更
     Manage Saved Channels: 管理已儲存的頻道（{channelCount}）
     Saved Channels: 已儲存的頻道設定
     Enable Saved Channel Settings Sync: 同步已儲存的頻道設定
@@ -2020,6 +2039,8 @@ Settings:
     Pairing Failed: 裝置配對失敗。請使用新代碼再試一次。
     Pairing Request Changed: 配對要求已變更、過期或已使用。請建立新代碼。
     Pairing Server Mismatch: 此代碼屬於其他同步伺服器。
+    Pairing Switch Server Hint: 為完成配對，此裝置將切換至該伺服器。僅在您認得該伺服器時繼續。
+    Pairing Switch Server: 切換並繼續
     Pairing Verification Unavailable: 沒有可用來驗證所傳送金鑰的加密同步資料集合。請先同步現有裝置，再試一次。
     Pairing Completed: 裝置配對完成
     Pairing Approved: 已核准裝置配對
@@ -2316,6 +2337,9 @@ About:
   Matrix: Matrix
   Show tutorial: 顯示教學
 Profile:
+  Search Profiles: 搜尋設定檔
+  Not In Any Profile: "不在任何設定檔中"
+  Every Channel Is In A Profile: "所有頻道都已在某個設定檔中。"
   Keep Data Separate: "分開保存資料"
   Keep Data Separate Tooltip: "為此設定檔提供獨立的訂閱、觀看記錄、播放清單、搜尋記錄、觀看統計資料和佇列。你的其他設定檔看不到這些內容，此設定檔也看不到它們的資料。建立設定檔後無法變更此設定。"
   Separate Profile: "獨立設定檔"
@@ -2445,7 +2469,8 @@ Video:
     Empty: （空白）
   Fetching Streams: 正在使用 yt-dlp 擷取串流…
   yt-dlp Rate Limit Fallback: "YouTube 正在限制來自你的連線的要求，因此 yt-dlp 改用其他方式載入了這部影片，畫質可能較低。"
-  Waiting For Connection: "無法連線到伺服器。正在自動重試…"
+  Server Unreachable: "無法連線到伺服器"
+  Retrying Automatically: "正在自動重試…"
   Retry Now: "立即重試"
   Transcript:
     Title: 逐字稿
@@ -2482,7 +2507,9 @@ Video:
   Save Channel Subtitles State: 儲存頻道字幕狀態
   Channel Subtitles State Saved: 頻道字幕狀態已儲存
   Save Channel Volume: 儲存頻道音量
+  Save Channel Volume Boost: 儲存頻道音量增強
   Channel Volume Saved: 頻道音量已儲存
+  Channel Volume Boost Saved: 頻道音量增強已儲存
   Save Channel Setting: 正在儲存頻道設定…
   Channel Setting Already Set: '{setting} 已設為 {value}'
   Video has been saved to {playlistName}: 影片已儲存至 {playlistName}
@@ -3149,6 +3176,7 @@ Tooltips:
     Picture in Picture Buttons: "播放和暫停旁邊的按鈕。如果影片不支援這些按鈕，則會顯示另一組按鈕。"
     Switch to Audio in Background: '在應用程式於背景執行或螢幕關閉時播放音訊格式，以節省數據用量與電量。子母畫面會保留影片。重新開啟應用程式後會恢復影片。需要開啟「螢幕鎖定時繼續播放」。'
     Ignore Headphone Controls: '忽略來自藍牙裝置、有線耳機和鍵盤媒體鍵的播放、暫停和跳過指令，避免誤觸耳機中斷播放。應用程式內和媒體通知中的控制項仍可正常使用。'
+    Seek With Headphone Controls: "藍牙裝置、有線耳機和鍵盤上的下一個和上一個按鈕會在影片內快轉和倒帶，而不是切換影片。如果影片無法快轉或倒帶（例如某些直播），這些按鈕仍會切換影片。媒體通知中的控制項維持不變。"
     Pause When Headphones Disconnect: '正在播放音訊的藍牙裝置或有線耳機中斷連線時暫停播放，而不是改用喇叭繼續播放。'
     Auto-select Translated Captions: 啟用後，若影片未提供符合偏好字幕語言的原始字幕軌，開啟字幕時會優先選用自動翻譯的字幕軌。無論是否啟用，翻譯字幕軌都會保留在字幕選單中。
     Use Quick Playback Speed Bar: 在播放器右側的控制項中顯示快速播放速度列。若已啟用手動儲存各頻道播放速度，速度列也會顯示用來儲存目前頻道播放速度的按鈕。
@@ -3212,7 +3240,7 @@ Tooltips:
     Take a Break Reminder: "觀看達到這段時間後暫停影片。暫停 10 分鐘或更久會重新開始計算。"
     Bedtime Reminder: "在開始時間與結束時間之間暫停影片，並提醒你停止觀看。"
     Shorten View Counts: "將 YouTube 已四捨五入的數字以縮寫顯示，例如以 1.4萬 取代 14,000。精確數字仍完整顯示。"
-    Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。「顯示」會忽略這些清單。
+    Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。兩種情況下都不會傳送相關通知。「顯示」會忽略這些清單。
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
     Minimum Views in Search Results: "從搜尋結果中隱藏觀看次數較少的影片。直播、即將到來的首映和觀看次數未知的影片仍會顯示。"
     Hide Subscribed in Up Next: 在播放頁面的「觀看其他類似影片」中隱藏你已訂閱頻道的影片，包括片尾畫面和全螢幕推薦。自動播放也會略過這些影片。
@@ -3272,7 +3300,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: 播放清單已在開頭。啟用循環播放即可繼續播放
 External link opening has been disabled in Settings → Privacy: 已在「設定」→「隱私權」中停用開啟外部連結
 KeyboardShortcutPrompt:
+  Focus First Video: "將焦點置於第一部可見的影片"
   Mark Seen or Watched: "將選取的項目標示為已看過，或切換其已觀看狀態"
+  Move Between Videos: "某部影片取得焦點後在影片之間移動"
+  Switch Page Tabs: "在頻道或訂閱內容的分頁之間切換"
   Toggle Quick Bookmark: 新增至快速書籤播放清單或從中移除
   Reopen Closed Window: 重新開啟最近關閉的視窗
   Edit Hint: 選取快捷鍵，然後按下新的按鍵組合。按 Backspace 或 Delete 可取消指派。
@@ -3806,6 +3837,7 @@ x64 Build on Windows on Arm: '你正在搭載 Arm 處理器的 Windows 電腦上
 Download for Arm64: '下載 Arm64 版本'
 Outdated WebView: 'Android System WebView {version} 對 OpenTubeX 而言太舊，應用程式的部分內容可能顯示異常或無法運作。請將 Android System WebView 更新至 {minimum} 或更新版本，或在開發人員選項中選擇較新的 WebView 實作。'
 Update WebView: 更新
+Donation Notice: '喜歡 OpenTubeX 嗎？它免費且沒有廣告。捐款有助於資助它的開發。此訊息僅顯示一次，關閉後不會再出現。'
 Digital Wellbeing:
   Watch time limit almost reached: "距離每日觀看時間上限還剩 {duration}"
   Shorts limit almost reached: "距離每日 Shorts 上限還剩 {duration}"
@@ -3839,6 +3871,7 @@ Platforms:
   Playlists: 播放清單
   Follower Count: '{count} 位追隨者'
   Open Website: 在 {platform} 上開啟
+  Open Channel: 在 {platform} 上開啟頻道
   Channel Not Found: 找不到這個頻道。
   Playlist Not Found: 找不到這個播放清單。
   Load Error: 無法從 {platform} 載入這個頁面。

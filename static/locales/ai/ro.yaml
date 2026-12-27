@@ -363,6 +363,8 @@ Most Popular Load Error: "Fluxul „Cele mai populare” nu a putut fi încărca
 Feed:
   Cancel Refresh: Anulează reîmprospătarea
   Next Auto Refresh: 'Următoarea reîmprospătare automată: {date}'
+  Not Updated Yet: Încă neactualizat
+  Refreshing: Se reîmprospătează…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Fără grup"
@@ -636,6 +638,10 @@ Settings:
       Network: rețea
       Disk: disc
     Label: Performanță
+  Indicators: Indicatori
+  New Settings:
+    Show New Settings: Marchează setările adăugate în cea mai recentă versiune
+    Description: Adăugată în cea mai recentă versiune
   General Settings:
     Vim Navigation:
       Label: 'Navigare în stil Vim'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Afișează zilele la duratele lungi
       Description: Afișează timpii de 24 de ore sau mai mult ca „1:10:04:50”, cu zilele la început, în loc de „34:04:50”.
+    Durations at Playback Speed:
+      Label: Afișează duratele la viteza de redare implicită
+      Description: Arată cât durează videoclipurile la această viteză, de exemplu 5:00 în loc de 10:00 la 2x.
+      Tooltip: Treceți cursorul peste o miniatură pentru a vedea durata obișnuită. Dacă un canal are propria viteză salvată, se folosește aceea, iar muzica se calculează la viteză normală.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite
@@ -1172,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuă redarea când ecranul este blocat'
     Switch to Audio in Background: 'Comută la formate audio în fundal'
     Ignore Headphone Controls: 'Ignoră comenzile căștilor'
+    Seek With Headphone Controls: "Derulează cu butoanele căștilor"
     Pause When Headphones Disconnect: 'Pauză la deconectarea căștilor'
     Music Visualizer: Vizualizator muzical
     Automatically Open Chapters: Deschide automat capitolele
@@ -1225,6 +1236,8 @@ Settings:
       Auto Picture in Picture: Intră automat în modul Imagine în imagine
       On Tab Change: La schimbarea filelor
       On Window Minimize: La minimizarea ferestrei
+      On Browser Tab Change: La minimizarea ferestrei sau schimbarea filei din browser
+      Browser Restrictions: Browserele permit acest lucru doar câteva secunde după un clic. Chrome îl permite și mai târziu, când schimbați fila, dacă îi acordați permisiunea.
       On Window Hide: Când fereastra pierde focalizarea sau se trece la alta
       Wayland Minimize Unsupported: Wayland nu raportează aplicațiilor minimizarea ferestrelor, deci acest declanșator nu este disponibil. Folosiți în schimb „Când fereastra pierde focalizarea sau se trece la alta”, opțiune care acoperă și minimizarea.
       On Tab Change Mini Player: La schimbarea filelor se afișează în schimb miniplayerul. Pentru a folosi această opțiune, dezactivează „Continuă redarea după părăsirea unui videoclip”.
@@ -1324,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: Afișează cadre în jurul cursorului în timp ce îl trageți
       Center Play Button: Buton de redare central
       Center Play Button Description: Afișează butoane mari de redare peste videoclip
+      Center Skip Buttons: "Butoane centrale anterior și următor"
+      Center Skip Buttons Description: "Le afișează peste videoclip. Poți schimba videoclipul și din lista de redare, din miniplayer și din comenzile media."
       Google Cast: Google Cast
       Google Cast Description: Chromecast și televizoare cu Google Cast integrat
       FCast: FCast
@@ -1341,6 +1356,9 @@ Settings:
       Metered: "În rețelele contorizate"
       Always: "Întotdeauna"
       Custom: "Personalizat"
+      Settings It Changes: "Setări modificate de această opțiune"
+      Only Some Save Data: "Doar unele dintre aceste setări economisesc date"
+      Saves Data: "Economisește date"
     Landscape Rotation Modes:
       Always: 'Întotdeauna'
       Fullscreen Button: 'Doar cu butonul de ecran complet'
@@ -1355,6 +1373,7 @@ Settings:
     Auto Save Audio Track: Salvează automat modificările pistei audio
     Auto Save Subtitles State: Salvează automat modificările stării subtitrărilor
     Auto Save Volume: Salvează automat modificările volumului
+    Auto Save Volume Boost: Salvează automat modificările amplificării volumului
     Manage Saved Channels: Gestionează canalele salvate ({channelCount})
     Saved Channels: Setări salvate pentru canale
     Enable Saved Channel Settings Sync: Sincronizează setările salvate pentru canale
@@ -2019,6 +2038,8 @@ Settings:
     Pairing Failed: Asocierea dispozitivului a eșuat. Încercați din nou cu un cod nou.
     Pairing Request Changed: Solicitarea de asociere s-a schimbat, a expirat sau a fost deja folosită. Creați un cod nou.
     Pairing Server Mismatch: Acest cod aparține altui server de sincronizare.
+    Pairing Switch Server Hint: Pentru asociere, acest dispozitiv va trece la acel server. Continuați doar dacă îl recunoașteți.
+    Pairing Switch Server: Schimbă și continuă
     Pairing Verification Unavailable: Nu este disponibilă nicio colecție de sincronizare criptată pentru verificarea cheii transferate. Sincronizați dispozitivul existent, apoi încercați din nou.
     Pairing Completed: Asocierea dispozitivului s-a încheiat
     Pairing Approved: Asocierea dispozitivului a fost aprobată
@@ -2317,6 +2338,9 @@ About:
   Matrix: Matrix
   Show tutorial: Afișează tutorialul
 Profile:
+  Search Profiles: Caută profiluri
+  Not In Any Profile: "În niciun profil"
+  Every Channel Is In A Profile: "Fiecare canal este într-un profil."
   Keep Data Separate: "Păstrează datele separate"
   Keep Data Separate Tooltip: "Oferă acestui profil propriile abonamente, istoric de vizionări, liste de redare, istoric de căutări, statistici de vizionare și coadă. Celelalte profiluri ale tale nu le văd, iar acest profil nu le vede pe ale lor. Nu poți schimba acest lucru după crearea profilului."
   Separate Profile: "Profil separat"
@@ -2448,7 +2472,8 @@ Video:
     Empty: (gol)
   Fetching Streams: Se preiau fluxurile cu yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube limitează solicitările de la conexiunea ta, așa că yt-dlp a încărcat acest videoclip în alt mod, posibil la o calitate mai scăzută."
-  Waiting For Connection: "Serverul nu poate fi accesat. Se reîncearcă automat…"
+  Server Unreachable: "Serverul nu poate fi accesat"
+  Retrying Automatically: "Se reîncearcă automat…"
   Retry Now: "Reîncearcă acum"
   Transcript:
     Title: Transcriere
@@ -2485,7 +2510,9 @@ Video:
   Save Channel Subtitles State: Salvează starea subtitrărilor pentru canal
   Channel Subtitles State Saved: Starea subtitrărilor pentru canal a fost salvată
   Save Channel Volume: Salvează volumul pentru canal
+  Save Channel Volume Boost: Salvează amplificarea volumului pentru canal
   Channel Volume Saved: Volumul pentru canal a fost salvat
+  Channel Volume Boost Saved: Amplificarea volumului pentru canal a fost salvată
   Save Channel Setting: Salvează setarea pentru canal…
   Channel Setting Already Set: '{setting} este deja setată la {value}'
   Video has been saved to {playlistName}: Videoclipul a fost salvat în {playlistName}
@@ -3151,6 +3178,7 @@ Tooltips:
     Picture in Picture Buttons: "Butoanele de lângă Redă și Pauză. Dacă nu sunt disponibile pentru un videoclip, apar celelalte."
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
+    Seek With Headphone Controls: "Butoanele următorul și anteriorul de pe dispozitivele Bluetooth, căștile cu fir și tastaturi sar înainte și înapoi în videoclip în loc să schimbe videoclipul. Dacă într-un videoclip nu se poate derula, ca în unele transmisiuni în direct, ele schimbă în continuare videoclipul. Comenzile din notificarea media rămân la fel."
     Pause When Headphones Disconnect: 'Pune redarea pe pauză când dispozitivul Bluetooth sau căștile cu fir prin care se aude sunetul se deconectează, în loc să continue pe difuzor.'
     Auto-select Translated Captions: Când opțiunea este activată, la activarea subtitrărilor se preferă o pistă tradusă automat în limba preferată dacă videoclipul nu oferă o pistă originală corespunzătoare. Pistele traduse rămân disponibile în meniul de subtitrări în ambele cazuri.
     Use Quick Playback Speed Bar: Afișează o bară rapidă pentru viteza de redare în partea dreaptă a comenzilor playerului. Dacă este activată salvarea manuală a vitezei de redare pentru fiecare canal, bara include și butonul pentru salvarea vitezei canalului curent.
@@ -3214,7 +3242,7 @@ Tooltips:
     Take a Break Reminder: "Întrerupe videoclipul după acest timp de vizionare. O pauză de 10 minute sau mai mult reîncepe numărătoarea."
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
     Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."
-    Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
+    Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. În ambele cazuri, nu trimit notificări. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
@@ -3274,7 +3302,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
 KeyboardShortcutPrompt:
+  Focus First Video: "Focalizează primul videoclip vizibil"
   Mark Seen or Watched: "Marchează elementul selectat ca văzut sau comută dacă este vizionat"
+  Move Between Videos: "Navighează între videoclipuri când unul este focalizat"
+  Switch Page Tabs: "Comută între filele unui canal sau ale abonamentelor"
   Toggle Quick Bookmark: Adaugă în sau elimină din playlistul pentru marcaj rapid
   Reopen Closed Window: Redeschide ultima fereastră închisă
   Edit Hint: Selectați o comandă rapidă, apoi apăsați o nouă combinație de taste. Apăsați Backspace sau Delete pentru a elimina atribuirea.
@@ -3807,6 +3838,7 @@ x64 Build on Windows on Arm: 'Folosești versiunea x64 pe un PC cu Windows și p
 Download for Arm64: 'Descarcă pentru Arm64'
 Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot părea defecte sau pot să nu funcționeze. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
 Update WebView: Actualizează
+Donation Notice: 'Vă place OpenTubeX? Este gratuit și fără reclame. O donație ajută la finanțarea dezvoltării sale. Acest mesaj apare o singură dată și nu va reveni după ce îl închideți.'
 Digital Wellbeing:
   Watch time limit almost reached: "Au mai rămas {duration} până la limita zilnică de vizionare"
   Shorts limit almost reached: "Au mai rămas {duration} până la limita zilnică pentru Shorts"
@@ -3840,6 +3872,7 @@ Platforms:
   Playlists: Liste de redare
   Follower Count: 1 urmăritor | {count} urmăritori | {count} de urmăritori
   Open Website: Deschide pe {platform}
+  Open Channel: Deschide canalul pe {platform}
   Channel Not Found: Acest canal nu a putut fi găsit.
   Playlist Not Found: Această listă de redare nu a putut fi găsită.
   Load Error: Această pagină nu a putut fi încărcată de pe {platform}.

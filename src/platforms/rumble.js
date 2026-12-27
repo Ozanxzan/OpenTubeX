@@ -1,12 +1,14 @@
 // @ts-check
 
 /**
- * Rumble has no public API, so this module reads its web pages. Channel pages
- * embed their video lists as JSON for a web component; search pages are plain
- * HTML. There is no DOMParser in Node, so the HTML is read with regular
- * expressions, one result at a time, and results that don't parse are skipped.
+ * Rumble has no public API. Video search uses the JSON service of its apps,
+ * since the web page of the search lacks the channels' avatars. The rest reads
+ * its web pages: channel pages embed their video lists as JSON for a web
+ * component, in the same format, and the channel search is plain HTML. There
+ * is no DOMParser in Node, so the HTML is read with regular expressions, one
+ * result at a time, and results that don't parse are skipped.
  *
- * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage, PlatformResult, PlatformSearchType } from './types.js'
+ * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage, PlatformResult, PlatformSearchOptions } from './types.js'
  */
 
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from './browserCheck.js'
@@ -34,10 +36,9 @@ const VIDEO_PATH_PATTERN = /^\/(v[a-z\d]{1,20})(?:-[^/]*)?\.html$/i
 /** The `livestream_status` values, which match the `live` values that yt-dlp reads from Rumble */
 const LIVE_STATUS_UPCOMING = 1
 const LIVE_STATUS_LIVE = 2
-const SEARCH_PATHS = /** @type {Partial<Record<PlatformSearchType, string>>} */ ({
-  videos: '/search/video',
-  channels: '/search/channel'
-})
+const CHANNEL_SEARCH_PATH = '/search/channel'
+/** The video search returns its results in blocks of this size, and ignores other offsets and limits */
+const VIDEO_SEARCH_PAGE_SIZE = 50
 /** The filters of the video search, by those of `searchFilters.js` */
 const SEARCH_SORTS = /** @type {Record<string, string | undefined>} */ ({ popularity: 'views', date: 'date' })
 const SEARCH_DATES = /** @type {Record<string, string | undefined>} */ ({ today: 'today', week: 'this-week', month: 'this-month', year: 'this-year' })
@@ -572,19 +573,6 @@ function element(html, tagName, className) {
 }
 
 /**
- * All class names used in an HTML fragment.
- * @param {string} html
- */
-function classNames(html) {
-  const names = new Set()
-  // Only opening tags: text such as a title holding `class=…` isn't one.
-  for (const { tag } of openingTags(html, null)) {
-    for (const name of (attribute(tag, 'class') ?? '').split(/\s+/)) names.add(name)
-  }
-  return names
-}
-
-/**
  * @param {unknown} value
  * @returns {string}
  */
@@ -649,16 +637,6 @@ function readFollowerCount(value) {
 }
 
 /**
- * Reads durations like "1:09:51" and "4:05".
- * @param {string | undefined} value
- * @returns {number | undefined}
- */
-function parseDuration(value) {
-  const parts = /^\s*(?:(\d{1,3}):)?(\d{1,2}):(\d{2})\s*$/.exec(value ?? '')
-  return parts ? Number(parts[1] ?? 0) * 3600 + Number(parts[2]) * 60 + Number(parts[3]) : undefined
-}
-
-/**
  * @param {string | null} continuation
  * @returns {number | null} null for continuations this module didn't make
  */
@@ -706,7 +684,7 @@ function parseVideoLink(href) {
  * Whether the page links to another page of the same listing, as its
  * pagination does.
  * @param {string} html
- * @param {string} path such as `/search/video` or `/c/Name`
+ * @param {string} path such as `/search/channel` or `/c/Name`
  * @param {number} page
  */
 function linksToPage(html, path, page) {
@@ -726,17 +704,18 @@ function linksToPage(html, path, page) {
  * @param {PlatformFetch} fetcher
  * @param {string} url
  * @param {AbortSignal} [signal]
- * @returns {Promise<string | null>}
+ * @param {'text' | 'json'} [as]
+ * @returns {Promise<any>} the page's HTML, or the JSON object
  */
-async function request(fetcher, url, signal) {
+async function request(fetcher, url, signal, as = 'text') {
   const response = await platformFetch(fetcher, url, {
     // Rumble's Cloudflare front answers requests without its cookie with a
     // redirect to the same page, so the session has to keep and send it
     credentials: 'include',
-    headers: { Accept: 'text/html' }
+    headers: { Accept: as === 'json' ? 'application/json' : 'text/html' }
   }, signal)
   if (await isBrowserCheckResponse(response)) throw new PlatformBrowserCheckError(PLATFORM, url)
-  return readPlatformResponse(response, 'Rumble', { as: 'text' })
+  return readPlatformResponse(response, 'Rumble', { as })
 }
 
 /**
@@ -779,8 +758,8 @@ function parseChannelPage(html, id) {
 }
 
 /**
- * @param {any} video an entry of a channel page's video list
- * @param {PlatformChannel} channel
+ * @param {any} video an entry of the video list of a channel page or the search
+ * @param {PlatformChannel | null} channel the channel of the page
  * @param {number} now
  * @returns {PlatformItem | null}
  */
@@ -790,7 +769,9 @@ function parseListedVideo(video, channel, now) {
   if (!link) return null
   // Channel pages can list videos of other channels, such as reposts
   const byId = channelIdFromLink(nonEmpty(video.by?.url) ?? nonEmpty(video.by?.relative_url))
-  const own = !byId || byId.toLowerCase() === channel.id.toLowerCase()
+  const own = channel && (!byId || byId.toLowerCase() === channel.id.toLowerCase()) ? channel : null
+  const byName = nonEmpty(video.by?.name) ?? ''
+  const authorAvatar = imageUrl(video.by?.thumb)
   const isLive = video.livestream_status === LIVE_STATUS_LIVE
   const scheduled = dateTimestamp(video.live_datetime) ?? dateTimestamp(video.upload_date)
   const isUpcoming = !isLive && video.livestream_status === LIVE_STATUS_UPCOMING && scheduled !== null && scheduled > now
@@ -801,8 +782,9 @@ function parseListedVideo(video, channel, now) {
     id: link.id,
     url: link.url,
     title: boundedText(video.title, MAX_TITLE_LENGTH) || link.id,
-    author: boundedText(own ? channel.name || video.by?.name : video.by?.name, MAX_DISPLAY_NAME_LENGTH),
-    channelId: own ? channel.id : /** @type {string} */ (byId),
+    author: boundedText(own?.name || byName, MAX_DISPLAY_NAME_LENGTH),
+    channelId: own?.id ?? byId ?? '',
+    ...(authorAvatar ? { authorAvatar } : {}),
     thumbnail: imageUrl(video.thumb),
     published: isUpcoming ? scheduled : dateTimestamp(video.upload_date),
     ...(duration ? { duration } : {}),
@@ -865,68 +847,6 @@ function parseChannelVideos(html, channel) {
   const isEmptyChannel = !sawGrid && listing !== undefined && !listing.includes('<') && EMPTY_CHANNEL_NOTICES.has(text(listing))
   if (readGrids === 0 && !isEmptyChannel) throw new Error('The Rumble channel page has no videos it can read')
   return [...items.values()]
-}
-
-/**
- * @param {string} block a video search result
- * @returns {PlatformItem | null}
- */
-function parseVideoResult(block) {
-  /** @type {{ id: string, url: string } | null} */
-  let link = null
-  for (const { tag } of openingTags(block, ['a'])) {
-    link = parseVideoLink(attribute(tag, 'href'))
-    if (link) break
-  }
-  if (!link) return null
-  const classes = classNames(block)
-  const isLive = classes.has('video-item--live') || classes.has('video-item--img-wrapper--live')
-  const isUpcoming = !isLive && (classes.has('video-item--upcoming') || classes.has('video-item--img-wrapper--upcoming'))
-  const image = element(block, 'img', 'video-item--img')?.tag
-  const heading = element(block, 'h3', 'video-item--title')
-  const byLink = element(block, 'a', 'video-item--by-a')
-  const duration = isLive || isUpcoming ? undefined : parseDuration(attribute(element(block, 'span', 'video-item--duration')?.tag, 'data-value'))
-  const views = element(block, 'div', 'video-item--views')
-  const watching = element(block, 'span', 'video-item--watching')
-  const viewCount = parseCount(text((isLive && watching ? watching : views)?.content ?? ''))
-  return {
-    platform: PLATFORM,
-    id: link.id,
-    url: link.url,
-    title: boundedText(heading && text(heading.content), MAX_TITLE_LENGTH) || boundedText(attribute(image, 'alt'), MAX_TITLE_LENGTH) || link.id,
-    author: boundedText(byLink && text(byLink.content), MAX_DISPLAY_NAME_LENGTH),
-    channelId: channelIdFromLink(attribute(byLink?.tag, 'href')) ?? '',
-    thumbnail: imageUrl(attribute(image, 'src')),
-    published: dateTimestamp(attribute(nextOpeningTag(block, ['time'])?.tag, 'datetime')),
-    ...(duration ? { duration } : {}),
-    ...(viewCount === undefined ? {} : { viewCount }),
-    ...(isLive ? { isLive: /** @type {true} */ (true) } : {}),
-    ...(isUpcoming ? { isUpcoming: /** @type {true} */ (true) } : {})
-  }
-}
-
-/**
- * @param {string} html
- * @returns {PlatformResult[]}
- */
-function parseVideoResults(html) {
-  /** @type {PlatformResult[]} */
-  const results = []
-  const seen = new Set()
-  let entries = 0
-  let pos = 0
-  for (let article; (article = nextArticle(html, pos));) {
-    pos = article.end
-    if (!hasClass(article.tag, 'video-item')) continue
-    if (results.length >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
-    entries++
-    const item = parseVideoResult(article.content)
-    if (item && !seen.has(item.id)) {
-      seen.add(item.id)
-      results.push({ kind: 'item', item })
-    }
-  }
-  return results
 }
 
 /**
@@ -1045,30 +965,66 @@ async function getLatestItems(fetcher, channel, signal) {
     .sort((a, b) => Number(Boolean(b.isLive)) - Number(Boolean(a.isLive)) || (b.published ?? 0) - (a.published ?? 0))
 }
 
+/**
+ * @param {PlatformFetch} fetcher
+ * @param {string} terms
+ * @param {number} page
+ * @param {AbortSignal} [signal]
+ * @param {PlatformSearchOptions} [options]
+ * @returns {Promise<PlatformPage>}
+ */
+async function searchVideos(fetcher, terms, page, signal, options) {
+  const url = new URL('/service.php', ORIGIN)
+  url.searchParams.set('name', 'media.search')
+  // Without a version, it searches differently from the website
+  url.searchParams.set('api', '7')
+  url.searchParams.set('query', terms)
+  // Filter values can come from imported settings, and names like
+  // `constructor` would otherwise read inherited object members
+  const sort = Object.hasOwn(SEARCH_SORTS, options?.sort ?? '') ? SEARCH_SORTS[options?.sort ?? ''] : undefined
+  const date = Object.hasOwn(SEARCH_DATES, options?.time ?? '') ? SEARCH_DATES[options?.time ?? ''] : undefined
+  const duration = Object.hasOwn(SEARCH_DURATIONS, options?.duration ?? '') ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
+  if (sort) url.searchParams.set('sort', sort)
+  if (date) url.searchParams.set('date', date)
+  if (duration) url.searchParams.set('duration', duration)
+  if (page > 1) url.searchParams.set('offset', String((page - 1) * VIDEO_SEARCH_PAGE_SIZE))
+  const response = await request(fetcher, url.href, signal, 'json')
+  // Errors come as a successful response without items
+  const videos = response?.data?.items
+  if (!Array.isArray(videos)) throw new Error('Rumble returned no search results')
+  const now = Date.now()
+  /** @type {Map<string, PlatformItem>} */
+  const items = new Map()
+  let entries = 0
+  for (const video of videos) {
+    if (items.size >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
+    entries++
+    const item = parseListedVideo(video, null, now)
+    if (item && !items.has(item.id)) items.set(item.id, item)
+  }
+  // A changed format doesn't count as a search without results
+  if (videos.length > 0 && items.size === 0) throw new Error('Rumble returned no search results it can read')
+  return {
+    results: [...items.values()].map(item => ({ kind: 'item', item })),
+    continuation: response.data.has_more === true ? String(page + 1) : null
+  }
+}
+
 /** @type {Platform['search']} */
 async function search(fetcher, query, type, continuation, signal, options) {
-  const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : undefined
   const page = pageNumber(continuation)
   const terms = query.trim()
-  if (!path || page === null || !terms) return emptyPage()
-  const url = new URL(path, ORIGIN)
+  if (page === null || !terms) return emptyPage()
+  if (type === 'videos') return searchVideos(fetcher, terms, page, signal, options)
+  if (type !== 'channels') return emptyPage()
+  const url = new URL(CHANNEL_SEARCH_PATH, ORIGIN)
   url.searchParams.set('q', terms)
-  if (type === 'videos') {
-    // Filter values can come from imported settings, and names like
-    // `constructor` would otherwise read inherited object members
-    const sort = Object.hasOwn(SEARCH_SORTS, options?.sort ?? '') ? SEARCH_SORTS[options?.sort ?? ''] : undefined
-    const date = Object.hasOwn(SEARCH_DATES, options?.time ?? '') ? SEARCH_DATES[options?.time ?? ''] : undefined
-    const duration = Object.hasOwn(SEARCH_DURATIONS, options?.duration ?? '') ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
-    if (sort) url.searchParams.set('sort', sort)
-    if (date) url.searchParams.set('date', date)
-    if (duration) url.searchParams.set('duration', duration)
-  }
   if (page > 1) url.searchParams.set('page', String(page))
   const html = await request(fetcher, url.href, signal)
   if (html === null) return emptyPage()
   return {
-    results: type === 'videos' ? parseVideoResults(html) : parseChannelResults(html),
-    continuation: linksToPage(html, path, page + 1) ? String(page + 1) : null
+    results: parseChannelResults(html),
+    continuation: linksToPage(html, CHANNEL_SEARCH_PATH, page + 1) ? String(page + 1) : null
   }
 }
 

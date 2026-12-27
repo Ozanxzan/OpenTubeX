@@ -23,6 +23,7 @@ export const SYNC_SETTING_LABELS = {
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
+  autoUpdateChannelVolumeBoosts: 'Settings.Channel Settings.Auto Save Volume Boost',
   autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
@@ -54,6 +55,10 @@ export const SYNC_SETTING_LABELS = {
   channelVideoQualities: [
     'Settings.Channel Settings.Saved Channels',
     'Settings.Channel Settings.Video Quality'
+  ],
+  channelVolumeBoosts: [
+    'Settings.Channel Settings.Saved Channels',
+    'Video.Player.Volume Boost.Volume Boost'
   ],
   channelsHidden: 'Settings.Distraction Free Settings.Hide Channels',
   videosHidden: 'Settings.Distraction Free Settings.Hide Videos',
@@ -346,6 +351,7 @@ export const SYNC_SETTING_LABELS = {
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
   shortenViewCounts: 'Settings.Distraction Free Settings.Shorten View Counts',
   showDaysInDurations: 'Settings.General Settings.Days in Durations.Label',
+  showDurationsAtPlaybackSpeed: 'Settings.General Settings.Durations at Playback Speed.Label',
   showExactPublishDates: 'Settings.General Settings.Exact Publish Dates.Label',
   showWatchDates: 'Settings.Distraction Free Settings.Show Watch Dates',
   showAddedChannelsHidden: [
@@ -401,6 +407,7 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Player Settings.Sections.Player Controls',
     'Video.Player.Music Mode'
   ],
+  showNewSettingIndicators: 'Settings.New Settings.Show New Settings',
   showNewSubscriptionFeed: 'Settings.Subscription Settings.Show New Content Feed',
   showNewSubscriptionFeedIndicators: 'Settings.Subscription Settings.Show New Content Indicators',
   showPerformanceImpactIndicators: 'Settings.Performance Impact.Show Performance Impact',

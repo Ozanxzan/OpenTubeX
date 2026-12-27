@@ -43,6 +43,13 @@
   inherits: false;
 }
 
+/* How far a sidebar panel's list ends above its card's edge. Only the list's
+   scrollbar reads it (overlayScrollbars.css). */
+@property --panel-list-end-space {
+  syntax: '*';
+  inherits: false;
+}
+
 /* The edges of a list that updateScrollFade() fades. Only the list's mask reads
    them; inherited, reaching either end would restyle every row in it. */
 @property --scroll-fade-top {
@@ -219,6 +226,10 @@ body {
   --shape-corner-large: calc(16px * var(--ui-roundness));
   --shape-corner-large-increased: calc(20px * var(--ui-roundness));
   --shape-corner-extra-large: calc(28px * var(--ui-roundness));
+
+  /* Not for elements that animate to another radius: the spatial springs
+     overshoot by a share of the 999px, which squares the corners off. Those
+     use half their height, such as calc(24px * var(--ui-roundness)). */
   --shape-corner-full: calc(999px * var(--ui-roundness));
 
   /* Expressive shapes for decorative clip-path layers. */
@@ -485,7 +496,7 @@ body::selection,
   --content-filter: grayscale(1);
 }
 
-:where(:root.grayscaleContent) :where(img, video, canvas, .chapterThumbnail, .ft-seek-filmstrip-frame > *) {
+:where(:root.grayscaleContent) :where(img, video, canvas, .chapterThumbnail, .ft-seek-filmstrip-frame > *, .seek-history-frame-image) {
   filter: var(--content-filter);
 }
 
@@ -498,7 +509,7 @@ body::selection,
    only the current video's frames, artwork, chapter thumbnails, and seek previews are spared there.
    The player container carries its own class because the mini player teleports it out of its host. */
 :where(:root.grayscaleExceptDownloads) :where(.downloadedContent),
-:where(:root.grayscaleExceptDownloads) :where(.downloadedPlayer) :where(video, canvas, .countdownPoster, .musicAudioBackdrop, .musicAudioArtwork, .chapterThumbnail, .shaka-player-ui-thumbnail-container, .ft-seek-filmstrip-frame) {
+:where(:root.grayscaleExceptDownloads) :where(.downloadedPlayer) :where(video, canvas, .countdownPoster, .musicAudioBackdrop, .musicAudioArtwork, .chapterThumbnail, .shaka-player-ui-thumbnail-container, .ft-seek-filmstrip-frame, .seek-history-frame) {
   --content-filter: initial;
 }
 

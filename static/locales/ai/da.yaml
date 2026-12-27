@@ -367,6 +367,8 @@ Most Popular Load Error: "Feedet med det mest populære indhold kunne ikke indl�
 Feed:
   Cancel Refresh: Annuller opdatering
   Next Auto Refresh: 'Næste automatiske opdatering: {date}'
+  Not Updated Yet: Endnu ikke opdateret
+  Refreshing: Opdaterer…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Uden gruppe"
@@ -647,6 +649,10 @@ Settings:
       Network: netværk
       Disk: diskplads
     Label: Ydeevne
+  Indicators: Indikatorer
+  New Settings:
+    Show New Settings: Markér indstillinger tilføjet i den nyeste version
+    Description: Tilføjet i den nyeste version
   General Settings:
     Vim Navigation:
       Label: 'Navigation i Vim-stil'
@@ -883,6 +889,10 @@ Settings:
     Days in Durations:
       Label: Vis dage i lange varigheder
       Description: Vis tider på 24 timer eller mere som “1:10:04:50”, med dage først, i stedet for “34:04:50”.
+    Durations at Playback Speed:
+      Label: Vis varigheder ved standardafspilningshastigheden
+      Description: Vis, hvor længe videoer varer ved denne hastighed, f.eks. 5:00 i stedet for 10:00 ved 2x.
+      Tooltip: Hold musen over en miniature for at se den normale varighed. Hvis en kanal har sin egen gemte hastighed, bruges den, og musik tæller ved normal hastighed.
     Haptic Feedback: Haptisk feedback
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
     Share Menu Playlist: Playliste til delte videoer
@@ -1189,6 +1199,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Fortsæt afspilning, når skærmen er låst'
     Switch to Audio in Background: 'Skift til lydformater i baggrunden'
     Ignore Headphone Controls: 'Ignorer hovedtelefonbetjening'
+    Seek With Headphone Controls: "Spol tilbage og frem med hovedtelefonknapper"
     Pause When Headphones Disconnect: 'Sæt på pause, når hovedtelefoner afbrydes'
     Music Visualizer: Musikvisualisering
     Automatically Open Chapters: Åbn kapitler automatisk
@@ -1246,6 +1257,8 @@ Settings:
       Auto Picture in Picture: Skift automatisk til Picture-in-Picture
       On Tab Change: Når der skiftes fane
       On Window Minimize: Når vinduet minimeres
+      On Browser Tab Change: Når vinduet minimeres, eller der skiftes browserfane
+      Browser Restrictions: Browsere tillader kun dette inden for få sekunder efter et klik. Chrome tillader det også senere, når du skifter browserfane, hvis du giver tilladelse.
       On Window Hide: Når vinduet mister fokus, eller der skiftes væk fra det
       Wayland Minimize Unsupported: Wayland giver ikke apps besked, når et vindue minimeres, så denne udløser er ikke tilgængelig. Brug i stedet "Når vinduet mister fokus, eller der skiftes væk fra det", som også omfatter minimering.
       On Tab Change Mini Player: Når der skiftes fane, vises miniafspilleren i stedet. Slå “Fortsæt afspilning, når en video forlades” fra for at bruge dette.
@@ -1349,6 +1362,8 @@ Settings:
       Seek Bar Filmstrip Description: Viser billeder omkring knappen, mens du trækker den
       Center Play Button: Afspilningsknap i midten
       Center Play Button Description: Viser store afspilningsknapper over videoen
+      Center Skip Buttons: "Forrige- og næste-knapper i midten"
+      Center Skip Buttons Description: "Viser dem over videoen. Du kan også skifte video fra playlisten, miniafspilleren og mediekontrollerne."
       Google Cast: Google Cast
       Google Cast Description: Chromecast og tv’er med indbygget Google Cast
       FCast: FCast
@@ -1366,6 +1381,9 @@ Settings:
       Metered: "På forbrugsafregnede netværk"
       Always: "Altid"
       Custom: "Brugerdefineret"
+      Settings It Changes: "Indstillinger, som dette ændrer"
+      Only Some Save Data: "Kun nogle af disse indstillinger sparer data"
+      Saves Data: "Sparer data"
     Landscape Rotation Modes:
       Always: 'Altid'
       Fullscreen Button: 'Kun med fuldskærmsknappen'
@@ -1380,6 +1398,7 @@ Settings:
     Auto Save Audio Track: Gem automatisk ændringer af lydsporet
     Auto Save Subtitles State: Gem automatisk ændringer af underteksternes tilstand
     Auto Save Volume: Gem automatisk ændringer af lydstyrken
+    Auto Save Volume Boost: Gem automatisk ændringer af lydstyrkeforstærkning
     Manage Saved Channels: Administrer gemte kanaler ({channelCount})
     Saved Channels: Gemte kanalindstillinger
     Enable Saved Channel Settings Sync: Synkroniser gemte kanalindstillinger
@@ -2063,6 +2082,8 @@ Settings:
     Pairing Failed: Parringen af enheden mislykkedes. Prøv igen med en ny kode.
     Pairing Request Changed: Parringsanmodningen blev ændret, udløb eller var allerede brugt. Opret en ny kode.
     Pairing Server Mismatch: Denne kode tilhører en anden synkroniseringsserver.
+    Pairing Switch Server Hint: For at parre skifter denne enhed til den server. Fortsæt kun, hvis du genkender den.
+    Pairing Switch Server: Skift og fortsæt
     Pairing Verification Unavailable: Der er ingen krypteret synkroniseringssamling til at bekræfte den overførte nøgle. Synkroniser den eksisterende enhed, og prøv igen.
     Pairing Completed: Parringen af enheden er fuldført
     Pairing Approved: Parringen af enheden er godkendt
@@ -2371,6 +2392,9 @@ About:
   Matrix: Matrix
   Show tutorial: Vis vejledning
 Profile:
+  Search Profiles: Søg efter profiler
+  Not In Any Profile: "Ikke i nogen profil"
+  Every Channel Is In A Profile: "Alle kanaler er i en profil."
   Keep Data Separate: "Hold data adskilt"
   Keep Data Separate Tooltip: "Giver denne profil sine egne abonnementer, visningshistorik, playlister, søgehistorik, seerstatistik og kø. Dine andre profiler kan ikke se dem, og denne profil kan ikke se deres. Du kan ikke ændre det, når profilen er oprettet."
   Separate Profile: "Adskilt profil"
@@ -2510,7 +2534,8 @@ Video:
     Empty: (tom)
   Fetching Streams: Henter streams med yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube begrænser forespørgsler fra din forbindelse, så yt-dlp indlæste denne video på en anden måde, muligvis i lavere kvalitet."
-  Waiting For Connection: "Kunne ikke nå serveren. Prøver automatisk igen…"
+  Server Unreachable: "Kunne ikke nå serveren"
+  Retrying Automatically: "Prøver automatisk igen…"
   Retry Now: "Prøv igen nu"
   Transcript:
     Title: Transskription
@@ -2548,7 +2573,9 @@ Video:
   Save Channel Subtitles State: Gem underteksternes tilstand for kanalen
   Channel Subtitles State Saved: Underteksternes tilstand for kanalen er gemt
   Save Channel Volume: Gem lydstyrke for kanalen
+  Save Channel Volume Boost: Gem lydstyrkeforstærkning for kanalen
   Channel Volume Saved: Lydstyrken for kanalen er gemt
+  Channel Volume Boost Saved: Lydstyrkeforstærkning for kanalen er gemt
   Save Channel Setting: Gem kanalindstilling…
   Channel Setting Already Set: '{setting} er allerede indstillet til {value}'
   Video has been saved to {playlistName}: Videoen er gemt på {playlistName}
@@ -3231,6 +3258,7 @@ Tooltips:
     Picture in Picture Buttons: "Knapperne ved siden af Afspil og Pause. Hvis de ikke er tilgængelige for en video, vises de andre i stedet."
     Switch to Audio in Background: 'Afspiller lydformater, mens appen kører i baggrunden, eller skærmen er slukket, hvilket sparer data og batteri. Billede-i-billede beholder videoen. Videoen vender tilbage, når du åbner appen igen. Kræver, at afspilningen fortsætter, når skærmen er låst.'
     Ignore Headphone Controls: 'Ignorerer afspilnings-, pause- og spring over-kommandoer fra Bluetooth-enheder, kablede hovedtelefoner og medietaster på tastaturer, så utilsigtede tryk på earbuds ikke afbryder afspilningen. Betjeningen i appen og i medienotifikationen virker stadig.'
+    Seek With Headphone Controls: "Næste og forrige på Bluetooth-enheder, kablede hovedtelefoner og tastaturer springer frem og tilbage i videoen i stedet for at skifte video. Hvis der ikke kan spoles i en video, som i nogle livestreams, skifter de stadig video. Betjeningen i medienotifikationen forbliver den samme."
     Pause When Headphones Disconnect: 'Sætter afspilningen på pause, når Bluetooth-enheden eller de kablede hovedtelefoner, der afspiller lyden, afbrydes, i stedet for at fortsætte i højttaleren.'
     Auto-select Translated Captions: Når funktionen er slået til, og videoen ikke har et tilsvarende originalspor, foretrækkes et automatisk oversat spor på det foretrukne undertekstsprog, når du slår undertekster til. Oversatte spor er altid tilgængelige i undertekstmenuen.
     Use Quick Playback Speed Bar: Viser en linje til hurtig valg af afspilningshastighed blandt afspillerknapperne til højre. Hvis manuel lagring af afspilningshastighed for hver kanal er slået til, indeholder linjen også en knap til at gemme hastigheden for den aktuelle kanal.
@@ -3294,7 +3322,7 @@ Tooltips:
     Take a Break Reminder: "Sætter videoen på pause efter så lang tids visning. En pause på 10 minutter eller mere starter optællingen forfra."
     Bedtime Reminder: "Sætter videoen på pause og minder dig om at stoppe med at se mellem start- og sluttidspunktet."
     Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t i stedet for 14.000. Nøjagtige tal vises fuldt ud."
-    Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. Vis ignorerer listerne.
+    Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. I begge tilfælde sender de ingen notifikationer. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
@@ -3359,7 +3387,10 @@ External link opening has been disabled in Settings → Privacy: Åbning af ekst
 Screenshot Clipboard Success: Skærmbilledet er gemt i udklipsholderen
 Screenshot Clipboard Error: Skærmbilledet kunne ikke kopieres til udklipsholderen
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokuser på den første synlige video"
   Mark Seen or Watched: "Markér det fokuserede element som set, eller skift om det er afspillet"
+  Move Between Videos: "Flyt mellem videoer, når en har fokus"
+  Switch Page Tabs: "Skift mellem fanerne på en kanal eller i abonnementsfeedet"
   Toggle Quick Bookmark: Tilføj til eller fjern fra playlisten med hurtige bogmærker
   Reopen Closed Window: Genåbn det senest lukkede vindue
   Edit Hint: Vælg en genvej, og tryk derefter på en ny tastekombination. Tryk på Backspace eller Delete for at fjerne tildelingen.
@@ -3896,6 +3927,7 @@ x64 Build on Windows on Arm: 'Du bruger x64-versionen på en Windows-pc med en A
 Download for Arm64: 'Download til Arm64'
 Outdated WebView: 'Android System WebView {version} er for gammel til OpenTubeX, så dele af appen kan se forkerte ud eller ikke virke. Opdater Android System WebView til version {minimum} eller nyere, eller vælg en nyere WebView-implementering under Indstillinger for udviklere.'
 Update WebView: Opdater
+Donation Notice: 'Er du glad for OpenTubeX? Det er gratis og uden reklamer. En donation hjælper med at finansiere udviklingen. Dette er en engangsbesked, og den kommer ikke igen, når du har lukket den.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} tilbage af din daglige grænse for visningstid"
   Shorts limit almost reached: "{duration} tilbage af din daglige grænse for Shorts"
@@ -3929,6 +3961,7 @@ Platforms:
   Playlists: Playlister
   Follower Count: 1 følger | {count} følgere
   Open Website: Åbn på {platform}
+  Open Channel: Åbn kanal på {platform}
   Channel Not Found: Denne kanal blev ikke fundet.
   Playlist Not Found: Denne playliste blev ikke fundet.
   Load Error: Denne side kunne ikke indlæses fra {platform}.

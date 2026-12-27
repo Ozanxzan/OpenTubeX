@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 const source = readFileSync(new URL('../../src/renderer/views/SubscribedChannels/SubscribedChannels.vue', import.meta.url), 'utf8')
+const deviceStorage = readFileSync(new URL('../../src/renderer/helpers/deviceStorage.js', import.meta.url), 'utf8')
 
 test('a channel search without matches says so instead of showing a blank list', () => {
   const emptyList = source.indexOf('v-if="activeChannelEntries.length === 0"')
@@ -20,7 +21,11 @@ test('a channel search without matches says so instead of showing a blank list',
 })
 
 test('blocked site storage cannot break the channels page or a platform switch', () => {
-  assert.doesNotMatch(source, /const storedPlatform = localStorage\.getItem/)
-  assert.match(source, /try \{\n {2}storedPlatform = localStorage\.getItem\(CHANNELS_PLATFORM_STORAGE_KEY\)\n\} catch \{\}/)
-  assert.match(source, /try \{\n {4}localStorage\.setItem\(CHANNELS_PLATFORM_STORAGE_KEY, platform\)\n {2}\} catch/)
+  // The page goes through the storage helpers instead of touching
+  // localStorage itself, and the helpers swallow blocked-storage errors.
+  assert.doesNotMatch(source, /localStorage/)
+  assert.match(source, /const storedPlatform = readStored\(CHANNELS_PLATFORM_STORAGE_KEY\)/)
+  assert.match(source, /writeStored\(CHANNELS_PLATFORM_STORAGE_KEY, platform\)/)
+  assert.match(deviceStorage, /try \{\n {4}return localStorage\.getItem\(key\)\n {2}\} catch/)
+  assert.match(deviceStorage, /try \{\n {4}if \(value === null\) localStorage\.removeItem\(key\)\n {4}else localStorage\.setItem\(key, value\)\n {2}\} catch/)
 })

@@ -20,8 +20,9 @@ import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const TrackLabelFormat = shaka.ui.Overlay.TrackLabelFormat
 
-function getBigButtons(showPlayButton, mobile) {
+function getBigButtons(showPlayButton, showSkipButtons, mobile) {
   if (!mobile && !showPlayButton) return []
+  if (!showSkipButtons) return ['play_pause']
   // The skip buttons hide themselves while there is nothing to skip to.
   return ['ft_skip_previous', 'play_pause', 'ft_skip_next']
 }
@@ -157,7 +158,7 @@ export function usePlayerUiConfiguration({
     const uiConfig = {
       addSeekBar: seekingIsPossible.value,
       controlPanelElements: controlPanelElements,
-      bigButtons: getBigButtons(store.getters.getDisplayVideoPlayButton, mobile),
+      bigButtons: getBigButtons(store.getters.getDisplayVideoPlayButton, store.getters.getDisplayCenterSkipButtons, mobile),
       // Shaka's mobile defaults turn the spinner off for their buffering play
       // button, which our center play button replaces.
       showBufferingSpinner: true,
@@ -462,6 +463,7 @@ export function usePlayerUiConfiguration({
           // The WatchVideoInfo component handles that
           handleMetadata: false,
           // Need to override the default list so it doesn't override the next and previous video handlers in the WatchVideoPlaylist component.
+          // Picture-in-Picture has its own handler in useMediaSession, which follows the user's triggers.
           supportedActions: [
             'pause',
             'play',
@@ -492,10 +494,6 @@ export function usePlayerUiConfiguration({
         documentPictureInPicture: {
           enabled: false
         }
-      }
-
-      if (document.pictureInPictureEnabled) {
-        firstTimeConfig.mediaSession.supportedActions.push('enterpictureinpicture')
       }
 
       // Combine the config objects so we only need to do one configure call

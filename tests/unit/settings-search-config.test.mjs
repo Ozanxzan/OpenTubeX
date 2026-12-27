@@ -137,7 +137,7 @@ test('settings search finds a setting only where it shows', () => {
     ['general', general['New Tab Position']['New Tab Position'], [{ ...mobile, getters: { getTabsEnabled: true } }], [mobile, web]],
     ['privacy', 'Remember the back and forward history of tabs', [desktop], [web]],
     ['playback', player['Automatically Open Chapters'], [web], [mobile]],
-    ['playback', player['Keep Playing After Leaving Video'], [mobile], [web]],
+    ['playback', player['Keep Playing After Leaving Video'], [mobile, web], []],
     ['playback', player['Loop Shorts'], [{ getters: customShorts }], [{ getters: { ...customShorts, getTvLayout: true } }]],
   ]) {
     for (const options of shown) assert.ok(searchLabels(type, options).includes(label), `${label} with ${JSON.stringify(options)}`)
@@ -265,6 +265,36 @@ test('settings search leaves out settings their switch in the same section hides
   assert.ok(index({ getAmbientMode: false }).includes(locale.Global['Ambient Mode']))
   assert.ok(!index({ getAmbientMode: false }).includes(ambientModeStrength))
   assert.ok(index({ getAmbientMode: true }).includes(ambientModeStrength))
+})
+
+test('settings search filters by tags', () => {
+  const { 'General Settings': general, 'Player Settings': player } = locale.Settings
+  const index = searchIndex(['general', 'playback'], {
+    tags: {
+      'Settings.General Settings.Exact Publish Dates.Label': ['new'],
+      'Settings.General Settings.Auto Load Comments.Label': ['performance'],
+      'Settings.Player Settings.Music Visualizer': ['performance', 'new'],
+    }
+  })
+  const sections = [{ type: 'general' }, { type: 'playback' }]
+  const search = query => searchSettings(index, sections, query, 'de-DE', { performance: 'Leistung', new: 'Ganz neu' }).map(({ match }) => match.label)
+  const dates = general['Exact Publish Dates'].Label
+  const comments = general['Auto Load Comments'].Label
+  const visualizer = player['Music Visualizer']
+
+  assert.deepEqual(search('#'), [comments, dates, visualizer])
+  assert.deepEqual(search('#New'), [dates, visualizer])
+  // The start of a tag's English or localized name, without its spaces
+  assert.deepEqual(search('#perf'), [comments, visualizer])
+  assert.deepEqual(search('#ganzneu'), [dates, visualizer])
+  // Text and further tags beside it, in any order, narrow the settings down.
+  assert.deepEqual(search('#leistung comments'), [comments])
+  assert.deepEqual(search('music #new #perf'), [visualizer])
+  assert.deepEqual(search('#unknown'), [])
+  assert.deepEqual(splitSettingsSearchLabel('Load comments', '#perf comments', 'en-US'), [
+    { text: 'Load ', match: false },
+    { text: 'comments', match: true }
+  ])
 })
 
 test('settings search ranks every matching setting and leaves out text that names none', () => {

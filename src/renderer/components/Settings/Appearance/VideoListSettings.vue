@@ -86,6 +86,13 @@
         :icon="['fas', 'clock-rotate-left']"
       />
       <FtSettingSwitchRow
+        setting="showDurationsAtPlaybackSpeed"
+        :title="t('Settings.General Settings.Durations at Playback Speed.Label')"
+        :description="t('Settings.General Settings.Durations at Playback Speed.Description')"
+        :tooltip="t('Settings.General Settings.Durations at Playback Speed.Tooltip')"
+        :icon="['fas', 'hourglass-end']"
+      />
+      <FtSettingSwitchRow
         setting="showVideoMenuButton"
         :title="t('Settings.General Settings.Show Video Menu Button')"
         :icon="['fas', 'ellipsis-vertical']"
@@ -147,7 +154,6 @@
         setting="thumbnailPreviewMode"
         :title="t('Settings.General Settings.Thumbnail Previews')"
         :description="t('Tooltips.General Settings.Thumbnail Previews')"
-        performance-impact-key="thumbnailPreviewMode"
         :icon="['fas', 'film']"
       />
       <FtSettingsRow

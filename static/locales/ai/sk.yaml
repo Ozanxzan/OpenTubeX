@@ -363,6 +363,8 @@ Most Popular Load Error: "Sekciu Najpopulárnejšie sa nepodarilo načítať."
 Feed:
   Cancel Refresh: Zrušiť obnovenie
   Next Auto Refresh: 'Ďalšie automatické obnovenie: {date}'
+  Not Updated Yet: Zatiaľ neaktualizované
+  Refreshing: Obnovuje sa…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Bez skupiny"
@@ -636,6 +638,10 @@ Settings:
       Network: sieť
       Disk: disk
     Label: Výkon
+  Indicators: Indikátory
+  New Settings:
+    Show New Settings: Označiť nastavenia pridané v najnovšej verzii
+    Description: Pridané v najnovšej verzii
   General Settings:
     Vim Navigation:
       Label: 'Navigácia v štýle Vim'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Zobrazovať dni pri dlhom trvaní
       Description: Zobrazovať časy od 24 hodín ako „1:10:04:50“, s dňami na začiatku, namiesto „34:04:50“.
+    Durations at Playback Speed:
+      Label: Zobrazovať trvanie pri predvolenej rýchlosti prehrávania
+      Description: Zobrazí, ako dlho videá trvajú pri tejto rýchlosti, napríklad 5:00 namiesto 10:00 pri 2x.
+      Tooltip: Prejdením kurzorom nad miniatúru zobrazíte bežné trvanie. Ak má kanál vlastnú uloženú rýchlosť, použije sa tá, a hudba sa počíta pri normálnej rýchlosti.
     Haptic Feedback: Haptická odozva
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
     Share Menu Playlist: Playlist pre zdieľané videá
@@ -1172,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Pokračovať v prehrávaní pri zamknutej obrazovke'
     Switch to Audio in Background: 'Na pozadí prepnúť na zvukové formáty'
     Ignore Headphone Controls: 'Ignorovať ovládanie zo slúchadiel'
+    Seek With Headphone Controls: "Pretáčať tlačidlami na slúchadlách"
     Pause When Headphones Disconnect: 'Pozastaviť pri odpojení slúchadiel'
     Music Visualizer: Hudobný vizualizér
     Automatically Open Chapters: Automaticky otvárať kapitoly
@@ -1225,6 +1236,8 @@ Settings:
       Auto Picture in Picture: Automaticky prejsť do režimu obrazu v obraze
       On Tab Change: Pri prepnutí karty
       On Window Minimize: Pri minimalizovaní okna
+      On Browser Tab Change: Pri minimalizovaní okna alebo prepnutí karty prehliadača
+      Browser Restrictions: Prehliadače to dovoľujú len niekoľko sekúnd po kliknutí. Chrome to pri prepnutí karty dovolí aj neskôr, ak mu to povolíte.
       On Window Hide: Keď okno stratí zameranie alebo sa prepnete inam
       Wayland Minimize Unsupported: Wayland neoznamuje aplikáciám minimalizovanie okna, preto táto možnosť nie je dostupná. Použite možnosť „Keď okno stratí zameranie alebo sa prepnete inam“, ktorá zahŕňa aj minimalizovanie.
       On Tab Change Mini Player: Pri prepnutí karty sa namiesto toho zobrazí miniatúrny prehrávač. Ak to chcete použiť, vypnite „Po opustení videa pokračovať v prehrávaní“.
@@ -1324,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: Pri ťahaní jazdca zobrazí snímky okolo neho
       Center Play Button: Tlačidlo prehrávania v strede
       Center Play Button Description: Zobrazí veľké tlačidlá prehrávania nad videom
+      Center Skip Buttons: "Tlačidlá predchádzajúce a ďalšie v strede"
+      Center Skip Buttons Description: "Zobrazí ich nad videom. Videá možno prepínať aj v playliste, v miniprehrávači a ovládaním médií."
       Google Cast: Google Cast
       Google Cast Description: Chromecast a televízory so vstavaným Google Cast
       FCast: FCast
@@ -1341,6 +1356,9 @@ Settings:
       Metered: "V meraných sieťach"
       Always: "Vždy"
       Custom: "Vlastné"
+      Settings It Changes: "Nastavenia, ktoré táto voľba mení"
+      Only Some Save Data: "Dáta šetria iba niektoré z týchto nastavení"
+      Saves Data: "Šetrí dáta"
     Landscape Rotation Modes:
       Always: 'Vždy'
       Fullscreen Button: 'Iba tlačidlom celej obrazovky'
@@ -1355,6 +1373,7 @@ Settings:
     Auto Save Audio Track: Automaticky ukladať zmeny zvukovej stopy
     Auto Save Subtitles State: Automaticky ukladať zmeny stavu titulkov
     Auto Save Volume: Automaticky ukladať zmeny hlasitosti
+    Auto Save Volume Boost: Automaticky ukladať zmeny zosilnenia hlasitosti
     Manage Saved Channels: Spravovať uložené kanály ({channelCount})
     Saved Channels: Uložené nastavenia kanálov
     Enable Saved Channel Settings Sync: Synchronizovať uložené nastavenia kanálov
@@ -2019,6 +2038,8 @@ Settings:
     Pairing Failed: Párovanie zariadenia zlyhalo. Skúste to znova s novým kódom.
     Pairing Request Changed: Žiadosť o spárovanie sa zmenila, jej platnosť uplynula alebo už bola použitá. Vytvorte nový kód.
     Pairing Server Mismatch: Tento kód patrí inému synchronizačnému serveru.
+    Pairing Switch Server Hint: Na spárovanie sa toto zariadenie prepne na tento server. Pokračujte, len ak ho poznáte.
+    Pairing Switch Server: Prepnúť a pokračovať
     Pairing Verification Unavailable: Na overenie preneseného kľúča nie je dostupná žiadna zašifrovaná synchronizovaná kolekcia. Synchronizujte existujúce zariadenie a skúste to znova.
     Pairing Completed: Párovanie zariadenia bolo dokončené
     Pairing Approved: Párovanie zariadenia bolo schválené
@@ -2315,6 +2336,9 @@ About:
   Matrix: Matrix
   Show tutorial: Zobraziť sprievodcu
 Profile:
+  Search Profiles: Vyhľadať profily
+  Not In Any Profile: "V žiadnom profile"
+  Every Channel Is In A Profile: "Každý kanál je v niektorom profile."
   Keep Data Separate: "Uchovávať údaje oddelene"
   Keep Data Separate Tooltip: "Dá tomuto profilu vlastné odbery, históriu pozerania, playlisty, históriu hľadania, štatistiky sledovania a poradie prehrávania. Vaše ostatné profily ich nevidia a tento profil nevidí ich údaje. Po vytvorení profilu to nemožno zmeniť."
   Separate Profile: "Samostatný profil"
@@ -2444,7 +2468,8 @@ Video:
     Empty: (prázdne)
   Fetching Streams: Streamy sa získavajú cez yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube obmedzuje požiadavky z vášho pripojenia, preto yt-dlp načítal toto video iným spôsobom, možno v nižšej kvalite."
-  Waiting For Connection: "Server sa nepodarilo kontaktovať. Automaticky sa skúša znova…"
+  Server Unreachable: "Server sa nepodarilo kontaktovať"
+  Retrying Automatically: "Automaticky sa skúša znova…"
   Retry Now: "Skúsiť znova teraz"
   Transcript:
     Title: Prepis
@@ -2481,7 +2506,9 @@ Video:
   Save Channel Subtitles State: Uložiť stav titulkov kanála
   Channel Subtitles State Saved: Stav titulkov kanála bol uložený
   Save Channel Volume: Uložiť hlasitosť kanála
+  Save Channel Volume Boost: Uložiť zosilnenie hlasitosti kanála
   Channel Volume Saved: Hlasitosť kanála bola uložená
+  Channel Volume Boost Saved: Zosilnenie hlasitosti kanála bolo uložené
   Save Channel Setting: Uložiť nastavenie kanála…
   Channel Setting Already Set: '{setting} už je nastavené na {value}'
   Video has been saved to {playlistName}: Video bolo uložené do zoznamu {playlistName}
@@ -3145,6 +3172,7 @@ Tooltips:
     Picture in Picture Buttons: "Tlačidlá vedľa prehrávania a pozastavenia. Ak pre video nie sú dostupné, namiesto nich sa zobrazia tie druhé."
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'
+    Seek With Headphone Controls: "Tlačidlá ďalej a späť na Bluetooth zariadeniach, káblových slúchadlách a klávesniciach preskakujú vo videu dopredu a dozadu namiesto prepínania videí. Ak sa video nedá pretáčať, ako niektoré živé prenosy, naďalej prepínajú videá. Ovládanie v mediálnom upozornení zostáva rovnaké."
     Pause When Headphones Disconnect: 'Pozastaví prehrávanie, keď sa odpojí zariadenie Bluetooth alebo káblové slúchadlá, ktoré prehrávajú zvuk, namiesto pokračovania v reproduktore.'
     Auto-select Translated Captions: Ak je zapnuté a video neposkytuje pôvodnú stopu v uprednostnenom jazyku titulkov, pri zapnutí titulkov sa uprednostní automaticky preložená stopa v tomto jazyku. Preložené stopy zostávajú v ponuke titulkov dostupné v oboch prípadoch.
     Use Quick Playback Speed Bar: V pravej časti ovládacích prvkov prehrávača zobrazí panel rýchlej zmeny rýchlosti prehrávania. Ak je zapnuté ručné ukladanie rýchlosti prehrávania pre jednotlivé kanály, panel obsahuje aj tlačidlo na uloženie rýchlosti aktuálneho kanála.
@@ -3208,7 +3236,7 @@ Tooltips:
     Take a Break Reminder: "Po takomto čase sledovania pozastaví video. Prestávka 10 minút alebo dlhšia spustí počítanie odznova."
     Bedtime Reminder: "Medzi časom začiatku a konca pozastaví video a pripomenie vám, aby ste prestali sledovať."
     Shorten View Counts: "Počty, ktoré už YouTube zaokrúhlil, zobrazí v skrátenej podobe, napríklad 14 tis. namiesto 14 000. Presné počty zostanú celé."
-    Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. Zobraziť zoznamy ignoruje.
+    Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. V oboch prípadoch neposielajú upozornenia. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
     Hide Subscribed in Up Next: Skryje videá z kanálov, ktoré odoberáte, z časti Ďalšie na stránke prehrávania vrátane odporúčaní na záverečnej obrazovke a na celej obrazovke. Automatické prehrávanie ich tiež preskočí.
@@ -3268,7 +3296,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Zoznam videí je na začiatku. Ak chcete pokračovať v prehrávaní, zapnite opakovanie
 External link opening has been disabled in Settings → Privacy: Otváranie externých odkazov bolo vypnuté v časti Nastavenia → Súkromie
 KeyboardShortcutPrompt:
+  Focus First Video: "Zamerať na prvé viditeľné video"
   Mark Seen or Watched: "Označiť vybranú položku ako videnú alebo prepnúť, či je pozretá"
+  Move Between Videos: "Prechádzať medzi videami, keď je niektoré zamerané"
+  Switch Page Tabs: "Prepínať medzi kartami kanála alebo odberov"
   Toggle Quick Bookmark: Pridať do playlistu rýchlych záložiek alebo z neho odstrániť
   Reopen Closed Window: Znova otvoriť naposledy zatvorené okno
   Edit Hint: Vyberte skratku a potom stlačte novú kombináciu klávesov. Priradenie zrušíte klávesom Backspace alebo Delete.
@@ -3802,6 +3833,7 @@ x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a 
 Download for Arm64: 'Stiahnuť pre Arm64'
 Outdated WebView: 'Android System WebView {version} je pre OpenTubeX príliš starý, takže časti aplikácie môžu vyzerať pokazené alebo nefungovať. Aktualizujte Android System WebView na verziu {minimum} alebo novšiu, prípadne v Možnostiach pre vývojárov vyberte novšiu implementáciu WebView.'
 Update WebView: Aktualizovať
+Donation Notice: 'Páči sa vám OpenTubeX? Je zadarmo a bez reklám. Dar pomáha financovať jeho vývoj. Táto správa je jednorazová a po zatvorení sa už neobjaví.'
 Digital Wellbeing:
   Watch time limit almost reached: "Zostáva {duration} do vášho denného limitu času sledovania"
   Shorts limit almost reached: "Zostáva {duration} do vášho denného limitu krátkych videí"
@@ -3835,6 +3867,7 @@ Platforms:
   Playlists: Playlisty
   Follower Count: 1 sledujúci | {count} sledujúci | {count} sledujúcich
   Open Website: Otvoriť na webe {platform}
+  Open Channel: Otvoriť kanál na webe {platform}
   Channel Not Found: Tento kanál sa nenašiel.
   Playlist Not Found: Tento playlist sa nenašiel.
   Load Error: Túto stránku sa nepodarilo načítať z platformy {platform}.

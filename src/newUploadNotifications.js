@@ -1,3 +1,4 @@
+import { containsForbiddenText } from './forbiddenText.js'
 import { decodeEntities } from './platforms/normalize.js'
 import { normalizeSubscriptionChannelSettings } from './renderer/helpers/subscription-channels.js'
 import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWellbeing.js'
@@ -14,12 +15,16 @@ import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWell
  *   showMembersOnly: boolean,
  *   titles: Record<string, string>,
  *   quietHours?: { start: number, end: number } | null,
- *   originalTitles?: boolean
+ *   originalTitles?: boolean,
+ *   isChannelBlocked?: (channel: { id: string, name?: string }) => boolean,
+ *   forbiddenTitles?: string[],
+ *   hiddenChannels?: Set<string>,
+ *   hiddenVideoIds?: Set<string>
  * }} input quiet hours are minutes since midnight during which notifications are silent;
  * original titles replace YouTube's auto-translated video titles; `titles` holds the notification
  * title for each feed type, with a {channel} placeholder, and types without one use the channel name
  */
-export function createUploadNotificationConfiguration({ enabled, mode = 'both', thumbnailUrl = null, subscriptions, hiddenFeedTypes = [], showMembersOnly, titles, quietHours = null, originalTitles = false }) {
+export function createUploadNotificationConfiguration({ enabled, mode = 'both', thumbnailUrl = null, subscriptions, hiddenFeedTypes = [], showMembersOnly, titles, quietHours = null, originalTitles = false, isChannelBlocked = () => false, forbiddenTitles = [], hiddenChannels = new Set(), hiddenVideoIds = new Set() }) {
   const channels = enabled
     ? Object.fromEntries(subscriptions.flatMap(channel => {
         if (typeof channel?.id !== 'string' || channel.id.length === 0) return []
@@ -30,7 +35,10 @@ export function createUploadNotificationConfiguration({ enabled, mode = 'both', 
         return [[channel.id, {
           name: channel.name ?? '',
           feedTypes,
-          membersOnly: showMembersOnly && settings.showMembersOnly
+          membersOnly: showMembersOnly && settings.showMembersOnly,
+          // Kept instead of left out, so blocking a channel for a while doesn't
+          // drop its baseline and the uploads that wait to become public
+          ...(isChannelBlocked(channel) ? { blocked: /** @type {const} */ (true) } : {})
         }]]
       }))
     : {}
@@ -38,7 +46,34 @@ export function createUploadNotificationConfiguration({ enabled, mode = 'both', 
   // Android keeps a history and defers to the visible app with both and in-app only,
   // and shows no system notifications with in-app only.
   // The thumbnail URL has an {id} placeholder for the video ID.
-  return { enabled: true, mode, titles, channels, ...(thumbnailUrl ? { thumbnailUrl } : {}), ...(quietHours ? { quietHours } : {}), ...(originalTitles ? { originalTitles } : {}) }
+  return {
+    enabled: true,
+    mode,
+    titles,
+    channels,
+    ...(thumbnailUrl ? { thumbnailUrl } : {}),
+    ...(quietHours ? { quietHours } : {}),
+    ...(originalTitles ? { originalTitles } : {}),
+    ...(forbiddenTitles.length > 0 ? { forbiddenTitles } : {}),
+    ...(hiddenChannels.size > 0 ? { hiddenChannels: [...hiddenChannels] } : {}),
+    ...(hiddenVideoIds.size > 0 ? { hiddenVideoIds: [...hiddenVideoIds] } : {})
+  }
+}
+
+/**
+ * Whether a block list matches an upload. As in the feeds, the text of posts
+ * doesn't count. Mirrored by UploadNotifications.java.
+ * @param {{ forbiddenTitles?: string[], hiddenChannels?: string[], hiddenVideoIds?: string[] } | null | undefined} configuration
+ * @param {string} feedType
+ * @param {{ id: string, title: string, author?: string, channelIds?: string[] }} upload
+ * @param {string} [shownTitle] the title that the notification shows, if it isn't the feed's
+ */
+export function isUploadBlocked(configuration, feedType, upload, shownTitle) {
+  // Hidden channels are listed by ID or name
+  if (configuration?.hiddenChannels?.some(channel => channel === upload.author || upload.channelIds?.includes(channel))) return true
+  if (feedType === 'posts') return false
+  return configuration?.hiddenVideoIds?.includes(upload.id) === true ||
+    containsForbiddenText([upload.title, shownTitle, upload.author], configuration?.forbiddenTitles ?? [])
 }
 
 /**
@@ -58,7 +93,8 @@ const MAXIMUM_AGE_MS = 7 * 86_400_000
 /**
  * Reduces parsed feed entries to the fields notifications need, newest first.
  * @param {unknown} entries
- * @returns {{ id: string, title: string, published: number, live: boolean, upcoming: boolean, membersOnly: boolean }[]}
+ * @returns {{ id: string, title: string, published: number, live: boolean, upcoming: boolean, membersOnly: boolean, author?: string, channelIds: string[] }[]}
+ *   `channelIds` are the uploader and its collaborators, as far as the feed names them
  */
 export function normalizeUploadEntries(entries) {
   if (!Array.isArray(entries)) return []
@@ -74,7 +110,9 @@ export function normalizeUploadEntries(entries) {
       published: Number(entry.published ?? entry.publishedTime) || 0,
       live: entry.liveNow === true,
       upcoming: entry.isUpcoming === true,
-      membersOnly: entry.isMembersOnly === true
+      membersOnly: entry.isMembersOnly === true,
+      author: typeof entry.author === 'string' ? entry.author : undefined,
+      channelIds: [entry.authorId, ...(entry.collaborators ?? []).map(({ id }) => id)].filter(channelId => typeof channelId === 'string')
     }]
   })
 }
@@ -100,7 +138,7 @@ function htmlToText(html) {
   return decodeEntities(text)
 }
 
-/** @returns {{ known: Record<string, string[]>, notified: string[], withheld?: Record<string, string[]> }} */
+/** @returns {{ known: Record<string, string[]>, notified: string[], withheld?: Record<string, string[]>, upcoming?: Record<string, string[]> }} */
 export function createUploadNotificationState() {
   return { known: {}, notified: [] }
 }
@@ -108,7 +146,7 @@ export function createUploadNotificationState() {
 /**
  * Drops the baselines of feeds whose notifications are off, so turning them on
  * again does not report what was uploaded in the meantime.
- * @param {{ known: Record<string, string[]>, notified: string[] }} state
+ * @param {ReturnType<typeof createUploadNotificationState>} state
  * @param {ReturnType<typeof createUploadNotificationConfiguration>} configuration
  * @returns {boolean} whether any baseline was dropped
  */
@@ -120,10 +158,12 @@ export function forgetUnconfiguredFeeds(state, configuration) {
     delete state.known[key]
     changed = true
   }
-  for (const channelId of Object.keys(state.withheld ?? {})) {
-    if (configuration.channels?.[channelId]?.feedTypes.length > 0) continue
-    delete state.withheld[channelId]
-    changed = true
+  for (const byChannel of [state.withheld, state.upcoming]) {
+    for (const channelId of Object.keys(byChannel ?? {})) {
+      if (configuration.channels?.[channelId]?.feedTypes.length > 0) continue
+      delete byChannel[channelId]
+      changed = true
+    }
   }
   return changed
 }
@@ -132,8 +172,10 @@ export function forgetUnconfiguredFeeds(state, configuration) {
  * Records a channel feed and returns its entries that appeared since the last
  * observation. The first observation of a feed only establishes a baseline,
  * and a response without overlap is treated as a replaced list, not as uploads.
- * Upcoming entries are skipped until they go live or are published.
- * @param {{ known: Record<string, string[]>, notified: string[] }} state
+ * Both still return videos that a feed of the channel listed as upcoming.
+ * Upcoming entries are skipped until they go live or are published. Their IDs
+ * are kept per channel, as newer uploads can be listed above them by then.
+ * @param {ReturnType<typeof createUploadNotificationState>} state
  * @param {string} channelId
  * @param {string} feedType
  * @param {ReturnType<typeof normalizeUploadEntries>} entries
@@ -153,17 +195,22 @@ export function takeNewUploads(state, channelId, feedType, entries, now = Date.n
     for (const id of state.known[otherKey]) knownElsewhere.add(id)
   }
   state.known[key] = [...new Set([...available.map(entry => entry.id), ...(known ?? [])])].slice(0, KNOWN_ID_LIMIT)
-  if (!Array.isArray(known)) return []
+  const availableIds = new Set(available.map(entry => entry.id))
+  const scheduled = new Set(state.upcoming?.[channelId])
+  const nextUpcoming = [...new Set([...entries.filter(entry => entry.upcoming).map(entry => entry.id), ...scheduled])]
+    .filter(id => !availableIds.has(id)).slice(0, KNOWN_ID_LIMIT)
+  state.upcoming ??= {}
+  if (nextUpcoming.length > 0) state.upcoming[channelId] = nextUpcoming
+  else delete state.upcoming[channelId]
 
   const knownIds = new Set(known)
-  const firstKnownIndex = known.length === 0
+  const firstKnownIndex = known?.length === 0
     ? available.length
     : available.findIndex(entry => knownIds.has(entry.id))
-  if (firstKnownIndex < 0) return []
-
   // Shorts and streams can also appear in another feed of the same channel.
   const notifiedIds = new Set(state.notified)
-  const uploads = available.slice(0, firstKnownIndex).filter(entry => (
+  const uploads = available.filter((entry, index) => (
+    (index < firstKnownIndex || (scheduled.has(entry.id) && !knownIds.has(entry.id))) &&
     !notifiedIds.has(entry.id) && !knownElsewhere.has(entry.id) &&
     (entry.live || entry.published === 0 || now - entry.published <= MAXIMUM_AGE_MS)
   ))
@@ -177,7 +224,7 @@ export function takeNewUploads(state, channelId, feedType, entries, now = Date.n
  * report old ones. A withheld upload notifies once it is no longer members-only,
  * as members-first videos do when they become public. Withheld IDs are kept per
  * channel because shorts and streams can move between a channel's feeds.
- * @param {{ known: Record<string, string[]>, notified: string[], withheld?: Record<string, string[]> }} state
+ * @param {ReturnType<typeof createUploadNotificationState>} state
  * @param {string} channelId
  * @param {string} feedType
  * @param {ReturnType<typeof normalizeUploadEntries>} entries

@@ -363,6 +363,8 @@ Most Popular Load Error: "Umpan Paling Populer tidak dapat dimuat."
 Feed:
   Cancel Refresh: Batalkan pembaruan
   Next Auto Refresh: 'Pembaruan otomatis berikutnya: {date}'
+  Not Updated Yet: Belum diperbarui
+  Refreshing: Memperbarui…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Tanpa grup"
@@ -636,6 +638,10 @@ Settings:
       Network: jaringan
       Disk: disk
     Label: Performa
+  Indicators: Indikator
+  New Settings:
+    Show New Settings: Tandai pengaturan yang ditambahkan di versi terbaru
+    Description: Ditambahkan di versi terbaru
   General Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Tampilkan hari pada durasi panjang
       Description: Tampilkan waktu 24 jam atau lebih sebagai “1:10:04:50”, dengan hari di depan, bukan “34:04:50”.
+    Durations at Playback Speed:
+      Label: Tampilkan durasi pada kecepatan pemutaran bawaan
+      Description: Tampilkan lamanya video pada kecepatan ini, misalnya 5:00, bukan 10:00, pada 2x.
+      Tooltip: Arahkan kursor ke gambar mini untuk melihat durasi biasa. Jika sebuah kanal memiliki kecepatan tersimpan sendiri, kecepatan itulah yang dipakai, dan musik dihitung pada kecepatan normal.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Lanjutkan pemutaran saat layar terkunci'
     Switch to Audio in Background: 'Beralih ke format audio di latar belakang'
     Ignore Headphone Controls: 'Abaikan kontrol headphone'
+    Seek With Headphone Controls: "Mundur dan maju cepat dengan tombol headphone"
     Pause When Headphones Disconnect: 'Jeda saat headphone terputus'
     Music Visualizer: Visualisator musik
     Automatically Open Chapters: Buka Bab Secara Otomatis
@@ -1226,6 +1237,8 @@ Settings:
       Auto Picture in Picture: Masuk ke Gambar-dalam-Gambar secara otomatis
       On Tab Change: Saat berganti tab
       On Window Minimize: Saat meminimalkan jendela
+      On Browser Tab Change: Saat meminimalkan jendela atau berganti tab browser
+      Browser Restrictions: Browser hanya mengizinkannya dalam beberapa detik setelah klik. Chrome juga mengizinkannya setelah itu saat Anda berganti tab, jika Anda memberi izin.
       On Window Hide: Saat jendela kehilangan fokus atau ditinggalkan
       Wayland Minimize Unsupported: Wayland tidak melaporkan jendela yang diminimalkan kepada aplikasi, jadi pemicu ini tidak tersedia. Gunakan "Saat jendela kehilangan fokus atau ditinggalkan", yang juga mencakup tindakan meminimalkan.
       On Tab Change Mini Player: Berganti tab akan menampilkan pemutar mini sebagai gantinya. Untuk menggunakan ini, nonaktifkan “Terus putar setelah meninggalkan video”.
@@ -1325,6 +1338,8 @@ Settings:
       Seek Bar Filmstrip Description: Menampilkan bingkai di sekitar kenop saat Anda menyeretnya
       Center Play Button: Tombol Putar di Tengah
       Center Play Button Description: Menampilkan tombol pemutaran besar di atas video
+      Center Skip Buttons: "Tombol sebelumnya dan berikutnya di tengah"
+      Center Skip Buttons Description: "Menampilkannya di atas video. Anda juga bisa mengganti video dari daftar putar, pemutar mini, dan kontrol media."
       Google Cast: Google Cast
       Google Cast Description: Chromecast dan TV dengan Google Cast bawaan
       FCast: FCast
@@ -1342,6 +1357,9 @@ Settings:
       Metered: "Di jaringan berkuota"
       Always: "Selalu"
       Custom: "Kustom"
+      Settings It Changes: "Setelan yang diubah oleh opsi ini"
+      Only Some Save Data: "Hanya sebagian setelan ini yang menghemat data"
+      Saves Data: "Menghemat data"
     Landscape Rotation Modes:
       Always: 'Selalu'
       Fullscreen Button: 'Hanya dengan tombol layar penuh'
@@ -1356,6 +1374,7 @@ Settings:
     Auto Save Audio Track: Simpan perubahan trek audio secara otomatis
     Auto Save Subtitles State: Simpan perubahan status takarir secara otomatis
     Auto Save Volume: Simpan perubahan volume secara otomatis
+    Auto Save Volume Boost: Simpan perubahan penguat volume secara otomatis
     Manage Saved Channels: Kelola Saluran Tersimpan ({channelCount})
     Saved Channels: Pengaturan Saluran Tersimpan
     Enable Saved Channel Settings Sync: Selaraskan pengaturan saluran tersimpan
@@ -2020,6 +2039,8 @@ Settings:
     Pairing Failed: Pemasangan perangkat gagal. Coba lagi dengan kode baru.
     Pairing Request Changed: Permintaan pemasangan berubah, kedaluwarsa, atau sudah digunakan. Buat kode baru.
     Pairing Server Mismatch: Kode ini berasal dari server sinkronisasi lain.
+    Pairing Switch Server Hint: Untuk memasangkan, perangkat ini akan beralih ke server tersebut. Lanjutkan hanya jika Anda mengenalinya.
+    Pairing Switch Server: Beralih dan lanjutkan
     Pairing Verification Unavailable: Tidak ada koleksi sinkronisasi terenkripsi untuk memverifikasi kunci yang ditransfer. Selaraskan perangkat yang sudah ada, lalu coba lagi.
     Pairing Completed: Pemasangan perangkat selesai
     Pairing Approved: Pemasangan perangkat disetujui
@@ -2317,6 +2338,9 @@ About:
   Matrix: Matrix
   Show tutorial: Tampilkan tutorial
 Profile:
+  Search Profiles: Cari profil
+  Not In Any Profile: "Tidak ada di profil mana pun"
+  Every Channel Is In A Profile: "Semua kanal sudah ada di suatu profil."
   Keep Data Separate: "Pisahkan data"
   Keep Data Separate Tooltip: "Memberi profil ini langganan, riwayat tontonan, daftar putar, riwayat pencarian, statistik tontonan, dan antrean sendiri. Profil Anda yang lain tidak melihatnya, dan profil ini tidak melihat milik mereka. Anda tidak dapat mengubahnya setelah profil dibuat."
   Separate Profile: "Profil terpisah"
@@ -2450,7 +2474,8 @@ Video:
     Empty: (kosong)
   Fetching Streams: Mengambil stream dengan yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube membatasi permintaan dari koneksi Anda, sehingga yt-dlp memuat video ini dengan cara lain, mungkin dalam kualitas yang lebih rendah."
-  Waiting For Connection: "Tidak dapat menjangkau server. Mencoba lagi secara otomatis…"
+  Server Unreachable: "Tidak dapat menjangkau server"
+  Retrying Automatically: "Mencoba lagi secara otomatis…"
   Retry Now: "Coba lagi sekarang"
   Transcript:
     Title: Transkrip
@@ -2489,7 +2514,9 @@ Video:
   Save Channel Subtitles State: Simpan Status Takarir Saluran
   Channel Subtitles State Saved: Status Takarir Saluran Disimpan
   Save Channel Volume: Simpan Volume Saluran
+  Save Channel Volume Boost: Simpan Penguat Volume Saluran
   Channel Volume Saved: Volume Saluran Disimpan
+  Channel Volume Boost Saved: Penguat Volume Saluran Disimpan
   Save Channel Setting: Simpan pengaturan saluran…
   Channel Setting Already Set: '{setting} sudah diatur ke {value}'
   Video has been saved to {playlistName}: Video telah disimpan ke {playlistName}
@@ -3162,6 +3189,7 @@ Tooltips:
     Picture in Picture Buttons: "Tombol di samping Putar dan Jeda. Jika tidak tersedia untuk suatu video, tombol lainnya akan ditampilkan."
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'
+    Seek With Headphone Controls: "Tombol berikutnya dan sebelumnya pada perangkat Bluetooth, headphone berkabel, dan keyboard memajukan dan memundurkan video, bukan mengganti video. Jika video tidak dapat dimajukan atau dimundurkan, seperti beberapa siaran langsung, tombol tersebut tetap mengganti video. Kontrol di notifikasi media tetap sama."
     Pause When Headphones Disconnect: 'Menjeda pemutaran saat perangkat Bluetooth atau headphone berkabel yang memutar audio terputus, alih-alih melanjutkan di speaker.'
     Auto-select Translated Captions: Jika diaktifkan, saat takarir dinyalakan, trek yang diterjemahkan otomatis ke bahasa takarir pilihan akan diutamakan jika video tidak menyediakan trek asli yang cocok. Trek terjemahan tetap tersedia di menu takarir dalam kedua kondisi.
     Use Quick Playback Speed Bar: Menampilkan bilah kecepatan pemutaran cepat di sisi kanan kontrol pemutar. Jika penyimpanan kecepatan pemutaran manual per saluran diaktifkan, bilah juga memuat tombol untuk menyimpan kecepatan bagi saluran saat ini.
@@ -3225,7 +3253,7 @@ Tooltips:
     Take a Break Reminder: "Menjeda video setelah ditonton selama ini. Jeda selama 10 menit atau lebih akan memulai hitungan dari awal."
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
     Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."
-    Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
+    Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Dalam kedua kasus, tidak ada notifikasi yang dikirim. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
     Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
@@ -3285,7 +3313,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokus pada video pertama yang terlihat"
   Mark Seen or Watched: "Tandai item yang difokuskan sebagai sudah dilihat, atau alihkan status ditontonnya"
+  Move Between Videos: "Berpindah antarvideo saat salah satunya difokuskan"
+  Switch Page Tabs: "Beralih antartab di saluran atau umpan langganan"
   Toggle Quick Bookmark: Tambahkan ke atau hapus dari daftar putar penanda cepat
   Reopen Closed Window: Buka kembali jendela yang terakhir ditutup
   Edit Hint: Pilih pintasan, lalu tekan kombinasi tombol baru. Tekan Backspace atau Delete untuk menghapus penetapannya.
@@ -3819,6 +3850,7 @@ x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan pr
 Download for Arm64: 'Unduh untuk Arm64'
 Outdated WebView: 'Android System WebView {version} terlalu lama untuk OpenTubeX, sehingga beberapa bagian aplikasi mungkin terlihat rusak atau tidak berfungsi. Perbarui Android System WebView ke versi {minimum} atau yang lebih baru, atau pilih implementasi WebView yang lebih baru di Opsi developer.'
 Update WebView: Perbarui
+Donation Notice: 'Suka OpenTubeX? Aplikasi ini gratis dan tanpa iklan. Donasi membantu mendanai pengembangannya. Pesan ini hanya muncul sekali dan tidak akan muncul lagi setelah ditutup.'
 Digital Wellbeing:
   Watch time limit almost reached: "Tersisa {duration} dari batas waktu tonton harian Anda"
   Shorts limit almost reached: "Tersisa {duration} dari batas Shorts harian Anda"
@@ -3852,6 +3884,7 @@ Platforms:
   Playlists: Daftar Putar
   Follower Count: '{count} pengikut'
   Open Website: Buka di {platform}
+  Open Channel: Buka kanal di {platform}
   Channel Not Found: Kanal ini tidak dapat ditemukan.
   Playlist Not Found: Daftar putar ini tidak dapat ditemukan.
   Load Error: Halaman ini tidak dapat dimuat dari {platform}.

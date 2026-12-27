@@ -42,7 +42,7 @@ export function normalizeNewTabPosition(value) {
  * @param {unknown} value
  * @returns {'lastActiveTab' | 'previousTab' | 'nextTab'}
  */
-export function normalizeTabCloseFocus(value) {
+function normalizeTabCloseFocus(value) {
   const name = typeof value === 'string' ? value.trim().toLowerCase() : ''
   return [...VALID_TAB_CLOSE_FOCUS].find(candidate => candidate.toLowerCase() === name) ??
     DEFAULT_TAB_CLOSE_FOCUS

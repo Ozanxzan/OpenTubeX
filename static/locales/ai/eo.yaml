@@ -99,6 +99,7 @@ x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Ar
 Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
+Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
 Global:
   Skip to Main Content: Salti al la ĉefa enhavo
   Counts:
@@ -461,6 +462,8 @@ Most Popular Load Error: "Ne eblis ŝargi la fluon de plej popularaj."
 Feed:
   Cancel Refresh: Nuligi aktualigon
   Next Auto Refresh: 'Sekva aŭtomata aktualigo: {date}'
+  Not Updated Yet: Ankoraŭ ne ĝisdatigita
+  Refreshing: Aktualigado…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sen grupo"
@@ -730,6 +733,10 @@ Settings:
       Network: reto
       Disk: disko
     Label: Rendimento
+  Indicators: Indikiloj
+  New Settings:
+    Show New Settings: Marki agordojn aldonitajn en la plej nova versio
+    Description: Aldonita en la plej nova versio
   General Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'
@@ -966,6 +973,10 @@ Settings:
     Days in Durations:
       Label: Montri tagojn en longaj daŭroj
       Description: Montri tempojn de 24 horoj aŭ pli kiel “1:10:04:50”, kun la tagoj unue, anstataŭ “34:04:50”.
+    Durations at Playback Speed:
+      Label: Montri daŭrojn laŭ la defaŭlta ludrapido
+      Description: Montri, kiom longe daŭras videoj je ĉi tiu rapido, ekzemple 5:00 anstataŭ 10:00 je 2x.
+      Tooltip: Ŝvebigu la musmontrilon super bildeto por vidi la ordinaran daŭron. Se kanalo havas propran konservitan rapidon, tiu estas uzata, kaj muziko kalkuliĝas je normala rapido.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
@@ -1296,6 +1307,8 @@ Settings:
       Auto Picture in Picture: Aŭtomate eniri bildenbildan reĝimon
       On Tab Change: Kiam oni ŝanĝas langeton
       On Window Minimize: Kiam oni minimumigas la fenestron
+      On Browser Tab Change: Kiam oni minimumigas la fenestron aŭ ŝanĝas langeton de la retumilo
+      Browser Restrictions: Retumiloj permesas tion nur dum kelkaj sekundoj post klako. Chrome permesas ĝin ankaŭ poste, kiam vi ŝanĝas langeton, se vi donas permeson.
       On Window Hide: Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia
       Wayland Minimize Unsupported: Wayland ne raportas minimumigon de fenestroj al aplikaĵoj, do ĉi tiu ekigilo ne disponeblas. Uzu anstataŭe "Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia", kiu ankaŭ kovras minimumigon.
       On Tab Change Mini Player: Ŝanĝo de langeto anstataŭe montras la ludileton. Por uzi tion, malŝaltu “Daŭrigi ludadon post forlaso de videaĵo”.
@@ -1330,6 +1343,7 @@ Settings:
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
     Ignore Headphone Controls: 'Ignori kontrolojn de aŭdiloj'
+    Seek With Headphone Controls: "Revolvi kaj rapidpluigi per aŭdilaj butonoj"
     Pause When Headphones Disconnect: 'Paŭzigi kiam aŭdiloj malkonektiĝas'
     Voice-over Translation:
       Title: Voĉa traduko
@@ -1418,6 +1432,8 @@ Settings:
       Seek Bar Filmstrip Description: Montras kadrojn ĉirkaŭ la tenilo dum vi trenas ĝin
       Center Play Button: Centra ludbutono
       Center Play Button Description: Montras grandajn ludbutonojn super la video
+      Center Skip Buttons: "Centraj butonoj por antaŭa kaj sekva"
+      Center Skip Buttons Description: "Montras ilin super la video. Vi povas ŝanĝi videon ankaŭ per la ludlisto, la ludileto kaj la aŭdvidaj regiloj."
       Google Cast: Google Cast
       Google Cast Description: Chromecast kaj televidiloj kun enkonstruita Google Cast
       FCast: FCast
@@ -1435,6 +1451,9 @@ Settings:
       Metered: "Ĉe pagataj laŭdatumaj retoj"
       Always: "Ĉiam"
       Custom: "Laŭmenda"
+      Settings It Changes: "Agordoj, kiujn ĉi tio ŝanĝas"
+      Only Some Save Data: "Nur kelkaj el ĉi tiuj agordoj ŝparas datumojn"
+      Saves Data: "Ŝparas datumojn"
     Landscape Rotation Modes:
       Always: 'Ĉiam'
       Fullscreen Button: 'Nur per la tutekrana butono'
@@ -1449,6 +1468,7 @@ Settings:
     Auto Save Audio Track: Aŭtomate konservi ŝanĝojn de aŭdiofluo
     Auto Save Subtitles State: Aŭtomate konservi ŝanĝojn de subteksta stato
     Auto Save Volume: Aŭtomate konservi ŝanĝojn de laŭteco
+    Auto Save Volume Boost: Aŭtomate konservi ŝanĝojn de laŭteca plifortigo
     Manage Saved Channels: Administri konservitajn kanalojn ({channelCount})
     Saved Channels: Konservitaj kanalaj agordoj
     Enable Saved Channel Settings Sync: Sinkronigi konservitajn kanalajn agordojn
@@ -2081,6 +2101,8 @@ Settings:
     Pairing Failed: Aparata parigo malsukcesis. Provu denove kun nova kodo.
     Pairing Request Changed: La pariga peto ŝanĝiĝis, eksvalidiĝis aŭ jam estis uzita. Kreu novan kodon.
     Pairing Server Mismatch: Ĉi tiu kodo apartenas al alia sinkroniga servilo.
+    Pairing Switch Server Hint: Por parigi, ĉi tiu aparato ŝanĝos al tiu servilo. Daŭrigu nur se vi rekonas ĝin.
+    Pairing Switch Server: Ŝanĝi kaj daŭrigi
     Pairing Verification Unavailable: Neniu ĉifrita sinkroniga kolekto disponeblas por kontroli la transdonitan ŝlosilon. Sinkronigu la ekzistantan aparaton, poste provu denove.
     Pairing Completed: Aparata parigo finiĝis
     Pairing Approved: Aparata parigo aprobita
@@ -2413,6 +2435,9 @@ About:
   Matrix: Matrix
   Show tutorial: Montri gvidilon
 Profile:
+  Search Profiles: Serĉi profilojn
+  Not In Any Profile: "En neniu profilo"
+  Every Channel Is In A Profile: "Ĉiu kanalo estas en profilo."
   Keep Data Separate: "Konservi datumojn aparte"
   Keep Data Separate Tooltip: "Donas al ĉi tiu profilo siajn proprajn abonojn, spekthistorion, ludlistojn, serĉan historion, spektajn statistikojn kaj vicon. Viaj aliaj profiloj ne vidas ilin, kaj ĉi tiu profilo ne vidas la datumojn de la aliaj. Vi ne povas ŝanĝi tion post kreo de la profilo."
   Separate Profile: "Aparta profilo"
@@ -2540,7 +2565,8 @@ Video:
     Empty: (malplena)
   Fetching Streams: Venigado de fluoj per yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube limigas petojn de via konekto, do yt-dlp ŝargis ĉi tiun videon alimaniere, eble en pli malalta kvalito."
-  Waiting For Connection: "Ne eblis atingi la servilon. Aŭtomate reprovante…"
+  Server Unreachable: "Ne eblis atingi la servilon"
+  Retrying Automatically: "Aŭtomate reprovante…"
   Retry Now: "Reprovi nun"
   Transcript:
     Title: Transskribo
@@ -2605,7 +2631,9 @@ Video:
   Save Channel Subtitles State: Konservi kanalan subtekstan staton
   Channel Subtitles State Saved: Kanala subteksta stato konservita
   Save Channel Volume: Konservi kanalan laŭtecon
+  Save Channel Volume Boost: Konservi kanalan laŭtecan plifortigon
   Channel Volume Saved: Kanala laŭteco konservita
+  Channel Volume Boost Saved: Kanala laŭteca plifortigo konservita
   Save Channel Setting: Konservi kanalan agordon…
   Channel Setting Already Set: '{setting} jam estas agordita al {value}'
   Video has been saved to {playlistName}: La videaĵo estis konservita al {playlistName}
@@ -3261,6 +3289,7 @@ Tooltips:
     Picture in Picture Buttons: "La butonoj apud Ludi kaj Paŭzigi. Se ili ne disponeblas por video, la aliaj aperas anstataŭe."
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
+    Seek With Headphone Controls: "La butonoj sekva kaj antaŭa de Bluetooth-aparatoj, dratitaj aŭdiloj kaj klavaroj saltas antaŭen kaj malantaŭen en la video anstataŭ ŝanĝi la videon. Se oni ne povas salti en video, ekzemple en iuj rektaj elsendoj, ili plu ŝanĝas la videon. La regiloj en la aŭdvida sciigo restas samaj."
     Pause When Headphones Disconnect: 'Paŭzigas la ludadon kiam la Bluetooth-aparato aŭ la dratitaj aŭdiloj, kiuj ludas la sonon, malkonektiĝas, anstataŭ daŭrigi per la laŭtparolilo.'
     Voice-over Translation: "Sendas la identigilon, daŭron kaj elektitan lingvon de la videaĵo al la neoficiala voĉtraduka servo de Yandex kiam vi petas tradukon."
     Hold to Speed Up: Longe premu la ludilon, aŭ tenu premita la spacoklavon, por provizore multobligi la aktualan ludrapidon per la elektita valoro.
@@ -3316,7 +3345,7 @@ Tooltips:
     Take a Break Reminder: Paŭzigas la videaĵon post tiom da spektado. Paŭzo de 10 minutoj aŭ pli rekomencigas la kalkulon.
     Bedtime Reminder: Paŭzigas la videaĵon kaj memorigas vin ĉesi spekti inter la komenca kaj fina horoj.
     Shorten View Counts: "Montras nombrojn, kiujn YouTube jam rondigis, en mallonga formo, ekz. 14k anstataŭ 14 000. Ĝustaj nombroj restas plenaj."
-    Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. Montri ignoras la listojn.
+    Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. En ambaŭ kazoj ili ne sendas sciigojn. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
     Hide Subscribed in Up Next: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, el Sekve en la spekta paĝo, inkluzive de la rekomendoj en la finekrano kaj en plenekrana reĝimo. Aŭtomata ludado ankaŭ preterlasas ilin.
@@ -3389,7 +3418,10 @@ Yattee Server:
 The playlist is at the beginning. Enable loop to continue playing: La ludlisto estas ĉe la komenco. Ŝaltu la ripetadon por daŭrigi la ludadon
 External link opening has been disabled in Settings → Privacy: La malfermado de eksteraj ligiloj estis malŝaltita en Agordoj → Privateco
 KeyboardShortcutPrompt:
+  Focus First Video: "Enfokusigi la unuan videblan videaĵon"
   Mark Seen or Watched: "Marki la fokusitan eron kiel viditan, aŭ baskuligi ĉu ĝi estas spektita"
+  Move Between Videos: "Moviĝi inter videaĵoj, kiam unu estas enfokusigita"
+  Switch Page Tabs: "Ŝalti inter la langetoj de kanalo aŭ de la abona fluo"
   Reopen Closed Window: Remalfermi la laste fermitan fenestron
   Edit Hint: Elektu fulmoklavon, poste premu novan klavkombinon. Premu Retropaŝon aŭ Forigon por malasigni ĝin.
   Change Shortcut: Ŝanĝi fulmoklavon por {action}
@@ -3834,6 +3866,7 @@ Platforms:
   Playlists: Ludlistoj
   Follower Count: 1 sekvanto | {count} sekvantoj
   Open Website: Malfermi en {platform}
+  Open Channel: Malfermi kanalon en {platform}
   Channel Not Found: Ĉi tiu kanalo ne troviĝis.
   Playlist Not Found: Ĉi tiu ludlisto ne troviĝis.
   Load Error: Ne eblis ŝargi ĉi tiun paĝon de {platform}.

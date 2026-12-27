@@ -363,6 +363,8 @@ Most Popular Load Error: "Không thể tải bảng tin Phổ biến nhất."
 Feed:
   Cancel Refresh: Hủy làm mới
   Next Auto Refresh: 'Lần tự động làm mới tiếp theo: {date}'
+  Not Updated Yet: Chưa cập nhật
+  Refreshing: Đang làm mới…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Chưa phân nhóm"
@@ -636,6 +638,10 @@ Settings:
       Network: mạng
       Disk: ổ đĩa
     Label: Hiệu năng
+  Indicators: Chỉ báo
+  New Settings:
+    Show New Settings: Đánh dấu các cài đặt được thêm trong phiên bản mới nhất
+    Description: Được thêm trong phiên bản mới nhất
   General Settings:
     Vim Navigation:
       Label: 'Điều hướng kiểu Vim'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Hiển thị số ngày trong thời lượng dài
       Description: Hiển thị thời gian từ 24 giờ trở lên dưới dạng “1:10:04:50”, với số ngày ở đầu, thay vì “34:04:50”.
+    Durations at Playback Speed:
+      Label: Hiện thời lượng theo tốc độ phát mặc định
+      Description: Hiện thời gian cần để xem video ở tốc độ này, ví dụ 5:00 thay vì 10:00 ở 2x.
+      Tooltip: Di chuột lên hình thu nhỏ để xem thời lượng thông thường. Nếu kênh có tốc độ riêng đã lưu thì tốc độ đó được dùng, còn nhạc được tính ở tốc độ bình thường.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Tiếp tục phát khi màn hình bị khóa'
     Switch to Audio in Background: 'Chuyển sang định dạng âm thanh khi chạy nền'
     Ignore Headphone Controls: 'Bỏ qua điều khiển từ tai nghe'
+    Seek With Headphone Controls: "Tua lại và tua đi bằng nút trên tai nghe"
     Pause When Headphones Disconnect: 'Tạm dừng khi tai nghe ngắt kết nối'
     Music Visualizer: Trình trực quan hóa nhạc
     Automatically Open Chapters: Tự động mở chương
@@ -1226,6 +1237,8 @@ Settings:
       Auto Picture in Picture: Tự động chuyển sang Hình trong hình
       On Tab Change: Khi chuyển thẻ
       On Window Minimize: Khi thu nhỏ cửa sổ
+      On Browser Tab Change: Khi thu nhỏ cửa sổ hoặc chuyển thẻ trình duyệt
+      Browser Restrictions: Trình duyệt chỉ cho phép điều này trong vài giây sau khi nhấp. Chrome cũng cho phép sau đó khi bạn chuyển thẻ, nếu bạn cấp quyền.
       On Window Hide: Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau
       Wayland Minimize Unsupported: Wayland không thông báo cho ứng dụng khi cửa sổ được thu nhỏ, nên không dùng được điều kiện này. Hãy dùng "Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau", điều kiện này cũng bao gồm việc thu nhỏ.
       On Tab Change Mini Player: Khi chuyển thẻ, trình phát thu nhỏ sẽ hiện thay thế. Để dùng tùy chọn này, hãy tắt "Tiếp tục phát sau khi rời khỏi video".
@@ -1325,6 +1338,8 @@ Settings:
       Seek Bar Filmstrip Description: Hiện khung hình quanh núm khi bạn kéo
       Center Play Button: Nút phát ở giữa
       Center Play Button Description: Hiện các nút phát lớn trên video
+      Center Skip Buttons: "Nút trước và tiếp theo ở giữa"
+      Center Skip Buttons Description: "Hiện chúng trên video. Bạn cũng có thể chuyển video từ danh sách phát, trình phát thu nhỏ và điều khiển đa phương tiện."
       Google Cast: Google Cast
       Google Cast Description: Chromecast và TV tích hợp Google Cast
       FCast: FCast
@@ -1342,6 +1357,9 @@ Settings:
       Metered: "Trên mạng đo lưu lượng"
       Always: "Luôn luôn"
       Custom: "Tùy chỉnh"
+      Settings It Changes: "Các cài đặt mà tùy chọn này thay đổi"
+      Only Some Save Data: "Chỉ một số cài đặt này giúp tiết kiệm dữ liệu"
+      Saves Data: "Tiết kiệm dữ liệu"
     Landscape Rotation Modes:
       Always: 'Luôn luôn'
       Fullscreen Button: 'Chỉ khi dùng nút toàn màn hình'
@@ -1356,6 +1374,7 @@ Settings:
     Auto Save Audio Track: Tự động lưu thay đổi rãnh âm thanh
     Auto Save Subtitles State: Tự động lưu thay đổi trạng thái phụ đề
     Auto Save Volume: Tự động lưu thay đổi âm lượng
+    Auto Save Volume Boost: Tự động lưu thay đổi tăng âm lượng
     Manage Saved Channels: Quản lý kênh đã lưu ({channelCount})
     Saved Channels: Cài đặt kênh đã lưu
     Enable Saved Channel Settings Sync: Đồng bộ cài đặt kênh đã lưu
@@ -2025,6 +2044,8 @@ Settings:
     Pairing Failed: Ghép nối thiết bị không thành công. Hãy thử lại bằng mã mới.
     Pairing Request Changed: Yêu cầu ghép nối đã thay đổi, hết hạn hoặc đã được dùng. Hãy tạo mã mới.
     Pairing Server Mismatch: Mã này thuộc về một máy chủ đồng bộ khác.
+    Pairing Switch Server Hint: Để ghép nối, thiết bị này sẽ chuyển sang máy chủ đó. Chỉ tiếp tục nếu bạn nhận ra máy chủ này.
+    Pairing Switch Server: Chuyển và tiếp tục
     Pairing Verification Unavailable: Không có bộ dữ liệu đồng bộ đã mã hóa để xác minh khóa được chuyển. Hãy đồng bộ thiết bị hiện có rồi thử lại.
     Pairing Completed: Đã ghép nối thiết bị
     Pairing Approved: Đã phê duyệt ghép nối thiết bị
@@ -2322,6 +2343,9 @@ About:
   Matrix: Matrix
   Show tutorial: Hiện hướng dẫn
 Profile:
+  Search Profiles: Tìm hồ sơ
+  Not In Any Profile: "Không thuộc hồ sơ nào"
+  Every Channel Is In A Profile: "Mọi kênh đều đã thuộc một hồ sơ."
   Keep Data Separate: "Giữ dữ liệu riêng biệt"
   Keep Data Separate Tooltip: "Cấp cho hồ sơ này các mục đăng ký, lịch sử xem, danh sách phát, lịch sử tìm kiếm, thống kê xem và hàng đợi riêng. Các hồ sơ khác của bạn không thấy chúng, và hồ sơ này cũng không thấy dữ liệu của các hồ sơ đó. Bạn không thể thay đổi điều này sau khi tạo hồ sơ."
   Separate Profile: "Hồ sơ riêng biệt"
@@ -2456,7 +2480,8 @@ Video:
     Empty: (trống)
   Fetching Streams: Đang lấy luồng bằng yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube đang giới hạn yêu cầu từ kết nối của bạn, vì vậy yt-dlp đã tải video này theo cách khác, có thể ở chất lượng thấp hơn."
-  Waiting For Connection: "Không thể kết nối tới máy chủ. Đang tự động thử lại…"
+  Server Unreachable: "Không thể kết nối tới máy chủ"
+  Retrying Automatically: "Đang tự động thử lại…"
   Retry Now: "Thử lại ngay"
   Transcript:
     Title: Bản chép lời
@@ -2493,7 +2518,9 @@ Video:
   Save Channel Subtitles State: Lưu trạng thái phụ đề cho kênh
   Channel Subtitles State Saved: Đã lưu trạng thái phụ đề cho kênh
   Save Channel Volume: Lưu âm lượng cho kênh
+  Save Channel Volume Boost: Lưu mức tăng âm lượng cho kênh
   Channel Volume Saved: Đã lưu âm lượng cho kênh
+  Channel Volume Boost Saved: Đã lưu mức tăng âm lượng cho kênh
   Save Channel Setting: Lưu cài đặt kênh…
   Channel Setting Already Set: '{setting} đã được đặt thành {value}'
   Video has been saved to {playlistName}: Đã lưu video vào {playlistName}
@@ -3163,6 +3190,7 @@ Tooltips:
     Picture in Picture Buttons: "Các nút bên cạnh Phát và Tạm dừng. Nếu video không hỗ trợ, các nút còn lại sẽ xuất hiện thay thế."
     Switch to Audio in Background: 'Phát định dạng âm thanh khi ứng dụng chạy nền hoặc màn hình tắt, giúp tiết kiệm dữ liệu và pin. Hình trong hình vẫn giữ video. Video sẽ trở lại khi bạn mở lại ứng dụng. Yêu cầu tiếp tục phát khi màn hình bị khóa.'
     Ignore Headphone Controls: 'Bỏ qua các lệnh phát, tạm dừng và bỏ qua từ thiết bị Bluetooth, tai nghe có dây và phím đa phương tiện trên bàn phím, để việc vô tình chạm vào tai nghe không làm gián đoạn phát lại. Các điều khiển trong ứng dụng và trong thông báo đa phương tiện vẫn hoạt động.'
+    Seek With Headphone Controls: "Nút tiếp theo và trước đó trên thiết bị Bluetooth, tai nghe có dây và bàn phím sẽ tua tới và tua lùi trong video thay vì chuyển video. Nếu không thể tua video, chẳng hạn như một số buổi phát trực tiếp, các nút này vẫn chuyển video. Các điều khiển trong thông báo đa phương tiện vẫn giữ nguyên."
     Pause When Headphones Disconnect: 'Tạm dừng phát khi thiết bị Bluetooth hoặc tai nghe có dây đang phát âm thanh bị ngắt kết nối, thay vì tiếp tục phát qua loa.'
     Auto-select Translated Captions: Khi bật, việc bật phụ đề sẽ ưu tiên bản phụ đề tự động dịch sang ngôn ngữ phụ đề ưu tiên nếu video không có bản gốc phù hợp. Dù bật hay tắt, các bản phụ đề đã dịch vẫn có trong menu phụ đề.
     Use Quick Playback Speed Bar: Hiện thanh tốc độ phát nhanh trong phần điều khiển bên phải của trình phát. Nếu bật lưu tốc độ phát thủ công theo kênh, thanh này cũng có nút lưu tốc độ cho kênh hiện tại.
@@ -3226,7 +3254,7 @@ Tooltips:
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
     Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
-    Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
+    Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Trong cả hai trường hợp, chúng không gửi thông báo. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
     Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
@@ -3288,7 +3316,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
+  Focus First Video: "Đặt tiêu điểm vào video đầu tiên đang hiển thị"
   Mark Seen or Watched: "Đánh dấu mục đang chọn là đã thấy, hoặc bật/tắt trạng thái đã xem"
+  Move Between Videos: "Di chuyển giữa các video khi một video có tiêu điểm"
+  Switch Page Tabs: "Chuyển giữa các thẻ của kênh hoặc nguồn cấp đăng ký"
   Toggle Quick Bookmark: Thêm vào hoặc xóa khỏi danh sách phát dấu trang nhanh
   Reopen Closed Window: Mở lại cửa sổ vừa đóng
   Edit Hint: Chọn một phím tắt rồi nhấn tổ hợp phím mới. Nhấn Backspace hoặc Delete để bỏ gán.
@@ -3821,6 +3852,7 @@ x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tín
 Download for Arm64: 'Tải xuống cho Arm64'
 Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
 Update WebView: Cập nhật
+Donation Notice: 'Bạn thích OpenTubeX chứ? Ứng dụng miễn phí và không có quảng cáo. Khoản quyên góp giúp tài trợ cho việc phát triển ứng dụng. Thông báo này chỉ xuất hiện một lần và sẽ không quay lại sau khi bạn đóng.'
 Digital Wellbeing:
   Watch time limit almost reached: "Còn {duration} là đạt giới hạn thời gian xem hằng ngày của bạn"
   Shorts limit almost reached: "Còn {duration} là đạt giới hạn Shorts hằng ngày của bạn"
@@ -3854,6 +3886,7 @@ Platforms:
   Playlists: Danh sách phát
   Follower Count: '{count} người theo dõi'
   Open Website: Mở trên {platform}
+  Open Channel: Mở kênh trên {platform}
   Channel Not Found: Không tìm thấy kênh này.
   Playlist Not Found: Không tìm thấy danh sách phát này.
   Load Error: Không thể tải trang này từ {platform}.

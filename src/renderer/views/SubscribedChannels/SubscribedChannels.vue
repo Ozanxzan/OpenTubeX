@@ -250,6 +250,7 @@
             :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
             :data-skip-move="draggedChannelId !== null ? '' : null"
             @pointerdown.capture="startChannelDrag"
+            @keydown="moveTileFocus"
           >
             <div
               v-for="(entry, index) in displayedChannels"
@@ -514,6 +515,7 @@ import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getIconForSortPreference, getRelativeTimeFromDate, showToast } from '../../helpers/utils'
 import { formatDate, formatIsoDateTime } from '../../helpers/dateFormat'
 import { getGroupIconProp } from '../../helpers/groups'
+import { moveTileFocus } from '../../helpers/tileFocus'
 import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, getRssFeedLastItems, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannels } from '../../helpers/channel-subscriptions'
 import { subscriptionChannelErrors } from '../../helpers/subscriptionRefreshErrors'
@@ -708,12 +710,8 @@ const platformNames = computed(() => [
 
 // The last platform shown stays selected for later visits, like on the search page
 /** @type {import('vue').ComputedRef<string>} */
-// Read once, so a choice made in another tab doesn't switch this page.
-// Blocked site storage throws, which must not break the page.
-let storedPlatform = null
-try {
-  storedPlatform = localStorage.getItem(CHANNELS_PLATFORM_STORAGE_KEY)
-} catch {}
+// Read once, so a choice made in another tab doesn't switch this page
+const storedPlatform = readStored(CHANNELS_PLATFORM_STORAGE_KEY)
 const selectedPlatform = computed(() => {
   if (!hasOtherSources.value) return 'youtube'
   const requested = route.query.platform ?? storedPlatform
@@ -728,11 +726,7 @@ const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformContr
  * @param {string} platform
  */
 function changePlatform(platform) {
-  try {
-    localStorage.setItem(CHANNELS_PLATFORM_STORAGE_KEY, platform)
-  } catch (error) {
-    console.error('Failed to save the channel platform', error)
-  }
+  writeStored(CHANNELS_PLATFORM_STORAGE_KEY, platform)
   // From the current text, as a replace for clearing it can still be pending
   const { searchQueryText: _, ...otherQuery } = route.query
   router.replace({

@@ -1,6 +1,8 @@
 import { reactive } from 'vue'
 
 import store from '../store/index'
+import { platformResultKey } from '../../platforms/results'
+import { getExternalMediaHistoryId, isExternalMediaHidden } from './externalMediaHistory'
 import { isVideoHiddenByPreferences, matchesForbiddenText } from './subscriptionFilters'
 
 /**
@@ -21,7 +23,9 @@ export function isBlurredByBlockLists(video, { useChannelsHidden = true, useVide
 
 /**
  * Whether one of the texts, such as a title and its channel's name, contains
- * forbidden text of the block list
+ * forbidden text of the block list. The combined matcher of
+ * `matchesForbiddenText` scans each text once, where checking every phrase
+ * rescans it per phrase.
  * @param {(string | undefined | null)[]} texts
  * @param {string[]} forbiddenTitles in lowercase
  */
@@ -31,11 +35,14 @@ export function containsForbiddenText(texts, forbiddenTitles) {
 
 /**
  * Whether a list of items of other platforms or RSS feeds shows the item
- * blurred, as the block list matches its title or channel
- * @param {{ title?: string, author?: string }} item
+ * blurred, as the block list matches its title or channel, or hides the item
+ * @param {{ url: string, title?: string, author?: string, isLive?: boolean }} item
  */
 export function isFeedItemBlurred(item) {
-  return store.getters.getBlurBlockedItemsActive && containsForbiddenText([item.title, item.author], store.getters.getActiveForbiddenTitles)
+  return store.getters.getBlurBlockedItemsActive && (
+    containsForbiddenText([item.title, item.author], store.getters.getActiveForbiddenTitles) ||
+    isExternalMediaHidden(item, store.getters.getActiveVideosHiddenIds)
+  )
 }
 
 /**
@@ -45,10 +52,21 @@ export function isFeedItemBlurred(item) {
  */
 export const revealedBlockedItems = reactive(new Set())
 
-// Showing a hidden video forgets its reveal, so hiding it again covers it even
-// in cards that weren't mounted to see the change.
+/**
+ * The key that reveals an item of another platform or an RSS feed: the ID it is
+ * hidden with. The broadcasts of a channel share theirs, so live streams have
+ * the key of the broadcast.
+ * @param {{ url: string, platform?: string, id?: string, isLive?: boolean }} item
+ */
+export function feedItemRevealKey(item) {
+  return (item.isLive ? null : getExternalMediaHistoryId(item.url)) ?? platformResultKey({ kind: 'item', item })
+}
+
+// Hiding a video or showing it again forgets its reveal, so a hidden video is
+// covered even when its title was blocked already, and in cards that weren't
+// mounted to see the change.
 store.watch((_state, getters) => getters.getVideosHiddenIds, (ids, previous) => {
-  for (const videoId of previous) {
-    if (!ids.has(videoId)) revealedBlockedItems.delete(videoId)
+  for (const videoId of [...ids, ...previous]) {
+    if (ids.has(videoId) !== previous.has(videoId)) revealedBlockedItems.delete(videoId)
   }
 })

@@ -886,6 +886,10 @@ Settings:
     Days in Durations:
       Label: Tage in langen Zeitangaben anzeigen
       Description: Zeiten ab 24 Stunden als „1:10:04:50“ mit vorangestellten Tagen statt als „34:04:50“ anzeigen.
+    Durations at Playback Speed:
+      Label: Dauer bei Standard-Wiedergabegeschwindigkeit anzeigen
+      Description: Zeigt, wie lange Videos bei dieser Geschwindigkeit dauern, etwa 5:00 statt 10:00 bei 2x.
+      Tooltip: Fahre mit der Maus über ein Vorschaubild, um die normale Dauer zu sehen. Hat ein Kanal eine eigene gespeicherte Geschwindigkeit, wird diese verwendet. Musik zählt mit normaler Geschwindigkeit.
     Language Default: Sprachvorgabe
     Use AI Translation Completions: Fehlende Übersetzungen durch KI-generierte ergänzen
     Preferred API Backend:
@@ -1433,6 +1437,8 @@ Settings:
       Seek Bar Filmstrip Description: Zeigt beim Ziehen des Reglers Bilder rund um die Zielstelle
       Center Play Button: Wiedergabetaste in der Mitte
       Center Play Button Description: Zeigt große Wiedergabetasten über dem Video
+      Center Skip Buttons: "Zurück- und Weiter-Tasten in der Mitte"
+      Center Skip Buttons Description: "Zeigt sie über dem Video. Du kannst auch über die Playlist, den Mini-Player und die Mediensteuerung wechseln."
       Google Cast: Google Cast
       Google Cast Description: Chromecast und Fernseher mit integriertem Google Cast
       FCast: FCast
@@ -1605,6 +1611,7 @@ Settings:
     Continue Playback When Screen Is Locked: Wiedergabe bei gesperrtem Bildschirm fortsetzen
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
     Ignore Headphone Controls: Kopfhörersteuerung ignorieren
+    Seek With Headphone Controls: "Mit Kopfhörertasten zurück- und vorspulen"
     Pause When Headphones Disconnect: Pausieren, wenn Kopfhörer getrennt werden
     Skip by Scrolling Over Video Player: Überspringen durch Scrollen
     Navigation Keys Follow Focus: Navigationstasten folgen dem Fokus
@@ -1631,6 +1638,8 @@ Settings:
       On Tab Change: Beim Wechseln des Tabs
       On Tab Change Mini Player: Beim Tabwechsel erscheint stattdessen der Mini-Player. Um dies zu nutzen, schalte „Nach dem Verlassen eines Videos weiter abspielen“ aus.
       On Window Minimize: Beim Minimieren des Fensters
+      On Browser Tab Change: Beim Minimieren des Fensters oder Wechseln des Browser-Tabs
+      Browser Restrictions: Browser erlauben das nur innerhalb weniger Sekunden nach einem Klick. Chrome erlaubt es beim Wechseln des Browser-Tabs auch später, wenn du zustimmst.
       On Window Hide: Wenn das Fenster den Fokus verliert oder gewechselt wird
       Wayland Minimize Unsupported: Wayland meldet das Minimieren von Fenstern nicht an Anwendungen, daher ist dieser Auslöser nicht verfügbar. Verwende stattdessen „Wenn das Fenster den Fokus verliert oder gewechselt wird“, was das Minimieren ebenfalls abdeckt.
     Picture in Picture Buttons:
@@ -1695,6 +1704,9 @@ Settings:
       Metered: "In getakteten Netzwerken"
       Always: "Immer"
       Custom: "Benutzerdefiniert"
+      Settings It Changes: "Einstellungen, die hiermit geändert werden"
+      Only Some Save Data: "Nur einige dieser Einstellungen sparen Daten"
+      Saves Data: "Spart Daten"
   Subscription Settings:
     Open Profile Manager: Profilverwaltung öffnen
     Subscription Settings: Abo
@@ -2505,6 +2517,10 @@ Settings:
       Memory: Arbeitsspeicher
       Network: Netzwerk
       Disk: Festplatte
+  Indicators: Hinweise
+  New Settings:
+    Show New Settings: In der neuesten Version hinzugekommene Einstellungen markieren
+    Description: In der neuesten Version hinzugekommen
   Context Menu Search Settings:
     Context Menu Search Settings: "Markierten Text suchen"
     Description: >-
@@ -2533,6 +2549,7 @@ Settings:
     Auto Save Audio Track: Änderungen der Audiospur automatisch speichern
     Auto Save Subtitles State: Änderungen des Untertitelstatus automatisch speichern
     Auto Save Volume: Lautstärkeänderungen automatisch speichern
+    Auto Save Volume Boost: Änderungen der Lautstärkeverstärkung automatisch speichern
     Manage Saved Channels: Gespeicherte Kanäle verwalten ({channelCount})
     Saved Channels: Gespeicherte Kanaleinstellungen
     Enable Saved Channel Settings Sync: Gespeicherte Kanaleinstellungen synchronisieren
@@ -2663,6 +2680,8 @@ Settings:
     Pairing Failed: Die Gerätekopplung ist fehlgeschlagen. Versuche es mit einem neuen Code erneut.
     Pairing Request Changed: Die Kopplungsanfrage wurde geändert, ist abgelaufen oder wurde bereits verwendet. Erstelle einen neuen Code.
     Pairing Server Mismatch: Dieser Code gehört zu einem anderen Sync-Server.
+    Pairing Switch Server Hint: Zum Koppeln wechselt dieses Gerät zu diesem Server. Fahre nur fort, wenn du ihn kennst.
+    Pairing Switch Server: Wechseln und fortfahren
     Pairing Verification Unavailable: Es sind keine verschlüsselten Synchronisierungsdaten verfügbar, mit denen der übertragene Schlüssel überprüft werden kann. Synchronisiere das vorhandene Gerät und versuche es erneut.
     Pairing Completed: Gerätekopplung abgeschlossen
     Pairing Approved: Gerätekopplung genehmigt
@@ -3482,7 +3501,8 @@ Video:
     Empty: (leer)
   Fetching Streams: Streams werden mit yt-dlp abgerufen…
   yt-dlp Rate Limit Fallback: "YouTube begrenzt die Anfragen deiner Verbindung, daher hat yt-dlp dieses Video auf anderem Weg geladen, eventuell in geringerer Qualität."
-  Waiting For Connection: Der Server ist nicht erreichbar. Es wird automatisch erneut versucht…
+  Server Unreachable: Der Server ist nicht erreichbar
+  Retrying Automatically: Es wird automatisch erneut versucht…
   Retry Now: Jetzt erneut versuchen
   Reloading video after streaming URL error: Video wird nach einem Fehler der Streaming-URL neu geladen
   Save Channel Audio Track: Audiospur für den Kanal speichern
@@ -3490,7 +3510,9 @@ Video:
   Save Channel Subtitles State: Untertitelstatus für den Kanal speichern
   Channel Subtitles State Saved: Untertitelstatus für den Kanal gespeichert
   Save Channel Volume: Lautstärke für den Kanal speichern
+  Save Channel Volume Boost: Lautstärkeverstärkung für den Kanal speichern
   Channel Volume Saved: Lautstärke für den Kanal gespeichert
+  Channel Volume Boost Saved: Lautstärkeverstärkung für den Kanal gespeichert
   Save Channel Setting: Kanaleinstellung speichern…
   Channel Setting Already Set: '{setting} ist bereits auf {value} eingestellt'
   Video has been saved to {playlistName}: Video wurde in {playlistName} gespeichert
@@ -3795,6 +3817,9 @@ Profile:
   Subscription List: Abo-Liste
   Profile Select: Profilauswahl
   Profile Filter: Profilfilter
+  Search Profiles: Profile durchsuchen
+  Not In Any Profile: In keinem Profil
+  Every Channel Is In A Profile: Jeder Kanal ist in einem Profil.
   Profile Settings: Profil
   Toggle Profile List: Profilauswahl
   Profile Name: Profilname
@@ -3835,6 +3860,7 @@ x64 Build on Windows on Arm: Du verwendest die x64-Version auf einem Windows-PC 
 Download for Arm64: Für Arm64 herunterladen
 Outdated WebView: Android System WebView {version} ist zu alt für OpenTubeX, daher können Teile der App fehlerhaft aussehen oder nicht funktionieren. Aktualisiere Android System WebView auf Version {minimum} oder neuer oder wähle in den Entwickleroptionen eine neuere WebView-Implementierung.
 Update WebView: Aktualisieren
+Donation Notice: Gefällt dir OpenTubeX? Es ist kostenlos und werbefrei. Mit einer Spende hilfst du, die Entwicklung zu finanzieren. Diese Nachricht erscheint nur einmal und kommt nach dem Ausblenden nicht wieder.
 Version {versionNumber} is now available.: Version {versionNumber} ist jetzt verfügbar.
 See changes and update: Änderungen ansehen und aktualisieren
 Dismiss: Ausblenden
@@ -3975,6 +4001,7 @@ Tooltips:
     Picture in Picture Buttons: "Die Schaltflächen neben Wiedergabe und Pause. Bietet ein Video sie nicht an, erscheinen stattdessen die anderen."
     Switch to Audio in Background: Spielt Audioformate ab, solange die App im Hintergrund läuft oder der Bildschirm aus ist, und spart so Daten und Akku. Im Bild-in-Bild-Modus bleibt das Video erhalten. Das Video kehrt zurück, sobald du die App wieder öffnest. Erfordert, dass die Wiedergabe bei gesperrtem Bildschirm fortgesetzt wird.
     Ignore Headphone Controls: Ignoriert Befehle zum Abspielen, Pausieren und Überspringen von Bluetooth-Geräten, kabelgebundenen Kopfhörern und Medientasten von Tastaturen, sodass versehentliches Tippen auf Earbuds die Wiedergabe nicht unterbricht. Die Steuerung in der App und in der Medienbenachrichtigung funktioniert weiterhin.
+    Seek With Headphone Controls: "Weiter und Zurück auf Bluetooth-Geräten, kabelgebundenen Kopfhörern und Tastaturen springen im Video vor und zurück, statt das Video zu wechseln. Lässt sich in einem Video nicht spulen, etwa in manchen Livestreams, wechseln sie weiterhin das Video. Die Steuerung in der Medienbenachrichtigung bleibt gleich."
     Pause When Headphones Disconnect: Pausiert die Wiedergabe, wenn das Bluetooth-Gerät oder die kabelgebundenen Kopfhörer, über die der Ton läuft, getrennt werden, statt über den Lautsprecher weiterzuspielen.
     Voice-over Translation: "Sendet Video-ID, Dauer und gewählte Sprache an den inoffiziellen Voice-over-Dienst von Yandex, wenn du eine Übersetzung anforderst."
     Parallel Segment Loading: >
@@ -4035,7 +4062,7 @@ Tooltips:
     Limits Without Watch Statistics: "Was du bei deaktivierten Wiedergabestatistiken ansiehst, zählt nach einem Neustart der App nicht mehr."
     Take a Break Reminder: "Pausiert das Video nach dieser Wiedergabedauer. Eine Pause von 10 Minuten oder länger setzt die Zählung zurück."
     Bedtime Reminder: "Pausiert das Video und erinnert dich zwischen Beginn und Ende daran, mit dem Ansehen aufzuhören."
-    Blocked Items: "Ausblenden entfernt Videos, Playlists und Kanäle, auf die die Listen unten zutreffen. Unscharf darstellen zeigt sie verschwommen, bis du sie aufdeckst. Anzeigen ignoriert die Listen."
+    Blocked Items: "Ausblenden entfernt Videos, Playlists und Kanäle, auf die die Listen unten zutreffen. Unscharf darstellen zeigt sie verschwommen, bis du sie aufdeckst. In beiden Fällen lösen sie keine Benachrichtigungen aus. Anzeigen ignoriert die Listen."
     Hide Channels: "Gib eine YouTube-Kanal-ID oder die Adresse eines Kanals auf einer anderen Website ein, um alle seine Videos, Playlists und den Kanal selbst in der Suche, den Trends, den beliebtesten und den empfohlenen Videos sowie in den Listen anderer Websites auszublenden. Kanal-IDs müssen vollständig übereinstimmen, und es wird zwischen Groß- und Kleinschreibung unterschieden."
     Hide Subscriptions Live: Diese Einstellung wird durch die App-weite Einstellung „{appWideSetting}“ im Abschnitt „{subsection}“ der „{settingsSection}“ außer Kraft gesetzt
     Hide Videos, Playlists and Channels Containing Text: Gib ein Wort, einen Teil eines Wortes oder einen Satz ein (Groß-/Kleinschreibung wird ignoriert), um alle Videos und Playlists, welche es in ihren Originaltiteln enthalten, auf ganz OpenTubeX auszublenden. Dein Verlauf, deine eigenen Playlists und Videos innerhalb Playlists sind davon nicht betroffen.
@@ -4198,7 +4225,6 @@ Age Restricted:
   This channel is age restricted: Dieser Kanal ist altersbeschränkt
   This video is age restricted: Dieses Video ist altersbeschränkt
 Display Label: '{label}: {value}'
-checkmark: ✓
 Notification Center:
   Notifications: Benachrichtigungen
   Notifications With Unread: Benachrichtigungen ({count} ungelesen)
@@ -4214,6 +4240,8 @@ Feed:
   Feed Last Updated: '{feedName} zuletzt aktualisiert: {date}'
   Next Auto Refresh: 'Nächste automatische Aktualisierung: {date}'
   Cancel Refresh: Aktualisierung abbrechen
+  Not Updated Yet: Noch nicht aktualisiert
+  Refreshing: Wird aktualisiert…
 Yes, Delete: Ja, löschen
 Cancel: Abbrechen
 Search character limit: Die Suche ist länger als das {searchCharacterLimit}-Zeichen-Limit
@@ -4297,7 +4325,10 @@ KeyboardShortcutPrompt:
   Focus Search: Suchleiste fokussieren
   Search in New Window: In einem neuen Fenster suchen
   Refresh: Feed mit aktuellen Inhalten aktualisieren
+  Focus First Video: Erstes sichtbares Video fokussieren
   Mark Seen or Watched: Fokussiertes Element als gesehen markieren oder seinen Angesehen-Status umschalten
+  Move Between Videos: Zwischen Videos wechseln, sobald eines fokussiert ist
+  Switch Page Tabs: Zwischen den Tabs eines Kanals oder des Abo-Feeds wechseln
   Sequence Hint: 'Diese Tastenkürzel können auch zwei nacheinander gedrückte Tasten sein, etwa G G. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
   Scroll Down: 'Nach unten scrollen'
   Scroll Up: 'Nach oben scrollen'
@@ -5104,6 +5135,7 @@ Platforms:
   Playlists: Playlists
   Follower Count: 1 Follower | {count} Follower
   Open Website: Auf {platform} öffnen
+  Open Channel: Kanal auf {platform} öffnen
   Channel Not Found: Dieser Kanal wurde nicht gefunden.
   Playlist Not Found: Diese Playlist wurde nicht gefunden.
   Load Error: Diese Seite konnte nicht von {platform} geladen werden.

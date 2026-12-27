@@ -335,6 +335,8 @@ Most Popular Load Error: "Le flux « Les plus populaires » n’a pas pu être c
 Feed:
   Cancel Refresh: Annuler l’actualisation
   Next Auto Refresh: 'Prochaine actualisation automatique : {date}'
+  Not Updated Yet: Pas encore mis à jour
+  Refreshing: Actualisation…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sans groupe"
@@ -608,6 +610,10 @@ Settings:
       Network: le réseau
       Disk: le disque
     Label: Performances
+  Indicators: Indicateurs
+  New Settings:
+    Show New Settings: Signaler les paramètres ajoutés dans la dernière version
+    Description: Ajouté dans la dernière version
   General Settings:
     Vim Navigation:
       Label: 'Navigation de style Vim'
@@ -844,6 +850,10 @@ Settings:
     Days in Durations:
       Label: Afficher les jours dans les longues durées
       Description: Afficher les durées de 24 heures ou plus sous la forme « 1:10:04:50 », avec les jours en premier, au lieu de « 34:04:50 ».
+    Durations at Playback Speed:
+      Label: Afficher les durées à la vitesse de lecture par défaut
+      Description: Affiche le temps que prennent les vidéos à cette vitesse, par exemple 5:00 au lieu de 10:00 à 2x.
+      Tooltip: Survolez une miniature pour voir la durée normale. Si une chaîne a sa propre vitesse enregistrée, c’est elle qui est utilisée, et la musique compte à vitesse normale.
     Haptic Feedback: Retour haptique
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées
@@ -1144,6 +1154,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuer la lecture lorsque l’écran est verrouillé'
     Switch to Audio in Background: 'Passer aux formats audio en arrière-plan'
     Ignore Headphone Controls: 'Ignorer les commandes du casque'
+    Seek With Headphone Controls: "Reculer et avancer avec les boutons du casque"
     Pause When Headphones Disconnect: 'Mettre en pause à la déconnexion du casque'
     Music Visualizer: Visualiseur de musique
     Automatically Open Chapters: Ouvrir automatiquement les chapitres
@@ -1197,6 +1208,8 @@ Settings:
       Auto Picture in Picture: Activer automatiquement le mode image dans l’image
       On Tab Change: Lors du changement d’onglet
       On Window Minimize: Lors de la réduction de la fenêtre
+      On Browser Tab Change: Lors de la réduction de la fenêtre ou du changement d’onglet du navigateur
+      Browser Restrictions: Les navigateurs ne l’autorisent que pendant quelques secondes après un clic. Chrome l’autorise aussi plus tard lorsque vous changez d’onglet, si vous lui en donnez la permission.
       On Window Hide: Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre
       Wayland Minimize Unsupported: Wayland ne signale pas aux applications qu’une fenêtre est réduite. Ce déclencheur est donc indisponible. Utilisez plutôt « Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre », qui couvre aussi la réduction.
       On Tab Change Mini Player: Le changement d’onglet affiche le mini-lecteur à la place. Pour utiliser cette option, désactivez « Continuer la lecture après avoir quitté une vidéo ».
@@ -1296,6 +1309,8 @@ Settings:
       Seek Bar Filmstrip Description: Affiche des images autour du curseur pendant que vous le faites glisser
       Center Play Button: Bouton de lecture central
       Center Play Button Description: Affiche de grands boutons de lecture sur la vidéo
+      Center Skip Buttons: "Boutons Précédent et Suivant centraux"
+      Center Skip Buttons Description: "Les affiche sur la vidéo. Vous pouvez aussi changer de vidéo depuis la playlist, le mini-lecteur et les commandes multimédias."
       Google Cast: Google Cast
       Google Cast Description: Chromecast et téléviseurs avec Google Cast intégré
       FCast: FCast
@@ -1313,6 +1328,9 @@ Settings:
       Metered: "Sur les réseaux limités"
       Always: "Toujours"
       Custom: "Personnalisé"
+      Settings It Changes: "Paramètres modifiés par cette option"
+      Only Some Save Data: "Seuls certains de ces paramètres économisent des données"
+      Saves Data: "Économise des données"
     Landscape Rotation Modes:
       Always: 'Toujours'
       Fullscreen Button: 'Uniquement avec le bouton plein écran'
@@ -1327,6 +1345,7 @@ Settings:
     Auto Save Audio Track: Enregistrer automatiquement les changements de piste audio
     Auto Save Subtitles State: Enregistrer automatiquement les changements d’état des sous-titres
     Auto Save Volume: Enregistrer automatiquement les changements de volume
+    Auto Save Volume Boost: Enregistrer automatiquement les changements d'amplification du volume
     Manage Saved Channels: Gérer les chaînes enregistrées ({channelCount})
     Saved Channels: Paramètres enregistrés pour les chaînes
     Enable Saved Channel Settings Sync: Synchroniser les paramètres enregistrés pour les chaînes
@@ -1990,6 +2009,8 @@ Settings:
     Pairing Failed: Échec de l’association de l’appareil. Réessayez avec un nouveau code.
     Pairing Request Changed: La demande d’association a changé, a expiré ou a déjà été utilisée. Créez un nouveau code.
     Pairing Server Mismatch: Ce code appartient à un autre serveur de synchronisation.
+    Pairing Switch Server Hint: Pour s’associer, cet appareil passera à ce serveur. Continuez uniquement si vous le reconnaissez.
+    Pairing Switch Server: Changer et continuer
     Pairing Verification Unavailable: Aucune collection de synchronisation chiffrée ne permet de vérifier la clé transférée. Synchronisez l’appareil existant, puis réessayez.
     Pairing Completed: Association de l’appareil terminée
     Pairing Approved: Association de l’appareil approuvée
@@ -2287,6 +2308,9 @@ About:
   Matrix: Matrix
   Show tutorial: Afficher le tutoriel
 Profile:
+  Search Profiles: Rechercher des profils
+  Not In Any Profile: "Dans aucun profil"
+  Every Channel Is In A Profile: "Toutes les chaînes sont dans un profil."
   Keep Data Separate: "Garder les données séparées"
   Keep Data Separate Tooltip: "Donne à ce profil ses propres abonnements, historique de visionnage, playlists, historique de recherche, statistiques de visionnage et file d’attente. Vos autres profils ne les voient pas, et ce profil ne voit pas les leurs. Vous ne pouvez pas modifier ce choix après la création du profil."
   Separate Profile: "Profil séparé"
@@ -2416,7 +2440,8 @@ Video:
     Empty: (vide)
   Fetching Streams: Récupération des flux avec yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube limite les requêtes de votre connexion, yt-dlp a donc chargé cette vidéo autrement, peut-être dans une qualité inférieure."
-  Waiting For Connection: "Impossible de joindre le serveur. Nouvelle tentative automatique…"
+  Server Unreachable: "Impossible de joindre le serveur"
+  Retrying Automatically: "Nouvelle tentative automatique…"
   Retry Now: "Réessayer maintenant"
   Transcript:
     Title: Transcription
@@ -2453,7 +2478,9 @@ Video:
   Save Channel Subtitles State: Enregistrer l’état des sous-titres pour la chaîne
   Channel Subtitles State Saved: État des sous-titres de la chaîne enregistré
   Save Channel Volume: Enregistrer le volume pour la chaîne
+  Save Channel Volume Boost: Enregistrer l'amplification du volume pour la chaîne
   Channel Volume Saved: Volume de la chaîne enregistré
+  Channel Volume Boost Saved: Amplification du volume de la chaîne enregistrée
   Save Channel Setting: Enregistrer le paramètre de la chaîne…
   Channel Setting Already Set: '{setting} est déjà défini sur {value}'
   Video has been saved to {playlistName}: La vidéo a été enregistrée dans {playlistName}
@@ -3116,6 +3143,7 @@ Tooltips:
     Picture in Picture Buttons: "Les boutons à côté de Lire et Pause. S’ils ne sont pas disponibles pour une vidéo, les autres s’affichent."
     Switch to Audio in Background: 'Lit les formats audio lorsque l’application est en arrière-plan ou que l’écran est éteint, ce qui économise les données et la batterie. Le Picture-in-Picture conserve la vidéo. La vidéo revient lorsque vous rouvrez l’application. Nécessite de continuer la lecture lorsque l’écran est verrouillé.'
     Ignore Headphone Controls: 'Ignore les commandes de lecture, de pause et de saut provenant des appareils Bluetooth, des écouteurs filaires et des touches multimédias des claviers, afin que les appuis accidentels sur les écouteurs n’interrompent pas la lecture. Les commandes de l’application et de la notification multimédia continuent de fonctionner.'
+    Seek With Headphone Controls: "Les boutons suivant et précédent des appareils Bluetooth, des écouteurs filaires et des claviers avancent et reculent dans la vidéo au lieu de changer de vidéo. Si une vidéo ne permet pas d’avancer ou de reculer, comme certains directs, ils changent toujours de vidéo. Les commandes de la notification multimédia ne changent pas."
     Pause When Headphones Disconnect: 'Met la lecture en pause lorsque l’appareil Bluetooth ou le casque filaire qui diffuse le son se déconnecte, au lieu de continuer sur le haut-parleur.'
     Auto-select Translated Captions: Lorsque cette option est activée et que la vidéo ne propose aucune piste d’origine correspondante, l’activation des sous-titres privilégie une piste traduite automatiquement dans la langue préférée des sous-titres. Dans tous les cas, les pistes traduites restent disponibles dans le menu des sous-titres.
     Use Quick Playback Speed Bar: Affiche une barre de vitesse de lecture rapide dans les commandes situées à droite du lecteur. Si l’enregistrement manuel de la vitesse de lecture par chaîne est activé, la barre comprend aussi un bouton permettant d’enregistrer la vitesse de la chaîne actuelle.
@@ -3179,7 +3207,7 @@ Tooltips:
     Take a Break Reminder: "Met la vidéo en pause après cette durée de visionnage. Une pause de 10 minutes ou plus remet le compteur à zéro."
     Bedtime Reminder: "Met la vidéo en pause et vous rappelle d’arrêter de regarder entre l’heure de début et l’heure de fin."
     Shorten View Counts: "Affiche sous forme abrégée les nombres que YouTube a déjà arrondis, par exemple 14 k au lieu de 14 000. Les nombres exacts restent affichés en entier."
-    Blocked Items: Masquer retire les vidéos, playlists et chaînes qui correspondent aux listes ci-dessous. Flouter les affiche floutées jusqu’à ce que vous les révéliez. Afficher ignore les listes.
+    Blocked Items: Masquer retire les vidéos, playlists et chaînes qui correspondent aux listes ci-dessous. Flouter les affiche floutées jusqu’à ce que vous les révéliez. Dans les deux cas, ils n’envoient aucune notification. Afficher ignore les listes.
     Show Watch Dates: Affiche sous les vidéos visionnées des listes de vidéos la date à laquelle vous les avez regardées pour la dernière fois.
     Minimum Views in Search Results: "Masque les vidéos ayant moins de vues dans les résultats de recherche. Les diffusions en direct, les premières à venir et les vidéos sans nombre de vues restent visibles."
     Hide Subscribed in Up Next: Masque les vidéos des chaînes auxquelles vous êtes abonné dans À suivre sur la page de lecture, y compris les recommandations de fin de vidéo et en plein écran. La lecture automatique les ignore également.
@@ -3239,7 +3267,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: La playlist est au début. Activez la lecture en boucle pour continuer
 External link opening has been disabled in Settings → Privacy: L’ouverture des liens externes a été désactivée dans Paramètres → Confidentialité
 KeyboardShortcutPrompt:
+  Focus First Video: "Mettre le focus sur la première vidéo visible"
   Mark Seen or Watched: "Marquer l'élément sélectionné comme vu, ou basculer son état visionné"
+  Move Between Videos: "Passer d'une vidéo à l'autre lorsqu'une vidéo a le focus"
+  Switch Page Tabs: "Changer d'onglet dans une chaîne ou dans le flux des abonnements"
   Toggle Quick Bookmark: Ajouter à la playlist du signet rapide ou en retirer
   Reopen Closed Window: Rouvrir la dernière fenêtre fermée
   Edit Hint: Sélectionnez un raccourci, puis appuyez sur une nouvelle combinaison de touches. Appuyez sur Retour arrière ou Suppr pour le désassigner.
@@ -3773,6 +3804,7 @@ x64 Build on Windows on Arm: 'Vous utilisez la version x64 sur un PC Windows dot
 Download for Arm64: 'Télécharger pour Arm64'
 Outdated WebView: 'Android System WebView {version} est trop ancien pour OpenTubeX : certaines parties de l''application peuvent s''afficher mal ou ne pas fonctionner. Mettez à jour Android System WebView vers la version {minimum} ou ultérieure, ou choisissez une implémentation WebView plus récente dans les Options pour les développeurs.'
 Update WebView: Mettre à jour
+Donation Notice: 'Vous aimez OpenTubeX ? L’application est gratuite et sans publicité. Un don aide à financer son développement. Ce message est unique et ne reviendra pas une fois fermé.'
 Digital Wellbeing:
   Watch time limit almost reached: "Il vous reste {duration} avant votre limite quotidienne de temps de visionnage"
   Shorts limit almost reached: "Il vous reste {duration} avant votre limite quotidienne de Shorts"
@@ -3806,6 +3838,7 @@ Platforms:
   Playlists: Playlists
   Follower Count: '{count} abonné | {count} d’abonnés | {count} abonnés'
   Open Website: Ouvrir sur {platform}
+  Open Channel: Ouvrir la chaîne sur {platform}
   Channel Not Found: Cette chaîne est introuvable.
   Playlist Not Found: Cette playlist est introuvable.
   Load Error: Impossible de charger cette page depuis {platform}.

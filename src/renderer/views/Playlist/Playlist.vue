@@ -50,6 +50,7 @@
         :sort-order="sortOrder"
         :view-count="viewCount"
         :total-playlist-duration="totalPlaylistDuration"
+        :total-playlist-duration-at-speed="totalPlaylistDurationAtSpeed"
         :is-duration-approximate="isDurationApproximate"
         :info-source="infoSource"
         :more-video-data-available="moreVideoDataAvailable"
@@ -199,6 +200,7 @@
             class="playlistItems"
             :data-skip-move="isVideoDragging ? '' : null"
             @pointerdown.capture="startVideoDrag"
+            @keydown="moveTileFocus"
           >
             <FtListVideoNumbered
               v-for="(item, index) in visiblePlaylistItems"
@@ -279,7 +281,7 @@ import { FtIcon } from '@opentubex/icons'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
@@ -296,6 +298,7 @@ import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrappe
 
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { moveTileFocus } from '../../helpers/tileFocus'
 import { addNewSourceVideosToPlaylist } from '../../helpers/playlistTasks'
 import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -348,6 +351,7 @@ import { startProgressBarOperation } from '../../helpers/progressBar'
 import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_COMPACT_THRESHOLD, PLAYLIST_PRELOAD_CONFIRM_THRESHOLD } from '../../../constants'
 import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { keepTabLoaded } from '../../tabs/TabResidency'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { useTabToast } from '../../composables/useTabToast'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
@@ -368,7 +372,6 @@ const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
 const { tabId } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
-const playlistCacheTabId = tabId ?? 'web'
 const setTabTitle = useTabTitle()
 const showTabToast = useTabToast()
 
@@ -1037,11 +1040,20 @@ function updatePlaylistSortOrder(value) {
 }
 
 /** @type {import('vue').ComputedRef<number>} */
-const totalPlaylistDuration = computed(() => {
-  return shownPlaylistItems.value.reduce((acc, video) => {
-    return typeof video.lengthSeconds === 'number' ? acc + video.lengthSeconds : acc
+const totalPlaylistDuration = computed(() => sumDurations(video => video.lengthSeconds))
+
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => selectedUserPlaylist.value)
+
+/** @type {import('vue').ComputedRef<number>} */
+const totalPlaylistDurationAtSpeed = computed(() => sumDurations(getSecondsAtStartingSpeed))
+
+/** @param {(video: object) => unknown} getSeconds */
+function sumDurations(getSeconds) {
+  return shownPlaylistItems.value.reduce((sum, video) => {
+    const seconds = getSeconds(video)
+    return typeof seconds === 'number' ? sum + seconds : sum
   }, 0)
-})
+}
 
 const isDurationApproximate = computed(() => {
   return shownPlaylistItems.value.some((video) => typeof video.lengthSeconds !== 'number')
@@ -1488,7 +1500,7 @@ watch(playlistId, () => {
     playlistRequestGeneration++
     return
   }
-  // Route parameter changes, such as on the web build, leave the playlist without a leave guard
+  // Another playlist opens in the same page, which runs no navigation hook
   removeToBeDeletedVideosSometimes()
   resetState()
   // The search box and edit mode start fresh for the next playlist, so their state must too.
@@ -1841,12 +1853,12 @@ function cachePlaylistForWatchTransition(to) {
     // Watch pages play the whole show, also in new tabs and when they keep playing
     // while another season is chosen, so they load it themselves.
     if (listedSeason.value !== '') {
-      store.commit('setCachedPlaylist', { tabId: playlistCacheTabId, value: null })
+      store.commit('setCachedPlaylist', { tabId, value: null })
       return
     }
 
     store.commit('setCachedPlaylist', {
-      tabId: playlistCacheTabId,
+      tabId,
       value: {
         id: playlistId.value,
         title: playlistTitle.value,
@@ -1884,16 +1896,6 @@ useTabLifecycle({
   },
   beforeDispose: removeToBeDeletedVideosSometimes
 })
-
-// Fallback for browser navigation (web build) where no logical tab context
-// exists, so useTabLifecycle is a no-op. vue-router only runs leave guards on
-// actual route-record departures, so query-only replaces are already excluded.
-if (!tabId) {
-  onBeforeRouteLeave((to) => {
-    cachePlaylistForWatchTransition(to)
-    removeToBeDeletedVideosSometimes()
-  })
-}
 </script>
 
 <style scoped src="./Playlist.scss" lang="scss" />

@@ -363,6 +363,8 @@ Most Popular Load Error: "Impossibile caricare il feed Più popolari."
 Feed:
   Cancel Refresh: Annulla aggiornamento
   Next Auto Refresh: 'Prossimo aggiornamento automatico: {date}'
+  Not Updated Yet: Non ancora aggiornato
+  Refreshing: Aggiornamento…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Senza gruppo"
@@ -636,6 +638,10 @@ Settings:
       Network: rete
       Disk: disco
     Label: Prestazioni
+  Indicators: Indicatori
+  New Settings:
+    Show New Settings: "Contrassegna le impostazioni aggiunte nell'ultima versione"
+    Description: "Aggiunta nell'ultima versione"
   General Settings:
     Vim Navigation:
       Label: 'Navigazione in stile Vim'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Mostra i giorni nelle durate lunghe
       Description: Mostra i tempi di 24 ore o più come “1:10:04:50”, con i giorni all’inizio, invece di “34:04:50”.
+    Durations at Playback Speed:
+      Label: Mostra le durate alla velocità di riproduzione predefinita
+      Description: Mostra quanto durano i video a questa velocità, ad esempio 5:00 invece di 10:00 a 2x.
+      Tooltip: Passa il mouse su una miniatura per vedere la durata normale. Se un canale ha una propria velocità salvata, viene usata quella, e la musica conta a velocità normale.
     Haptic Feedback: Feedback aptico
     Ignore System Haptics Setting: Ignora l’impostazione aptica di sistema
     Share Menu Playlist: Playlist per i video condivisi
@@ -1172,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continua la riproduzione quando lo schermo è bloccato'
     Switch to Audio in Background: 'Passa ai formati audio in background'
     Ignore Headphone Controls: 'Ignora i controlli delle cuffie'
+    Seek With Headphone Controls: "Riavvolgi e avanza con i pulsanti delle cuffie"
     Pause When Headphones Disconnect: 'Metti in pausa quando le cuffie si scollegano'
     Music Visualizer: Visualizzatore musicale
     Automatically Open Chapters: Apri automaticamente i capitoli
@@ -1225,6 +1236,8 @@ Settings:
       Auto Picture in Picture: Attiva automaticamente Picture-in-Picture
       On Tab Change: Quando si cambia scheda
       On Window Minimize: Quando si riduce la finestra a icona
+      On Browser Tab Change: Quando si riduce la finestra a icona o si cambia scheda del browser
+      Browser Restrictions: I browser lo consentono solo per pochi secondi dopo un clic. Chrome lo consente anche più tardi quando cambi scheda, se dai l'autorizzazione.
       On Window Hide: Quando la finestra perde lo stato attivo o si passa a un'altra finestra
       Wayland Minimize Unsupported: Wayland non segnala alle app quando una finestra viene ridotta a icona, quindi questa condizione non è disponibile. Usa invece "Quando la finestra perde lo stato attivo o si passa a un'altra finestra", che comprende anche la riduzione a icona.
       On Tab Change Mini Player: Cambiando scheda viene invece mostrato il mini lettore. Per usare questa opzione, disattiva «Continua la riproduzione dopo aver lasciato un video».
@@ -1324,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: Mostra i fotogrammi attorno al cursore mentre lo trascini
       Center Play Button: Pulsante di riproduzione centrale
       Center Play Button Description: Mostra grandi pulsanti di riproduzione sopra il video
+      Center Skip Buttons: "Pulsanti precedente e successivo centrali"
+      Center Skip Buttons Description: "Li mostra sopra il video. Puoi cambiare video anche dalla playlist, dal mini player e dai controlli multimediali."
       Google Cast: Google Cast
       Google Cast Description: Chromecast e TV con Google Cast integrato
       FCast: FCast
@@ -1341,6 +1356,9 @@ Settings:
       Metered: "Su reti a consumo"
       Always: "Sempre"
       Custom: "Personalizzato"
+      Settings It Changes: "Impostazioni modificate da questa opzione"
+      Only Some Save Data: "Solo alcune di queste impostazioni risparmiano dati"
+      Saves Data: "Risparmia dati"
     Landscape Rotation Modes:
       Always: 'Sempre'
       Fullscreen Button: 'Solo con il pulsante schermo intero'
@@ -1355,6 +1373,7 @@ Settings:
     Auto Save Audio Track: Salva automaticamente le modifiche alla traccia audio
     Auto Save Subtitles State: Salva automaticamente le modifiche allo stato dei sottotitoli
     Auto Save Volume: Salva automaticamente le modifiche al volume
+    Auto Save Volume Boost: Salva automaticamente le modifiche all'amplificazione del volume
     Manage Saved Channels: Gestisci canali salvati ({channelCount})
     Saved Channels: Impostazioni salvate dei canali
     Enable Saved Channel Settings Sync: Sincronizza impostazioni salvate dei canali
@@ -2018,6 +2037,8 @@ Settings:
     Pairing Failed: Associazione del dispositivo non riuscita. Riprova con un nuovo codice.
     Pairing Request Changed: La richiesta di associazione è cambiata, è scaduta o è già stata usata. Crea un nuovo codice.
     Pairing Server Mismatch: Questo codice appartiene a un altro server di sincronizzazione.
+    Pairing Switch Server Hint: Per l’associazione, questo dispositivo passerà a quel server. Continua solo se lo riconosci.
+    Pairing Switch Server: Cambia e continua
     Pairing Verification Unavailable: Non è disponibile alcuna raccolta di sincronizzazione cifrata per verificare la chiave trasferita. Sincronizza il dispositivo esistente e riprova.
     Pairing Completed: Associazione del dispositivo completata
     Pairing Approved: Associazione del dispositivo approvata
@@ -2315,6 +2336,9 @@ About:
   Matrix: Matrix
   Show tutorial: Mostra il tutorial
 Profile:
+  Search Profiles: Cerca profili
+  Not In Any Profile: "In nessun profilo"
+  Every Channel Is In A Profile: "Tutti i canali sono in un profilo."
   Keep Data Separate: "Mantieni i dati separati"
   Keep Data Separate Tooltip: "Dà a questo profilo le sue iscrizioni, cronologia delle visualizzazioni, playlist, cronologia delle ricerche, statistiche di visione e coda. Gli altri tuoi profili non le vedono e questo profilo non vede le loro. Non puoi cambiarlo dopo aver creato il profilo."
   Separate Profile: "Profilo separato"
@@ -2444,7 +2468,8 @@ Video:
     Empty: (vuoto)
   Fetching Streams: Recupero dei flussi con yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube sta limitando le richieste dalla tua connessione, quindi yt-dlp ha caricato questo video in un altro modo, forse in qualità inferiore."
-  Waiting For Connection: "Impossibile raggiungere il server. Nuovo tentativo automatico in corso…"
+  Server Unreachable: "Impossibile raggiungere il server"
+  Retrying Automatically: "Nuovo tentativo automatico in corso…"
   Retry Now: "Riprova ora"
   Transcript:
     Title: Trascrizione
@@ -2481,7 +2506,9 @@ Video:
   Save Channel Subtitles State: Salva stato dei sottotitoli del canale
   Channel Subtitles State Saved: Stato dei sottotitoli del canale salvato
   Save Channel Volume: Salva volume del canale
+  Save Channel Volume Boost: Salva amplificazione del volume del canale
   Channel Volume Saved: Volume del canale salvato
+  Channel Volume Boost Saved: Amplificazione del volume del canale salvata
   Save Channel Setting: Salva impostazione del canale…
   Channel Setting Already Set: '{setting} è già impostata su {value}'
   Video has been saved to {playlistName}: Il video è stato salvato in {playlistName}
@@ -3145,6 +3172,7 @@ Tooltips:
     Picture in Picture Buttons: "I pulsanti accanto a Riproduci e Pausa. Se non sono disponibili per un video, compaiono gli altri."
     Switch to Audio in Background: 'Riproduce i formati audio mentre l’app è in background o lo schermo è spento, risparmiando dati e batteria. Il Picture-in-Picture mantiene il video. Il video torna quando riapri l’app. Richiede di continuare la riproduzione con lo schermo bloccato.'
     Ignore Headphone Controls: 'Ignora i comandi di riproduzione, pausa e salto provenienti da dispositivi Bluetooth, cuffie con filo e tasti multimediali delle tastiere, così i tocchi accidentali sugli auricolari non interrompono la riproduzione. I controlli nell''app e nella notifica multimediale continuano a funzionare.'
+    Seek With Headphone Controls: "I pulsanti successivo e precedente di dispositivi Bluetooth, cuffie con filo e tastiere vanno avanti e indietro nel video invece di cambiare video. Se in un video non è possibile spostarsi, come in alcune dirette, continuano a cambiare video. I controlli nella notifica multimediale restano invariati."
     Pause When Headphones Disconnect: 'Mette in pausa la riproduzione quando il dispositivo Bluetooth o le cuffie con cavo che riproducono l''audio si scollegano, invece di continuare sull''altoparlante.'
     Auto-select Translated Captions: Se abilitato, quando attivi i sottotitoli viene preferita una traccia tradotta automaticamente nella lingua scelta se il video non offre una traccia originale corrispondente. Le tracce tradotte restano comunque disponibili nel menu dei sottotitoli.
     Use Quick Playback Speed Bar: Mostra una barra rapida della velocità di riproduzione tra i controlli a destra del lettore. Se è abilitato il salvataggio manuale della velocità per canale, la barra include anche il pulsante per salvare la velocità del canale corrente.
@@ -3208,7 +3236,7 @@ Tooltips:
     Take a Break Reminder: "Mette in pausa il video dopo questo tempo di visione. Una pausa di 10 minuti o più fa ripartire il conteggio."
     Bedtime Reminder: "Mette in pausa il video e ti ricorda di smettere di guardare tra l'orario di inizio e quello di fine."
     Shorten View Counts: "Mostra in forma abbreviata i conteggi già arrotondati da YouTube, ad esempio 14K invece di 14.000. I conteggi esatti restano per intero."
-    Blocked Items: Nascondi rimuove video, playlist e canali che corrispondono agli elenchi qui sotto. Sfoca li mostra sfocati finché non li riveli. Mostra ignora gli elenchi.
+    Blocked Items: Nascondi rimuove video, playlist e canali che corrispondono agli elenchi qui sotto. Sfoca li mostra sfocati finché non li riveli. In entrambi i casi non inviano notifiche. Mostra ignora gli elenchi.
     Show Watch Dates: Mostra sotto i video guardati negli elenchi di video quando li hai guardati l'ultima volta.
     Minimum Views in Search Results: "Nasconde dai risultati di ricerca i video con meno visualizzazioni. Dirette, prime in arrivo e video senza numero di visualizzazioni restano visibili."
     Hide Subscribed in Up Next: Nasconde i video dei canali a cui sei iscritto da Prossimi video nella pagina di riproduzione, compresi i consigli nella schermata finale e a schermo intero. Anche la riproduzione automatica li salta.
@@ -3268,7 +3296,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: La playlist è all'inizio. Abilita la ripetizione per continuare la riproduzione
 External link opening has been disabled in Settings → Privacy: L'apertura dei link esterni è stata disabilitata in Impostazioni → Privacy
 KeyboardShortcutPrompt:
+  Focus First Video: "Focus sul primo video visibile"
   Mark Seen or Watched: "Segna l'elemento selezionato come visto o attiva/disattiva lo stato di visualizzazione"
+  Move Between Videos: "Spostati tra i video quando uno ha il focus"
+  Switch Page Tabs: "Passa da una scheda all'altra di un canale o delle iscrizioni"
   Toggle Quick Bookmark: Aggiungi o rimuovi dalla playlist del segnalibro rapido
   Reopen Closed Window: Riapri l’ultima finestra chiusa
   Edit Hint: Seleziona una scorciatoia, quindi premi una nuova combinazione di tasti. Premi Backspace o Canc per rimuoverla.
@@ -3802,6 +3833,7 @@ x64 Build on Windows on Arm: 'Stai usando la versione x64 su un PC Windows con p
 Download for Arm64: 'Scarica per Arm64'
 Outdated WebView: 'Android System WebView {version} è troppo vecchio per OpenTubeX, quindi alcune parti dell''app potrebbero apparire danneggiate o non funzionare. Aggiorna Android System WebView alla versione {minimum} o successiva, oppure scegli un''implementazione WebView più recente nelle Opzioni sviluppatore.'
 Update WebView: Aggiorna
+Donation Notice: 'Ti piace OpenTubeX? È gratuito e senza pubblicità. Una donazione aiuta a finanziarne lo sviluppo. Questo messaggio è una tantum e non tornerà dopo che lo avrai chiuso.'
 Digital Wellbeing:
   Watch time limit almost reached: "Mancano {duration} al tuo limite giornaliero di tempo di visione"
   Shorts limit almost reached: "Mancano {duration} al tuo limite giornaliero di Shorts"
@@ -3835,6 +3867,7 @@ Platforms:
   Playlists: Playlist
   Follower Count: 1 follower | {count} di follower | {count} follower
   Open Website: Apri su {platform}
+  Open Channel: Apri il canale su {platform}
   Channel Not Found: Impossibile trovare questo canale.
   Playlist Not Found: Impossibile trovare questa playlist.
   Load Error: Impossibile caricare questa pagina da {platform}.

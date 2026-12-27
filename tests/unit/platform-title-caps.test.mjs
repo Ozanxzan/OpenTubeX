@@ -258,15 +258,15 @@ test('rumble caps video titles and channel names in JSON and HTML', async () => 
     items: [listed('v1abc11', HUGE, HUGE), listed('v1abc22', TITLE, NAME), listed('v1abc33', {}, 42)]
   })}</script></rum-videos-grid>`
   const channelPage = `<div class="channel-header--container"><h1>${HUGE}</h1></div><section>${grid}</section>`
-  const searchPage = `<article class="video-item"><a href="/v1srch1-video.html"><img class="video-item--img" alt="${HUGE}"></a>` +
-    `<h3 class="video-item--title">${HUGE}</h3><a class="video-item--by-a" href="/user/ExampleUser">${HUGE}</a></article>`
   const channelSearch = `<article><a href="/c/ExampleChannel"><h3>${HUGE}</h3></a></article>`
   const pages = {
     'https://rumble.com/c/ExampleChannel': channelPage,
-    'https://rumble.com/search/video?q=example': searchPage,
     'https://rumble.com/search/channel?q=example': channelSearch
   }
-  const fetch = async url => new Response(pages[url] ?? 'Not found', { status: pages[url] ? 200 : 404 })
+  // Video search answers from the JSON service, not a search page
+  const fetch = async url => url.includes('/service.php')
+    ? Response.json({ data: { items: [listed('v1srch1', HUGE, HUGE)], has_more: false } })
+    : new Response(pages[url] ?? 'Not found', { status: pages[url] ? 200 : 404 })
 
   const { channel, page } = await rumble.getChannelWithPage(fetch, 'c/ExampleChannel', 'videos')
   assert.equal(channel.name, NAME)

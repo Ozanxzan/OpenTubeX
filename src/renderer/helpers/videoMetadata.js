@@ -1,4 +1,3 @@
-import router from '../router/index'
 import store from '../store'
 import { getLocalClip, getLocalHistoryMetadata } from './api/local'
 import { getClipInvidious, getInvidiousHistoryMetadata } from './api/invidious'
@@ -7,7 +6,7 @@ import { anyRequestSignal } from './networkRecovery'
 import { parseHistoryRepairPlayer } from '../../historyRepair'
 
 /**
- * Loads the title, author and duration of a video with the preferred backend
+ * Loads the title, author and duration of a video, and whether it is music, with the preferred backend
  * and its fallback, as a video object for playlists and the watch queue.
  * @param {string} videoId
  * @param {AbortSignal} signal
@@ -22,7 +21,7 @@ export async function loadVideoMetadata(videoId, signal) {
   const loadInvidious = async attemptSignal => {
     const info = await loadMetadata(getInvidiousHistoryMetadata, attemptSignal)
     if (info?.error || info?.videoId !== videoId) throw new Error('Video metadata unavailable')
-    return { ...info, published: info.published * 1000, isLive: info.liveNow }
+    return { ...info, published: info.published * 1000, isLive: info.liveNow, isMusic: info.genre === 'Music' }
   }
   const loadLocal = async attemptSignal => parseHistoryRepairPlayer(await loadMetadata(getLocalHistoryMetadata, attemptSignal), videoId)
   const { result: info } = await requestWithFallback({ local: loadLocal, invidious: loadInvidious }, {
@@ -37,13 +36,13 @@ export async function loadVideoMetadata(videoId, signal) {
 /**
  * Finds the video and start time that a clip link stands for.
  * @param {string} clipId
- * @param {string | null} sourceTabId the tab with the link, `null` without tabs
+ * @param {string} sourceTabId the tab with the link
  * @param {boolean} opensNewPage whether the video opens in a new tab or window
  * @returns {Promise<object | null>} the result `getYoutubeUrlInfo` has for a link to that video,
  *   or `null` if its tab closed or opened another page meanwhile, which the video must not replace
  */
 export async function getClipVideoInfo(clipId, sourceTabId, opensNewPage) {
-  const getPage = () => sourceTabId ? store.getters.getTabById(sourceTabId)?.route.path : router.currentRoute.value.path
+  const getPage = () => store.getters.getTabById(sourceTabId)?.route.path
   const page = getPage()
   const result = await resolveClip(clipId)
   return opensNewPage || getPage() === page ? result : null

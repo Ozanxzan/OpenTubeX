@@ -5,7 +5,7 @@ import { withRequestTimeout } from '../sharedUtils.js'
  * @typedef {import('./types.js').PlatformFetch} PlatformFetch
  */
 
-export const PLATFORM_REQUEST_TIMEOUT_MS = 15_000
+const PLATFORM_REQUEST_TIMEOUT_MS = 15_000
 /**
  * The largest response a platform page or list may be. The biggest lists the
  * platforms send whole, such as a conference's talks or a collection's

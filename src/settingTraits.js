@@ -280,6 +280,7 @@ export const SETTING_TRAITS = Object.freeze({
   channelAudioTracks: { sharedOnly: true },
   channelSubtitlesStates: { sharedOnly: true },
   channelVolumes: { sharedOnly: true, deviceLocal: true },
+  channelVolumeBoosts: { sharedOnly: true },
 
   // The settings below describe one physical device, or behave differently by
   // platform, so each device keeps its own value. Each profile can still
@@ -294,6 +295,7 @@ export const SETTING_TRAITS = Object.freeze({
   continuePlaybackWhenScreenIsLocked: { deviceLocal: true },
   controlBarButtons: { deviceLocal: true },
   defaultVolume: { deviceLocal: true },
+  displayCenterSkipButtons: { deviceLocal: true },
   displayVideoPlayButton: { deviceLocal: true },
   enableDoubleTapSeek: { deviceLocal: true },
   enableMobileChapterTaps: { deviceLocal: true },
@@ -308,6 +310,7 @@ export const SETTING_TRAITS = Object.freeze({
   hapticFeedbackIgnoresSystemSetting: { deviceLocal: true },
   hiddenPlayerMenuControls: { deviceLocal: true },
   ignoreHeadphoneControls: { deviceLocal: true },
+  seekWithHeadphoneControls: { deviceLocal: true },
   pauseWhenHeadphonesDisconnect: { deviceLocal: true },
   keepStatusBarHiddenInFullscreen: { deviceLocal: true },
   // TVs start without it, since it slows down their graphics.
@@ -359,8 +362,9 @@ export const SETTING_TRAITS = Object.freeze({
   ytDlpPreloadConcurrency: { deviceLocal: true },
   rssPreloadCount: { deviceLocal: true },
   translationModelDownloads: { deviceLocal: true },
-  // Help with the settings and performance of this device
+  // Help with the settings, performance and app version of this device
   showPerformanceImpactIndicators: { deviceLocal: true },
+  showNewSettingIndicators: { deviceLocal: true },
   highlightChangedSettings: { deviceLocal: true },
   // Names a vault on this device
   obsidianVault: { deviceLocal: true },

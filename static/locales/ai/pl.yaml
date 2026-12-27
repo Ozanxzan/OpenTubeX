@@ -602,6 +602,10 @@ Settings:
     Days in Durations:
       Label: Pokazuj dni w długich czasach trwania
       Description: Pokazuj czasy od 24 godzin jako „1:10:04:50”, z dniami na początku, zamiast „34:04:50”.
+    Durations at Playback Speed:
+      Label: Pokazuj czas trwania przy domyślnej prędkości odtwarzania
+      Description: Pokazuje, ile trwają filmy przy tej prędkości, na przykład 5:00 zamiast 10:00 przy 2x.
+      Tooltip: Najedź kursorem na miniaturę, aby zobaczyć zwykły czas trwania. Jeśli kanał ma własną zapisaną prędkość, używana jest ona, a muzyka liczy się z normalną prędkością.
     Haptic Feedback: Reakcja haptyczna
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów
@@ -772,6 +776,8 @@ Settings:
       Off: Wyłączone
     Auto Picture in Picture:
       On Tab Change Mini Player: Przełączanie kart wyświetla zamiast tego mini odtwarzacz. Aby z tego korzystać, wyłącz „Kontynuuj odtwarzanie po opuszczeniu filmu”.
+      On Browser Tab Change: Podczas minimalizowania okna lub przełączania kart przeglądarki
+      Browser Restrictions: Przeglądarki pozwalają na to tylko przez kilka sekund po kliknięciu. Chrome pozwala na to także później, gdy przełączysz kartę, jeśli udzielisz zgody.
     Picture in Picture Buttons:
       Picture in Picture Buttons: "Przyciski trybu „obraz w obrazie”"
       Previous and Next: "Poprzedni i następny film"
@@ -829,6 +835,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Kontynuuj odtwarzanie przy zablokowanym ekranie'
     Switch to Audio in Background: 'Przełączaj na formaty audio w tle'
     Ignore Headphone Controls: 'Ignoruj sterowanie ze słuchawek'
+    Seek With Headphone Controls: "Przewijaj przyciskami słuchawek"
     Pause When Headphones Disconnect: 'Wstrzymaj po odłączeniu słuchawek'
     Music Visualizer: Wizualizator muzyki
     Keep Playing After Leaving Video: Kontynuuj odtwarzanie po opuszczeniu filmu
@@ -914,6 +921,8 @@ Settings:
       Seek Bar Filmstrip Description: Pokazuje klatki wokół suwaka podczas przeciągania
       Center Play Button: Przycisk odtwarzania na środku
       Center Play Button Description: Pokazuje duże przyciski odtwarzania na filmie
+      Center Skip Buttons: "Przyciski poprzedni i następny na środku"
+      Center Skip Buttons Description: "Pokazuje je na filmie. Filmy można też przełączać na playliście, w mini odtwarzaczu i sterowaniem multimediami."
       Google Cast: Google Cast
       Google Cast Description: Chromecast i telewizory z wbudowanym Google Cast
       FCast: FCast
@@ -932,6 +941,9 @@ Settings:
       Metered: "W sieciach z pomiarem użycia danych"
       Always: "Zawsze"
       Custom: "Własne"
+      Settings It Changes: "Ustawienia, które zmienia ta opcja"
+      Only Some Save Data: "Tylko niektóre z tych ustawień oszczędzają dane"
+      Saves Data: "Oszczędza dane"
     Landscape Rotation Modes:
       Always: 'Zawsze'
       Fullscreen Button: 'Tylko przyciskiem pełnego ekranu'
@@ -944,6 +956,7 @@ Settings:
     Auto Save Audio Track: Automatycznie zapisuj zmiany ścieżki audio
     Auto Save Subtitles State: Automatycznie zapisuj zmiany stanu napisów
     Auto Save Volume: Automatycznie zapisuj zmiany głośności
+    Auto Save Volume Boost: Automatycznie zapisuj zmiany wzmocnienia głośności
     Add Subscribed Channel: Dodaj subskrybowany kanał
     Audio Track: Ścieżka audio
     Original Audio: Oryginalna
@@ -1491,6 +1504,8 @@ Settings:
     Pairing Failed: Nie udało się sparować urządzeń. Spróbuj ponownie z nowym kodem.
     Pairing Request Changed: Prośba o sparowanie zmieniła się, wygasła lub została już wykorzystana. Utwórz nowy kod.
     Pairing Server Mismatch: Ten kod należy do innego serwera synchronizacji.
+    Pairing Switch Server Hint: Aby się sparować, to urządzenie przełączy się na ten serwer. Kontynuuj tylko, jeśli go rozpoznajesz.
+    Pairing Switch Server: Przełącz i kontynuuj
     Pairing Verification Unavailable: Brak zaszyfrowanej kolekcji synchronizacji potrzebnej do sprawdzenia przesłanego klucza. Zsynchronizuj połączone urządzenie i spróbuj ponownie.
     Pairing Completed: Urządzenia zostały sparowane
     Pairing Approved: Sparowanie urządzeń zostało zatwierdzone
@@ -1596,6 +1611,10 @@ Settings:
   Highlight Changed Settings Label: Zmienione
   Performance Impact:
     Label: Wydajność
+  Indicators: Wskaźniki
+  New Settings:
+    Show New Settings: Oznaczaj ustawienia dodane w najnowszej wersji
+    Description: Dodano w najnowszej wersji
   Subscription Tabs:
     Title: "Karty subskrypcji"
     Customize: "Dostosuj karty subskrypcji"
@@ -1754,6 +1773,9 @@ About:
   Matrix: Matrix
   Show tutorial: Pokaż samouczek
 Profile:
+  Search Profiles: Szukaj profili
+  Not In Any Profile: "W żadnym profilu"
+  Every Channel Is In A Profile: "Każdy kanał jest w jakimś profilu."
   Keep Data Separate: "Przechowuj dane osobno"
   Keep Data Separate Tooltip: "Daje temu profilowi własne subskrypcje, historię oglądania, playlisty, historię wyszukiwania, statystyki oglądania i kolejkę. Twoje pozostałe profile ich nie widzą, a ten profil nie widzi ich danych. Nie można tego zmienić po utworzeniu profilu."
   Separate Profile: "Oddzielny profil"
@@ -1871,7 +1893,8 @@ Video:
     Empty: (puste)
   Fetching Streams: Pobieranie strumieni za pomocą yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube ogranicza żądania z Twojego połączenia, dlatego yt-dlp wczytał ten film w inny sposób, być może w niższej jakości."
-  Waiting For Connection: "Nie można połączyć się z serwerem. Ponawianie automatyczne…"
+  Server Unreachable: "Nie można połączyć się z serwerem"
+  Retrying Automatically: "Ponawianie automatyczne…"
   Retry Now: "Ponów teraz"
   Retry With Built-in Extraction: Spróbuj ponownie za pomocą wbudowanego mechanizmu
   Retry With yt-dlp Extraction: Spróbuj ponownie za pomocą yt-dlp
@@ -1884,7 +1907,9 @@ Video:
   Save Channel Subtitles State: Zapisz ustawienie napisów dla kanału
   Channel Subtitles State Saved: Zapisano ustawienie napisów dla kanału
   Save Channel Volume: Zapisz głośność dla kanału
+  Save Channel Volume Boost: Zapisz wzmocnienie głośności dla kanału
   Channel Volume Saved: Zapisano głośność dla kanału
+  Channel Volume Boost Saved: Zapisano wzmocnienie głośności dla kanału
   Save Channel Setting: Zapisywanie ustawienia kanału…
   Channel Setting Already Set: 'Ustawienie {setting} ma już wartość {value}'
   Notify me: Powiadom mnie
@@ -2350,6 +2375,7 @@ Tooltips:
     Picture in Picture Buttons: "Przyciski obok odtwarzania i pauzy. Jeśli nie są dostępne dla filmu, zamiast nich pojawiają się pozostałe."
     Switch to Audio in Background: 'Odtwarza formaty audio, gdy aplikacja działa w tle lub ekran jest wyłączony, co oszczędza dane i baterię. Obraz w obrazie zachowuje wideo. Wideo wraca po ponownym otwarciu aplikacji. Wymaga kontynuowania odtwarzania przy zablokowanym ekranie.'
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'
+    Seek With Headphone Controls: "Przyciski następny i poprzedni na urządzeniach Bluetooth, słuchawkach przewodowych i klawiaturach przewijają film do przodu i do tyłu zamiast zmieniać film. Jeśli filmu nie można przewijać, jak w przypadku niektórych transmisji na żywo, nadal zmieniają film. Elementy sterujące w powiadomieniu multimedialnym pozostają bez zmian."
     Pause When Headphones Disconnect: 'Wstrzymuje odtwarzanie, gdy urządzenie Bluetooth lub słuchawki przewodowe odtwarzające dźwięk zostaną odłączone, zamiast kontynuować przez głośnik.'
     Use YouTube-style Shorts: Wyświetla Shorts w pionowej siatce na stronach subskrypcji i kanałów oraz używa odtwarzacza Shorts w stylu YouTube.
     Loop Shorts: Po włączeniu Shorts są automatycznie odtwarzane od początku. Po wyłączeniu zatrzymują się na końcu i wyświetlają przycisk ponownego odtwarzania.
@@ -2401,7 +2427,7 @@ Tooltips:
     Take a Break Reminder: "Wstrzymuje film po takim czasie oglądania. Przerwa trwająca 10 minut lub dłużej rozpoczyna liczenie od nowa."
     Bedtime Reminder: "Wstrzymuje film i przypomina o zakończeniu oglądania między godziną rozpoczęcia a godziną zakończenia."
     Shorten View Counts: "Pokazuje w skróconej postaci wartości już zaokrąglone przez YouTube, na przykład 14 tys. zamiast 14 000. Dokładne wartości są wyświetlane w całości."
-    Blocked Items: Ukrywaj usuwa filmy, playlisty i kanały pasujące do poniższych list. Rozmywaj pokazuje je rozmyte, dopóki ich nie odsłonisz. Pokazuj ignoruje listy.
+    Blocked Items: Ukrywaj usuwa filmy, playlisty i kanały pasujące do poniższych list. Rozmywaj pokazuje je rozmyte, dopóki ich nie odsłonisz. W obu przypadkach nie wysyłają powiadomień. Pokazuj ignoruje listy.
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
     Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
@@ -2456,7 +2482,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Playlista jest na początku. Włącz zapętlanie, aby kontynuować odtwarzanie
 External link opening has been disabled in Settings → Privacy: Otwieranie zewnętrznych odnośników wyłączono w sekcji Ustawienia → Prywatność
 KeyboardShortcutPrompt:
+  Focus First Video: "Ustaw fokus na pierwszym widocznym filmie"
   Mark Seen or Watched: "Oznacz wybrany element jako widziany lub przełącz, czy jest obejrzany"
+  Move Between Videos: "Przechodź między filmami, gdy jeden z nich ma fokus"
+  Switch Page Tabs: "Przełączaj karty kanału lub subskrypcji"
   Toggle Quick Bookmark: Dodaj do playlisty Szybkiej Zakładki lub z niej usuń
   Reopen Closed Window: Otwórz ponownie ostatnio zamknięte okno
   Sections:
@@ -3055,6 +3084,7 @@ x64 Build on Windows on Arm: 'Używasz wersji x64 na komputerze z systemem Windo
 Download for Arm64: 'Pobierz dla Arm64'
 Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Update WebView: Aktualizuj
+Donation Notice: 'Podoba Ci się OpenTubeX? Jest darmowy i bez reklam. Darowizna pomaga sfinansować jego rozwój. To jednorazowa wiadomość, która nie pojawi się ponownie po zamknięciu.'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'
@@ -3094,6 +3124,7 @@ Platforms:
   Playlists: Playlisty
   Follower Count: 1 obserwujący | {count} obserwujących | {count} obserwujących
   Open Website: Otwórz na platformie {platform}
+  Open Channel: Otwórz kanał na platformie {platform}
   Channel Not Found: Nie znaleziono tego kanału.
   Playlist Not Found: Nie znaleziono tej playlisty.
   Load Error: Nie udało się wczytać tej strony z platformy {platform}.
@@ -3410,3 +3441,6 @@ Restart Confirmation:
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'
 Video Hidden From Lists: Film ukryty w wyszukiwaniu, rekomendacjach i subskrypcjach
 Video Shown In Lists Again: Film ponownie widoczny w wyszukiwaniu, rekomendacjach i subskrypcjach
+Feed:
+  Not Updated Yet: Jeszcze nie zaktualizowano
+  Refreshing: Odświeżanie…

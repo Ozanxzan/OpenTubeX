@@ -363,6 +363,8 @@ Most Popular Load Error: "Suosituimmat-syötettä ei voitu ladata."
 Feed:
   Cancel Refresh: Peruuta päivitys
   Next Auto Refresh: 'Seuraava automaattinen päivitys: {date}'
+  Not Updated Yet: Ei vielä päivitetty
+  Refreshing: Päivitetään…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Ryhmättömät"
@@ -636,6 +638,10 @@ Settings:
       Network: verkko
       Disk: levytila
     Label: Suorituskyky
+  Indicators: Merkinnät
+  New Settings:
+    Show New Settings: Merkitse uusimmassa versiossa lisätyt asetukset
+    Description: Lisätty uusimmassa versiossa
   General Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Näytä päivät pitkissä kestoissa
       Description: Näytä vähintään 24 tunnin ajat muodossa ”1:10:04:50”, päivät ensin, eikä muodossa ”34:04:50”.
+    Durations at Playback Speed:
+      Label: Näytä kestot toiston oletusnopeudella
+      Description: Näytä, kuinka kauan videot kestävät tällä nopeudella, esimerkiksi 5:00 eikä 10:00 nopeudella 2x.
+      Tooltip: Vie osoitin pikkukuvan päälle nähdäksesi tavallisen keston. Jos kanavalla on oma tallennettu nopeus, käytetään sitä, ja musiikki lasketaan normaalinopeudella.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jatka toistoa näytön ollessa lukittuna'
     Switch to Audio in Background: 'Vaihda äänimuotoihin taustalla'
     Ignore Headphone Controls: 'Ohita kuulokkeiden ohjaimet'
+    Seek With Headphone Controls: "Kelaa kuulokkeiden painikkeilla"
     Pause When Headphones Disconnect: 'Keskeytä, kun kuulokkeiden yhteys katkeaa'
     Music Visualizer: Musiikkivisualisointi
     Automatically Open Chapters: Avaa luvut automaattisesti
@@ -1226,6 +1237,8 @@ Settings:
       Auto Picture in Picture: Siirry automaattisesti kuva kuvassa -tilaan
       On Tab Change: Välilehteä vaihdettaessa
       On Window Minimize: Ikkunaa pienennettäessä
+      On Browser Tab Change: Ikkunaa pienennettäessä tai selaimen välilehteä vaihdettaessa
+      Browser Restrictions: Selaimet sallivat tämän vain muutaman sekunnin ajan napsautuksen jälkeen. Chrome sallii sen myöhemminkin välilehteä vaihdettaessa, jos annat luvan.
       On Window Hide: Kun ikkuna menettää kohdistuksen tai siitä siirrytään pois
       Wayland Minimize Unsupported: Wayland ei ilmoita ikkunan pienentämisestä sovelluksille, joten tämä käynnistin ei ole käytettävissä. Käytä sen sijaan asetusta "Kun ikkuna menettää kohdistuksen tai siitä siirrytään pois", joka kattaa myös pienentämisen.
       On Tab Change Mini Player: Välilehteä vaihdettaessa näytetään sen sijaan minisoitin. Käytä tätä poistamalla käytöstä ”Jatka toistoa videosta poistumisen jälkeen”.
@@ -1325,6 +1338,8 @@ Settings:
       Seek Bar Filmstrip Description: Näyttää ruutuja liukusäätimen ympäriltä vetäessäsi sitä
       Center Play Button: Keskitetty toistopainike
       Center Play Button Description: Näyttää suuret toistopainikkeet videon päällä
+      Center Skip Buttons: "Keskitetyt edellinen- ja seuraava-painikkeet"
+      Center Skip Buttons Description: "Näyttää ne videon päällä. Videota voi vaihtaa myös soittolistasta, pienoissoittimessa ja mediasäätimillä."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ja televisiot, joissa on sisäänrakennettu Google Cast
       FCast: FCast
@@ -1342,6 +1357,9 @@ Settings:
       Metered: "Käytön mukaan laskutettavissa verkoissa"
       Always: "Aina"
       Custom: "Mukautettu"
+      Settings It Changes: "Asetukset, joita tämä muuttaa"
+      Only Some Save Data: "Vain osa näistä asetuksista säästää dataa"
+      Saves Data: "Säästää dataa"
     Landscape Rotation Modes:
       Always: 'Aina'
       Fullscreen Button: 'Vain koko näytön painikkeella'
@@ -1356,6 +1374,7 @@ Settings:
     Auto Save Audio Track: Tallenna ääniraidan muutokset automaattisesti
     Auto Save Subtitles State: Tallenna tekstityksen tilan muutokset automaattisesti
     Auto Save Volume: Tallenna äänenvoimakkuuden muutokset automaattisesti
+    Auto Save Volume Boost: Tallenna äänenvoimakkuuden vahvistuksen muutokset automaattisesti
     Manage Saved Channels: Hallitse tallennettuja kanavia ({channelCount})
     Saved Channels: Tallennetut kanava-asetukset
     Enable Saved Channel Settings Sync: Synkronoi tallennetut kanava-asetukset
@@ -2021,6 +2040,8 @@ Settings:
     Pairing Failed: Laitteen paritus epäonnistui. Yritä uudelleen uudella koodilla.
     Pairing Request Changed: Parituspyyntö muuttui, vanheni tai oli jo käytetty. Luo uusi koodi.
     Pairing Server Mismatch: Tämä koodi kuuluu toiselle synkronointipalvelimelle.
+    Pairing Switch Server Hint: Laiteparin muodostamiseksi tämä laite vaihtaa kyseiseen palvelimeen. Jatka vain, jos tunnistat sen.
+    Pairing Switch Server: Vaihda ja jatka
     Pairing Verification Unavailable: Siirrettyä avainta ei voi vahvistaa, koska salattua synkronointikokoelmaa ei ole saatavilla. Synkronoi olemassa oleva laite ja yritä sitten uudelleen.
     Pairing Completed: Laitteen paritus on valmis
     Pairing Approved: Laitteen paritus hyväksyttiin
@@ -2319,6 +2340,9 @@ About:
   Matrix: Matrix
   Show tutorial: Näytä opastus
 Profile:
+  Search Profiles: Etsi profiileja
+  Not In Any Profile: "Ei missään profiilissa"
+  Every Channel Is In A Profile: "Jokainen kanava on jossakin profiilissa."
   Keep Data Separate: "Pidä tiedot erillään"
   Keep Data Separate Tooltip: "Antaa tälle profiilille omat tilaukset, katseluhistorian, soittolistat, hakuhistorian, katselutilastot ja jonon. Muut profiilisi eivät näe niitä, eikä tämä profiili näe niiden tietoja. Tätä ei voi muuttaa profiilin luomisen jälkeen."
   Separate Profile: "Erillinen profiili"
@@ -2451,7 +2475,8 @@ Video:
     Empty: (tyhjä)
   Fetching Streams: Haetaan mediavirtoja yt-dlp:llä…
   yt-dlp Rate Limit Fallback: "YouTube rajoittaa yhteytesi pyyntöjä, joten yt-dlp latasi tämän videon toisella tavalla, mahdollisesti heikommalla laadulla."
-  Waiting For Connection: "Palvelimeen ei saatu yhteyttä. Yritetään automaattisesti uudelleen…"
+  Server Unreachable: "Palvelimeen ei saatu yhteyttä"
+  Retrying Automatically: "Yritetään automaattisesti uudelleen…"
   Retry Now: "Yritä nyt uudelleen"
   Transcript:
     Title: Litterointi
@@ -2488,7 +2513,9 @@ Video:
   Save Channel Subtitles State: Tallenna kanavan tekstityksen tila
   Channel Subtitles State Saved: Kanavan tekstityksen tila tallennettiin
   Save Channel Volume: Tallenna kanavan äänenvoimakkuus
+  Save Channel Volume Boost: Tallenna kanavan äänenvoimakkuuden vahvistus
   Channel Volume Saved: Kanavan äänenvoimakkuus tallennettiin
+  Channel Volume Boost Saved: Kanavan äänenvoimakkuuden vahvistus tallennettiin
   Save Channel Setting: Tallenna kanavan asetus…
   Channel Setting Already Set: '{setting} on jo asetettu arvoon {value}'
   Video has been saved to {playlistName}: Video tallennettiin soittolistaan {playlistName}
@@ -3155,6 +3182,7 @@ Tooltips:
     Picture in Picture Buttons: "Painikkeet toiston ja tauon vieressä. Jos ne eivät ole videossa käytettävissä, toiset näkyvät niiden tilalla."
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
+    Seek With Headphone Controls: "Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen seuraava- ja edellinen-painikkeet siirtyvät videossa eteen- ja taaksepäin videon vaihtamisen sijaan. Jos videota ei voi kelata, kuten joitakin suoria lähetyksiä, ne vaihtavat yhä videota. Mediailmoituksen säätimet pysyvät ennallaan."
     Pause When Headphones Disconnect: 'Keskeyttää toiston, kun ääntä toistavan Bluetooth-laitteen tai langallisten kuulokkeiden yhteys katkeaa, sen sijaan että toisto jatkuisi kaiuttimesta.'
     Auto-select Translated Captions: Kun asetus on käytössä ja tekstitys otetaan käyttöön, suositaan automaattisesti käännettyä tekstitysraitaa ensisijaisella tekstityskielellä, jos videossa ei ole vastaavaa alkuperäistä raitaa. Käännetyt raidat ovat joka tapauksessa valittavissa tekstitysvalikossa.
     Use Quick Playback Speed Bar: Näyttää toistonopeuden pikapalkin soittimen säätimien oikeassa reunassa. Jos kanavakohtaisen toistonopeuden manuaalinen tallennus on käytössä, palkissa on myös painike nykyisen kanavan nopeuden tallentamiseen.
@@ -3218,7 +3246,7 @@ Tooltips:
     Take a Break Reminder: "Keskeyttää videon, kun olet katsonut näin kauan. Vähintään 10 minuutin tauko aloittaa laskennan alusta."
     Bedtime Reminder: "Keskeyttää videon ja muistuttaa sinua lopettamaan katselun alku- ja loppuajan välillä."
     Shorten View Counts: "Näyttää YouTuben valmiiksi pyöristämät määrät lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään kokonaisina."
-    Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
+    Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Kummassakaan tapauksessa niistä ei lähetetä ilmoituksia. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
     Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
@@ -3278,7 +3306,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
+  Focus First Video: "Kohdista ensimmäiseen näkyvään videoon"
   Mark Seen or Watched: "Merkitse valittu kohde nähdyksi tai vaihda, onko se katsottu"
+  Move Between Videos: "Siirry videoiden välillä, kun yksi niistä on kohdistettu"
+  Switch Page Tabs: "Vaihda kanavan tai tilausten syötteen välilehtien välillä"
   Toggle Quick Bookmark: Lisää pikakirjanmerkin soittolistaan tai poista siitä
   Reopen Closed Window: Avaa viimeksi suljettu ikkuna uudelleen
   Edit Hint: Valitse pikanäppäin ja paina sitten uutta näppäinyhdistelmää. Poista määritys painamalla Backspace- tai Delete-näppäintä.
@@ -3812,6 +3843,7 @@ x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa
 Download for Arm64: 'Lataa Arm64:lle'
 Outdated WebView: 'Android System WebView {version} on liian vanha OpenTubeX:lle, joten sovelluksen osat voivat näyttää rikkinäisiltä tai lakata toimimasta. Päivitä Android System WebView versioon {minimum} tai uudempaan tai valitse uudempi WebView-toteutus kehittäjäasetuksista.'
 Update WebView: Päivitä
+Donation Notice: 'Pidätkö OpenTubeX:stä? Se on ilmainen ja mainokseton. Lahjoitus auttaa rahoittamaan sen kehitystä. Tämä viesti on kertaluonteinen, eikä se palaa sulkemisen jälkeen.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} jäljellä päivittäisestä katseluaikarajastasi"
   Shorts limit almost reached: "{duration} jäljellä päivittäisestä Shorts-rajastasi"
@@ -3845,6 +3877,7 @@ Platforms:
   Playlists: Soittolistat
   Follower Count: 1 seuraaja | {count} seuraajaa
   Open Website: Avaa palvelussa {platform}
+  Open Channel: Avaa kanava palvelussa {platform}
   Channel Not Found: Tätä kanavaa ei löytynyt.
   Playlist Not Found: Tätä soittolistaa ei löytynyt.
   Load Error: Tätä sivua ei voitu ladata palvelusta {platform}.

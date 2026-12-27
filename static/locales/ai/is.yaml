@@ -363,6 +363,8 @@ Most Popular Load Error: "Ekki tókst að hlaða straumnum Vinsælast."
 Feed:
   Cancel Refresh: Hætta við endurnýjun
   Next Auto Refresh: 'Næsta sjálfvirka endurnýjun: {date}'
+  Not Updated Yet: Ekki uppfært enn
+  Refreshing: Endurnýjar…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Án hóps"
@@ -636,6 +638,10 @@ Settings:
       Network: nets
       Disk: disks
     Label: Afköst
+  Indicators: Vísar
+  New Settings:
+    Show New Settings: Merkja stillingar sem bættust við í nýjustu útgáfunni
+    Description: Bætt við í nýjustu útgáfunni
   General Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Sýna daga í löngum tímalengdum
       Description: Sýna tíma sem er 24 klukkustundir eða lengri sem „1:10:04:50“, með dögum fremst, í stað „34:04:50“.
+    Durations at Playback Speed:
+      Label: Sýna tímalengd á sjálfgefnum afspilunarhraða
+      Description: Sýna hversu lengi myndskeið vara á þessum hraða, til dæmis 5:00 í stað 10:00 á 2x.
+      Tooltip: Haltu bendlinum yfir smámynd til að sjá venjulega tímalengd. Ef rás er með eigin vistaðan hraða er hann notaður, og tónlist reiknast á venjulegum hraða.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Halda spilun áfram þegar skjárinn er læstur'
     Switch to Audio in Background: 'Skipta yfir í hljóðsnið í bakgrunni'
     Ignore Headphone Controls: 'Hunsa stýringar heyrnartóla'
+    Seek With Headphone Controls: "Spóla til baka og áfram með hnöppum heyrnartóla"
     Pause When Headphones Disconnect: 'Gera hlé þegar heyrnartól aftengjast'
     Music Visualizer: Tónlistarmyndgerð
     Automatically Open Chapters: Opna kafla sjálfkrafa
@@ -1228,6 +1239,8 @@ Settings:
       Auto Picture in Picture: Fara sjálfkrafa í mynd-í-mynd
       On Tab Change: Þegar skipt er um flipa
       On Window Minimize: Þegar glugginn er lágmarkaður
+      On Browser Tab Change: Þegar glugginn er lágmarkaður eða skipt er um flipa í vafranum
+      Browser Restrictions: Vafrar leyfa þetta aðeins í nokkrar sekúndur eftir smell. Chrome leyfir það líka síðar þegar þú skiptir um flipa, ef þú gefur leyfi.
       On Window Hide: Þegar glugginn missir fókus eða skipt er frá honum
       Wayland Minimize Unsupported: Wayland tilkynnir forritum ekki þegar gluggi er lágmarkaður, svo þessi kveikja er ekki tiltæk. Notaðu "Þegar glugginn missir fókus eða skipt er frá honum" í staðinn. Sú stilling nær einnig yfir lágmörkun.
       On Tab Change Mini Player: Þegar skipt er um flipa birtist smáspilarinn í staðinn. Til að nota þetta skaltu slökkva á „Halda spilun áfram eftir að farið er úr myndskeiði“.
@@ -1327,6 +1340,8 @@ Settings:
       Seek Bar Filmstrip Description: Sýnir ramma í kringum sleðann meðan þú dregur hann
       Center Play Button: Spilunarhnappur í miðju
       Center Play Button Description: Sýnir stóra spilunarhnappa yfir myndskeiðinu
+      Center Skip Buttons: "Hnappar fyrir fyrra og næsta í miðju"
+      Center Skip Buttons Description: "Sýnir þá yfir myndskeiðinu. Einnig má skipta um myndskeið í spilunarlistanum, smáspilaranum og með miðlunarstýringum."
       Google Cast: Google Cast
       Google Cast Description: Chromecast og sjónvörp með innbyggðu Google Cast
       FCast: FCast
@@ -1344,6 +1359,9 @@ Settings:
       Metered: "Á netum með takmarkað gagnamagn"
       Always: "Alltaf"
       Custom: "Sérsniðið"
+      Settings It Changes: "Stillingar sem þetta breytir"
+      Only Some Save Data: "Aðeins sumar þessara stillinga spara gögn"
+      Saves Data: "Sparar gögn"
     Landscape Rotation Modes:
       Always: 'Alltaf'
       Fullscreen Button: 'Aðeins með skjáfyllihnappnum'
@@ -1358,6 +1376,7 @@ Settings:
     Auto Save Audio Track: Vista breytingar á hljóðrás sjálfkrafa
     Auto Save Subtitles State: Vista breytingar á stöðu skjátexta sjálfkrafa
     Auto Save Volume: Vista breytingar á hljóðstyrk sjálfkrafa
+    Auto Save Volume Boost: Vista breytingar á hljóðstyrksaukningu sjálfkrafa
     Manage Saved Channels: Stjórna vistuðum rásum ({channelCount})
     Saved Channels: Vistaðar rásarstillingar
     Enable Saved Channel Settings Sync: Samstilla vistaðar rásarstillingar
@@ -2023,6 +2042,8 @@ Settings:
     Pairing Failed: Pörun tækis mistókst. Reyndu aftur með nýjum kóða.
     Pairing Request Changed: Pörunarbeiðnin breyttist, rann út eða hafði þegar verið notuð. Búðu til nýjan kóða.
     Pairing Server Mismatch: Þessi kóði tilheyrir öðrum samstillingarþjóni.
+    Pairing Switch Server Hint: Til að parast skiptir þetta tæki yfir á þann þjón. Haltu aðeins áfram ef þú kannast við hann.
+    Pairing Switch Server: Skipta og halda áfram
     Pairing Verification Unavailable: Ekkert dulkóðað samstillingarsafn er tiltækt til að staðfesta flutta lykilinn. Samstilltu tengda tækið og reyndu síðan aftur.
     Pairing Completed: Pörun tækis lokið
     Pairing Approved: Pörun tækis samþykkt
@@ -2322,6 +2343,9 @@ About:
   Matrix: Matrix
   Show tutorial: Sýna kynningu
 Profile:
+  Search Profiles: Leita í notandasniðum
+  Not In Any Profile: "Ekki í neinu notkunarsniði"
+  Every Channel Is In A Profile: "Allar rásir eru í einhverju notkunarsniði."
   Keep Data Separate: "Halda gögnum aðskildum"
   Keep Data Separate Tooltip: "Gefur þessu notandasniði sínar eigin áskriftir, áhorfsferil, spilunarlista, leitarferil, áhorfstölfræði og biðröð. Önnur notandasnið þín sjá þetta ekki og þetta notandasnið sér ekki gögn þeirra. Ekki er hægt að breyta þessu eftir að notandasniðið hefur verið búið til."
   Separate Profile: "Aðskilið notandasnið"
@@ -2451,7 +2475,8 @@ Video:
     Empty: (autt)
   Fetching Streams: Sæki streymi með yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube takmarkar beiðnir frá tengingunni þinni, svo yt-dlp hlóð þessu myndskeiði inn á annan hátt, mögulega í lægri gæðum."
-  Waiting For Connection: "Ekki tókst að ná sambandi við netþjóninn. Reyni sjálfkrafa aftur…"
+  Server Unreachable: "Ekki tókst að ná sambandi við netþjóninn"
+  Retrying Automatically: "Reyni sjálfkrafa aftur…"
   Retry Now: "Reyna aftur núna"
   Transcript:
     Title: Textauppskrift
@@ -2488,7 +2513,9 @@ Video:
   Save Channel Subtitles State: Vista stöðu skjátexta fyrir rás
   Channel Subtitles State Saved: Staða skjátexta fyrir rás vistuð
   Save Channel Volume: Vista hljóðstyrk rásar
+  Save Channel Volume Boost: Vista hljóðstyrksaukningu rásar
   Channel Volume Saved: Hljóðstyrkur rásar vistaður
+  Channel Volume Boost Saved: Hljóðstyrksaukning rásar vistuð
   Save Channel Setting: Vista stillingu rásar…
   Channel Setting Already Set: '{setting} er þegar stillt á {value}'
   Video has been saved to {playlistName}: Myndbandið hefur verið vistað á spilunarlistann {playlistName}
@@ -3162,6 +3189,7 @@ Tooltips:
     Picture in Picture Buttons: "Hnapparnir við hliðina á Spila og Gera hlé. Ef þeir eru ekki í boði fyrir myndskeið birtast hinir í staðinn."
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
+    Seek With Headphone Controls: "Næsta og fyrra á Bluetooth-tækjum, heyrnartólum með snúru og lyklaborðum hoppa áfram og til baka í myndbandinu í stað þess að skipta um myndband. Ef ekki er hægt að spóla í myndbandi, eins og í sumum beinum útsendingum, skipta þeir áfram um myndband. Stýringar í margmiðlunartilkynningunni haldast óbreyttar."
     Pause When Headphones Disconnect: 'Gerir hlé á spilun þegar Bluetooth-tækið eða snúrutengdu heyrnartólin sem spila hljóðið aftengjast, í stað þess að halda áfram í hátalaranum.'
     Auto-select Translated Captions: Þegar þetta er virkt er sjálfkrafa þýddur texti á völdu tungumáli tekinn fram yfir þegar kveikt er á skjátextum, ef myndbandið býður ekki upp á samsvarandi frumtexta. Þýddir textar eru alltaf í boði í skjátextavalmyndinni.
     Use Quick Playback Speed Bar: Sýnir stiku til að breyta spilunarhraða hratt hægra megin í stjórntækjum spilarans. Ef kveikt er á handvirkri vistun spilunarhraða fyrir hverja rás birtist þar einnig hnappur til að vista hraðann fyrir núverandi rás.
@@ -3225,7 +3253,7 @@ Tooltips:
     Take a Break Reminder: "Gerir hlé á myndbandinu eftir svona langt áhorf. Hlé í 10 mínútur eða lengur byrjar talninguna upp á nýtt."
     Bedtime Reminder: "Gerir hlé á myndbandinu og minnir þig á að hætta að horfa milli upphafs- og lokatíma."
     Shorten View Counts: "Sýnir tölur sem YouTube hefur þegar námundað á styttu formi, t.d. 14 þ. í stað 14.000. Nákvæmar tölur eru sýndar fullskrifaðar."
-    Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Sýna hunsar listana.
+    Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Í báðum tilvikum senda þau engar tilkynningar. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
     Hide Subscribed in Up Next: Felur myndskeið frá rásum sem þú ert áskrifandi að í Næst í spilun á áhorfssíðunni, þar á meðal tillögur á lokaskjá og í fullum skjá. Sjálfvirk spilun sleppir þeim líka.
@@ -3285,7 +3313,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
+  Focus First Video: "Færa virkni á fyrsta sýnilega myndskeiðið"
   Mark Seen or Watched: "Merkja valið atriði sem séð, eða víxla hvort það sé áhorft"
+  Move Between Videos: "Fara á milli myndskeiða þegar eitt þeirra er virkt"
+  Switch Page Tabs: "Skipta á milli flipa á rás eða í áskriftastreyminu"
   Toggle Quick Bookmark: Bæta við eða fjarlægja af spilunarlista flýtibókamerkja
   Reopen Closed Window: Opna aftur síðasta lokaða glugga
   Edit Hint: Veldu flýtilykil og ýttu síðan á nýja lyklasamsetningu. Ýttu á Backspace eða Delete til að fjarlægja úthlutunina.
@@ -3819,6 +3850,7 @@ x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með A
 Download for Arm64: 'Sækja fyrir Arm64'
 Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
 Update WebView: Uppfæra
+Donation Notice: 'Líkar þér við OpenTubeX? Það er ókeypis og án auglýsinga. Styrkur hjálpar til við að fjármagna þróunina. Þessi skilaboð birtast aðeins einu sinni og koma ekki aftur eftir að þú lokar þeim.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} eftir af daglegu hámarki áhorfstíma"
   Shorts limit almost reached: "{duration} eftir af daglegu hámarki Shorts-myndbanda"
@@ -3852,6 +3884,7 @@ Platforms:
   Playlists: Spilunarlistar
   Follower Count: '{count} fylgjandi | {count} fylgjendur'
   Open Website: Opna á {platform}
+  Open Channel: Opna rás á {platform}
   Channel Not Found: Þessi rás fannst ekki.
   Playlist Not Found: Þessi spilunarlisti fannst ekki.
   Load Error: Ekki tókst að hlaða þessari síðu frá {platform}.

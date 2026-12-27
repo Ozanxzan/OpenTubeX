@@ -103,6 +103,7 @@
               compact
               :setting-key="settingKey"
             />
+            <FtNewSettingBadge :setting-key="settingKey" />
           </span>
         </label>
       </legend>
@@ -128,10 +129,6 @@
         @reset="emit('reset')"
       />
     </span>
-    <span
-      class="selectSearchHighlightFrame"
-      aria-hidden="true"
-    />
     <Teleport
       v-if="settingsOverlayActive"
       :to="dropdownTarget"
@@ -335,9 +332,10 @@ import FtRetryImage from '../FtRetryImage.vue'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext'
+import { SETTINGS_ROW_DESCRIPTION_ID, useSettingsRowControl } from '../FtSettingsRow/settingsRowContext'
 import { DEFAULT_SETTINGS } from '../../store/modules/settings'
 import store from '../../store/index'
 import { isComposingKey } from '../../helpers/imeComposition'
@@ -489,6 +487,7 @@ const id = useId()
 const { locale } = useI18n()
 // A select in a settings row is also described by the row's description.
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
+useSettingsRowControl(() => props.hideLabel ? { settingKey: props.settingKey } : null)
 // The selects of a settings row list share the width of their longest option.
 const inSettingsRow = rowDescriptionId !== null
 // The dropdown renders outside the Settings window, which keeps the wheel off the page behind it.

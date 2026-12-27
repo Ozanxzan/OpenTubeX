@@ -35,6 +35,7 @@ function loadYatteeTest(checkYatteeServer) {
     getYatteeConnectionErrorMessage: () => 'error',
     IS_CAPACITOR: false,
     IS_IOS: false,
+    process: { env: {} },
     capacitorHttpFetch: async () => {},
     fetch: async () => {},
   })

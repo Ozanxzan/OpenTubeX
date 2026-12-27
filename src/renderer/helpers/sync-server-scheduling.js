@@ -44,6 +44,7 @@ export const SYNC_ACTION_REASONS = new Map([
   ['overwriteHistory', 'history'],
   ['importHistory', 'history'],
   ['mergeHistoryBackup', 'history'],
+  ['moveLiveStreamToRecording', 'history'],
   ['removeAllHistory', 'history'],
   ['removeAllPlaylists', 'playlists'],
   ['removeAllVideos', 'playlists'],

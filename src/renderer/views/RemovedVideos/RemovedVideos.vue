@@ -95,7 +95,12 @@
             <span
               v-if="video.lengthSeconds > 0"
               class="removedVideoDuration"
-            >{{ formatDurationAsTimestamp(video.lengthSeconds) }}</span>
+            >
+              <FtVideoDuration
+                :seconds="video.lengthSeconds"
+                :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: video.lengthSeconds, author: video.channelName, authorId: video.channelId })"
+              />
+            </span>
           </RouterLink>
           <div class="recordDetails">
             <RouterLink
@@ -229,6 +234,7 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
+import FtVideoDuration from '../../components/FtVideoDuration/FtVideoDuration.vue'
 import FtWindowedListItem from '../../components/FtWindowedListItem/FtWindowedListItem.vue'
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
@@ -236,11 +242,13 @@ import store from '../../store/index'
 import { useListPagination } from '../../composables/useListPagination'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { formatDate, formatIsoDateTime } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
-import { formatDurationAsTimestamp, getMediumVideoThumbnailUrl } from '../../helpers/utils'
+import { getMediumVideoThumbnailUrl } from '../../helpers/utils'
 
 const { locale, t } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 const route = useRoute()
 
 const STATUS_VALUES = ['', 'deleted', 'private', 'unlisted', 'unavailable', 'unverified']

@@ -82,7 +82,7 @@ function sameStringList(a, b) {
   return true
 }
 
-export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
+function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
   if (!previous) return true
   if (
     previous.playbackState !== next.playbackState ||
@@ -154,6 +154,14 @@ export function setAndroidMediaButtonsIgnored(ignored) {
   if (!AndroidMediaSession || process.env.IS_IOS) return
   AndroidMediaSession.setIgnoreMediaButtons({ ignored }).catch(error => {
     console.error('Failed to update Android media button handling', error)
+  })
+}
+
+/** @param {boolean} enabled whether next and previous keys seek instead of changing videos */
+export function setAndroidMediaButtonsSeek(enabled) {
+  if (!AndroidMediaSession || process.env.IS_IOS) return
+  AndroidMediaSession.setSeekWithMediaButtons({ enabled }).catch(error => {
+    console.error('Failed to update Android media button seeking', error)
   })
 }
 

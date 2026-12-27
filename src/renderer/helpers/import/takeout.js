@@ -83,7 +83,6 @@ export function parseTakeoutWatchHistory(history) {
       timeWatched,
       author: typeof author?.name === 'string' ? author.name : '',
       authorId: typeof author?.url === 'string' ? author.url.replaceAll(/https:\/\/www\.youtube\.com\/channel\//gi, '') : '',
-      published: timeWatched,
       watchProgress: 1,
     })
   })

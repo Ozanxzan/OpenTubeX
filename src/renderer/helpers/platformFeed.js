@@ -21,6 +21,7 @@ import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { forEachConcurrently } from './forEachConcurrently'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { readStored, writeStored } from './deviceStorage.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
@@ -33,7 +34,6 @@ import {
 import { sortNewestFirst } from '../../platforms/normalize.js'
 import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
-import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 /**
  * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
@@ -93,12 +93,12 @@ export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]
 /** When a window refreshes the feed next on its own */
 export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
-export const platformFeedFilter = shallowRef(getLocalStorageItem(FILTER_STORAGE_KEY) ?? 'all')
+const platformFeedFilter = shallowRef(readStored(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} platform */
 export function setPlatformFeedFilter(platform) {
   platformFeedFilter.value = platform
-  setLocalStorageItem(FILTER_STORAGE_KEY, platform)
+  writeStored(FILTER_STORAGE_KEY, platform)
 }
 
 /** The platforms of the followed channels, in the usual order */
@@ -848,7 +848,8 @@ export async function refreshPlatformFeed() {
     const saved = replaceChannelItems(loaded, { live, videos, clips: [...loadedClips, ...ofLoadedChannels(keptClips)] })
     announce(announcements)
     platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
-    lastRefresh.set(Date.now())
+    // Not when every channel failed
+    if (followed.length === 0 || followed.some(channel => !failed.has(getPlatformChannelKey(channel)))) lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     await updateChannelDetails(details, forgottenBefore)

@@ -99,6 +99,7 @@ x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
+Donation Notice: 'OpenTubeX پسند آیا؟ یہ مفت ہے اور اس میں اشتہارات نہیں ہیں۔ عطیہ اس کی تیاری کے اخراجات میں مدد کرتا ہے۔ یہ پیغام صرف ایک بار آتا ہے اور بند کرنے کے بعد دوبارہ نہیں آئے گا۔'
 Global:
   Skip to Main Content: مرکزی مواد پر جائیں
   Counts:
@@ -471,6 +472,8 @@ Most Popular Load Error: "مقبول ترین فیڈ لوڈ نہیں ہو سکی
 Feed:
   Cancel Refresh: ریفریش منسوخ کریں
   Next Auto Refresh: 'اگلی خودکار ریفریش: {date}'
+  Not Updated Yet: ابھی تک اپ ڈیٹ نہیں ہوا
+  Refreshing: ریفریش ہو رہا ہے…
 User Playlists:
   Playlist Groups:
     Ungrouped: "بغیر گروپ"
@@ -743,6 +746,10 @@ Settings:
       Network: نیٹ ورک
       Disk: ڈسک
     Label: کارکردگی
+  Indicators: اشارے
+  New Settings:
+    Show New Settings: تازہ ترین ورژن میں شامل کی گئی ترتیبات کو نشان زد کریں
+    Description: تازہ ترین ورژن میں شامل کیا گیا
   General Settings:
     Vim Navigation:
       Label: 'Vim طرز کی نیویگیشن'
@@ -979,6 +986,10 @@ Settings:
     Days in Durations:
       Label: طویل دورانیوں میں دن دکھائیں
       Description: 24 گھنٹے یا اس سے زیادہ کے اوقات کو ”34:04:50“ کے بجائے ”1:10:04:50“ کی شکل میں، دن پہلے رکھ کر دکھائیں۔
+    Durations at Playback Speed:
+      Label: ڈیفالٹ پلے بیک رفتار کے مطابق دورانیے دکھائیں
+      Description: دکھائیں کہ اس رفتار پر ویڈیوز میں کتنا وقت لگتا ہے، جیسے 2x پر 10:00 کے بجائے 5:00۔
+      Tooltip: عام دورانیہ دیکھنے کے لیے تھمب نیل پر کرسر لے جائیں۔ اگر کسی چینل کی اپنی محفوظ کردہ رفتار ہو تو وہی استعمال ہوتی ہے، اور موسیقی عام رفتار پر شمار ہوتی ہے۔
     Haptic Feedback: ہیپٹک فیڈبیک
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
@@ -1314,6 +1325,8 @@ Settings:
       Auto Picture in Picture: خود بخود پکچر ان پکچر میں جائیں
       On Tab Change: ٹیبز تبدیل کرتے وقت
       On Window Minimize: ونڈو چھوٹی کرتے وقت
+      On Browser Tab Change: ونڈو چھوٹی کرتے وقت یا براؤزر ٹیب تبدیل کرتے وقت
+      Browser Restrictions: براؤزر اس کی اجازت صرف کلک کے بعد چند سیکنڈ تک دیتے ہیں۔ اگر آپ اجازت دیں تو Chrome بعد میں بھی ٹیب تبدیل کرنے پر اس کی اجازت دیتا ہے۔
       On Window Hide: جب ونڈو فوکس کھو دے یا اس سے ہٹ جایا جائے
       Wayland Minimize Unsupported: Wayland ایپس کو ونڈو چھوٹی ہونے کی اطلاع نہیں دیتا، اس لیے یہ ٹرگر دستیاب نہیں ہے۔ اس کے بجائے "جب ونڈو فوکس کھو دے یا اس سے ہٹ جایا جائے" استعمال کریں، جو چھوٹا کرنے کو بھی شامل کرتا ہے۔
       On Tab Change Mini Player: ٹیبز تبدیل کرنے پر اس کے بجائے منی پلیئر دکھایا جاتا ہے۔ اسے استعمال کرنے کے لیے "ویڈیو چھوڑنے کے بعد چلانا جاری رکھیں" کو بند کریں۔
@@ -1348,6 +1361,7 @@ Settings:
     Continue Playback When Screen Is Locked: اسکرین لاک ہونے پر بھی پلے بیک جاری رکھیں
     Switch to Audio in Background: 'پس منظر میں آڈیو فارمیٹس پر سوئچ کریں'
     Ignore Headphone Controls: 'ہیڈفون کنٹرولز کو نظر انداز کریں'
+    Seek With Headphone Controls: "ہیڈفون کے بٹنوں سے پیچھے اور آگے کریں"
     Pause When Headphones Disconnect: 'ہیڈ فون منقطع ہونے پر روکیں'
     Voice-over Translation:
       Title: وائس اوور ترجمہ
@@ -1442,6 +1456,8 @@ Settings:
       Seek Bar Filmstrip Description: ہینڈل گھسیٹتے وقت اس کے آس پاس کے فریم دکھاتا ہے
       Center Play Button: درمیانی پلے بٹن
       Center Play Button Description: ویڈیو کے اوپر بڑے پلے بیک بٹن دکھاتا ہے
+      Center Skip Buttons: "درمیانی پچھلا اور اگلا بٹن"
+      Center Skip Buttons Description: "انہیں ویڈیو کے اوپر دکھاتا ہے۔ پلے لسٹ، منی پلیئر اور میڈیا کنٹرولز سے بھی ویڈیو بدلی جا سکتی ہے۔"
       Google Cast: Google Cast
       Google Cast Description: Chromecast اور بلٹ اِن Google Cast والے ٹی وی
       FCast: FCast
@@ -1459,6 +1475,9 @@ Settings:
       Metered: "محدود ڈیٹا والے نیٹ ورکس پر"
       Always: "ہمیشہ"
       Custom: "حسب ضرورت"
+      Settings It Changes: "وہ ترتیبات جو یہ بدلتا ہے"
+      Only Some Save Data: "ان میں سے صرف کچھ ترتیبات ڈیٹا بچاتی ہیں"
+      Saves Data: "ڈیٹا بچاتا ہے"
     Landscape Rotation Modes:
       Always: 'ہمیشہ'
       Fullscreen Button: 'صرف فل اسکرین بٹن سے'
@@ -1473,6 +1492,7 @@ Settings:
     Auto Save Audio Track: آڈیو ٹریک کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Subtitles State: سب ٹائٹلز کی حالت کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Volume: والیوم کی تبدیلیاں خود بخود محفوظ کریں
+    Auto Save Volume Boost: والیوم بوسٹ کی تبدیلیاں خود بخود محفوظ کریں
     Manage Saved Channels: محفوظ شدہ چینلز کا انتظام کریں ({channelCount})
     Saved Channels: محفوظ شدہ چینل سیٹنگز
     Enable Saved Channel Settings Sync: محفوظ شدہ چینل سیٹنگز سنک کریں
@@ -2118,6 +2138,8 @@ Settings:
     Pairing Failed: ڈیوائس جوڑنا ناکام ہو گیا۔ نئے کوڈ کے ساتھ دوبارہ کوشش کریں۔
     Pairing Request Changed: جوڑنے کی درخواست تبدیل ہو گئی، ختم ہو گئی، یا پہلے ہی استعمال ہو چکی ہے۔ نیا کوڈ بنائیں۔
     Pairing Server Mismatch: یہ کوڈ کسی دوسرے سنک سرور کا ہے۔
+    Pairing Switch Server Hint: جوڑا بنانے کے لیے یہ آلہ اس سرور پر منتقل ہو جائے گا۔ صرف اس صورت میں جاری رکھیں جب آپ اسے پہچانتے ہوں۔
+    Pairing Switch Server: منتقل کریں اور جاری رکھیں
     Pairing Verification Unavailable: منتقل شدہ کلید کی تصدیق کے لیے کوئی انکرپٹڈ سنک کلیکشن دستیاب نہیں ہے۔ موجودہ ڈیوائس کو سنک کریں، پھر دوبارہ کوشش کریں۔
     Pairing Completed: ڈیوائس جوڑنا مکمل ہو گیا
     Pairing Approved: ڈیوائس جوڑنا منظور ہو گیا
@@ -2458,6 +2480,9 @@ About:
   Matrix: Matrix
   Show tutorial: ٹیوٹوریل دکھائیں
 Profile:
+  Search Profiles: پروفائلز تلاش کریں
+  Not In Any Profile: "کسی پروفائل میں نہیں"
+  Every Channel Is In A Profile: "ہر چینل کسی نہ کسی پروفائل میں ہے۔"
   Keep Data Separate: "ڈیٹا الگ رکھیں"
   Keep Data Separate Tooltip: "اس پروفائل کو اس کی اپنی سبسکرپشنز، دیکھنے کی ہسٹری، پلے لسٹس، سرچ ہسٹری، دیکھنے کے اعداد و شمار اور قطار دیتا ہے۔ آپ کے دوسرے پروفائلز انہیں نہیں دیکھتے، اور یہ پروفائل ان کا ڈیٹا نہیں دیکھتا۔ پروفائل بنانے کے بعد آپ اسے تبدیل نہیں کر سکتے۔"
   Separate Profile: "الگ پروفائل"
@@ -2593,7 +2618,8 @@ Video:
     Empty: (خالی)
   Fetching Streams: yt-dlp کے ذریعے اسٹریمز حاصل کی جا رہی ہیں…
   yt-dlp Rate Limit Fallback: "YouTube آپ کے کنکشن سے آنے والی درخواستوں کو محدود کر رہا ہے، اس لیے yt-dlp نے یہ ویڈیو کسی اور طریقے سے لوڈ کی، ممکن ہے کم معیار میں۔"
-  Waiting For Connection: "سرور تک رسائی نہیں ہو سکی۔ خودکار طور پر دوبارہ کوشش کی جا رہی ہے…"
+  Server Unreachable: "سرور تک رسائی نہیں ہو سکی"
+  Retrying Automatically: "خودکار طور پر دوبارہ کوشش کی جا رہی ہے…"
   Retry Now: "ابھی دوبارہ کوشش کریں"
   Transcript:
     Title: ٹرانسکرپٹ
@@ -2659,7 +2685,9 @@ Video:
   Save Channel Subtitles State: چینل کے سب ٹائٹلز کی حالت محفوظ کریں
   Channel Subtitles State Saved: چینل کے سب ٹائٹلز کی حالت محفوظ ہو گئی
   Save Channel Volume: چینل کا والیوم محفوظ کریں
+  Save Channel Volume Boost: چینل کا والیوم بوسٹ محفوظ کریں
   Channel Volume Saved: چینل کا والیوم محفوظ ہو گیا
+  Channel Volume Boost Saved: چینل کا والیوم بوسٹ محفوظ ہو گیا
   Save Channel Setting: چینل سیٹنگ محفوظ کریں…
   Channel Setting Already Set: '{setting} پہلے ہی {value} پر سیٹ ہے'
   Video has been saved to {playlistName}: ویڈیو {playlistName} میں محفوظ کر دی گئی ہے
@@ -3325,6 +3353,7 @@ Tooltips:
     Picture in Picture Buttons: "چلائیں اور روکیں کے ساتھ والے بٹن۔ اگر یہ کسی ویڈیو کے لیے دستیاب نہ ہوں تو ان کی جگہ دوسرے ظاہر ہوتے ہیں۔"
     Switch to Audio in Background: 'جب ایپ پس منظر میں ہو یا اسکرین بند ہو تو آڈیو فارمیٹس چلاتا ہے، جس سے ڈیٹا اور بیٹری کی بچت ہوتی ہے۔ تصویر میں تصویر ویڈیو برقرار رکھتا ہے۔ ایپ دوبارہ کھولنے پر ویڈیو واپس آ جاتی ہے۔ اسکرین لاک ہونے پر پلے بیک جاری رکھنا ضروری ہے۔'
     Ignore Headphone Controls: 'بلوٹوتھ آلات، تار والے ہیڈ فونز اور کی بورڈ کی میڈیا کلیدوں سے آنے والی چلانے، روکنے اور چھوڑنے کی کمانڈز کو نظر انداز کرتا ہے تاکہ ایئربڈز پر غلطی سے تھپتھپانے سے پلے بیک میں خلل نہ پڑے۔ ایپ اور میڈیا اطلاع میں موجود کنٹرولز کام کرتے رہتے ہیں۔'
+    Seek With Headphone Controls: "بلوٹوتھ آلات، تار والے ہیڈ فونز اور کی بورڈز کے اگلا اور پچھلا بٹن ویڈیو بدلنے کے بجائے ویڈیو کے اندر آگے اور پیچھے جاتے ہیں۔ اگر ویڈیو میں آگے پیچھے جانا ممکن نہ ہو، جیسے کچھ لائیو سٹریمز میں، تو وہ پھر بھی ویڈیو بدلتے ہیں۔ میڈیا اطلاع میں موجود کنٹرولز ویسے ہی رہتے ہیں۔"
     Pause When Headphones Disconnect: 'جب آواز چلانے والا بلوٹوتھ آلہ یا تار والے ہیڈ فون منقطع ہوں تو اسپیکر پر جاری رکھنے کے بجائے پلے بیک روک دیتا ہے۔'
     Voice-over Translation: "جب آپ ترجمے کی درخواست کرتے ہیں تو ویڈیو ID، دورانیہ اور منتخب زبان Yandex کی غیر سرکاری وائس اوور ترجمہ سروس کو بھیجتا ہے۔"
     Hold to Speed Up: موجودہ پلے بیک اسپیڈ کو عارضی طور پر منتخب قدر سے ضرب دینے کے لیے پلیئر کو دبا کر رکھیں، یا اسپیس بار دبا کر رکھیں۔
@@ -3380,7 +3409,7 @@ Tooltips:
     Take a Break Reminder: اتنی دیر دیکھنے کے بعد ویڈیو روک دیتا ہے۔ 10 منٹ یا اس سے زیادہ کا وقفہ گنتی دوبارہ شروع کر دیتا ہے۔
     Bedtime Reminder: آغاز اور اختتامی وقت کے درمیان ویڈیو روکتا ہے اور آپ کو دیکھنا بند کرنے کی یاد دہانی کراتا ہے۔
     Shorten View Counts: "وہ تعداد جو YouTube پہلے ہی گول کر چکا ہو مختصر شکل میں دکھاتا ہے، مثلاً 14,000 کے بجائے 14 ہزار۔ درست تعداد مکمل رہتی ہے۔"
-    Blocked Items: چھپائیں نیچے دی گئی فہرستوں سے مطابقت رکھنے والی ویڈیوز، پلے لسٹس اور چینلز کو ہٹا دیتا ہے۔ دھندلا کریں انہیں اس وقت تک دھندلا دکھاتا ہے جب تک آپ انہیں ظاہر نہ کریں۔ دکھائیں فہرستوں کو نظر انداز کرتا ہے۔
+    Blocked Items: چھپائیں نیچے دی گئی فہرستوں سے مطابقت رکھنے والی ویڈیوز، پلے لسٹس اور چینلز کو ہٹا دیتا ہے۔ دھندلا کریں انہیں اس وقت تک دھندلا دکھاتا ہے جب تک آپ انہیں ظاہر نہ کریں۔ دونوں صورتوں میں ان کی اطلاعات نہیں آتیں۔ دکھائیں فہرستوں کو نظر انداز کرتا ہے۔
     Show Watch Dates: ویڈیو فہرستوں میں دیکھی گئی ویڈیوز کے نیچے دکھاتا ہے کہ آپ نے انہیں آخری بار کب دیکھا۔
     Minimum Views in Search Results: "کم ویوز والی ویڈیوز کو تلاش کے نتائج سے چھپاتا ہے۔ لائیو اسٹریمز، آنے والے پریمیئرز اور ویو کاؤنٹ کے بغیر ویڈیوز نظر آتی رہتی ہیں۔"
     Hide Subscribed in Up Next: واچ پیج پر اگلا میں ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، بشمول اختتامی اسکرین اور فل اسکرین کی تجاویز۔ آٹو پلے بھی انہیں چھوڑ دیتا ہے۔
@@ -3457,7 +3486,10 @@ External link opening has been disabled in Settings → Privacy: بیرونی ل
 Screenshot Clipboard Success: اسکرین شاٹ کلپ بورڈ پر محفوظ ہو گیا
 Screenshot Clipboard Error: اسکرین شاٹ کلپ بورڈ پر کاپی کرنا ناکام ہو گیا
 KeyboardShortcutPrompt:
+  Focus First Video: "نظر آنے والی پہلی ویڈیو پر توجہ دیں"
   Mark Seen or Watched: "منتخب آئٹم کو دیکھا ہوا نشان زد کریں، یا اس کے دیکھے جانے کی حالت بدلیں"
+  Move Between Videos: "کسی ویڈیو پر توجہ ہونے پر ویڈیوز کے درمیان جائیں"
+  Switch Page Tabs: "چینل یا سبسکرپشن فیڈ کے ٹیبز کے درمیان بدلیں"
   Reopen Closed Window: آخری بند ونڈو دوبارہ کھولیں
   Edit Hint: کوئی شارٹ کٹ منتخب کریں، پھر نیا کی کمبی نیشن دبائیں۔ اسے ہٹانے کے لیے Backspace یا Delete دبائیں۔
   Change Shortcut: '{action} کا شارٹ کٹ تبدیل کریں'
@@ -3902,6 +3934,7 @@ Platforms:
   Playlists: پلے لسٹس
   Follower Count: 1 فالوور | {count} فالوورز
   Open Website: '{platform} پر کھولیں'
+  Open Channel: '{platform} پر چینل کھولیں'
   Channel Not Found: یہ چینل نہیں مل سکا۔
   Playlist Not Found: یہ پلے لسٹ نہیں مل سکی۔
   Load Error: یہ صفحہ {platform} سے لوڈ نہیں ہو سکا۔

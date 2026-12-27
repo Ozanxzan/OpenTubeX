@@ -365,6 +365,8 @@ Most Popular Load Error: "Izvor Najpopularnije nije moguće učitati."
 Feed:
   Cancel Refresh: Otkaži osvježavanje
   Next Auto Refresh: 'Sljedeće automatsko osvježavanje: {date}'
+  Not Updated Yet: Još nije aktualizirano
+  Refreshing: Osvježavanje…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Bez grupe"
@@ -638,6 +640,10 @@ Settings:
       Network: mreže
       Disk: diska
     Label: Performanse
+  Indicators: Pokazatelji
+  New Settings:
+    Show New Settings: Označi postavke dodane u najnovijoj verziji
+    Description: Dodano u najnovijoj verziji
   General Settings:
     Vim Navigation:
       Label: 'Navigacija u stilu Vim'
@@ -874,6 +880,10 @@ Settings:
     Days in Durations:
       Label: Prikaži dane u dugim trajanjima
       Description: Prikaži vremena od 24 sata ili više kao „1:10:04:50”, s danima na početku, umjesto „34:04:50”.
+    Durations at Playback Speed:
+      Label: Prikaži trajanja pri standardnoj brzini reprodukcije
+      Description: Prikaži koliko videozapisi traju pri ovoj brzini, primjerice 5:00 umjesto 10:00 pri 2x.
+      Tooltip: Prijeđi pokazivačem preko minijature za prikaz uobičajenog trajanja. Ako kanal ima vlastitu spremljenu brzinu, koristi se ona, a glazba se računa pri normalnoj brzini.
     Haptic Feedback: Haptička povratna informacija
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise
@@ -1175,6 +1185,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Nastavi reprodukciju kada je zaslon zaključan'
     Switch to Audio in Background: 'Prebaci na audioformate u pozadini'
     Ignore Headphone Controls: 'Zanemari kontrole slušalica'
+    Seek With Headphone Controls: "Premotaj tipkama na slušalicama"
     Pause When Headphones Disconnect: 'Pauziraj kad se slušalice odspoje'
     Music Visualizer: Vizualizator glazbe
     Automatically Open Chapters: Automatski otvori poglavlja
@@ -1228,6 +1239,8 @@ Settings:
       Auto Picture in Picture: Automatski uključi prikaz slike u slici
       On Tab Change: Pri promjeni kartice
       On Window Minimize: Pri minimiziranju prozora
+      On Browser Tab Change: Pri minimiziranju prozora ili promjeni kartice preglednika
+      Browser Restrictions: Preglednici to dopuštaju samo nekoliko sekundi nakon klika. Chrome to dopušta i kasnije pri promjeni kartice, ako mu date dopuštenje.
       On Window Hide: Kada prozor izgubi fokus ili se prijeđe na drugi prozor
       Wayland Minimize Unsupported: Wayland aplikacijama ne dojavljuje minimiziranje prozora, pa ovaj okidač nije dostupan. Umjesto toga upotrijebite "Kada prozor izgubi fokus ili se prijeđe na drugi prozor", što obuhvaća i minimiziranje.
       On Tab Change Mini Player: Pri promjeni kartice umjesto toga prikazuje se minireproduktor. Za korištenje ove opcije isključite „Nastavi reprodukciju nakon napuštanja videozapisa”.
@@ -1327,6 +1340,8 @@ Settings:
       Seek Bar Filmstrip Description: Prikazuje sličice oko klizača dok ga povlačite
       Center Play Button: Središnji gumb za reprodukciju
       Center Play Button Description: Prikazuje velike gumbe za reprodukciju preko videozapisa
+      Center Skip Buttons: "Središnji gumbi za prethodno i sljedeće"
+      Center Skip Buttons Description: "Prikazuje ih preko videozapisa. Videozapis se može promijeniti i u zbirci, mini reproduktorom i medijskim kontrolama."
       Google Cast: Google Cast
       Google Cast Description: Chromecast i televizori s ugrađenim Google Castom
       FCast: FCast
@@ -1344,6 +1359,9 @@ Settings:
       Metered: "Na mrežama s ograničenim prometom"
       Always: "Uvijek"
       Custom: "Prilagođeno"
+      Settings It Changes: "Postavke koje ovo mijenja"
+      Only Some Save Data: "Samo neke od ovih postavki štede podatke"
+      Saves Data: "Štedi podatke"
     Landscape Rotation Modes:
       Always: 'Uvijek'
       Fullscreen Button: 'Samo gumbom za cijeli zaslon'
@@ -1358,6 +1376,7 @@ Settings:
     Auto Save Audio Track: Automatski spremi promjene audiozapisa
     Auto Save Subtitles State: Automatski spremi promjene stanja titlova
     Auto Save Volume: Automatski spremi promjene glasnoće
+    Auto Save Volume Boost: Automatski spremi promjene pojačanja glasnoće
     Manage Saved Channels: Upravljaj spremljenim kanalima ({channelCount})
     Saved Channels: Spremljene postavke kanala
     Enable Saved Channel Settings Sync: Sinkroniziraj spremljene postavke kanala
@@ -2025,6 +2044,8 @@ Settings:
     Pairing Failed: Uparivanje uređaja nije uspjelo. Pokušajte ponovno s novim kodom.
     Pairing Request Changed: Zahtjev za uparivanje promijenjen je, istekao ili je već iskorišten. Izradite novi kôd.
     Pairing Server Mismatch: Ovaj kôd pripada drugom poslužitelju za sinkronizaciju.
+    Pairing Switch Server Hint: Za uparivanje će se ovaj uređaj prebaciti na taj poslužitelj. Nastavi samo ako ga prepoznaješ.
+    Pairing Switch Server: Prebaci i nastavi
     Pairing Verification Unavailable: Nije dostupna nijedna šifrirana zbirka sinkronizacije za provjeru prenesenog ključa. Sinkronizirajte postojeći uređaj, a zatim pokušajte ponovno.
     Pairing Completed: Uparivanje uređaja dovršeno
     Pairing Approved: Uparivanje uređaja odobreno
@@ -2327,6 +2348,9 @@ About:
   Matrix: Matrix
   Show tutorial: Prikaži vodič
 Profile:
+  Search Profiles: Pretraži profile
+  Not In Any Profile: "Ni u jednom profilu"
+  Every Channel Is In A Profile: "Svaki je kanal u nekom profilu."
   Keep Data Separate: "Čuvaj podatke odvojeno"
   Keep Data Separate Tooltip: "Ovom profilu daje vlastite pretplate, povijest gledanja, zbirke, povijest pretraživanja, statistiku gledanja i red čekanja. Tvoji ostali profili ih ne vide, a ovaj profil ne vidi njihove. To se ne može promijeniti nakon stvaranja profila."
   Separate Profile: "Odvojeni profil"
@@ -2463,7 +2487,8 @@ Video:
     Empty: (prazno)
   Fetching Streams: Dohvaćanje tokova putem yt-dlp-a…
   yt-dlp Rate Limit Fallback: "YouTube ograničava zahtjeve s tvoje veze, pa je yt-dlp učitao ovaj videozapis na drugi način, možda u nižoj kvaliteti."
-  Waiting For Connection: "Poslužitelj nije dostupan. Automatski ponovni pokušaj…"
+  Server Unreachable: "Poslužitelj nije dostupan"
+  Retrying Automatically: "Automatski ponovni pokušaj…"
   Retry Now: "Pokušaj ponovo sada"
   Transcript:
     Title: Prijepis
@@ -2502,7 +2527,9 @@ Video:
   Save Channel Subtitles State: Spremi stanje titlova za kanal
   Channel Subtitles State Saved: Stanje titlova za kanal spremljeno je
   Save Channel Volume: Spremi glasnoću za kanal
+  Save Channel Volume Boost: Spremi pojačanje glasnoće za kanal
   Channel Volume Saved: Glasnoća za kanal spremljena je
+  Channel Volume Boost Saved: Pojačanje glasnoće za kanal spremljeno je
   Save Channel Setting: Spremi postavku kanala…
   Channel Setting Already Set: 'Postavka {setting} već ima vrijednost {value}'
   Video has been saved to {playlistName}: Videozapis je spremljen na popis za reprodukciju {playlistName}
@@ -3179,6 +3206,7 @@ Tooltips:
     Picture in Picture Buttons: "Gumbi pored reprodukcije i pauze. Ako nisu dostupni za videozapis, umjesto njih se prikazuju drugi."
     Switch to Audio in Background: 'Reproducira audioformate dok je aplikacija u pozadini ili je zaslon isključen, čime štedi podatke i bateriju. Slika u slici zadržava video. Video se vraća kad ponovno otvorite aplikaciju. Zahtijeva nastavak reprodukcije kad je zaslon zaključan.'
     Ignore Headphone Controls: 'Zanemaruje naredbe za reprodukciju, pauzu i preskakanje s Bluetooth uređaja, žičanih slušalica i medijskih tipki na tipkovnicama, kako slučajni dodiri slušalica ne bi prekinuli reprodukciju. Kontrole u aplikaciji i u medijskoj obavijesti i dalje rade.'
+    Seek With Headphone Controls: "Tipke za sljedeće i prethodno na Bluetooth uređajima, žičanim slušalicama i tipkovnicama premotavaju videozapis naprijed i natrag umjesto da mijenjaju videozapis. Ako se videozapis ne može premotavati, kao neki prijenosi uživo, i dalje mijenjaju videozapis. Kontrole u medijskoj obavijesti ostaju iste."
     Pause When Headphones Disconnect: 'Pauzira reprodukciju kad se Bluetooth uređaj ili žičane slušalice preko kojih ide zvuk odspoje, umjesto da se nastavi na zvučniku.'
     Auto-select Translated Captions: Kada je omogućeno, uključivanje titlova daje prednost automatski prevedenom zapisu na željenom jeziku titlova ako videozapis nema odgovarajući izvorni zapis. Prevedeni zapisi u svakom slučaju ostaju dostupni u izborniku titlova.
     Use Quick Playback Speed Bar: Prikazuje traku za brzu promjenu brzine reprodukcije među kontrolama reproduktora s desne strane. Ako je omogućeno ručno spremanje brzine reprodukcije po kanalu, traka sadrži i gumb za spremanje brzine za trenutačni kanal.
@@ -3242,7 +3270,7 @@ Tooltips:
     Take a Break Reminder: "Pauzira videozapis nakon ovoliko gledanja. Stanka od 10 ili više minuta ponovno pokreće brojanje."
     Bedtime Reminder: "Pauzira videozapis i podsjeća vas da prestanete gledati između vremena početka i završetka."
     Shorten View Counts: "Prikazuje skraćeno brojeve koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi prikazuju se u cijelosti."
-    Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
+    Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. U oba slučaja ne šalju obavijesti. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
     Hide Subscribed in Up Next: Skriva videozapise s kanala na koje ste pretplaćeni iz odjeljka Sljedeći na stranici gledanja, uključujući preporuke na završnom zaslonu i u cijelom zaslonu. Automatska reprodukcija ih također preskače.
@@ -3304,7 +3332,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokusiraj prvi vidljivi video"
   Mark Seen or Watched: "Označi odabranu stavku kao viđenu ili promijeni je li pogledana"
+  Move Between Videos: "Kreći se između videa kad je jedan fokusiran"
+  Switch Page Tabs: "Prebacuj između kartica kanala ili feeda pretplata"
   Toggle Quick Bookmark: Dodaj na popis za reprodukciju brzih zabilješki ili ukloni s njega
   Reopen Closed Window: Ponovno otvori posljednji zatvoreni prozor
   Edit Hint: Odaberite prečac, a zatim pritisnite novu kombinaciju tipki. Pritisnite Backspace ili Delete da biste uklonili dodjelu.
@@ -3837,6 +3868,7 @@ x64 Build on Windows on Arm: 'Koristite x64 verziju na Windows računalu s Arm p
 Download for Arm64: 'Preuzmi za Arm64'
 Outdated WebView: 'Android System WebView {version} prestar je za OpenTubeX, pa dijelovi aplikacije mogu izgledati neispravno ili ne raditi. Ažurirajte Android System WebView na verziju {minimum} ili noviju ili odaberite noviju implementaciju WebViewa u Opcijama za razvojne programere.'
 Update WebView: Ažuriraj
+Donation Notice: 'Sviđa vam se OpenTubeX? Besplatan je i nema oglasa. Donacija pomaže financirati njegov razvoj. Ovo je jednokratna poruka i neće se ponovno pojaviti nakon što je zatvorite.'
 Digital Wellbeing:
   Watch time limit almost reached: "Do dnevnog ograničenja vremena gledanja preostalo je {duration}"
   Shorts limit almost reached: "Do dnevnog ograničenja Shorts videozapisa preostalo je {duration}"
@@ -3870,6 +3902,7 @@ Platforms:
   Playlists: Zbirke
   Follower Count: '{count} pratitelj | {count} pratitelja | {count} pratitelja'
   Open Website: Otvori na platformi {platform}
+  Open Channel: Otvori kanal na platformi {platform}
   Channel Not Found: Ovaj kanal nije pronađen.
   Playlist Not Found: Ova zbirka nije pronađena.
   Load Error: Ova se stranica nije mogla učitati s platforme {platform}.

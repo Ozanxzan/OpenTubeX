@@ -235,6 +235,8 @@ Most Popular Load Error: "Most Populari voogu ei õnnestunud laadida."
 Feed:
   Cancel Refresh: Tühista värskendamine
   Next Auto Refresh: 'Järgmine automaatne värskendamine: {date}'
+  Not Updated Yet: Pole veel uuendatud
+  Refreshing: Värskendamine…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Rühmata"
@@ -508,6 +510,10 @@ Settings:
       Network: võrgu
       Disk: ketta
     Label: Jõudlus
+  Indicators: Näidikud
+  New Settings:
+    Show New Settings: Märgi uusimas versioonis lisatud seaded
+    Description: Lisatud uusimas versioonis
   General Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'
@@ -744,6 +750,10 @@ Settings:
     Days in Durations:
       Label: Näita pikkades kestustes päevi
       Description: Näita vähemalt 24-tunniseid aegu kujul „1:10:04:50“, päevad ees, mitte kujul „34:04:50“.
+    Durations at Playback Speed:
+      Label: Näita kestusi vaikimisi esituskiirusel
+      Description: Näita, kui kaua videod sellel kiirusel kestavad, näiteks 10:00 asemel 5:00 kiirusel 2x.
+      Tooltip: Tavalise kestuse nägemiseks vii kursor pisipildi kohale. Kui kanalil on oma salvestatud kiirus, kasutatakse seda, ja muusika arvestatakse tavakiirusel.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks
@@ -1044,6 +1054,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jätka esitamist lukustatud ekraaniga'
     Switch to Audio in Background: 'Lülitu taustal helivormingutele'
     Ignore Headphone Controls: 'Eira kõrvaklappide juhtnuppe'
+    Seek With Headphone Controls: "Keri kõrvaklappide nuppudega tagasi ja edasi"
     Pause When Headphones Disconnect: 'Peata, kui kõrvaklapid lahti ühendatakse'
     Music Visualizer: Muusika visualiseerija
     Automatically Open Chapters: Ava peatükid automaatselt
@@ -1097,6 +1108,8 @@ Settings:
       Auto Picture in Picture: Lülitu automaatselt pilt-pildis-režiimi
       On Tab Change: Vahekaardi vahetamisel
       On Window Minimize: Akna minimeerimisel
+      On Browser Tab Change: Akna minimeerimisel või brauseri vahekaardi vahetamisel
+      Browser Restrictions: Brauserid lubavad seda ainult mõne sekundi jooksul pärast klõpsu. Chrome lubab seda vahekaardi vahetamisel ka hiljem, kui annad loa.
       On Window Hide: Kui aken kaotab fookuse või vahetatakse teise akna vastu
       Wayland Minimize Unsupported: Wayland ei teata rakendustele akna minimeerimisest, seega pole see käiviti saadaval. Kasuta selle asemel valikut "Kui aken kaotab fookuse või vahetatakse teise akna vastu", mis hõlmab ka minimeerimist.
       On Tab Change Mini Player: Vahekaardi vahetamisel kuvatakse selle asemel minipleier. Selle kasutamiseks lülita „Jätka esitamist pärast videost lahkumist“ välja.
@@ -1194,6 +1207,8 @@ Settings:
       Seek Bar Filmstrip Description: Näitab nupu lohistamisel selle ümber kaadreid
       Center Play Button: Keskmine esitusnupp
       Center Play Button Description: Näitab video peal suuri esitusnuppe
+      Center Skip Buttons: "Keskmised eelmise ja järgmise nupud"
+      Center Skip Buttons Description: "Näitab neid video peal. Videot saab vahetada ka esitusloendis, minipleieris ja meedia juhtnuppudega."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ja sisseehitatud Google Castiga telerid
       FCast: FCast
@@ -1211,6 +1226,9 @@ Settings:
       Metered: "Mahupiiranguga võrkudes"
       Always: "Alati"
       Custom: "Kohandatud"
+      Settings It Changes: "Seaded, mida see muudab"
+      Only Some Save Data: "Ainult mõned neist seadetest säästavad andmeid"
+      Saves Data: "Säästab andmeid"
     Landscape Rotation Modes:
       Always: 'Alati'
       Fullscreen Button: 'Ainult täisekraaninupuga'
@@ -1226,6 +1244,7 @@ Settings:
     Auto Save Audio Track: Salvesta heliriba muudatused automaatselt
     Auto Save Subtitles State: Salvesta subtiitrite oleku muudatused automaatselt
     Auto Save Volume: Salvesta helitugevuse muudatused automaatselt
+    Auto Save Volume Boost: Salvesta helitugevuse võimenduse muudatused automaatselt
     Manage Saved Channels: Halda salvestatud kanaleid ({channelCount})
     Saved Channels: Salvestatud kanaliseaded
     Enable Saved Channel Settings Sync: Sünkrooni salvestatud kanaliseaded
@@ -1889,6 +1908,8 @@ Settings:
     Pairing Failed: Seadme sidumine nurjus. Proovige uue koodiga uuesti.
     Pairing Request Changed: Sidumistaotlus muutus, aegus või seda on juba kasutatud. Looge uus kood.
     Pairing Server Mismatch: See kood kuulub teisele sünkroonimisserverile.
+    Pairing Switch Server Hint: Sidumiseks lülitub see seade sellele serverile. Jätka ainult siis, kui tunned selle ära.
+    Pairing Switch Server: Vaheta ja jätka
     Pairing Verification Unavailable: Edastatud võtme kontrollimiseks pole saadaval ühtegi krüptitud sünkroonimiskogu. Sünkroonige olemasolev seade ja proovige uuesti.
     Pairing Completed: Seadme sidumine on lõpetatud
     Pairing Approved: Seadme sidumine on kinnitatud
@@ -2186,6 +2207,9 @@ About:
   Matrix: Matrix
   Show tutorial: Näita juhendit
 Profile:
+  Search Profiles: Otsi profiile
+  Not In Any Profile: "Mitte üheski profiilis"
+  Every Channel Is In A Profile: "Iga kanal on mõnes profiilis."
   Keep Data Separate: "Hoia andmed eraldi"
   Keep Data Separate Tooltip: "Annab sellele profiilile oma tellimused, vaatamisajaloo, esitusloendid, otsinguajaloo, vaatamisstatistika ja järjekorra. Sinu teised profiilid neid ei näe ning see profiil ei näe nende andmeid. Seda ei saa pärast profiili loomist muuta."
   Separate Profile: "Eraldi profiil"
@@ -2315,7 +2339,8 @@ Video:
     Empty: (tühi)
   Fetching Streams: Voogude hankimine yt-dlp abil…
   yt-dlp Rate Limit Fallback: "YouTube piirab sinu ühenduse päringuid, seega laadis yt-dlp selle video teisiti, võib-olla madalama kvaliteediga."
-  Waiting For Connection: "Serveriga ei õnnestunud ühendust saada. Proovin automaatselt uuesti…"
+  Server Unreachable: "Serveriga ei õnnestunud ühendust saada"
+  Retrying Automatically: "Proovin automaatselt uuesti…"
   Retry Now: "Proovi kohe uuesti"
   Transcript:
     Title: Transkriptsioon
@@ -2352,7 +2377,9 @@ Video:
   Save Channel Subtitles State: Salvesta kanali subtiitrite olek
   Channel Subtitles State Saved: Kanali subtiitrite olek salvestati
   Save Channel Volume: Salvesta kanali helitugevus
+  Save Channel Volume Boost: Salvesta kanali helitugevuse võimendus
   Channel Volume Saved: Kanali helitugevus salvestati
+  Channel Volume Boost Saved: Kanali helitugevuse võimendus salvestati
   Save Channel Setting: Kanali seade salvestatakse…
   Channel Setting Already Set: '{setting} väärtus on juba {value}'
   Video has been saved to {playlistName}: Video salvestati esitusloendisse {playlistName}
@@ -3019,6 +3046,7 @@ Tooltips:
     Picture in Picture Buttons: "Nupud esitamise ja peatamise kõrval. Kui need pole video jaoks saadaval, kuvatakse nende asemel teised."
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
+    Seek With Headphone Controls: "Bluetooth-seadmete, juhtmega kõrvaklappide ja klaviatuuride nupud Järgmine ja Eelmine liiguvad videos edasi ja tagasi, mitte ei vaheta videot. Kui videot ei saa kerida, näiteks mõnda otseülekannet, vahetavad need endiselt videot. Meediateavituse juhtnupud jäävad samaks."
     Pause When Headphones Disconnect: 'Peatab taasesituse, kui heli esitav Bluetooth-seade või juhtmega kõrvaklapid lahti ühendatakse, selle asemel et jätkata kõlaris.'
     Auto-select Translated Captions: Kui see on lubatud ja videol pole eelistatud subtiitrikeeles sobivat originaalrada, eelistatakse subtiitrite sisselülitamisel automaatselt tõlgitud rada. Tõlgitud rajad jäävad mõlemal juhul subtiitrimenüüs saadavale.
     Use Quick Playback Speed Bar: Kuvab paremal asuvates pleieri juhtelementides esituskiiruse kiirvalikuriba. Kui esituskiiruse kanalipõhine käsitsi salvestamine on lubatud, sisaldab riba ka praeguse kanali kiiruse salvestamise nuppu.
@@ -3082,7 +3110,7 @@ Tooltips:
     Take a Break Reminder: "Peatab video pärast nii pikka vaatamist. Vähemalt 10-minutiline paus alustab loendust uuesti."
     Bedtime Reminder: "Peatab video ja tuletab sulle algus- ja lõpuaja vahel meelde, et vaatamine lõpetada."
     Shorten View Counts: "Kuvab YouTube'i juba ümardatud arvud lühendatult, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse täielikult."
-    Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Näita eirab loendeid.
+    Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Mõlemal juhul ei saada need teavitusi. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
@@ -3142,7 +3170,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
+  Focus First Video: "Aseta fookus esimesele nähtavale videole"
   Mark Seen or Watched: "Märgi fookuses olev üksus nähtuks või lülita, kas see on vaadatud"
+  Move Between Videos: "Liigu videote vahel, kui üks neist on fookuses"
+  Switch Page Tabs: "Liigu kanali või tellimuste voo vahekaartide vahel"
   Toggle Quick Bookmark: Lisa kiirjärjehoidjate esitusloendisse või eemalda sellest
   Reopen Closed Window: Ava viimati suletud aken uuesti
   Edit Hint: Vali kiirklahv ja vajuta seejärel uut klahvikombinatsiooni. Määrangu eemaldamiseks vajuta Backspace või Delete.
@@ -3646,6 +3677,7 @@ App Update:
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
+Donation Notice: 'Kas OpenTubeX meeldib teile? See on tasuta ja reklaamivaba. Annetus aitab rahastada selle arendamist. See on ühekordne teade ega ilmu pärast sulgemist uuesti.'
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"
@@ -3679,6 +3711,7 @@ Platforms:
   Playlists: Esitusloendid
   Follower Count: 1 jälgija | {count} jälgijat
   Open Website: Ava platvormil {platform}
+  Open Channel: Ava kanal platvormil {platform}
   Channel Not Found: Seda kanalit ei leitud.
   Playlist Not Found: Seda esitusloendit ei leitud.
   Load Error: Seda lehte ei õnnestunud platvormilt {platform} laadida.

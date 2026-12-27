@@ -409,6 +409,8 @@ Feed:
   Feed Last Updated: 'Vir {feedName} je bil nazadnje posodobljen: {date}'
   Next Auto Refresh: 'Naslednja samodejna osvežitev: {date}'
   Refresh Feed: Osveži {subscriptionName}
+  Not Updated Yet: Še ni posodobljeno
+  Refreshing: Osveževanje…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Brez skupine"
@@ -757,6 +759,10 @@ Settings:
       Network: omrežje
       Disk: disk
     Label: Zmogljivost
+  Indicators: Kazalniki
+  New Settings:
+    Show New Settings: Označi nastavitve, dodane v najnovejši različici
+    Description: Dodano v najnovejši različici
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
     Vim Navigation:
@@ -999,6 +1005,10 @@ Settings:
     Days in Durations:
       Label: Prikaži dneve pri dolgih trajanjih
       Description: Prikaži čase, dolge 24 ur ali več, kot »1:10:04:50«, z dnevi na začetku, namesto »34:04:50«.
+    Durations at Playback Speed:
+      Label: Prikaži trajanja pri privzeti hitrosti predvajanja
+      Description: Prikaže, koliko časa trajajo videoposnetki pri tej hitrosti, na primer 5:00 namesto 10:00 pri 2x.
+      Tooltip: Premaknite kazalec na sličico, da vidite običajno trajanje. Če ima kanal svojo shranjeno hitrost, se uporabi ta, glasba pa se šteje pri običajni hitrosti.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
@@ -1365,6 +1375,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Nadaljuj predvajanje, ko je zaslon zaklenjen'
     Switch to Audio in Background: 'Preklopi na zvočne formate v ozadju'
     Ignore Headphone Controls: 'Prezri kontrolnike slušalk'
+    Seek With Headphone Controls: "Previjaj z gumbi na slušalkah"
     Pause When Headphones Disconnect: 'Začasno ustavi, ko se slušalke odklopijo'
     Music Visualizer: Glasbeni vizualizator
     Automatically Open Chapters: Samodejno odpri poglavja
@@ -1427,6 +1438,8 @@ Settings:
       Auto Picture in Picture: Samodejno vklopi sliko v sliki
       On Tab Change: Ob preklopu med zavihki
       On Window Minimize: Ob pomanjšanju okna
+      On Browser Tab Change: Ob pomanjšanju okna ali preklopu zavihka brskalnika
+      Browser Restrictions: Brskalniki to dovolijo le nekaj sekund po kliku. Chrome to ob preklopu zavihka dovoli tudi pozneje, če mu to dovolite.
       On Window Hide: Ko okno izgubi žarišče ali preklopite drugam
       Wayland Minimize Unsupported: Wayland aplikacijam ne sporoča pomanjšanja okna, zato ta sprožilec ni na voljo. Namesto tega uporabite »Ko okno izgubi žarišče ali preklopite drugam«, kar velja tudi za pomanjšanje.
       On Tab Change Mini Player: Ob preklopu med zavihki se namesto tega prikaže mini predvajalnik. Če želite uporabiti to možnost, izklopite »Po odhodu z videoposnetka nadaljuj predvajanje«.
@@ -1536,6 +1549,8 @@ Settings:
       Seek Bar Filmstrip Description: Med vlečenjem drsnika prikaže sličice okoli njega
       Center Play Button: Gumb za predvajanje na sredini
       Center Play Button Description: Prikaže velike gumbe za predvajanje čez videoposnetek
+      Center Skip Buttons: "Gumba za prejšnji in naslednji na sredini"
+      Center Skip Buttons Description: "Prikaže ju čez videoposnetek. Videoposnetek lahko zamenjate tudi na seznamu predvajanja, v mini predvajalniku in z upravljanjem medijev."
       Google Cast: Google Cast
       Google Cast Description: Chromecast in televizorji z vgrajenim Google Cast
       FCast: FCast
@@ -1553,6 +1568,9 @@ Settings:
       Metered: "V omrežjih z omejenim prenosom"
       Always: "Vedno"
       Custom: "Po meri"
+      Settings It Changes: "Nastavitve, ki jih to spremeni"
+      Only Some Save Data: "Le nekatere od teh nastavitev varčujejo s podatki"
+      Saves Data: "Varčuje s podatki"
     Landscape Rotation Modes:
       Always: 'Vedno'
       Fullscreen Button: 'Samo z gumbom za celozaslonski način'
@@ -1567,6 +1585,7 @@ Settings:
     Auto Save Audio Track: Samodejno shrani spremembe zvočnega posnetka
     Auto Save Subtitles State: Samodejno shrani spremembe stanja podnapisov
     Auto Save Volume: Samodejno shrani spremembe glasnosti
+    Auto Save Volume Boost: Samodejno shrani spremembe ojačitve glasnosti
     Manage Saved Channels: Upravljaj shranjene kanale ({channelCount})
     Saved Channels: Shranjene nastavitve kanalov
     Enable Saved Channel Settings Sync: Sinhroniziraj shranjene nastavitve kanalov
@@ -2300,6 +2319,8 @@ Settings:
     Pairing Failed: Seznanjanje naprave ni uspelo. Poskusite znova z novo kodo.
     Pairing Request Changed: Zahteva za seznanjanje se je spremenila, je potekla ali pa je bila že uporabljena. Ustvarite novo kodo.
     Pairing Server Mismatch: Ta koda pripada drugemu sinhronizacijskemu strežniku.
+    Pairing Switch Server Hint: Za seznanitev bo ta naprava preklopila na ta strežnik. Nadaljujte le, če ga prepoznate.
+    Pairing Switch Server: Preklopi in nadaljuj
     Pairing Verification Unavailable: Za preverjanje prenesenega ključa ni na voljo nobene šifrirane sinhronizirane zbirke. Sinhronizirajte obstoječo napravo in poskusite znova.
     Pairing Completed: Seznanjanje naprave je končano
     Pairing Approved: Seznanjanje naprave je odobreno
@@ -2641,6 +2662,9 @@ About:
   Matrix: Matrix
   Show tutorial: Prikaži vodnik
 Profile:
+  Search Profiles: Išči profile
+  Not In Any Profile: "V nobenem profilu"
+  Every Channel Is In A Profile: "Vsak kanal je v katerem od profilov."
   Keep Data Separate: "Ohrani podatke ločeno"
   Keep Data Separate Tooltip: "Temu profilu da lastne naročnine, zgodovino ogledov, sezname predvajanja, zgodovino iskanja, statistiko ogledov in čakalno vrsto. Vaši drugi profili jih ne vidijo, ta profil pa ne vidi njihovih. Tega po ustvarjanju profila ni mogoče spremeniti."
   Separate Profile: "Ločen profil"
@@ -2812,7 +2836,8 @@ Video:
     Empty: (prazno)
   Fetching Streams: Pridobivanje tokov z yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube omejuje zahteve iz vaše povezave, zato je yt-dlp ta videoposnetek naložil na drug način, morda v slabši kakovosti."
-  Waiting For Connection: "Strežnika ni mogoče doseči. Samodejno ponovno poskušanje…"
+  Server Unreachable: "Strežnika ni mogoče doseči"
+  Retrying Automatically: "Samodejno ponovno poskušanje…"
   Retry Now: "Poskusi znova zdaj"
   Transcript:
     Title: Prepis
@@ -2859,7 +2884,9 @@ Video:
   Save Channel Subtitles State: Shrani stanje podnapisov za kanal
   Channel Subtitles State Saved: Stanje podnapisov za kanal je shranjeno
   Save Channel Volume: Shrani glasnost za kanal
+  Save Channel Volume Boost: Shrani ojačitev glasnosti za kanal
   Channel Volume Saved: Glasnost za kanal je shranjena
+  Channel Volume Boost Saved: Ojačitev glasnosti za kanal je shranjena
   Save Channel Setting: Shrani nastavitev kanala…
   Channel Setting Already Set: '{setting} je že nastavljeno na {value}'
   Video has been saved to {playlistName}: Videoposnetek je shranjen na seznam predvajanja {playlistName}
@@ -3638,6 +3665,7 @@ Tooltips:
     Picture in Picture Buttons: "Gumbi ob predvajanju in premoru. Če za videoposnetek niso na voljo, se namesto njih prikažejo drugi."
     Switch to Audio in Background: 'Predvaja zvočne formate, ko aplikacija teče v ozadju ali je zaslon izklopljen, kar varčuje s podatki in baterijo. Slika v sliki ohrani videoposnetek. Videoposnetek se vrne, ko znova odprete aplikacijo. Zahteva nadaljevanje predvajanja pri zaklenjenem zaslonu.'
     Ignore Headphone Controls: 'Prezre ukaze za predvajanje, premor in preskok iz naprav Bluetooth, žičnih slušalk in predstavnostnih tipk na tipkovnicah, da nenamerni dotiki slušalk ne prekinejo predvajanja. Kontrolniki v aplikaciji in v obvestilu o predstavnosti še naprej delujejo.'
+    Seek With Headphone Controls: "Gumba za naslednji in prejšnji videoposnetek na napravah Bluetooth, žičnih slušalkah in tipkovnicah se premikata naprej in nazaj po videoposnetku, namesto da bi ga zamenjala. Če videoposnetka ni mogoče previjati, na primer pri nekaterih prenosih v živo, še vedno zamenjata videoposnetek. Kontrolniki v obvestilu o predstavnosti ostanejo enaki."
     Pause When Headphones Disconnect: 'Začasno ustavi predvajanje, ko se naprava Bluetooth ali žične slušalke, ki predvajajo zvok, odklopijo, namesto da bi se predvajanje nadaljevalo prek zvočnika.'
     Auto-select Translated Captions: Ko je možnost omogočena in videoposnetek nima ustrezne izvirne sledi, ima ob vklopu podnapisov prednost samodejno prevedena sled v prednostnem jeziku podnapisov. Prevedene sledi so v vsakem primeru na voljo v meniju podnapisov.
     Proxy Videos Through Invidious: Za posredovanje videoposnetkov se poveže z Invidiousom namesto neposredno z YouTubom.
@@ -3711,7 +3739,7 @@ Tooltips:
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
     Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
-    Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. Prikaži prezre sezname.
+    Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. V obeh primerih ne pošiljajo obvestil. Prikaži prezre sezname.
     Hide Channels: "Vnesite ID kanala YouTube ali naslov kanala na drugem spletnem mestu, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin, priporočil ter seznamov drugih spletnih mest. ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami."
     Hide Subscriptions Live: To nastavitev preglasi nastavitev »{appWideSetting}« za celotno aplikacijo v podrazdelku »{subsection}« razdelka »{settingsSection}«
     Hide Videos, Playlists and Channels Containing Text: Vnesite besedo, del besede ali besedno zvezo ne glede na velikost črk, da po vsej aplikaciji OpenTubeX skrijete videoposnetke, sezname predvajanja in kanale, katerih izvirni naslovi jo vsebujejo. Izvzeti so le Zgodovina, Vaši seznami predvajanja in videoposnetki znotraj seznamov predvajanja.
@@ -3807,7 +3835,6 @@ Yes, Delete: Da, izbriši
 Yes, Restart: Da, znova zaženi
 Yes, Open Link: Da, odpri povezavo
 Cancel: Prekliči
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
@@ -3823,7 +3850,10 @@ Keys:
   arrowright: Puščica desno
   arrowup: Puščica gor
 KeyboardShortcutPrompt:
+  Focus First Video: "Premakni žarišče na prvi vidni videoposnetek"
   Mark Seen or Watched: "Označi izbrani element kot viden ali preklopi, ali je ogledan"
+  Move Between Videos: "Premikanje med videoposnetki, ko je eden v žarišču"
+  Switch Page Tabs: "Preklapljanje med zavihki kanala ali vira naročnin"
   Toggle Quick Bookmark: Dodaj na seznam predvajanja hitrega zaznamka ali odstrani z njega
   Reopen Closed Window: Znova odpri nazadnje zaprto okno
   Keyboard Shortcuts: Bližnjice na tipkovnici
@@ -4370,6 +4400,7 @@ x64 Build on Windows on Arm: 'Uporabljate različico x64 na računalniku z Windo
 Download for Arm64: 'Prenesi za Arm64'
 Outdated WebView: 'Android System WebView {version} je prestar za OpenTubeX, zato so lahko deli aplikacije videti pokvarjeni ali ne delujejo. Posodobite Android System WebView na različico {minimum} ali novejšo ali v Možnostih za razvijalce izberite novejšo izvedbo WebView.'
 Update WebView: Posodobi
+Donation Notice: 'Vam je OpenTubeX všeč? Je brezplačen in brez oglasov. Donacija pomaga financirati njegov razvoj. To sporočilo je enkratno in se po zaprtju ne bo več prikazalo.'
 Digital Wellbeing:
   Watch time limit almost reached: "Še {duration} do vaše dnevne omejitve časa gledanja"
   Shorts limit almost reached: "Še {duration} do vaše dnevne omejitve kratkih videoposnetkov"
@@ -4403,6 +4434,7 @@ Platforms:
   Playlists: Seznami predvajanja
   Follower Count: '{count} sledilec | {count} sledilca | {count} sledilci | {count} sledilcev'
   Open Website: Odpri v {platform}
+  Open Channel: Odpri kanal v {platform}
   Channel Not Found: Tega kanala ni bilo mogoče najti.
   Playlist Not Found: Tega seznama predvajanja ni bilo mogoče najti.
   Load Error: Te strani ni bilo mogoče naložiti s platforme {platform}.

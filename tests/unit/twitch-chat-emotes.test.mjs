@@ -11,7 +11,7 @@ import {
   parseTwitchEmotesTag,
   splitTwitchMessage
 } from '../../src/renderer/views/ExternalMedia/twitchEmotes.js'
-import { fetchTwitchChannelEmotes, parseTwitchChannelEmotes } from '../../src/twitchChannelEmotes.js'
+import { fetchTwitchChannelEmotes } from '../../src/twitchChannelEmotes.js'
 
 const emote = (name, extra = {}) => ({ name, src: `https://cdn.example/${name}`, srcset: '', ...extra })
 
@@ -229,20 +229,23 @@ test('lists a channel\'s subscriber and follower emotes, and which ones the acco
   assert.deepEqual(signedOut, { channel: [{ id: 't1', name: 'chanOne', animated: false, type: 'subscription', tier: 1, usable: false }], available: null })
 })
 
-test('names an emote group by a display-length owner name, or its login', () => {
-  const group = owner => parseTwitchChannelEmotes({
-    user: {
-      subscriptionProducts: [],
-      channel: {
-        localEmoteSets: [],
-        self: { availableEmoteSets: [{ owner, emotes: [{ id: '1', token: 'Kappa' }] }] }
+test('names an emote group by a display-length owner name, or its login', async () => {
+  // Through the fetch entry point, as the parser itself is not exported.
+  const group = async owner => (await fetchTwitchChannelEmotes(async () => Response.json({
+    data: {
+      user: {
+        subscriptionProducts: [],
+        channel: {
+          localEmoteSets: [],
+          self: { availableEmoteSets: [{ owner, emotes: [{ id: '1', token: 'Kappa' }] }] }
+        }
       }
     }
-  }).available[0]
+  }), '42', null)).available[0]
   // A broken or blank name is no name, not "[object Object]" or a blank heading
-  assert.equal(group({ id: '42', login: 'example', displayName: { name: 'Example' } }).ownerName, 'example')
-  assert.equal(group({ id: '42', login: 'example', displayName: '  ' }).ownerName, 'example')
-  assert.equal(group({ id: '42', login: 'example', displayName: 'x'.repeat(100_000) }).ownerName, 'x'.repeat(200))
+  assert.equal((await group({ id: '42', login: 'example', displayName: { name: 'Example' } })).ownerName, 'example')
+  assert.equal((await group({ id: '42', login: 'example', displayName: '  ' })).ownerName, 'example')
+  assert.equal((await group({ id: '42', login: 'example', displayName: 'x'.repeat(100_000) })).ownerName, 'x'.repeat(200))
 })
 
 test('bounds the emote ranges of one message, live and in replays', () => {

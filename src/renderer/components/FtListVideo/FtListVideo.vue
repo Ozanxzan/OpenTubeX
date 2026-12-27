@@ -60,7 +60,7 @@
         />
       </div>
       <div
-        class="videoThumbnail"
+        class="videoThumbnail durationHoverArea"
         :class="{
           downloadedContent: localDownloadId !== undefined,
           hasSponsorBlockLabel: useSponsorBlock && Boolean(sponsorBlockFullVideoCategory)
@@ -103,7 +103,7 @@
           {{ thumbnailIndex + 1 }}
         </div>
         <div
-          v-if="isLive || isUpcoming || isStation || localDownloadId !== undefined || (displayDuration !== '' && displayDuration !== '0:00')"
+          v-if="statusLabel !== null || localDownloadId !== undefined || hasDuration"
           class="videoDuration"
           :class="{
             live: isLive || isStation,
@@ -128,7 +128,14 @@
             role="img"
             :aria-label="cardLabels.musicVideoBadge"
           />
-          {{ displayDurationLabel === '0:00' ? '' : displayDurationLabel }}
+          <template v-if="statusLabel !== null">
+            {{ statusLabel }}
+          </template>
+          <FtVideoDuration
+            v-else-if="hasDuration"
+            :seconds="displayedSeconds"
+            :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: displayedSeconds, author: channelName, authorId: channelId, isMusic: data.isMusic })"
+          />
         </div>
         <template v-if="useSponsorBlock && sponsorBlockFullVideoCategory">
           <!-- Watch playlist and queue thumbnails only fit the icon, so it opens the -->
@@ -582,6 +589,7 @@ import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../.
 import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { hideVideo, unhideVideo } from '../../helpers/hiddenVideos'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
 import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
@@ -597,6 +605,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
@@ -624,7 +633,6 @@ import {
   deepCopy,
   debounce
 } from '../../helpers/utils.js'
-import { normalizeVideosHidden } from '../../helpers/blockLists.js'
 import { setChannelTagHidden } from '../../helpers/hiddenPlatformChannels.js'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos.js'
 import { share } from '../../platform/share'
@@ -643,6 +651,7 @@ import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { useWatchDate } from '../../composables/useWatchDate.js'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { useListType, useViewType } from '../../composables/useListType'
@@ -805,7 +814,6 @@ const channelCollaborators = ref([])
 const uploadedTime = ref('')
 const uploadedTimeIsRelative = ref(false)
 const lengthSeconds = ref(0)
-const duration = computed(() => formatDurationAsTimestamp(lengthSeconds.value))
 const published = ref(undefined)
 const getRelativeTimeNow = useRelativeTimeNow(() => published.value)
 const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
@@ -1116,6 +1124,8 @@ const selectedUserPlaylist = computed(() => {
 
   return store.getters.getPlaylist(playlistIdFinal.value)
 })
+
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => selectedUserPlaylist.value)
 
 const progressPercentage = computed(() => {
   if (typeof lengthSeconds.value !== 'number' || lengthSeconds.value === 0) {
@@ -1865,10 +1875,10 @@ function handleOptionsClick(option) {
       openExternalLink(getInvidiousChannelUrl())
       break
     case 'hideVideo':
-      hideVideo()
+      hideVideo({ videoId: id.value, title: title.value, author: channelName.value ?? '' }, t)
       break
     case 'unhideVideo':
-      unhideVideo(id.value)
+      unhideVideo(id.value, t)
       break
     case 'hideChannel':
     case 'unhideChannel': {
@@ -2056,21 +2066,24 @@ const displayTitle = computed(() => {
 // Clamped titles show their full text on hover.
 const fullTitleTooltip = computed(() => store.getters.getTitleLineLimit > 0 ? displayTitle.value : null)
 
-const displayDuration = computed(() => {
-  if (useDeArrowTitles.value && (duration.value === '' || duration.value === '0:00') && deArrowCache.value?.videoDuration) {
-    return formatDurationAsTimestamp(deArrowCache.value.videoDuration)
+const isEmptyDuration = seconds => ['', '0:00'].includes(formatDurationAsTimestamp(seconds))
+const displayedSeconds = computed(() => {
+  if (useDeArrowTitles.value && isEmptyDuration(lengthSeconds.value) && deArrowCache.value?.videoDuration) {
+    return deArrowCache.value.videoDuration
   }
 
-  return duration.value
+  return lengthSeconds.value
 })
+const hasDuration = computed(() => !isEmptyDuration(displayedSeconds.value))
 
-const displayDurationLabel = computed(() => {
+/** What the badge shows instead of the length */
+const statusLabel = computed(() => {
   if (isPremiere.value) return t('Video.Premiere')
   if (isLive.value) return t('Video.Live')
   if (isUpcoming.value) return t('Video.Upcoming')
   if (isStation.value) return t('Video.Station')
 
-  return displayDuration.value
+  return null
 })
 
 /** @type {import('vue').ComputedRef<{ playlistId: string | undefined, playlistType: string | undefined, playlistItemId: string | undefined } | undefined>} */
@@ -2796,39 +2809,6 @@ const addToPlaylistVideoData = computed(() => ({
   // Lets Home's recommendations leave saved music out
   ...(props.data.isMusic === true ? { isMusic: true } : {}),
 }))
-
-async function hideVideo() {
-  // The time tells this hide apart from a later one, which Undo must keep.
-  const video = { videoId: id.value, title: title.value, author: channelName.value ?? '', hiddenAt: Date.now() }
-  // Edit the saved list, which sync or another window may have changed.
-  // A corrupt imported or synced value reads as its usable entries, so the
-  // edit repairs it instead of throwing where nothing else could.
-  // A failed save restores the list, so the video stays and nothing is announced.
-  const saved = await store.dispatch('updateVideosHidden', saved => JSON.stringify([
-    ...normalizeVideosHidden(saved).filter(item => item.videoId !== video.videoId),
-    video
-  ]))
-  if (!saved) return
-
-  showToast({
-    message: t('Video Hidden From Lists'),
-    time: 5000,
-    icon: ['fas', 'eye-slash'],
-    buttons: [{
-      label: t('Undo'),
-      icon: ['fas', 'arrow-rotate-left'],
-      primary: true,
-      action: () => store.dispatch('updateVideosHidden', saved => JSON.stringify(normalizeVideosHidden(saved)
-        .filter(item => item.videoId !== video.videoId || item.hiddenAt !== video.hiddenAt))),
-    }],
-  })
-}
-
-/** @param {string} videoId */
-async function unhideVideo(videoId) {
-  if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(normalizeVideosHidden(saved).filter(item => item.videoId !== videoId)))) return
-  showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
-}
 
 function toggleQuickBookmarked() {
   if (!isQuickBookmarkEnabled.value) {

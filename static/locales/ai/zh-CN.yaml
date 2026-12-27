@@ -363,6 +363,8 @@ Most Popular Load Error: "无法加载“最受欢迎”订阅源。"
 Feed:
   Cancel Refresh: 取消刷新
   Next Auto Refresh: '下次自动刷新：{date}'
+  Not Updated Yet: 尚未更新
+  Refreshing: 正在刷新…
 User Playlists:
   Playlist Groups:
     Ungrouped: "未分组"
@@ -636,6 +638,10 @@ Settings:
       Network: 网络
       Disk: 磁盘
     Label: 性能
+  Indicators: 指示标记
+  New Settings:
+    Show New Settings: 标记最新版本中新增的设置
+    Description: 最新版本中新增
   General Settings:
     Vim Navigation:
       Label: 'Vim 风格导航'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: 在较长时长中显示天数
       Description: 将 24 小时及以上的时间显示为“1:10:04:50”（天数在前），而不是“34:04:50”。
+    Durations at Playback Speed:
+      Label: 按默认播放速度显示时长
+      Description: 显示以此速度看完视频所需的时间，例如 2x 时显示 5:00 而不是 10:00。
+      Tooltip: 将鼠标悬停在缩略图上可查看正常时长。如果频道有自己保存的速度，则使用该速度；音乐按正常速度计算。
     Haptic Feedback: 触感反馈
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表
@@ -1172,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: '屏幕锁定时继续播放'
     Switch to Audio in Background: '在后台时切换到音频格式'
     Ignore Headphone Controls: '忽略耳机控制'
+    Seek With Headphone Controls: "使用耳机按钮快退和快进"
     Pause When Headphones Disconnect: '耳机断开时暂停'
     Music Visualizer: 音乐可视化
     Automatically Open Chapters: 自动展开章节
@@ -1225,6 +1236,8 @@ Settings:
       Auto Picture in Picture: 自动进入画中画模式
       On Tab Change: 切换标签页时
       On Window Minimize: 最小化窗口时
+      On Browser Tab Change: 最小化窗口或切换浏览器标签页时
+      Browser Restrictions: 浏览器仅在点击后的几秒内允许此操作。如果您授予权限，Chrome 在此之后切换标签页时也会允许。
       On Window Hide: 窗口失去焦点或切换到其他窗口时
       Wayland Minimize Unsupported: Wayland 不会向应用报告窗口最小化事件，因此无法使用此触发条件。请改用“窗口失去焦点或切换到其他窗口时”，该选项也适用于最小化窗口。
       On Tab Change Mini Player: 切换标签页时会改为显示迷你播放器。要使用此选项，请关闭“离开视频后继续播放”。
@@ -1324,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: 拖动滑块时显示其附近的帧画面
       Center Play Button: 居中播放按钮
       Center Play Button Description: 在视频上方显示大号播放按钮
+      Center Skip Buttons: "居中上一个和下一个按钮"
+      Center Skip Buttons Description: "在视频上方显示。也可以通过播放列表、迷你播放器和媒体控件切换视频。"
       Google Cast: Google Cast
       Google Cast Description: Chromecast 和内置 Google Cast 的电视
       FCast: FCast
@@ -1341,6 +1356,9 @@ Settings:
       Metered: "在按流量计费的网络上"
       Always: "始终"
       Custom: "自定义"
+      Settings It Changes: "此选项会更改的设置"
+      Only Some Save Data: "这些设置中只有一部分会节省流量"
+      Saves Data: "节省流量"
     Landscape Rotation Modes:
       Always: '始终'
       Fullscreen Button: '仅限全屏按钮'
@@ -1355,6 +1373,7 @@ Settings:
     Auto Save Audio Track: 自动保存音轨更改
     Auto Save Subtitles State: 自动保存字幕开关状态更改
     Auto Save Volume: 自动保存音量更改
+    Auto Save Volume Boost: 自动保存音量增强更改
     Manage Saved Channels: 管理已保存的频道（{channelCount}）
     Saved Channels: 已保存的频道设置
     Enable Saved Channel Settings Sync: 同步已保存的频道设置
@@ -2019,6 +2038,8 @@ Settings:
     Pairing Failed: 设备配对失败。请使用新配对码重试。
     Pairing Request Changed: 配对请求已更改、已过期或已被使用。请创建新配对码。
     Pairing Server Mismatch: 此配对码属于其他同步服务器。
+    Pairing Switch Server Hint: 为完成配对，此设备将切换到该服务器。仅在您认识该服务器时继续。
+    Pairing Switch Server: 切换并继续
     Pairing Verification Unavailable: 没有可用于验证所传输密钥的加密同步集合。请先同步现有设备，然后重试。
     Pairing Completed: 设备配对完成
     Pairing Approved: 设备配对已批准
@@ -2315,6 +2336,9 @@ About:
   Matrix: Matrix
   Show tutorial: 显示教程
 Profile:
+  Search Profiles: 搜索配置文件
+  Not In Any Profile: "不在任何配置文件中"
+  Every Channel Is In A Profile: "所有频道都已在某个配置文件中。"
   Keep Data Separate: "单独保存数据"
   Keep Data Separate Tooltip: "为此个人资料提供独立的订阅、观看历史记录、播放列表、搜索历史记录、观看统计和队列。你的其他个人资料看不到这些内容，此个人资料也看不到它们的数据。创建个人资料后无法更改此设置。"
   Separate Profile: "独立个人资料"
@@ -2444,7 +2468,8 @@ Video:
     Empty: （空）
   Fetching Streams: 正在使用 yt-dlp 获取视频流…
   yt-dlp Rate Limit Fallback: "YouTube 正在限制来自你的连接的请求，因此 yt-dlp 改用其他方式加载了此视频，画质可能较低。"
-  Waiting For Connection: "无法连接到服务器。正在自动重试…"
+  Server Unreachable: "无法连接到服务器"
+  Retrying Automatically: "正在自动重试…"
   Retry Now: "立即重试"
   Transcript:
     Title: 字幕文本
@@ -2481,7 +2506,9 @@ Video:
   Save Channel Subtitles State: 保存频道字幕状态
   Channel Subtitles State Saved: 频道字幕状态已保存
   Save Channel Volume: 保存频道音量
+  Save Channel Volume Boost: 保存频道音量增强
   Channel Volume Saved: 频道音量已保存
+  Channel Volume Boost Saved: 频道音量增强已保存
   Save Channel Setting: 正在保存频道设置…
   Channel Setting Already Set: '{setting} 已设置为 {value}'
   Video has been saved to {playlistName}: 视频已保存到 {playlistName}
@@ -3145,6 +3172,7 @@ Tooltips:
     Picture in Picture Buttons: "播放和暂停旁边的按钮。如果视频不支持这些按钮，则会显示另一组按钮。"
     Switch to Audio in Background: '在应用于后台运行或屏幕关闭时播放音频格式，以节省流量和电量。画中画会保留视频。重新打开应用后会恢复视频。需要开启“屏幕锁定时继续播放”。'
     Ignore Headphone Controls: '忽略来自蓝牙设备、有线耳机和键盘媒体键的播放、暂停和跳过命令，避免误触耳机打断播放。应用内和媒体通知中的控件仍可正常使用。'
+    Seek With Headphone Controls: "蓝牙设备、有线耳机和键盘上的下一个和上一个按钮会在视频内快进和快退，而不是切换视频。如果视频无法快进或快退（例如某些直播），这些按钮仍会切换视频。媒体通知中的控件保持不变。"
     Pause When Headphones Disconnect: '当正在播放音频的蓝牙设备或有线耳机断开连接时暂停播放，而不是改用扬声器继续播放。'
     Auto-select Translated Captions: 启用后，如果视频没有与首选字幕语言匹配的原始字幕轨道，开启字幕时将优先使用自动翻译的字幕轨道。无论是否启用，翻译字幕轨道都会保留在字幕菜单中。
     Use Quick Playback Speed Bar: 在播放器控件右侧显示快速播放速度栏。如果启用了手动保存每个频道的播放速度，该栏还会显示用于保存当前频道播放速度的按钮。
@@ -3208,7 +3236,7 @@ Tooltips:
     Take a Break Reminder: "观看达到此时长后暂停视频。暂停 10 分钟或更久会重新开始计时。"
     Bedtime Reminder: "在开始时间与结束时间之间暂停视频，并提醒你停止观看。"
     Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 1.4万 而不是 14,000。精确数字保持完整显示。"
-    Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。“显示”会忽略这些列表。
+    Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。两种情况下都不会发送相关通知。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
     Hide Subscribed in Up Next: 在播放页面的“接下来播放”中隐藏你已订阅频道的视频，包括片尾画面和全屏推荐。自动播放也会跳过这些视频。
@@ -3268,7 +3296,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: 播放列表已到开头。启用循环可继续播放
 External link opening has been disabled in Settings → Privacy: 已在“设置”→“隐私”中禁用打开外部链接
 KeyboardShortcutPrompt:
+  Focus First Video: "聚焦第一个可见的视频"
   Mark Seen or Watched: "将选中的项目标记为已看到，或切换其已观看状态"
+  Move Between Videos: "某个视频获得焦点后在视频之间移动"
+  Switch Page Tabs: "在频道或订阅源的标签页之间切换"
   Toggle Quick Bookmark: 添加到快速书签播放列表或从中移除
   Reopen Closed Window: 重新打开最近关闭的窗口
   Edit Hint: 选择一个快捷键，然后按下新的组合键。按 Backspace 或 Delete 可取消分配。
@@ -3802,6 +3833,7 @@ x64 Build on Windows on Arm: '你正在搭载 Arm 处理器的 Windows 电脑上
 Download for Arm64: '下载 Arm64 版本'
 Outdated WebView: 'Android System WebView {version} 对 OpenTubeX 来说太旧，应用的部分内容可能显示异常或无法使用。请将 Android System WebView 更新到 {minimum} 或更高版本，或在开发者选项中选择较新的 WebView 实现。'
 Update WebView: 更新
+Donation Notice: '喜欢 OpenTubeX 吗？它免费且没有广告。捐款有助于资助它的开发。此消息仅显示一次，关闭后不会再出现。'
 Digital Wellbeing:
   Watch time limit almost reached: "距离每日观看时长限额还剩 {duration}"
   Shorts limit almost reached: "距离每日 Shorts 限额还剩 {duration}"
@@ -3835,6 +3867,7 @@ Platforms:
   Playlists: 播放列表
   Follower Count: '{count} 位关注者'
   Open Website: 在 {platform} 上打开
+  Open Channel: 在 {platform} 上打开频道
   Channel Not Found: 找不到此频道。
   Playlist Not Found: 找不到此播放列表。
   Load Error: 无法从 {platform} 加载此页面。

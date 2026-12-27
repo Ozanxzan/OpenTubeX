@@ -363,6 +363,8 @@ Most Popular Load Error: "「人気」フィードを読み込めませんでし
 Feed:
   Cancel Refresh: 更新をキャンセル
   Next Auto Refresh: '次回の自動更新: {date}'
+  Not Updated Yet: まだ更新されていません
+  Refreshing: 更新中…
 User Playlists:
   Playlist Groups:
     Ungrouped: "グループなし"
@@ -636,6 +638,10 @@ Settings:
       Network: ネットワーク
       Disk: ディスク
     Label: パフォーマンス
+  Indicators: インジケーター
+  New Settings:
+    Show New Settings: 最新バージョンで追加された設定に印を付ける
+    Description: 最新バージョンで追加
   General Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: 長い再生時間に日数を表示
       Description: 24時間以上の時間を「34:04:50」ではなく、日数を先頭に付けて「1:10:04:50」と表示します。
+    Durations at Playback Speed:
+      Label: デフォルトの再生速度での長さを表示
+      Description: この速度で動画を見終えるまでの時間を表示します。たとえば2倍速では10:00ではなく5:00になります。
+      Tooltip: サムネイルにカーソルを合わせると、通常の長さが表示されます。チャンネルに保存された速度がある場合はその速度を使い、音楽は通常の速度で計算します。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト
@@ -1172,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: '画面ロック中も再生を続ける'
     Switch to Audio in Background: 'バックグラウンドで音声形式に切り替える'
     Ignore Headphone Controls: 'ヘッドホンの操作を無視'
+    Seek With Headphone Controls: "ヘッドホンのボタンで巻き戻しと早送り"
     Pause When Headphones Disconnect: 'ヘッドホンの接続が切れたら一時停止'
     Music Visualizer: 音楽ビジュアライザー
     Automatically Open Chapters: チャプターを自動的に開く
@@ -1225,6 +1236,8 @@ Settings:
       Auto Picture in Picture: 自動的にピクチャーインピクチャーに切り替える
       On Tab Change: タブを切り替えたとき
       On Window Minimize: ウィンドウを最小化したとき
+      On Browser Tab Change: ウィンドウを最小化するか、ブラウザーのタブを切り替えたとき
+      Browser Restrictions: ブラウザーでは、クリックしてから数秒以内にしか使えません。Chromeでは、許可すると、その後でもタブを切り替えたときに使えます。
       On Window Hide: ウィンドウがフォーカスを失うか、別のウィンドウに切り替えたとき
       Wayland Minimize Unsupported: Waylandはウィンドウの最小化をアプリに通知しないため、この条件は利用できません。最小化も対象になる「ウィンドウがフォーカスを失うか、別のウィンドウに切り替えたとき」を使用してください。
       On Tab Change Mini Player: タブを切り替えると、代わりにミニプレーヤーが表示されます。これを使うには、「動画を離れた後も再生を続ける」をオフにしてください。
@@ -1324,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: つまみのドラッグ中に周辺のフレームを表示します
       Center Play Button: 中央の再生ボタン
       Center Play Button Description: 動画の上に大きな再生ボタンを表示します
+      Center Skip Buttons: "中央の前へ・次へボタン"
+      Center Skip Buttons Description: "動画の上に表示します。再生リスト、ミニプレーヤー、メディアコントロールでも動画を切り替えられます。"
       Google Cast: Google Cast
       Google Cast Description: ChromecastとGoogle Cast内蔵のテレビ
       FCast: FCast
@@ -1341,6 +1356,9 @@ Settings:
       Metered: "従量制ネットワーク使用時"
       Always: "常にオン"
       Custom: "カスタム"
+      Settings It Changes: "この設定で変わる項目"
+      Only Some Save Data: "データを節約しているのは一部の設定のみです"
+      Saves Data: "データを節約"
     Landscape Rotation Modes:
       Always: '常に'
       Fullscreen Button: '全画面ボタンを使ったときのみ'
@@ -1355,6 +1373,7 @@ Settings:
     Auto Save Audio Track: 音声トラックの変更を自動的に保存
     Auto Save Subtitles State: 字幕の状態の変更を自動的に保存
     Auto Save Volume: 音量の変更を自動的に保存
+    Auto Save Volume Boost: 音量ブーストの変更を自動的に保存
     Manage Saved Channels: 保存済みチャンネルを管理（{channelCount}件）
     Saved Channels: 保存済みのチャンネル設定
     Enable Saved Channel Settings Sync: 保存済みのチャンネル設定を同期
@@ -2018,6 +2037,8 @@ Settings:
     Pairing Failed: デバイスのペアリングに失敗しました。新しいコードで再試行してください。
     Pairing Request Changed: ペアリング要求が変更されたか、期限切れになったか、すでに使用されています。新しいコードを作成してください。
     Pairing Server Mismatch: このコードは別の同期サーバー用です。
+    Pairing Switch Server Hint: ペアリングするために、このデバイスはそのサーバーに切り替わります。見覚えのあるサーバーの場合のみ続行してください。
+    Pairing Switch Server: 切り替えて続行
     Pairing Verification Unavailable: 転送されたキーを確認できる暗号化済みの同期コレクションがありません。既存のデバイスを同期してから再試行してください。
     Pairing Completed: デバイスのペアリングが完了しました
     Pairing Approved: デバイスのペアリングを承認しました
@@ -2315,6 +2336,9 @@ About:
   Matrix: Matrix
   Show tutorial: チュートリアルを表示
 Profile:
+  Search Profiles: プロファイルを検索
+  Not In Any Profile: "どのプロファイルにも未登録"
+  Every Channel Is In A Profile: "すべてのチャンネルがいずれかのプロファイルに登録されています。"
   Keep Data Separate: "データを分けて保持"
   Keep Data Separate Tooltip: "このプロフィールに、独自の登録チャンネル、視聴履歴、再生リスト、検索履歴、視聴統計、キューを持たせます。他のプロフィールからは見えず、このプロフィールからも他のプロフィールのデータは見えません。プロフィールの作成後に変更することはできません。"
   Separate Profile: "独立したプロフィール"
@@ -2444,7 +2468,8 @@ Video:
     Empty: （空）
   Fetching Streams: yt-dlpでストリームを取得中…
   yt-dlp Rate Limit Fallback: "YouTube がこの接続からのリクエストを制限しているため、yt-dlp は別の方法でこの動画を読み込みました。画質が低い可能性があります。"
-  Waiting For Connection: "サーバーに接続できませんでした。自動的に再試行しています…"
+  Server Unreachable: "サーバーに接続できませんでした"
+  Retrying Automatically: "自動的に再試行しています…"
   Retry Now: "今すぐ再試行"
   Transcript:
     Title: 文字起こし
@@ -2481,7 +2506,9 @@ Video:
   Save Channel Subtitles State: チャンネルの字幕状態を保存
   Channel Subtitles State Saved: チャンネルの字幕状態を保存しました
   Save Channel Volume: チャンネルの音量を保存
+  Save Channel Volume Boost: チャンネルの音量ブーストを保存
   Channel Volume Saved: チャンネルの音量を保存しました
+  Channel Volume Boost Saved: チャンネルの音量ブーストを保存しました
   Save Channel Setting: チャンネル設定を保存…
   Channel Setting Already Set: '{setting}はすでに{value}に設定されています'
   Video has been saved to {playlistName}: 動画を{playlistName}に保存しました
@@ -3145,6 +3172,7 @@ Tooltips:
     Picture in Picture Buttons: "再生と一時停止の横に表示されるボタンです。動画で使用できない場合は、代わりにもう一方のボタンが表示されます。"
     Switch to Audio in Background: 'アプリがバックグラウンドにあるときや画面がオフのときに音声形式で再生し、データ通信量とバッテリーを節約します。ピクチャー・イン・ピクチャーでは動画のままです。アプリを再び開くと動画に戻ります。画面ロック中も再生を続ける設定が必要です。'
     Ignore Headphone Controls: 'Bluetooth デバイス、有線ヘッドホン、キーボードのメディアキーからの再生、一時停止、スキップのコマンドを無視し、イヤホンへの誤タップで再生が中断されないようにします。アプリ内とメディア通知のコントロールは引き続き使用できます。'
+    Seek With Headphone Controls: "Bluetooth デバイス、有線ヘッドホン、キーボードの「次へ」と「前へ」で、動画を切り替える代わりに動画内を前後にスキップします。一部のライブ配信など、早送りや巻き戻しができない動画では、引き続き動画を切り替えます。メディア通知のコントロールは変わりません。"
     Pause When Headphones Disconnect: '音声を再生している Bluetooth デバイスや有線ヘッドホンの接続が切れたとき、スピーカーで再生を続けずに一時停止します。'
     Auto-select Translated Captions: 有効にすると、指定した字幕言語の原文トラックが動画にない場合、字幕をオンにしたときに自動翻訳トラックを優先します。どちらの場合も、翻訳トラックは字幕メニューから選択できます。
     Use Quick Playback Speed Bar: プレーヤー右側の操作欄にクイック再生速度バーを表示します。チャンネルごとの再生速度を手動保存する設定が有効な場合は、現在のチャンネルに速度を保存するボタンも表示されます。
@@ -3208,7 +3236,7 @@ Tooltips:
     Take a Break Reminder: "この時間だけ視聴すると動画を一時停止します。10分以上視聴を中断すると、カウントは最初からやり直しになります。"
     Bedtime Reminder: "開始時刻から終了時刻までの間、動画を一時停止して視聴をやめるようリマインドします。"
     Shorten View Counts: "YouTube がすでに丸めた数値を、14,000 ではなく 1.4万 のように省略表示します。正確な数値は省略せず表示します。"
-    Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。「表示」はリストを無視します。
+    Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。どちらの場合も通知は届きません。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
     Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
@@ -3268,7 +3296,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: プレイリストの先頭です。続けて再生するにはループを有効にしてください
 External link opening has been disabled in Settings → Privacy: 「設定」→「プライバシー」で外部リンクを開く機能が無効になっています
 KeyboardShortcutPrompt:
+  Focus First Video: "表示中の最初の動画にフォーカスする"
   Mark Seen or Watched: "フォーカス中の項目を確認済みにする、または視聴済みを切り替える"
+  Move Between Videos: "動画にフォーカスがあるときに動画間を移動する"
+  Switch Page Tabs: "チャンネルまたは登録チャンネルフィードのタブを切り替える"
   Toggle Quick Bookmark: クイックブックマークの再生リストに追加または削除
   Reopen Closed Window: 最後に閉じたウィンドウを開き直す
   Edit Hint: ショートカットを選択し、新しいキーの組み合わせを押してください。割り当てを解除するにはBackspaceまたはDeleteを押します。
@@ -3802,6 +3833,7 @@ x64 Build on Windows on Arm: 'Arm プロセッサ搭載の Windows PC で x64 �
 Download for Arm64: 'Arm64 版をダウンロード'
 Outdated WebView: 'Android System WebView {version} は OpenTubeX には古すぎるため、アプリの一部が正しく表示されなかったり動作しなかったりする場合があります。Android System WebView をバージョン {minimum} 以降に更新するか、開発者向けオプションで新しい WebView 実装を選択してください。'
 Update WebView: 更新
+Donation Notice: 'OpenTubeX を気に入っていただけましたか？無料で広告もありません。寄付は開発資金の支えになります。このメッセージは一度限りで、閉じると再び表示されることはありません。'
 Digital Wellbeing:
   Watch time limit almost reached: "1日の視聴時間の上限まで残り{duration}"
   Shorts limit almost reached: "1日のショート動画の上限まで残り{duration}"
@@ -3835,6 +3867,7 @@ Platforms:
   Playlists: 再生リスト
   Follower Count: フォロワー {count} 人
   Open Website: '{platform} で開く'
+  Open Channel: '{platform} でチャンネルを開く'
   Channel Not Found: このチャンネルは見つかりませんでした。
   Playlist Not Found: この再生リストは見つかりませんでした。
   Load Error: '{platform} からこのページを読み込めませんでした。'

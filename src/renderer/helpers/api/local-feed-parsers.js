@@ -281,6 +281,14 @@ export function parseLocalShowSeasons(memo) {
 }
 
 /**
+ * Whether the duration on a video's thumbnail has the music icon.
+ * @param {import('youtubei.js').YTNodes.Video | import('youtubei.js').YTNodes.CompactVideo} video
+ */
+export function hasMusicOverlay(video) {
+  return video.thumbnail_overlays?.some(overlay => overlay.is(YTNodes.ThumbnailOverlayTimeStatus) && overlay.icon_type === 'MUSIC') ?? false
+}
+
+/**
  * Matches Invidious, where `authorVerified` also covers official artist channels.
  * @param {import('youtubei.js').Misc.Author | undefined} author
  */
@@ -1061,7 +1069,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         is3d: video.badges.some(badge => badge.label === '3D'),
         hasCaptions: video.has_captions,
         isMembersOnly,
-        isMusic: video.thumbnail_overlays?.some(overlay => overlay.is(YTNodes.ThumbnailOverlayTimeStatus) && overlay.icon_type === 'MUSIC') ?? false
+        isMusic: hasMusicOverlay(video)
       }
     }
   }

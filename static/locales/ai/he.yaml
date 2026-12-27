@@ -365,6 +365,8 @@ Most Popular Load Error: "לא ניתן היה לטעון את עדכון התו
 Feed:
   Cancel Refresh: ביטול הרענון
   Next Auto Refresh: 'הרענון האוטומטי הבא: {date}'
+  Not Updated Yet: עדיין לא עודכן
+  Refreshing: מתבצע רענון…
 User Playlists:
   Playlist Groups:
     Ungrouped: "ללא קבוצה"
@@ -641,6 +643,10 @@ Settings:
       Network: רשת
       Disk: כונן
     Label: ביצועים
+  Indicators: מחוונים
+  New Settings:
+    Show New Settings: סימון הגדרות שנוספו בגרסה האחרונה
+    Description: נוסף בגרסה האחרונה
   General Settings:
     Vim Navigation:
       Label: 'ניווט בסגנון Vim'
@@ -877,6 +883,10 @@ Settings:
     Days in Durations:
       Label: הצגת ימים במשכי זמן ארוכים
       Description: הצגת זמנים של 24 שעות או יותר בתור ”1:10:04:50”, עם הימים בהתחלה, במקום ”34:04:50”.
+    Durations at Playback Speed:
+      Label: הצגת משכי זמן במהירות הניגון המוגדרת כברירת מחדל
+      Description: הצגת הזמן שנדרש לצפייה בסרטונים במהירות הזאת, למשל 5:00 במקום 10:00 במהירות 2x.
+      Tooltip: יש לרחף מעל תמונה ממוזערת כדי לראות את משך הזמן הרגיל. אם לערוץ יש מהירות שמורה משלו, נעשה שימוש בה, ומוזיקה מחושבת במהירות רגילה.
     Haptic Feedback: משוב רטט
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
     Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
@@ -1180,6 +1190,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'המשך הפעלה כשהמסך נעול'
     Switch to Audio in Background: 'מעבר לפורמטי שמע ברקע'
     Ignore Headphone Controls: 'התעלמות מפקדי האוזניות'
+    Seek With Headphone Controls: "הרצה אחורה וקדימה עם לחצני האוזניות"
     Pause When Headphones Disconnect: 'השהיה כשהאוזניות מתנתקות'
     Music Visualizer: מציג מוזיקה
     Automatically Open Chapters: פתיחת פרקים אוטומטית
@@ -1237,6 +1248,8 @@ Settings:
       Auto Picture in Picture: מעבר אוטומטי לתמונה בתוך תמונה
       On Tab Change: במעבר בין כרטיסיות
       On Window Minimize: במזעור החלון
+      On Browser Tab Change: במזעור החלון או במעבר בין כרטיסיות הדפדפן
+      Browser Restrictions: דפדפנים מאפשרים זאת רק במשך כמה שניות לאחר לחיצה. Chrome מאפשר זאת גם מאוחר יותר במעבר בין כרטיסיות, אם נותנים לו הרשאה.
       On Window Hide: כשהחלון מאבד מיקוד או כשעוברים ממנו
       Wayland Minimize Unsupported: Wayland אינו מדווח ליישומים על מזעור חלון, ולכן גורם מפעיל זה אינו זמין. השתמשו במקום זאת באפשרות "כשהחלון מאבד מיקוד או כשעוברים ממנו", שחלה גם על מזעור.
       On Tab Change Mini Player: מעבר בין כרטיסיות מציג במקום זאת את נגן המיני. כדי להשתמש בזה, יש לכבות את “המשך ניגון לאחר יציאה מסרטון”.
@@ -1340,6 +1353,8 @@ Settings:
       Seek Bar Filmstrip Description: מציג פריימים סביב הידית בזמן הגרירה
       Center Play Button: כפתור ניגון במרכז
       Center Play Button Description: מציג כפתורי ניגון גדולים מעל הסרטון
+      Center Skip Buttons: "כפתורי הקודם והבא במרכז"
+      Center Skip Buttons Description: "מציג אותם מעל הסרטון. אפשר להחליף סרטון גם מרשימת הנגינה, בנגן הממוזער ובפקדי המדיה."
       Google Cast: Google Cast
       Google Cast Description: Chromecast וטלוויזיות עם Google Cast מובנה
       FCast: FCast
@@ -1357,6 +1372,9 @@ Settings:
       Metered: "ברשתות עם חבילת נתונים מוגבלת"
       Always: "תמיד"
       Custom: "מותאם אישית"
+      Settings It Changes: "ההגדרות שהאפשרות הזו משנה"
+      Only Some Save Data: "רק חלק מההגדרות האלה חוסכות בנתונים"
+      Saves Data: "חוסך בנתונים"
     Landscape Rotation Modes:
       Always: 'תמיד'
       Fullscreen Button: 'רק עם כפתור המסך המלא'
@@ -1371,6 +1389,7 @@ Settings:
     Auto Save Audio Track: שמירה אוטומטית של שינויים במסלול השמע
     Auto Save Subtitles State: שמירה אוטומטית של שינויים במצב הכתוביות
     Auto Save Volume: שמירה אוטומטית של שינויים בעוצמת הקול
+    Auto Save Volume Boost: שמירה אוטומטית של שינויים בהגברת עוצמת הקול
     Manage Saved Channels: ניהול ערוצים שמורים ({channelCount})
     Saved Channels: הגדרות ערוצים שמורות
     Enable Saved Channel Settings Sync: סנכרון הגדרות ערוצים שמורות
@@ -2047,6 +2066,8 @@ Settings:
     Pairing Failed: צימוד המכשיר נכשל. נסו שוב עם קוד חדש.
     Pairing Request Changed: בקשת הצימוד השתנתה, פג תוקפה או שכבר נעשה בה שימוש. צרו קוד חדש.
     Pairing Server Mismatch: הקוד הזה שייך לשרת סנכרון אחר.
+    Pairing Switch Server Hint: לצורך הצימוד, המכשיר הזה יעבור לשרת הזה. יש להמשיך רק אם השרת מוכר לך.
+    Pairing Switch Server: מעבר והמשך
     Pairing Verification Unavailable: אין אוסף סנכרון מוצפן שאפשר לאמת באמצעותו את המפתח שהועבר. סנכרנו את המכשיר הקיים ונסו שוב.
     Pairing Completed: צימוד המכשיר הושלם
     Pairing Approved: צימוד המכשיר אושר
@@ -2352,6 +2373,9 @@ About:
   Matrix: Matrix
   Show tutorial: הצגת המדריך
 Profile:
+  Search Profiles: חיפוש פרופילים
+  Not In Any Profile: "לא באף פרופיל"
+  Every Channel Is In A Profile: "כל הערוצים נמצאים בפרופיל כלשהו."
   Keep Data Separate: "שמירת הנתונים בנפרד"
   Keep Data Separate Tooltip: "נותן לפרופיל הזה מינויים, היסטוריית צפייה, רשימות נגינה, היסטוריית חיפוש, סטטיסטיקת צפייה ותור משלו. הפרופילים האחרים שלך לא רואים אותם, והפרופיל הזה לא רואה את הנתונים שלהם. אי אפשר לשנות זאת לאחר יצירת הפרופיל."
   Separate Profile: "פרופיל נפרד"
@@ -2489,7 +2513,8 @@ Video:
     Empty: (ריק)
   Fetching Streams: הזרמים מתקבלים באמצעות yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube מגביל בקשות מהחיבור שלך, ולכן yt-dlp טען את הסרטון הזה בדרך אחרת, ייתכן שבאיכות נמוכה יותר."
-  Waiting For Connection: "לא ניתן להגיע לשרת. מתבצע ניסיון חוזר אוטומטי…"
+  Server Unreachable: "לא ניתן להגיע לשרת"
+  Retrying Automatically: "מתבצע ניסיון חוזר אוטומטי…"
   Retry Now: "לנסות שוב עכשיו"
   Transcript:
     Title: תמלול
@@ -2529,7 +2554,9 @@ Video:
   Save Channel Subtitles State: שמירת מצב הכתוביות לערוץ
   Channel Subtitles State Saved: מצב הכתוביות לערוץ נשמר
   Save Channel Volume: שמירת עוצמת הקול לערוץ
+  Save Channel Volume Boost: שמירת הגברת עוצמת הקול לערוץ
   Channel Volume Saved: עוצמת הקול לערוץ נשמרה
+  Channel Volume Boost Saved: הגברת עוצמת הקול לערוץ נשמרה
   Save Channel Setting: הגדרת הערוץ נשמרת…
   Channel Setting Already Set: 'ההגדרה {setting} כבר נקבעה לערך {value}'
   Video has been saved to {playlistName}: הסרטון נשמר בפלייליסט {playlistName}
@@ -3204,6 +3231,7 @@ Tooltips:
     Picture in Picture Buttons: "הכפתורים לצד הפעלה והשהיה. אם הם לא זמינים לסרטון, האחרים מופיעים במקומם."
     Switch to Audio in Background: 'מנגן פורמטי שמע כל עוד האפליקציה פועלת ברקע או שהמסך כבוי, וכך חוסך בנתונים ובסוללה. תמונה בתוך תמונה שומרת על הווידאו. הווידאו חוזר כשפותחים שוב את האפליקציה. נדרש שההפעלה תימשך כשהמסך נעול.'
     Ignore Headphone Controls: 'מתעלם מפקודות הפעלה, השהיה ודילוג ממכשירי Bluetooth, מאוזניות חוטיות וממקשי מדיה במקלדות, כדי שנגיעות מקריות באוזניות לא יפריעו להפעלה. הפקדים באפליקציה ובהתראת המדיה ממשיכים לפעול.'
+    Seek With Headphone Controls: "הלחצנים הבא והקודם במכשירי Bluetooth, באוזניות חוטיות ובמקלדות מדלגים קדימה ואחורה בתוך הסרטון במקום להחליף סרטון. אם אי אפשר לדלג בסרטון, כמו בחלק מהשידורים החיים, הם עדיין מחליפים סרטון. הפקדים בהתראת המדיה נשארים ללא שינוי."
     Pause When Headphones Disconnect: 'משהה את ההפעלה כשמכשיר ה־Bluetooth או האוזניות החוטיות שמשמיעים את השמע מתנתקים, במקום להמשיך ברמקול.'
     Auto-select Translated Captions: כשהאפשרות מופעלת והסרטון אינו מספק רצועה מקורית בשפת הכתוביות המועדפת, הפעלת הכתוביות תעדיף רצועת כתוביות שתורגמה אליה אוטומטית. בכל מקרה, רצועות מתורגמות נשארות זמינות בתפריט הכתוביות.
     Use Quick Playback Speed Bar: הצגת סרגל מהיר לשליטה במהירות ההפעלה בצד הימני של פקדי הנגן. אם שמירה ידנית של מהירות ההפעלה לכל ערוץ מופעלת, הסרגל כולל גם כפתור לשמירת המהירות לערוץ הנוכחי.
@@ -3267,7 +3295,7 @@ Tooltips:
     Take a Break Reminder: "משהה את הסרטון אחרי זמן צפייה זה. הפסקה של 10 דקות או יותר מתחילה את הספירה מחדש."
     Bedtime Reminder: "משהה את הסרטון ומזכיר להפסיק לצפות בין שעת ההתחלה לשעת הסיום."
     Shorten View Counts: "מציג בצורה מקוצרת ספירות ש־YouTube כבר עיגל, למשל 14K‏ במקום 14,000. ספירות מדויקות מוצגות במלואן."
-    Blocked Items: הסתרה מסירה סרטונים, רשימות השמעה וערוצים שתואמים לרשימות שלהלן. טשטוש מציג אותם מטושטשים עד שחושפים אותם. הצגה מתעלמת מהרשימות.
+    Blocked Items: הסתרה מסירה סרטונים, רשימות השמעה וערוצים שתואמים לרשימות שלהלן. טשטוש מציג אותם מטושטשים עד שחושפים אותם. בשני המקרים לא נשלחות עליהם התראות. הצגה מתעלמת מהרשימות.
     Show Watch Dates: מציג מתחת לסרטונים שנצפו ברשימות הסרטונים מתי צפית בהם לאחרונה.
     Minimum Views in Search Results: "מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
     Hide Subscribed in Up Next: מסתיר סרטונים מערוצים שנרשמת אליהם ב„הסרטון הבא” בדף הצפייה, כולל ההמלצות במסך הסיום ובמסך מלא. גם ההפעלה האוטומטית מדלגת עליהם.
@@ -3331,7 +3359,10 @@ External link opening has been disabled in Settings → Privacy: פתיחת קי
 Screenshot Clipboard Success: צילום המסך נשמר בלוח
 Screenshot Clipboard Error: העתקת צילום המסך ללוח נכשלה
 KeyboardShortcutPrompt:
+  Focus First Video: "התמקדות בסרטון הראשון שמוצג"
   Mark Seen or Watched: "סימון הפריט שבפוקוס כנצפה, או החלפת מצב הצפייה בו"
+  Move Between Videos: "מעבר בין סרטונים כשאחד מהם בפוקוס"
+  Switch Page Tabs: "מעבר בין הכרטיסיות של ערוץ או של עדכוני המינויים"
   Toggle Quick Bookmark: הוספה לפלייליסט הסימנייה המהירה או הסרה ממנו
   Reopen Closed Window: פתיחה מחדש של החלון האחרון שנסגר
   Edit Hint: בחרו קיצור דרך ולחצו על צירוף מקשים חדש. לחצו על Backspace או Delete כדי לבטל את ההקצאה.
@@ -3866,6 +3897,7 @@ x64 Build on Windows on Arm: 'אתם משתמשים בגרסת x64 במחשב Wi
 Download for Arm64: 'הורדה עבור Arm64'
 Outdated WebView: 'Android System WebView {version} ישן מדי עבור OpenTubeX, ולכן חלקים מהאפליקציה עלולים להיראות שבורים או לא לעבוד. יש לעדכן את Android System WebView לגרסה {minimum} ומעלה, או לבחור הטמעת WebView חדשה יותר באפשרויות למפתחים.'
 Update WebView: עדכון
+Donation Notice: 'נהנים מ-OpenTubeX? האפליקציה חינמית וללא פרסומות. תרומה עוזרת לממן את הפיתוח שלה. זוהי הודעה חד־פעמית והיא לא תחזור אחרי שתסגרו אותה.'
 Digital Wellbeing:
   Watch time limit almost reached: "נותרו {duration} עד למגבלת זמן הצפייה היומית"
   Shorts limit almost reached: "נותרו {duration} עד למגבלת ה־Shorts היומית"
@@ -3899,6 +3931,7 @@ Platforms:
   Playlists: רשימות נגינה
   Follower Count: עוקב אחד | {count} עוקבים | {count} עוקבים
   Open Website: פתיחה ב־{platform}
+  Open Channel: פתיחת הערוץ ב־{platform}
   Channel Not Found: הערוץ הזה לא נמצא.
   Playlist Not Found: רשימת הנגינה הזאת לא נמצאה.
   Load Error: לא ניתן היה לטעון את הדף הזה מ־{platform}.

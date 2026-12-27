@@ -147,6 +147,7 @@ x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with a
 Download for Arm64: Download for Arm64
 Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Update WebView: Update
+Donation Notice: Enjoying OpenTubeX? It's free and has no ads. A donation helps fund its development. This is a one-time message and won't come back after you dismiss it.
 Are you sure you want to open this link?: Are you sure you want to open this link?
 
 # Global
@@ -613,6 +614,8 @@ Feed:
   Feed Last Updated: '{feedName} feed last updated: {date}'
   Next Auto Refresh: 'Next auto refresh: {date}'
   Refresh Feed: Refresh {subscriptionName}
+  Not Updated Yet: Not updated yet
+  Refreshing: Refreshing…
 Playlists: Playlists
 User Playlists:
   Refresh Saved Playlists: Refresh saved playlists
@@ -1171,6 +1174,10 @@ Settings:
       Memory: memory
       Network: network
       Disk: disk
+  Indicators: Indicators
+  New Settings:
+    Show New Settings: Mark settings added in the latest version
+    Description: Added in the latest version
   Restart Required: "Restart required"
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
@@ -1326,6 +1333,10 @@ Settings:
     Days in Durations:
       Label: Show days in long durations
       Description: Show times of 24 hours or more as “1:10:04:50”, with days first, instead of “34:04:50”.
+    Durations at Playback Speed:
+      Label: Show durations at the default playback speed
+      Description: Show how long videos take at this speed, like 5:00 instead of 10:00 at 2x.
+      Tooltip: Hover over a thumbnail to see the regular duration. If a channel has its own saved speed, that one is used, and music counts at normal speed.
     Language Default: Language default
     Use AI Translation Completions: Fill missing translations with AI-generated ones
     Reduced Motion:
@@ -1838,6 +1849,8 @@ Settings:
       Seek Bar Filmstrip Description: Shows frames around the knob while you drag it
       Center Play Button: "Center play button"
       Center Play Button Description: Shows large playback buttons over the video
+      Center Skip Buttons: "Center previous and next buttons"
+      Center Skip Buttons Description: "Shows them over the video. You can also skip from the playlist, the mini player, and media controls."
       Google Cast: Google Cast
       Google Cast Description: Chromecast and TVs with Google Cast built in
       FCast: FCast
@@ -1931,6 +1944,8 @@ Settings:
       On Tab Change: When switching tabs
       On Tab Change Mini Player: Switching tabs shows the mini player instead. To use this, turn off "Keep playing after leaving a video".
       On Window Minimize: When minimizing the window
+      On Browser Tab Change: When minimizing the window or switching browser tabs
+      Browser Restrictions: Browsers only allow this within a few seconds of a click. Chrome also allows it later when you switch browser tabs, if you permit it.
       On Window Hide: When the window loses focus or is switched away
       Wayland Minimize Unsupported: Wayland does not report window minimize to apps, so this trigger is unavailable. Use "When the window loses focus or is switched away" instead, which also covers minimizing.
     Picture in Picture Buttons:
@@ -1983,6 +1998,7 @@ Settings:
     Continue Playback When Screen Is Locked: Continue playback when the screen is locked
     Switch to Audio in Background: Switch to audio formats in the background
     Ignore Headphone Controls: Ignore headphone controls
+    Seek With Headphone Controls: "Rewind and fast forward with headphone buttons"
     Pause When Headphones Disconnect: Pause when headphones disconnect
     Voice-over Translation:
       Title: Voice-over translation
@@ -2038,6 +2054,9 @@ Settings:
       Metered: On metered networks
       Always: Always
       Custom: Custom
+      Settings It Changes: "Settings this changes"
+      Only Some Save Data: "Only some of these settings save data"
+      Saves Data: "Saves data"
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       Description: On mobile data and other metered networks, videos start at this quality or lower.
@@ -2106,6 +2125,7 @@ Settings:
     Auto Save Audio Track: Automatically save audio track changes
     Auto Save Subtitles State: Automatically save subtitle state changes
     Auto Save Volume: Automatically save volume changes
+    Auto Save Volume Boost: Automatically save volume boost changes
     Manage Saved Channels: "Manage saved channels ({channelCount})"
     Saved Channels: "Saved channel settings"
     Enable Saved Channel Settings Sync: Sync saved channel settings
@@ -2864,6 +2884,8 @@ Settings:
     Pairing Failed: Device pairing failed. Try again with a new code.
     Pairing Request Changed: The pairing request changed, expired, or was already used. Create a new code.
     Pairing Server Mismatch: This code belongs to a different sync server.
+    Pairing Switch Server Hint: To pair, this device switches to that server. Continue only if you recognize it.
+    Pairing Switch Server: Switch and continue
     Pairing Verification Unavailable: No encrypted sync collection is available to verify the transferred key. Sync the existing device, then try again.
     Pairing Completed: Device pairing completed
     Pairing Approved: Device pairing approved
@@ -3199,6 +3221,9 @@ Profile:
   Profile Settings: Profile
   Profile Select: Profile Select
   Profile Filter: Profile Filter
+  Search Profiles: Search profiles
+  Not In Any Profile: Not in any profile
+  Every Channel Is In A Profile: Every channel is in a profile.
   All Channels: All Channels
   Profile Manager: Profile Manager
   Create New Profile: Create New Profile
@@ -3392,7 +3417,8 @@ Video:
     Empty: (empty)
   Fetching Streams: Fetching streams with yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube is limiting requests from your connection, so yt-dlp loaded this video another way, possibly in lower quality."
-  Waiting For Connection: "Couldn't reach the server. Trying again automatically…"
+  Server Unreachable: "Couldn't reach the server"
+  Retrying Automatically: "Trying again automatically…"
   Retry Now: Retry now
   Transcript:
     Title: Transcript
@@ -3480,7 +3506,9 @@ Video:
   Save Channel Subtitles State: Save Channel Subtitles State
   Channel Subtitles State Saved: Channel Subtitles State Saved
   Save Channel Volume: Save Channel Volume
+  Save Channel Volume Boost: Save Channel Volume Boost
   Channel Volume Saved: Channel Volume Saved
+  Channel Volume Boost Saved: Channel Volume Boost Saved
   Save Channel Setting: Save channel setting…
   Channel Setting Already Set: '{setting} already set to {value}'
   Video has been saved to {playlistName}: Video has been saved to {playlistName}
@@ -4353,6 +4381,7 @@ Tooltips:
     Picture in Picture Buttons: "The buttons beside Play and Pause. If a video doesn't offer them, the others appear instead."
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
+    Seek With Headphone Controls: "Next and previous on Bluetooth devices, wired headphones, and keyboards skip forward and back in the video instead of changing videos. If a video can't seek, such as some live streams, they still change videos. Controls in the media notification stay the same."
     Pause When Headphones Disconnect: Pauses playback when the Bluetooth device or wired headphones playing the audio disconnect, instead of continuing on the speaker.
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
@@ -4425,7 +4454,7 @@ Tooltips:
     Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14K instead of 14,000. Exact counts stay in full."
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
-    Blocked Items: "Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists."
+    Blocked Items: "Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. In both cases, they send no notifications. Show ignores the lists."
     Hide Channels: "Enter a YouTube channel ID or the address of a channel on another site to hide all its videos, playlists and the channel itself from search, trending, most popular, recommended, and the lists of other sites. Channel IDs must match completely and are case sensitive."
     Hide Subscriptions Live: 'This setting is overridden by the app-wide "{appWideSetting}" setting, in the "{subsection}" section of the "{settingsSection}"'
     Hide Videos, Playlists and Channels Containing Text: Enter a word, word fragment, or phrase (case insensitive) to hide all videos, playlists and channels whose original titles contain it throughout all of OpenTubeX, excluding only History, Your Playlists, and videos inside of playlists.
@@ -4576,8 +4605,6 @@ Yes, Delete: Yes, Delete
 Yes, Restart: Yes, Restart
 Yes, Open Link: Yes, Open Link
 Cancel: Cancel
-# symbol used to indicate that an item is correct
-checkmark: ✓
 # French is the only language that should change this (they have a space before the colon)
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
@@ -4634,7 +4661,10 @@ KeyboardShortcutPrompt:
   Navigate to History: Navigate to the History page
   Refresh Subscriptions: Refresh the subscriptions feed
   Refresh: Refresh feed with latest content
+  Focus First Video: Focus the first video in view
   Mark Seen or Watched: Mark the focused item as seen, or toggle whether it is watched
+  Move Between Videos: Move between videos once one is focused
+  Switch Page Tabs: Switch between the tabs of a channel or the subscriptions feed
   Sequence Hint: 'These shortcuts can also be two keys pressed one after the other, such as G G. A focused player keeps its own shortcuts.'
   Scroll Down: 'Scroll down'
   Scroll Up: 'Scroll up'
@@ -5087,6 +5117,7 @@ Platforms:
   Playlists: Playlists
   Follower Count: 1 follower | {count} followers
   Open Website: Open on {platform}
+  Open Channel: Open Channel on {platform}
   Channel Not Found: This channel could not be found.
   Playlist Not Found: This playlist could not be found.
   Load Error: This page could not be loaded from {platform}.

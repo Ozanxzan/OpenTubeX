@@ -386,6 +386,8 @@ Most Popular Load Error: "Ən Tanınmış lenti yüklənə bilmədi."
 Feed:
   Cancel Refresh: Yeniləməni ləğv et
   Next Auto Refresh: 'Növbəti avtomatik yeniləmə: {date}'
+  Not Updated Yet: Hələ yenilənməyib
+  Refreshing: Yenilənir…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Qrupsuz"
@@ -659,6 +661,10 @@ Settings:
       Network: şəbəkə
       Disk: disk
     Label: Performans
+  Indicators: Göstəricilər
+  New Settings:
+    Show New Settings: Ən son versiyada əlavə edilən ayarları işarələ
+    Description: Ən son versiyada əlavə edilib
   General Settings:
     Vim Navigation:
       Label: 'Vim üslubunda naviqasiya'
@@ -895,6 +901,10 @@ Settings:
     Days in Durations:
       Label: Uzun müddətlərdə günləri göstər
       Description: 24 saat və daha uzun müddətləri “34:04:50” əvəzinə günlər öndə olmaqla “1:10:04:50” kimi göstər.
+    Durations at Playback Speed:
+      Label: Müddətləri ilkin oynatma sürəti ilə göstər
+      Description: Videoların bu sürətlə nə qədər çəkdiyini göstər, məsələn 2x sürətdə 10:00 əvəzinə 5:00.
+      Tooltip: Adi müddəti görmək üçün kursoru miniatürün üzərinə gətirin. Kanalın öz yadda saxlanmış sürəti varsa, o istifadə olunur, musiqi isə normal sürətlə hesablanır.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
@@ -1244,6 +1254,8 @@ Settings:
       Auto Picture in Picture: Şəkil içində şəkil rejiminə avtomatik keç
       On Tab Change: Vərəqlər dəyişdirilərkən
       On Window Minimize: Pəncərə kiçildilərkən
+      On Browser Tab Change: Pəncərə kiçildilərkən və ya brauzer vərəqləri dəyişdirilərkən
+      Browser Restrictions: Brauzerlər buna yalnız klikdən sonrakı bir neçə saniyə ərzində icazə verir. İcazə versəniz, Chrome brauzer vərəqini dəyişdirdikdə buna daha sonra da imkan verir.
       On Window Hide: Pəncərə fokusu itirdikdə və ya başqa pəncərəyə keçdikdə
       Wayland Minimize Unsupported: Wayland pəncərənin kiçildilməsini tətbiqlərə bildirmir, buna görə bu şərt əlçatan deyil. Əvəzində kiçildilməni də əhatə edən “Pəncərə fokusu itirdikdə və ya başqa pəncərəyə keçdikdə” seçimini istifadə edin.
       On Tab Change Mini Player: Vərəqlər dəyişdirilərkən əvəzinə kiçik oynadıcı göstərilir. Bundan istifadə etmək üçün “Videodan çıxdıqdan sonra oxutmağa davam et” seçimini söndürün.
@@ -1273,6 +1285,7 @@ Settings:
     Continue Playback When Screen Is Locked: Ekran kilidləndikdə oynatmağa davam et
     Switch to Audio in Background: 'Arxa fonda audio formatlarına keç'
     Ignore Headphone Controls: 'Qulaqlıq idarəetmələrinə məhəl qoyma'
+    Seek With Headphone Controls: "Qulaqlıq düymələri ilə geri və irəli çək"
     Pause When Headphones Disconnect: 'Qulaqlıq ayrıldıqda fasilə ver'
     Voice-over Translation:
       Title: Səsli tərcümə
@@ -1347,6 +1360,8 @@ Settings:
       Seek Bar Filmstrip Description: Düyməni sürüşdürərkən ətrafındakı kadrları göstərir
       Center Play Button: Mərkəzi oynatma düyməsi
       Center Play Button Description: Videonun üzərində böyük oynatma düymələri göstərir
+      Center Skip Buttons: "Mərkəzi əvvəlki və növbəti düymələri"
+      Center Skip Buttons Description: "Onları videonun üzərində göstərir. Pleylistdən, kiçik oynadıcıdan və media idarəetmələrindən də keçmək olar."
       Google Cast: Google Cast
       Google Cast Description: Chromecast və daxili Google Cast olan televizorlar
       FCast: FCast
@@ -1364,6 +1379,9 @@ Settings:
       Metered: "Limitli şəbəkələrdə"
       Always: "Həmişə"
       Custom: "Fərdi"
+      Settings It Changes: "Bunun dəyişdiyi ayarlar"
+      Only Some Save Data: "Bu ayarların yalnız bəziləri verilənlərə qənaət edir"
+      Saves Data: "Verilənlərə qənaət edir"
     Landscape Rotation Modes:
       Always: 'Həmişə'
       Fullscreen Button: 'Yalnız tam ekran düyməsi ilə'
@@ -1378,6 +1396,7 @@ Settings:
     Auto Save Audio Track: Səs parçası dəyişikliklərini avtomatik yadda saxla
     Auto Save Subtitles State: Titr vəziyyəti dəyişikliklərini avtomatik yadda saxla
     Auto Save Volume: Səs səviyyəsi dəyişikliklərini avtomatik yadda saxla
+    Auto Save Volume Boost: Səs gücləndirməsi dəyişikliklərini avtomatik yadda saxla
     Manage Saved Channels: Saxlanılmış kanalları idarə et ({channelCount})
     Saved Channels: Saxlanılmış kanal tənzimləmələri
     Enable Saved Channel Settings Sync: Saxlanılmış kanal tənzimləmələrini sinxronlaşdır
@@ -2010,6 +2029,8 @@ Settings:
     Pairing Failed: Cihazları qoşalaşdırmaq alınmadı. Yeni kodla yenidən cəhd edin.
     Pairing Request Changed: Qoşalaşdırma sorğusu dəyişib, vaxtı bitib və ya artıq istifadə olunub. Yeni kod yaradın.
     Pairing Server Mismatch: Bu kod başqa sinxronizasiya serverinə aiddir.
+    Pairing Switch Server Hint: Qoşalaşdırmaq üçün bu cihaz həmin serverə keçir. Yalnız onu tanıyırsınızsa davam edin.
+    Pairing Switch Server: Keç və davam et
     Pairing Verification Unavailable: Ötürülmüş açarı yoxlamaq üçün şifrələnmiş sinxronizasiya toplusu mövcud deyil. Mövcud cihazı sinxronlaşdırın, sonra yenidən cəhd edin.
     Pairing Completed: Cihazların qoşalaşdırılması tamamlandı
     Pairing Approved: Cihazların qoşalaşdırılması təsdiqləndi
@@ -2338,6 +2359,9 @@ About:
   Matrix: Matrix
   Show tutorial: Təlimatı göstər
 Profile:
+  Search Profiles: Profilləri axtar
+  Not In Any Profile: "Heç bir profildə deyil"
+  Every Channel Is In A Profile: "Hər kanal bir profildədir."
   Keep Data Separate: "Məlumatları ayrı saxla"
   Keep Data Separate Tooltip: "Bu profilə öz abunəliklərini, baxış tarixçəsini, pleylistlərini, axtarış tarixçəsini, baxış statistikasını və növbəsini verir. Digər profilləriniz bunları görmür, bu profil də onlarınkını görmür. Profil yaradıldıqdan sonra bunu dəyişə bilməzsiniz."
   Separate Profile: "Ayrı profil"
@@ -2467,7 +2491,8 @@ Video:
     Empty: (boş)
   Fetching Streams: Yayımlar yt-dlp ilə alınır…
   yt-dlp Rate Limit Fallback: "YouTube bağlantınızdan gələn sorğuları məhdudlaşdırır, ona görə yt-dlp bu videonu başqa yolla yüklədi, ola bilsin ki, daha aşağı keyfiyyətdə."
-  Waiting For Connection: "Serverə qoşulmaq mümkün olmadı. Avtomatik olaraq yenidən cəhd edilir…"
+  Server Unreachable: "Serverə qoşulmaq mümkün olmadı"
+  Retrying Automatically: "Avtomatik olaraq yenidən cəhd edilir…"
   Retry Now: "İndi yenidən cəhd et"
   Transcript:
     Title: Transkript
@@ -2504,7 +2529,9 @@ Video:
   Save Channel Subtitles State: Kanalın titr vəziyyətini yadda saxla
   Channel Subtitles State Saved: Kanalın titr vəziyyəti yadda saxlandı
   Save Channel Volume: Kanalın səs səviyyəsini yadda saxla
+  Save Channel Volume Boost: Kanalın səs gücləndirməsini yadda saxla
   Channel Volume Saved: Kanalın səs səviyyəsi yadda saxlandı
+  Channel Volume Boost Saved: Kanalın səs gücləndirməsi yadda saxlandı
   Save Channel Setting: Kanal tənzimləməsini yadda saxla…
   Channel Setting Already Set: '{setting} artıq {value} olaraq təyin edilib'
   Video has been saved to {playlistName}: Video {playlistName} pleylistində yadda saxlandı
@@ -3187,6 +3214,7 @@ Tooltips:
     Picture in Picture Buttons: "Oynat və Fasilə yanındakı düymələr. Video üçün əlçatan deyillərsə, onların yerinə digərləri görünür."
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
+    Seek With Headphone Controls: "Bluetooth cihazlarında, simli qulaqlıqlarda və klaviaturalarda növbəti və əvvəlki düymələri videonu dəyişmək əvəzinə video daxilində irəli və geri keçir. Video çəkilə bilmirsə, məsələn, bəzi canlı yayımlarda, onlar yenə də videonu dəyişir. Media bildirişindəki idarəetmə vasitələri dəyişmir."
     Pause When Headphones Disconnect: 'Səsi oxudan Bluetooth cihazı və ya simli qulaqlıq ayrıldıqda, dinamikdə davam etmək əvəzinə oxutmaya fasilə verir.'
     Voice-over Translation: "Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir."
     Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcını basıb saxlayın və ya Boşluq düyməsini basıb saxlayın.
@@ -3241,7 +3269,7 @@ Tooltips:
     Take a Break Reminder: "Bu qədər baxışdan sonra videoya fasilə verir. 10 dəqiqə və ya daha uzun fasilə sayğacı yenidən başladır."
     Bedtime Reminder: "Başlanğıc və bitmə vaxtı arasında videoya fasilə verir və baxmağı dayandırmağı sizə xatırladır."
     Shorten View Counts: "YouTube-un artıq yuvarlaqlaşdırdığı sayları qısa formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar tam qalır."
-    Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Göstər siyahılara məhəl qoymur.
+    Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Hər iki halda onlar bildiriş göndərmir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
     Hide Subscribed in Up Next: Baxış səhifəsindəki Növbəti bölməsində, o cümlədən son ekran və tam ekran tövsiyələrində abunə olduğunuz kanalların videolarını gizlədir. Avtomatik oxutma da onları ötürür.
@@ -3301,7 +3329,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Pleylist başlanğıcdadır. Oynatmağa davam etmək üçün təkrarlanmanı aktivləşdir
 External link opening has been disabled in Settings → Privacy: Xarici linklərin açılması Tənzimləmələr → Məxfilik bölməsində bağlanıb
 KeyboardShortcutPrompt:
+  Focus First Video: "Görünən ilk videoya fokuslan"
   Mark Seen or Watched: "Fokuslanmış elementi görülmüş kimi işarələ və ya baxılma vəziyyətini dəyiş"
+  Move Between Videos: "Biri fokusda olduqda videolar arasında keç"
+  Switch Page Tabs: "Kanalın və ya abunəlik lentinin tabları arasında keç"
   Toggle Quick Bookmark: Cəld əlfəcin pleylistinə əlavə et və ya oradan sil
   Reopen Closed Window: Son bağlanmış pəncərəni yenidən aç
   Edit Hint: Qısayol seçin, sonra yeni düymə birləşməsini basın. Təyinatını ləğv etmək üçün Backspace və ya Delete basın.
@@ -3811,6 +3842,7 @@ x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiya
 Download for Arm64: 'Arm64 üçün endir'
 Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
 Update WebView: Yenilə
+Donation Notice: 'OpenTubeX xoşunuza gəlir? O, pulsuzdur və reklamsızdır. İanə onun inkişafını maliyyələşdirməyə kömək edir. Bu, birdəfəlik mesajdır və bağladıqdan sonra bir daha görünməyəcək.'
 Digital Wellbeing:
   Watch time limit almost reached: "Gündəlik baxış vaxtı limitinizə {duration} qalıb"
   Shorts limit almost reached: "Gündəlik Shorts limitinizə {duration} qalıb"
@@ -3844,6 +3876,7 @@ Platforms:
   Playlists: Pleylistlər
   Follower Count: 1 izləyici | {count} izləyici
   Open Website: '{platform} saytında aç'
+  Open Channel: Kanalı {platform} saytında aç
   Channel Not Found: Bu kanal tapılmadı.
   Playlist Not Found: Bu pleylist tapılmadı.
   Load Error: Bu səhifə {platform} saytından yüklənə bilmədi.

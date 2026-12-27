@@ -615,11 +615,11 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       }
     }
 
-    router.push({
+    getTabNavigationService().pushPresented({
       path,
       query,
       state: title ? { tabTitle: title } : undefined
-    })
+    }, tabId)
   }
 }
 
@@ -817,7 +817,7 @@ export async function openInExternalPlayer(payload) {
  * @param {string} externalPlayer
  * @param {import('../../constants').UnsupportedPlayerAction} action
  */
-export function showExternalPlayerUnsupportedActionToast(externalPlayer, action) {
+function showExternalPlayerUnsupportedActionToast(externalPlayer, action) {
   let actionString = ''
 
   switch (action) {

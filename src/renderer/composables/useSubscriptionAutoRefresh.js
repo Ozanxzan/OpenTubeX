@@ -22,6 +22,7 @@ import {
   startAndroidSubscriptionRefresh,
   updateAndroidSubscriptionRefresh
 } from '../helpers/androidSubscriptionRefresh'
+import { isBlockedFromNotifications } from '../helpers/subscriptionFilters'
 import { configureUploadNotifications } from '../helpers/uploadNotifications'
 import { getNotificationThumbnailUrl } from '../helpers/notificationHistory'
 import { createUploadNotificationConfiguration } from '../../newUploadNotifications'
@@ -65,6 +66,7 @@ import {
   SUBSCRIPTION_REFRESH_STARTED_EVENT
 } from '../helpers/subscriptions'
 import { readStored, writeStored } from '../helpers/deviceStorage'
+import { runAt } from '../../sharedUtils.js'
 
 const isElectron = process.env.IS_ELECTRON
 const isCapacitor = process.env.IS_CAPACITOR
@@ -90,6 +92,7 @@ const subscriptionAutoRefreshTabs = Object.keys(SUBSCRIPTION_FEEDS)
  * @param {(key: string, values?: object) => string} options.t
  */
 export function useSubscriptionAutoRefresh({ dataReady, t }) {
+  /** Cancel the wait for the next refresh of each tab */
   const subscriptionAutoRefreshTimers = {}
   const removeListeners = []
   let androidSubscriptionRefreshStateTimer = null
@@ -217,6 +220,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       mode: store.getters.getNotificationMode,
       thumbnailUrl: getNotificationThumbnailUrl('{id}'),
       subscriptions: store.getters.getAllRootSubscriptions,
+      isChannelBlocked: channel => isBlockedFromNotifications({ author: channel.name, authorId: channel.id }),
+      forbiddenTitles: store.getters.getActiveForbiddenTitles,
+      hiddenChannels: store.getters.getActiveChannelsHiddenNames,
+      hiddenVideoIds: store.getters.getActiveVideosHiddenIds,
       hiddenFeedTypes: hiddenSubscriptionFeedTypes.value,
       showMembersOnly: hasConfiguredRestrictedPlaybackAuthentication(store.getters),
       quietHours: store.getters.getBedtimeSilenceNotifications
@@ -294,17 +301,16 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return
     }
 
-    const now = Date.now()
     const storedTimestamp = scheduledTimestamp === undefined
       ? getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab)
       : scheduledTimestamp
-    const nextAutoRefreshTimestamp = storedTimestamp ?? now + getSubscriptionTabAutoRefreshInterval(tab)
+    const nextAutoRefreshTimestamp = storedTimestamp ?? Date.now() + getSubscriptionTabAutoRefreshInterval(tab)
 
     setSubscriptionTabNextAutoRefreshTimestamp(tab, profileId, nextAutoRefreshTimestamp)
-    subscriptionAutoRefreshTimers[tab] = setTimeout(() => {
+    subscriptionAutoRefreshTimers[tab] = runAt(() => {
       subscriptionAutoRefreshTimers[tab] = null
       enqueueSubscriptionAutoRefresh(tab, profileId)
-    }, Math.max(0, nextAutoRefreshTimestamp - now))
+    }, nextAutoRefreshTimestamp)
   }
 
   /**
@@ -399,10 +405,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
 
     clearSubscriptionTabAutoRefreshTimer(tab)
-    subscriptionAutoRefreshTimers[tab] = setTimeout(() => {
+    subscriptionAutoRefreshTimers[tab] = runAt(() => {
       subscriptionAutoRefreshTimers[tab] = null
       enqueueSubscriptionAutoRefresh(tab, profileId)
-    }, delay)
+    }, Date.now() + delay)
   }
 
   function refreshOverdueSubscriptionFeeds() {
@@ -648,31 +654,39 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   }
 
   /**
-   * @param {CustomEvent<{tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, timestamp: number}>} event
+   * @param {CustomEvent<{tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, timestamp: number, updated?: boolean}>} event
    */
   function handleSubscriptionRefreshCompleted(event) {
-    const { tab, profileId, timestamp } = event.detail
+    const { tab, profileId, timestamp, updated = true } = event.detail
     if (timestamp < getStoredSubscriptionTabLastRefreshTimestamp(profileId, tab)) return
 
     if (isElectron) {
       window.ftElectron.subscriptionAutoRefresh.backgroundCompleted({ profileId, feedType: tab, timestamp }).catch(console.error)
     }
-    setStoredSubscriptionAutoRefreshTimestamp(
-      getSubscriptionAutoRefreshStorageKey(
-        SUBSCRIPTION_AUTO_REFRESH_COMPLETION_STORAGE_KEY_PREFIX,
-        profileId,
-        tab
-      ),
-      timestamp
-    )
+    if (updated) {
+      setStoredSubscriptionAutoRefreshTimestamp(
+        getSubscriptionAutoRefreshStorageKey(
+          SUBSCRIPTION_AUTO_REFRESH_COMPLETION_STORAGE_KEY_PREFIX,
+          profileId,
+          tab
+        ),
+        timestamp
+      )
+    }
 
+    const interval = getSubscriptionTabAutoRefreshInterval(tab)
+    // A background refresh can be imported after a newer one failed or was
+    // canceled, which already scheduled the next one later
     const nextTimestamp = isSubscriptionTabAutoRefreshEnabled(tab)
-      ? timestamp + getSubscriptionTabAutoRefreshInterval(tab)
+      ? Math.min(
+          Math.max(timestamp + interval, getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab) ?? 0),
+          Date.now() + interval
+        )
       : null
     setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab, nextTimestamp)
 
     if (profileId === activeSubscriptionProfileId.value) {
-      store.commit('setSubscriptionRefreshTimestamp', { feed: tab, kind: 'last', timestamp })
+      if (updated) store.commit('setSubscriptionRefreshTimestamp', { feed: tab, kind: 'last', timestamp })
       scheduleSubscriptionTabAutoRefresh(tab, profileId, nextTimestamp)
     }
   }
@@ -1185,7 +1199,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
    */
   function clearSubscriptionTabAutoRefreshTimer(tab) {
-    clearTimeout(subscriptionAutoRefreshTimers[tab])
+    subscriptionAutoRefreshTimers[tab]?.()
     subscriptionAutoRefreshTimers[tab] = null
   }
 

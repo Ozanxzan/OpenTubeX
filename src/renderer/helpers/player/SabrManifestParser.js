@@ -3,6 +3,7 @@ import { parseWebmSegmentIndex } from './WebmSegmentIndexParser'
 import { parseMp4SegmentIndex } from './Mp4SegmentIndexParser'
 import { decodeSabrLiveHead, sabrLiveHeads, sabrLiveSegments } from './sabrProtocol'
 import { getSabrFormatId } from './formatIds'
+import { getSabrAudioTrackLabel } from './sabrAudioTracks'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
 import { toStyledYouTubeCaptionUrl } from './youtubeTimedText'
 import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard'
@@ -229,12 +230,6 @@ class SabrManifestParser {
 
     for (const format of manifestData.formats) {
       if (format.mimeType.startsWith('audio/')) {
-        if (format.xtags === 'CgcKAnZiEgEx') {
-          // Workaround to reject certain xtags value to avoid reload
-          // https://github.com/LuanRT/googlevideo/issues/42
-          // console.log('CgcKAnZiEgEx audio format', format)
-          continue
-        }
         audioStreams.push(
           /** @__NOINLINE__ */ createAudioStream(
             format,
@@ -397,25 +392,7 @@ function createAudioStream(
     roles.push('main')
   }
 
-  let label = null
-
-  if (format.label) {
-    if (format.isDrc) {
-      label = `${format.label} (Stable Volume)`
-    } else if (format.isVoiceBoost) {
-      label = `${format.label} (Voice Boost)`
-    } else {
-      label = format.label
-    }
-  } else if (hasDrcAudio || hasVoiceBoostAudio) {
-    if (format.isDrc) {
-      label = 'Stable Volume'
-    } else if (format.isVoiceBoost) {
-      label = 'Voice Boost'
-    } else {
-      label = 'Original'
-    }
-  }
+  const label = getSabrAudioTrackLabel(format, hasDrcAudio || hasVoiceBoostAudio)
 
   /** @type {shaka.extern.Stream} */
   const stream = {

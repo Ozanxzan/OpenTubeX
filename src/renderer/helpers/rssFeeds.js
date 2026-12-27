@@ -20,6 +20,7 @@ import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { waitForPageGestures } from './pageGestures'
 import { compareFeedItems, decodeRssFeed, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { readStored, writeStored } from './deviceStorage.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
@@ -27,7 +28,6 @@ import { normalizeHttpUrl, withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
-import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 /**
@@ -282,12 +282,12 @@ let startupRefreshStarted = false
 export const rssFeedsRefreshing = crossWindowRefresh.refreshing
 export const rssFeedsNextAutoRefresh = nextAutoRefresh.ref
 /** The URL of the feed whose items the RSS tab shows, or `all` */
-const rssFeedFilter = shallowRef(getLocalStorageItem(FILTER_STORAGE_KEY) ?? 'all')
+const rssFeedFilter = shallowRef(readStored(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} feedUrl */
 export function setRssFeedFilter(feedUrl) {
   rssFeedFilter.value = feedUrl
-  setLocalStorageItem(FILTER_STORAGE_KEY, feedUrl)
+  writeStored(FILTER_STORAGE_KEY, feedUrl)
 }
 
 /** The filter, or `all` once the user no longer follows its feed */
@@ -730,7 +730,8 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     setRssFeedErrors([...rssFeedErrors.value.filter(url => cachedFeedUrls.has(url)), ...[...unloadedUrls].filter(url => !removedUrls.has(url))])
     if (cachedFeedUrls.size === 0) {
       refreshedAllHere = true
-      lastRefresh.set(Date.now())
+      // Not when every feed failed
+      if (unloadedUrls.size < fetchedFeeds.length || unloadedUrls.size === removedUrls.size) lastRefresh.set(Date.now())
       const interval = getRssFeedsAutoRefreshInterval()
       setRssFeedsNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     }

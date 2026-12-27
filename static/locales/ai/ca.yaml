@@ -453,6 +453,8 @@ Feed:
   Feed Last Updated: 'Darrera actualització del canal {feedName}: {date}'
   Next Auto Refresh: 'Propera actualització automàtica: {date}'
   Refresh Feed: Actualitza {subscriptionName}
+  Not Updated Yet: 'Encara no s''ha actualitzat'
+  Refreshing: 'S''està actualitzant…'
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sense grup"
@@ -801,6 +803,10 @@ Settings:
       Network: xarxa
       Disk: disc
     Label: Rendiment
+  Indicators: Indicadors
+  New Settings:
+    Show New Settings: Marca la configuració afegida a la darrera versió
+    Description: Afegit a la darrera versió
   Restart Required: 'Cal reiniciar'
   General Settings:
     Vim Navigation:
@@ -1043,6 +1049,10 @@ Settings:
     Days in Durations:
       Label: Mostra els dies en les durades llargues
       Description: Mostra els temps de 24 hores o més com a «1:10:04:50», amb els dies al davant, en lloc de «34:04:50».
+    Durations at Playback Speed:
+      Label: Mostra les durades a la velocitat de reproducció predeterminada
+      Description: Mostra quant duren els vídeos a aquesta velocitat, com ara 5:00 en lloc de 10:00 a 2x.
+      Tooltip: Passeu el cursor per sobre d’una miniatura per veure’n la durada normal. Si un canal té una velocitat desada pròpia, s’utilitza aquesta, i la música compta a velocitat normal.
     Haptic Feedback: Resposta hàptica
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits
@@ -1425,6 +1435,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continua la reproducció amb la pantalla bloquejada'
     Switch to Audio in Background: 'Canvia als formats d’àudio en segon pla'
     Ignore Headphone Controls: 'Ignora els controls dels auriculars'
+    Seek With Headphone Controls: "Retrocedeix i avança amb els botons dels auriculars"
     Pause When Headphones Disconnect: 'Posa en pausa quan es desconnectin els auriculars'
     Music Visualizer: Visualitzador de música
     Automatically Open Chapters: Obre els capítols automàticament
@@ -1487,6 +1498,8 @@ Settings:
       Auto Picture in Picture: Entra automàticament en el mode d'imatge sobre imatge
       On Tab Change: En canviar de pestanya
       On Window Minimize: En minimitzar la finestra
+      On Browser Tab Change: En minimitzar la finestra o canviar de pestanya del navegador
+      Browser Restrictions: Els navegadors només ho permeten durant uns segons després d'un clic. Chrome també ho permet més tard en canviar de pestanya, si li doneu permís.
       On Window Hide: Quan la finestra perd el focus o se'n canvia a una altra
       Wayland Minimize Unsupported: Wayland no informa les aplicacions quan es minimitza una finestra, per tant aquest activador no està disponible. Utilitzeu "Quan la finestra perd el focus o se'n canvia a una altra", que també inclou la minimització.
       On Tab Change Mini Player: En canviar de pestanya es mostra el minireproductor. Per fer-ho servir, desactiveu «Continua la reproducció en sortir d'un vídeo».
@@ -1604,6 +1617,8 @@ Settings:
       Seek Bar Filmstrip Description: Mostra fotogrames al voltant del control en arrossegar-lo
       Center Play Button: Botó de reproducció central
       Center Play Button Description: Mostra botons de reproducció grans sobre el vídeo
+      Center Skip Buttons: "Botons anterior i següent centrals"
+      Center Skip Buttons Description: "Els mostra sobre el vídeo. També pots canviar de vídeo des de la llista de reproducció, el minireproductor i els controls multimèdia."
       Google Cast: Google Cast
       Google Cast Description: Chromecast i televisors amb Google Cast integrat
       FCast: FCast
@@ -1621,6 +1636,9 @@ Settings:
       Metered: "En xarxes amb dades limitades"
       Always: "Sempre"
       Custom: "Personalitzat"
+      Settings It Changes: "Configuració que canvia"
+      Only Some Save Data: "Només algunes d'aquestes opcions estalvien dades"
+      Saves Data: "Estalvia dades"
     Landscape Rotation Modes:
       Always: 'Sempre'
       Fullscreen Button: 'Només amb el botó de pantalla completa'
@@ -1635,6 +1653,7 @@ Settings:
     Auto Save Audio Track: "Desa automàticament els canvis de pista d'àudio"
     Auto Save Subtitles State: "Desa automàticament els canvis d'estat dels subtítols"
     Auto Save Volume: Desa automàticament els canvis de volum
+    Auto Save Volume Boost: Desa automàticament els canvis d'amplificació del volum
     Manage Saved Channels: Gestiona els canals desats ({channelCount})
     Saved Channels: Configuració desada dels canals
     Enable Saved Channel Settings Sync: Sincronitza la configuració desada dels canals
@@ -2371,6 +2390,8 @@ Settings:
     Pairing Failed: Ha fallat la vinculació del dispositiu. Torneu-ho a provar amb un codi nou.
     Pairing Request Changed: La sol·licitud de vinculació ha canviat, ha caducat o ja s'ha utilitzat. Creeu un codi nou.
     Pairing Server Mismatch: Aquest codi pertany a un altre servidor de sincronització.
+    Pairing Switch Server Hint: Per vincular-se, aquest dispositiu canviarà a aquest servidor. Continueu només si el reconeixeu.
+    Pairing Switch Server: Canvia i continua
     Pairing Verification Unavailable: No hi ha cap col·lecció de sincronització xifrada disponible per verificar la clau transferida. Sincronitzeu el dispositiu existent i torneu-ho a provar.
     Pairing Completed: S'ha completat la vinculació del dispositiu
     Pairing Approved: S'ha aprovat la vinculació del dispositiu
@@ -2709,6 +2730,9 @@ About:
   Matrix: Matrix
   Show tutorial: Mostra el tutorial
 Profile:
+  Search Profiles: Cerca perfils
+  Not In Any Profile: "En cap perfil"
+  Every Channel Is In A Profile: "Tots els canals són en algun perfil."
   Keep Data Separate: "Mantén les dades separades"
   Keep Data Separate Tooltip: "Dona a aquest perfil les seves pròpies subscripcions, historial de reproducció, llistes de reproducció, historial de cerques, estadístiques de visualització i cua. Els altres perfils no les veuen, i aquest perfil no veu les dels altres. No es pot canviar després de crear el perfil."
   Separate Profile: "Perfil separat"
@@ -2883,7 +2907,8 @@ Video:
     Empty: (buit)
   Fetching Streams: S'estan obtenint els fluxos amb yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube està limitant les sol·licituds de la vostra connexió, per això yt-dlp ha carregat aquest vídeo d'una altra manera, potser amb una qualitat inferior."
-  Waiting For Connection: "No s'ha pogut connectar amb el servidor. S'està tornant a provar automàticament…"
+  Server Unreachable: "No s'ha pogut connectar amb el servidor"
+  Retrying Automatically: "S'està tornant a provar automàticament…"
   Retry Now: "Torna-ho a provar ara"
   Transcript:
     Title: Transcripció
@@ -2928,7 +2953,9 @@ Video:
   Save Channel Subtitles State: Desa l'estat dels subtítols del canal
   Channel Subtitles State Saved: S'ha desat l'estat dels subtítols del canal
   Save Channel Volume: Desa el volum del canal
+  Save Channel Volume Boost: Desa l'amplificació del volum del canal
   Channel Volume Saved: S'ha desat el volum del canal
+  Channel Volume Boost Saved: S'ha desat l'amplificació del volum del canal
   Save Channel Setting: Desa una opció del canal…
   Channel Setting Already Set: '{setting} ja té el valor {value}'
   Video has been saved to {playlistName}: S'ha desat el vídeo a {playlistName}
@@ -3711,6 +3738,7 @@ Tooltips:
     Picture in Picture Buttons: "Els botons al costat de Reprodueix i Pausa. Si no estan disponibles per a un vídeo, es mostren els altres."
     Switch to Audio in Background: 'Reprodueix formats d’àudio mentre l’aplicació és en segon pla o la pantalla està apagada, cosa que estalvia dades i bateria. La imatge en imatge conserva el vídeo. El vídeo torna quan tornes a obrir l’aplicació. Cal continuar la reproducció amb la pantalla bloquejada.'
     Ignore Headphone Controls: 'Ignora les ordres de reproducció, pausa i salt dels dispositius Bluetooth, els auriculars amb cable i les tecles multimèdia dels teclats, perquè els tocs accidentals als auriculars no interrompin la reproducció. Els controls de l''aplicació i de la notificació multimèdia continuen funcionant.'
+    Seek With Headphone Controls: "Els botons següent i anterior dels dispositius Bluetooth, els auriculars amb cable i els teclats avancen i retrocedeixen dins del vídeo en lloc de canviar de vídeo. Si no es pot avançar ni retrocedir en un vídeo, com en algunes emissions en directe, continuen canviant de vídeo. Els controls de la notificació multimèdia no canvien."
     Pause When Headphones Disconnect: 'Posa en pausa la reproducció quan es desconnecta el dispositiu Bluetooth o els auriculars amb cable pels quals sona l''àudio, en lloc de continuar per l''altaveu.'
     Auto-select Translated Captions: Si s'activa i el vídeo no proporciona cap pista original coincident, en activar els subtítols es prefereix una pista traduïda automàticament a la llengua de subtítols preferida. Les pistes traduïdes continuen disponibles al menú de subtítols en tots dos casos.
     Proxy Videos Through Invidious: Es connecta a Invidious per servir els vídeos en lloc de connectar-se directament a YouTube.
@@ -3785,7 +3813,7 @@ Tooltips:
     Take a Break Reminder: "Posa en pausa el vídeo després d'aquest temps de visualització. Una pausa de 10 minuts o més reinicia el recompte."
     Bedtime Reminder: "Posa en pausa el vídeo i us recorda que deixeu de mirar vídeos entre l'hora d'inici i la de final."
     Shorten View Counts: "Mostra en format abreujat els recomptes que YouTube ja ha arrodonit, com 14 k en lloc de 14.000. Els recomptes exactes es mostren sencers."
-    Blocked Items: Amaga elimina els vídeos, les llistes de reproducció i els canals que coincideixen amb les llistes de sota. Difumina els mostra difuminats fins que els revelis. Mostra ignora les llistes.
+    Blocked Items: Amaga elimina els vídeos, les llistes de reproducció i els canals que coincideixen amb les llistes de sota. Difumina els mostra difuminats fins que els revelis. En tots dos casos, no envien notificacions. Mostra ignora les llistes.
     Hide Channels: "Introduïu un ID de canal de YouTube o l'adreça d'un canal d'un altre lloc per ocultar tots els seus vídeos i llistes de reproducció, així com el canal mateix, de la cerca, les tendències, els més populars, les recomanacions i les llistes d'altres llocs. Els ID de canal han de coincidir completament i distingeixen entre majúscules i minúscules."
     Hide Subscriptions Live: L'opció general "{appWideSetting}", de la secció "{subsection}" de "{settingsSection}", substitueix aquesta opció
     Hide Videos, Playlists and Channels Containing Text: Introduïu una paraula, un fragment de paraula o una frase, sense distinció entre majúscules i minúscules, per ocultar a tot l'OpenTubeX els vídeos, les llistes de reproducció i els canals que la continguin al títol original. Només s'exclouen Historial, Les vostres llistes de reproducció i els vídeos dins de llistes.
@@ -3892,7 +3920,6 @@ Yes, Delete: Sí, suprimeix
 Yes, Restart: Sí, reinicia
 Yes, Open Link: Sí, obre l'enllaç
 Cancel: Cancel·la
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
@@ -3908,7 +3935,10 @@ Keys:
   arrowright: Fletxa dreta
   arrowup: Fletxa amunt
 KeyboardShortcutPrompt:
+  Focus First Video: "Enfoca el primer vídeo visible"
   Mark Seen or Watched: "Marca l'element enfocat com a vist o commuta si s'ha mirat"
+  Move Between Videos: "Mou-te entre els vídeos quan n'hi ha un d'enfocat"
+  Switch Page Tabs: "Canvia entre les pestanyes d'un canal o del canal de subscripcions"
   Toggle Quick Bookmark: Afegeix a la llista de reproducció d'adreces d'interès ràpides o elimina'n
   Reopen Closed Window: Torna a obrir l’última finestra tancada
   Keyboard Shortcuts: Dreceres de teclat
@@ -4432,6 +4462,7 @@ x64 Build on Windows on Arm: 'Esteu utilitzant la versió x64 en un PC amb Windo
 Download for Arm64: 'Baixa per a Arm64'
 Outdated WebView: 'L''Android System WebView {version} és massa antic per a OpenTubeX, de manera que algunes parts de l''aplicació poden semblar trencades o no funcionar. Actualitzeu l''Android System WebView a la versió {minimum} o posterior, o trieu una implementació de WebView més nova a les Opcions per a desenvolupadors.'
 Update WebView: Actualitza
+Donation Notice: 'Us agrada l''OpenTubeX? És gratuït i no té anuncis. Una donació ajuda a finançar-ne el desenvolupament. Aquest missatge només surt una vegada i no tornarà a aparèixer quan el tanqueu.'
 Digital Wellbeing:
   Watch time limit almost reached: "Queden {duration} per arribar al vostre límit diari de temps de visualització"
   Shorts limit almost reached: "Queden {duration} per arribar al vostre límit diari de vídeos curts"
@@ -4465,6 +4496,7 @@ Platforms:
   Playlists: Llistes de reproducció
   Follower Count: 1 seguidor | {count} de seguidors | {count} seguidors
   Open Website: Obre a {platform}
+  Open Channel: Obre el canal a {platform}
   Channel Not Found: No s'ha pogut trobar aquest canal.
   Playlist Not Found: No s'ha pogut trobar aquesta llista de reproducció.
   Load Error: No s'ha pogut carregar aquesta pàgina des de {platform}.

@@ -316,7 +316,7 @@ export async function getYtDlpVersion(executable, signal) {
  * @param {string} helpOutput
  * @returns {string[]}
  */
-export function parseYtDlpSupportedBrowsers(helpOutput) {
+function parseYtDlpSupportedBrowsers(helpOutput) {
   const browserList = helpOutput.match(
     /Currently supported browsers are:\s*([\s\S]*?)\s+Optionally,\s+the KEYRING/i
   )?.[1]

@@ -363,6 +363,8 @@ Most Popular Load Error: "Nem sikerült betölteni a Legnépszerűbb hírfolyamo
 Feed:
   Cancel Refresh: Frissítés megszakítása
   Next Auto Refresh: 'Következő automatikus frissítés: {date}'
+  Not Updated Yet: Még nem frissült
+  Refreshing: Frissítés…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Csoport nélkül"
@@ -636,6 +638,10 @@ Settings:
       Network: hálózat
       Disk: lemez
     Label: Teljesítmény
+  Indicators: Jelzések
+  New Settings:
+    Show New Settings: A legújabb verzióban hozzáadott beállítások megjelölése
+    Description: A legújabb verzióban hozzáadva
   General Settings:
     Vim Navigation:
       Label: 'Vim-stílusú navigáció'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Napok megjelenítése a hosszú időtartamoknál
       Description: A legalább 24 órás idők megjelenítése „1:10:04:50” formában, elöl a napokkal, a „34:04:50” helyett.
+    Durations at Playback Speed:
+      Label: Időtartamok megjelenítése az alapértelmezett lejátszási sebességgel
+      Description: Megmutatja, meddig tartanak a videók ezen a sebességen, például 10:00 helyett 5:00 2x sebességnél.
+      Tooltip: A normál időtartam megtekintéséhez vidd az egérmutatót egy bélyegkép fölé. Ha egy csatornának saját mentett sebessége van, az érvényes, a zene pedig normál sebességgel számít.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
@@ -1172,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Lejátszás folytatása zárolt képernyőnél'
     Switch to Audio in Background: 'Váltás hangformátumokra a háttérben'
     Ignore Headphone Controls: 'Fejhallgató-vezérlők figyelmen kívül hagyása'
+    Seek With Headphone Controls: "Tekerés a fejhallgató gombjaival"
     Pause When Headphones Disconnect: 'Szüneteltetés a fejhallgató leválasztásakor'
     Music Visualizer: Zenevizualizáció
     Automatically Open Chapters: Fejezetek automatikus megnyitása
@@ -1225,6 +1236,8 @@ Settings:
       Auto Picture in Picture: Automatikus váltás Kép a képben módra
       On Tab Change: Lapváltáskor
       On Window Minimize: Az ablak kis méretűre állításakor
+      On Browser Tab Change: Az ablak kis méretűre állításakor vagy böngészőlap váltásakor
+      Browser Restrictions: A böngészők ezt csak a kattintás utáni néhány másodpercben engedik. A Chrome lapváltáskor később is engedi, ha engedélyt ad rá.
       On Window Hide: Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált
       Wayland Minimize Unsupported: A Wayland nem jelzi az alkalmazásoknak az ablak kis méretűre állítását, ezért ez az eseményindító nem érhető el. Használja helyette az „Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált” lehetőséget, amely a kis méretűre állítást is lefedi.
       On Tab Change Mini Player: Lapváltáskor helyette a minilejátszó jelenik meg. A használatához kapcsolja ki a(z) „Lejátszás folytatása a videó elhagyása után” beállítást.
@@ -1324,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: Húzás közben képkockákat mutat a csúszka körül
       Center Play Button: Középső lejátszás gomb
       Center Play Button Description: Nagy lejátszásvezérlő gombokat jelenít meg a videón
+      Center Skip Buttons: "Középső előző és következő gomb"
+      Center Skip Buttons Description: "A videó fölött jeleníti meg őket. A lejátszási listából, a minilejátszóval és a médiavezérlőkkel is lehet videót váltani."
       Google Cast: Google Cast
       Google Cast Description: Chromecast és beépített Google Casttal rendelkező tévék
       FCast: FCast
@@ -1341,6 +1356,9 @@ Settings:
       Metered: "Forgalomkorlátos hálózatokon"
       Always: "Mindig"
       Custom: "Egyéni"
+      Settings It Changes: "Az ezzel módosított beállítások"
+      Only Some Save Data: "Csak néhány beállítás takarít meg adatot ezek közül"
+      Saves Data: "Adatot takarít meg"
     Landscape Rotation Modes:
       Always: 'Mindig'
       Fullscreen Button: 'Csak a teljes képernyő gombbal'
@@ -1355,6 +1373,7 @@ Settings:
     Auto Save Audio Track: Hangsáv módosításainak automatikus mentése
     Auto Save Subtitles State: Feliratállapot módosításainak automatikus mentése
     Auto Save Volume: Hangerő módosításainak automatikus mentése
+    Auto Save Volume Boost: Hangerő-erősítés módosításainak automatikus mentése
     Manage Saved Channels: Mentett csatornák kezelése ({channelCount})
     Saved Channels: Mentett csatornabeállítások
     Enable Saved Channel Settings Sync: Mentett csatornabeállítások szinkronizálása
@@ -2018,6 +2037,8 @@ Settings:
     Pairing Failed: Az eszközpárosítás sikertelen. Próbálja újra egy új kóddal.
     Pairing Request Changed: A párosítási kérés megváltozott, lejárt vagy már felhasználták. Hozzon létre új kódot.
     Pairing Server Mismatch: Ez a kód egy másik szinkronizálási kiszolgálóhoz tartozik.
+    Pairing Switch Server Hint: A párosításhoz ez az eszköz átvált arra a kiszolgálóra. Csak akkor folytasd, ha felismered.
+    Pairing Switch Server: Váltás és folytatás
     Pairing Verification Unavailable: Nem érhető el titkosított szinkronizálási gyűjtemény az átvitt kulcs ellenőrzéséhez. Szinkronizálja a meglévő eszközt, majd próbálja újra.
     Pairing Completed: Eszközpárosítás befejezve
     Pairing Approved: Eszközpárosítás jóváhagyva
@@ -2315,6 +2336,9 @@ About:
   Matrix: Matrix
   Show tutorial: Bemutató megjelenítése
 Profile:
+  Search Profiles: Profilok keresése
+  Not In Any Profile: "Egyik profilban sincs"
+  Every Channel Is In A Profile: "Minden csatorna benne van egy profilban."
   Keep Data Separate: "Az adatok különválasztása"
   Keep Data Separate Tooltip: "Ez a profil saját feliratkozásokat, megtekintési előzményeket, lejátszási listákat, keresési előzményeket, megtekintési statisztikákat és lejátszási sort kap. A többi profilod nem látja ezeket, és ez a profil sem látja az övékét. A profil létrehozása után ez nem módosítható."
   Separate Profile: "Különálló profil"
@@ -2444,7 +2468,8 @@ Video:
     Empty: (üres)
   Fetching Streams: Adatfolyamok lekérése az yt-dlp-vel…
   yt-dlp Rate Limit Fallback: "A YouTube korlátozza a kapcsolatodról érkező kéréseket, ezért a yt-dlp más módon töltötte be ezt a videót, lehet, hogy gyengébb minőségben."
-  Waiting For Connection: "Nem sikerült elérni a kiszolgálót. Automatikus újrapróbálkozás…"
+  Server Unreachable: "Nem sikerült elérni a kiszolgálót"
+  Retrying Automatically: "Automatikus újrapróbálkozás…"
   Retry Now: "Újrapróbálás most"
   Transcript:
     Title: Átirat
@@ -2481,7 +2506,9 @@ Video:
   Save Channel Subtitles State: Csatorna feliratállapotának mentése
   Channel Subtitles State Saved: A csatorna feliratállapota mentve
   Save Channel Volume: Csatorna hangerejének mentése
+  Save Channel Volume Boost: Csatorna hangerő-erősítésének mentése
   Channel Volume Saved: A csatorna hangereje mentve
+  Channel Volume Boost Saved: A csatorna hangerő-erősítése mentve
   Save Channel Setting: Csatornabeállítás mentése…
   Channel Setting Already Set: 'A(z) {setting} értéke már {value}'
   Video has been saved to {playlistName}: A videó mentve a(z) {playlistName} lejátszási listára
@@ -3146,6 +3173,7 @@ Tooltips:
     Picture in Picture Buttons: "A Lejátszás és a Szünet melletti gombok. Ha egy videónál nem érhetők el, helyettük a többi jelenik meg."
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
+    Seek With Headphone Controls: "A Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek következő és előző gombja előre- és visszaugrik a videóban, ahelyett hogy videót váltana. Ha egy videóban nem lehet tekerni, például egyes élő adásokban, továbbra is videót váltanak. A médiaértesítés vezérlői változatlanok maradnak."
     Pause When Headphones Disconnect: 'Szünetelteti a lejátszást, ha a hangot lejátszó Bluetooth-eszköz vagy vezetékes fejhallgató leválik, ahelyett hogy a hangszórón folytatná.'
     Auto-select Translated Captions: Bekapcsolva a feliratok bekapcsolásakor az előnyben részesített feliratnyelvre automatikusan lefordított sáv lesz kiválasztva, ha a videóhoz nincs ezen a nyelven eredeti sáv. A lefordított sávok mindkét esetben elérhetők maradnak a feliratok menüjében.
     Use Quick Playback Speed Bar: Gyors lejátszásisebesség-sáv megjelenítése a lejátszó jobb oldali vezérlői között. Ha engedélyezett a lejátszási sebesség csatornánkénti kézi mentése, a sávon az aktuális csatorna sebességének mentésére szolgáló gomb is megjelenik.
@@ -3209,7 +3237,7 @@ Tooltips:
     Take a Break Reminder: "Ennyi nézés után szünetelteti a videót. Egy legalább 10 perces szünet újraindítja a számlálást."
     Bedtime Reminder: "Szünetelteti a videót, és a kezdési és befejezési idő között emlékezteti, hogy hagyja abba a nézést."
     Shorten View Counts: "A YouTube által már kerekített számokat rövidítve jeleníti meg, például 14 E a 14 000 helyett. A pontos számok teljesen jelennek meg."
-    Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. A Megjelenítés figyelmen kívül hagyja a listákat.
+    Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. Egyik esetben sem küldenek értesítést. A Megjelenítés figyelmen kívül hagyja a listákat.
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
     Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
@@ -3269,7 +3297,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:
+  Focus First Video: "Fókuszálás az első látható videóra"
   Mark Seen or Watched: "A kijelölt elem megjelölése látottként, vagy a megtekintett állapot átváltása"
+  Move Between Videos: "Mozgás a videók között, ha az egyik fókuszban van"
+  Switch Page Tabs: "Váltás egy csatorna vagy a feliratkozások lapjai között"
   Toggle Quick Bookmark: Hozzáadás a gyors könyvjelző lejátszási listájához vagy eltávolítás onnan
   Reopen Closed Window: Az utoljára bezárt ablak újranyitása
   Edit Hint: Válasszon egy billentyűparancsot, majd nyomjon le egy új billentyűkombinációt. A hozzárendelés törléséhez nyomja meg a Backspace vagy a Delete billentyűt.
@@ -3803,6 +3834,7 @@ x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros
 Download for Arm64: 'Letöltés Arm64-re'
 Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Update WebView: Frissítés
+Donation Notice: 'Tetszik az OpenTubeX? Ingyenes és reklámmentes. Az adományok segítenek a fejlesztés finanszírozásában. Ez egy egyszeri üzenet, és a bezárása után nem jelenik meg újra.'
 Digital Wellbeing:
   Watch time limit almost reached: "Még {duration} van hátra a napi nézési időkorlátjából"
   Shorts limit almost reached: "Még {duration} van hátra a napi Shorts-korlátjából"
@@ -3836,6 +3868,7 @@ Platforms:
   Playlists: Lejátszási listák
   Follower Count: 1 követő | {count} követő
   Open Website: 'Megnyitás itt: {platform}'
+  Open Channel: 'Csatorna megnyitása itt: {platform}'
   Channel Not Found: Ez a csatorna nem található.
   Playlist Not Found: Ez a lejátszási lista nem található.
   Load Error: 'Ezt az oldalt nem sikerült betölteni innen: {platform}.'

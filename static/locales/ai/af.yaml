@@ -101,6 +101,7 @@ x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekena
 Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
+Donation Notice: 'Geniet jy OpenTubeX? Dit is gratis en het geen advertensies nie. ''n Skenking help om die ontwikkeling daarvan te befonds. Hierdie boodskap is eenmalig en kom nie terug nadat jy dit toegemaak het nie.'
 Global:
   Skip to Main Content: Spring na hoofinhoud
   Counts:
@@ -491,6 +492,8 @@ Feed:
   Feed Last Updated: '{feedName}-voer laas bygewerk: {date}'
   Next Auto Refresh: 'Volgende outomatiese verfrissing: {date}'
   Refresh Feed: Verfris {subscriptionName}
+  Not Updated Yet: Nog nie bygewerk nie
+  Refreshing: Verfris tans…
 Playlists: Afspeellyste
 User Playlists:
   Playlist Groups:
@@ -846,6 +849,10 @@ Settings:
       Network: netwerk
       Disk: skyf
     Label: Werkverrigting
+  Indicators: Aanwysers
+  New Settings:
+    Show New Settings: Merk instellings wat in die nuutste weergawe bygevoeg is
+    Description: Bygevoeg in die nuutste weergawe
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:
@@ -1086,6 +1093,10 @@ Settings:
     Days in Durations:
       Label: Wys dae in lang tydsduur
       Description: Wys tye van 24 uur of meer as “1:10:04:50”, met dae eerste, in plaas van “34:04:50”.
+    Durations at Playback Speed:
+      Label: Wys tydsduur teen die verstekafspeelspoed
+      Description: Wys hoe lank video’s teen hierdie spoed duur, soos 5:00 in plaas van 10:00 teen 2x.
+      Tooltip: Beweeg die muis oor ’n duimnael om die gewone tydsduur te sien. As ’n kanaal sy eie gestoorde spoed het, word dié gebruik, en musiek tel teen normale spoed.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
@@ -1424,6 +1435,8 @@ Settings:
       Auto Picture in Picture: Betree outomaties beeld-in-beeld
       On Tab Change: Wanneer oortjies gewissel word
       On Window Minimize: Wanneer die venster geminimaliseer word
+      On Browser Tab Change: Wanneer die venster geminimaliseer word of tussen blaaieroortjies gewissel word
+      Browser Restrictions: Blaaiers laat dit net binne ’n paar sekondes ná ’n klik toe. Chrome laat dit ook later toe wanneer jy van blaaieroortjie wissel, as jy dit toestemming gee.
       On Window Hide: Wanneer die venster fokus verloor of weggeskakel word
       Wayland Minimize Unsupported: Wayland rapporteer nie vensterminimalisering aan toepe nie, dus is hierdie sneller nie beskikbaar nie. Gebruik eerder "Wanneer die venster fokus verloor of weggeskakel word", wat ook minimalisering dek.
       On Tab Change Mini Player: Om oortjies te wissel wys eerder die minispeler. Skakel “Speel aan nadat u ’n video verlaat” af om dit te gebruik.
@@ -1458,6 +1471,7 @@ Settings:
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
     Ignore Headphone Controls: 'Ignoreer oorfoonkontroles'
+    Seek With Headphone Controls: "Spoel met oorfoonknoppies terug en vorentoe"
     Pause When Headphones Disconnect: 'Pouseer wanneer oorfone ontkoppel'
     Voice-over Translation:
       Title: Stemoorvertaling
@@ -1552,6 +1566,8 @@ Settings:
       Seek Bar Filmstrip Description: Wys rame rondom die knop terwyl u dit sleep
       Center Play Button: Middelste speelknoppie
       Center Play Button Description: Wys groot afspeelknoppies oor die video
+      Center Skip Buttons: "Middelste vorige- en volgende-knoppies"
+      Center Skip Buttons Description: "Wys hulle oor die video. Jy kan ook vanaf die afspeellys, die minispeler en mediakontroles spring."
       Google Cast: Google Cast
       Google Cast Description: Chromecast en TV’s met ingeboude Google Cast
       FCast: FCast
@@ -1569,6 +1585,9 @@ Settings:
       Metered: "Op gemeterde netwerke"
       Always: "Altyd"
       Custom: "Pasgemaak"
+      Settings It Changes: "Instellings wat dit verander"
+      Only Some Save Data: "Slegs sommige van hierdie instellings spaar data"
+      Saves Data: "Spaar data"
     Landscape Rotation Modes:
       Always: 'Altyd'
       Fullscreen Button: 'Slegs met die volskermknoppie'
@@ -1583,6 +1602,7 @@ Settings:
     Auto Save Audio Track: Stoor oudiosnitveranderinge outomaties
     Auto Save Subtitles State: Stoor veranderinge aan onderskrifstatus outomaties
     Auto Save Volume: Stoor volumeveranderinge outomaties
+    Auto Save Volume Boost: Stoor veranderinge aan volumeversterking outomaties
     Manage Saved Channels: Bestuur gestoorde kanale ({channelCount})
     Saved Channels: Gestoorde kanaalinstellings
     Enable Saved Channel Settings Sync: Sinkroniseer gestoorde kanaalinstellings
@@ -2243,6 +2263,8 @@ Settings:
     Pairing Failed: Toestelkoppeling het misluk. Probeer weer met ’n nuwe kode.
     Pairing Request Changed: Die koppelversoek het verander, verval of is reeds gebruik. Skep ’n nuwe kode.
     Pairing Server Mismatch: Hierdie kode behoort aan ’n ander sinkroniseringsbediener.
+    Pairing Switch Server Hint: Om saam te bind, skakel hierdie toestel oor na daardie bediener. Gaan slegs voort as jy dit herken.
+    Pairing Switch Server: Skakel oor en gaan voort
     Pairing Verification Unavailable: Geen geënkripteerde sinkroniseringsversameling is beskikbaar om die oorgedraagde sleutel te verifieer nie. Sinkroniseer die bestaande toestel en probeer dan weer.
     Pairing Completed: Toestelkoppeling voltooi
     Pairing Approved: Toestelkoppeling goedgekeur
@@ -2586,6 +2608,9 @@ About:
   Matrix: Matrix
   Show tutorial: Wys tutoriaal
 Profile:
+  Search Profiles: Soek profiele
+  Not In Any Profile: "Nie in enige profiel nie"
+  Every Channel Is In A Profile: "Elke kanaal is in 'n profiel."
   Keep Data Separate: "Hou data afsonderlik"
   Keep Data Separate Tooltip: "Gee hierdie profiel sy eie intekeninge, kykgeskiedenis, afspeellyste, soekgeskiedenis, kykstatistieke en tou. Jou ander profiele sien dit nie, en hierdie profiel sien nie hulle s'n nie. Jy kan dit nie verander nadat die profiel geskep is nie."
   Separate Profile: "Afsonderlike profiel"
@@ -2723,7 +2748,8 @@ Video:
     Empty: (leeg)
   Fetching Streams: Haal strome met yt-dlp op…
   yt-dlp Rate Limit Fallback: "YouTube beperk versoeke van jou verbinding, daarom het yt-dlp hierdie video op 'n ander manier gelaai, moontlik in laer gehalte."
-  Waiting For Connection: "Kon nie die bediener bereik nie. Probeer outomaties weer…"
+  Server Unreachable: "Kon nie die bediener bereik nie"
+  Retrying Automatically: "Probeer outomaties weer…"
   Retry Now: "Probeer nou weer"
   Transcript:
     Title: Transkripsie
@@ -2790,7 +2816,9 @@ Video:
   Save Channel Subtitles State: Stoor onderskrifstatus vir kanaal
   Channel Subtitles State Saved: Onderskrifstatus vir kanaal gestoor
   Save Channel Volume: Stoor volume vir kanaal
+  Save Channel Volume Boost: Stoor volumeversterking vir kanaal
   Channel Volume Saved: Volume vir kanaal gestoor
+  Channel Volume Boost Saved: Volumeversterking vir kanaal gestoor
   Save Channel Setting: Stoor kanaalinstelling…
   Channel Setting Already Set: '{setting} is reeds op {value} gestel'
   Video has been saved to {playlistName}: Video is in {playlistName} gestoor
@@ -3459,6 +3487,7 @@ Tooltips:
     Picture in Picture Buttons: "Die knoppies langs Speel en Onderbreek. As 'n video dit nie bied nie, verskyn die ander in hul plek."
     Switch to Audio in Background: 'Speel klankformate terwyl die app in die agtergrond loop of die skerm af is, wat data en battery spaar. Prent-in-prent behou die video. Die video keer terug wanneer jy die app weer oopmaak. Vereis dat afspeel voortgaan wanneer die skerm gesluit is.'
     Ignore Headphone Controls: 'Ignoreer speel-, pouse- en oorslaanopdragte van Bluetooth-toestelle, bedrade oorfone en mediasleutels op sleutelborde, sodat onbedoelde tikke op oordopjies nie die afspeel onderbreek nie. Kontroles in die toepassing en in die mediakennisgewing werk steeds.'
+    Seek With Headphone Controls: "Volgende en vorige op Bluetooth-toestelle, bedrade oorfone en sleutelborde spring vorentoe en terug in die video in plaas daarvan om van video te wissel. As ’n video nie kan spoel nie, soos sommige regstreekse uitsendings, wissel hulle steeds van video. Kontroles in die mediakennisgewing bly dieselfde."
     Pause When Headphones Disconnect: 'Pouseer afspeel wanneer die Bluetooth-toestel of bedrade oorfone wat die klank speel, ontkoppel, in plaas daarvan om op die luidspreker voort te speel.'
     Voice-over Translation: "Stuur die video-ID, duur en gekose taal na die nie-amptelike Yandex-stemoordiens wanneer u ’n vertaling versoek."
     Hold to Speed Up: Hou die speler ingedruk, of hou die spasiebalk in, om die huidige afspeelspoed tydelik met die gekose waarde te vermenigvuldig.
@@ -3514,7 +3543,7 @@ Tooltips:
     Take a Break Reminder: Pouseer die video na soveel kyk. ’n Pouse van 10 minute of meer begin die telling weer.
     Bedtime Reminder: Pouseer die video en herinner u om op te hou kyk tussen die begin- en eindtyd.
     Shorten View Counts: "Wys getalle wat YouTube reeds afgerond het in kort vorm, bv. 14 k in plaas van 14 000. Presiese getalle bly volledig."
-    Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. Wys ignoreer die lyste.
+    Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. In albei gevalle stuur hulle geen kennisgewings nie. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
     Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
@@ -3591,7 +3620,10 @@ External link opening has been disabled in Settings → Privacy: Die oopmaak van
 Screenshot Clipboard Success: Skermkiekie na knipbord gestoor
 Screenshot Clipboard Error: Kopieer van skermkiekie na knipbord het misluk
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokus op die eerste sigbare video"
   Mark Seen or Watched: "Merk die gefokusde item as gesien, of wissel of dit gekyk is"
+  Move Between Videos: "Beweeg tussen video’s sodra een gefokus is"
+  Switch Page Tabs: "Wissel tussen die oortjies van ’n kanaal of die intekeningvoer"
   Reopen Closed Window: Maak die laaste geslote venster weer oop
   Edit Hint: Kies ’n kortpad en druk dan ’n nuwe sleutelkombinasie. Druk Backspace of Delete om dit te ontken.
   Change Shortcut: Verander kortpad vir {action}
@@ -4036,6 +4068,7 @@ Platforms:
   Playlists: Speellyste
   Follower Count: 1 volgeling | {count} volgelinge
   Open Website: Maak oop op {platform}
+  Open Channel: Maak kanaal oop op {platform}
   Channel Not Found: Hierdie kanaal kon nie gevind word nie.
   Playlist Not Found: Hierdie speellys kon nie gevind word nie.
   Load Error: Hierdie bladsy kon nie van {platform} gelaai word nie.

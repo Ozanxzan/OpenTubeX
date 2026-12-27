@@ -11,7 +11,13 @@ export const tileKeyboardShortcutsKey = Symbol('tileKeyboardShortcuts')
 
 // Controls inside a tile that use arrow keys or letters themselves.
 const NESTED_CONTROL_SELECTOR = 'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"], .iconDropdown'
-const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+// The lists whose children are tiles: feeds and results, playlists in list
+// view, the shelves of the Home page, and the Channels page.
+const TILE_LIST_SELECTOR = '.autoGrid, .playlistItems, .shelfPage > ul, #subscribedChannelsList'
+// The page of the tab that is shown
+const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
+const VIDEO_LINK_SELECTOR = 'a[href*="#/watch/"], a[href*="#/external-media?"]'
+const FOCUSABLE_SELECTOR = 'a[href]:not([tabindex="-1"]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 // Fractional UI Scale values can offset tiles of one row by a subpixel.
 const ROW_TOLERANCE = 1
 // Room for the focus ring that items draw outside their edges.
@@ -48,7 +54,7 @@ export function isTileMarkShortcut(event) {
  * @param {boolean} rtl
  * @returns {TileDirection | null}
  */
-export function getTileDirection(event, rtl) {
+function getTileDirection(event, rtl) {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !isTileKeyboardEvent(event)) {
     return null
   }
@@ -116,19 +122,21 @@ export function findAdjacentTileIndex(rects, index, direction) {
  * @param {Element} tile
  * @returns {boolean}
  */
-export function isTileLeaving(tile) {
-  return !tile.isConnected || tile.classList.contains('feed-leave-active')
+function isTileLeaving(tile) {
+  return !tile.isConnected ||
+    tile.classList.contains('feed-leave-active') ||
+    tile.classList.contains('playlistItem-leave-active')
 }
 
 /**
- * The tiles of every visible grid on the page in document order, so focus can
- * move between grids, such as the categories of the New feed.
- * @param {Element} grid
+ * The tiles of every visible list on the page in document order, so focus can
+ * move between lists, such as the categories of the New feed.
+ * @param {Element} element the page or an element in it
  * @returns {Element[]}
  */
-export function getPageTiles(grid) {
-  const page = grid.closest('.tabContent') ?? document.body
-  return Array.from(page.querySelectorAll('.autoGrid'))
+export function getPageTiles(element) {
+  const page = element.closest('.tabContent') ?? document.body
+  return Array.from(page.querySelectorAll(TILE_LIST_SELECTOR))
     .filter(pageGrid => pageGrid.closest('[inert]') === null && isRendered(pageGrid))
     .flatMap(pageGrid => Array.from(pageGrid.children))
 }
@@ -139,7 +147,7 @@ export function getPageTiles(grid) {
  * @returns {boolean}
  */
 function isLazyTile(tile) {
-  return tile.hasAttribute('data-feed-item-key')
+  return tile.hasAttribute('data-feed-item-key') || tile.matches('.playlistItem.placeholder')
 }
 
 /**
@@ -208,6 +216,68 @@ export function focusTile(tile) {
   observer.observe(tile, { childList: true, subtree: true })
   revealTile(tile)
   return true
+}
+
+/**
+ * Moves the focus from the tile that has it to the next one in the direction
+ * of an arrow key.
+ * @param {KeyboardEvent} event
+ * @returns {boolean} false when the key keeps its default, such as scrolling the page
+ */
+export function focusAdjacentTile(event) {
+  const target = event.target
+  // Not the target's own direction, which follows the language of a title.
+  const list = target instanceof Element ? target.closest(TILE_LIST_SELECTOR) : null
+  if (!(target instanceof Element) || list === null) return false
+  const direction = getTileDirection(event, getComputedStyle(list).direction === 'rtl')
+  if (direction === null) return false
+
+  const tiles = getPageTiles(target)
+  let index = tiles.findIndex(tile => tile.contains(target))
+  if (index === -1 || !isTileFocusable(tiles[index])) return false
+
+  // Left and right follow the tile order, so only up and down need geometry.
+  const horizontal = direction === 'previous' || direction === 'next'
+  const rects = horizontal ? Array(tiles.length) : tiles.map(tile => tile.getBoundingClientRect())
+  // Looking for the focus target of every tile up front is slow in long lists.
+  for (;;) {
+    const adjacentIndex = findAdjacentTileIndex(rects, index, direction)
+    if (adjacentIndex === -1) return false
+    if (isTileFocusable(tiles[adjacentIndex])) return focusTile(tiles[adjacentIndex])
+    tiles.splice(adjacentIndex, 1)
+    rects.splice(adjacentIndex, 1)
+    if (adjacentIndex < index) index--
+  }
+}
+
+/**
+ * Focuses the first video that is fully in view, so a scrolled page stays where
+ * it is, or else the closest one, such as below a tall channel header. Pages
+ * without videos, such as a list of playlists, use their other tiles.
+ * @returns {boolean} false when the page has no tiles
+ */
+export function focusFirstVisibleVideo() {
+  const pageTiles = getPageTiles(document.querySelector(PAGE_SELECTOR) ?? document.body).filter(isTileFocusable)
+  if (pageTiles.length === 0) return false
+
+  const pageRects = pageTiles.map(tile => tile.getBoundingClientRect())
+  const top = getStickyHeaderBottom(pageTiles[0], (pageRects[0].left + pageRects[0].right) / 2) - ROW_TOLERANCE
+  const bottom = window.innerHeight + ROW_TOLERANCE
+  /** @param {DOMRect} rect */
+  const isInView = rect => rect.top >= top && rect.bottom <= bottom
+
+  const entries = pageTiles.map((tile, index) => ({ tile, rect: pageRects[index] }))
+  const videos = entries.filter(({ tile, rect }) => {
+    const target = getTileFocusTarget(tile)
+    // Right after a jump, the lazy tiles in view have not mounted yet. Without
+    // them, the closest video would be one far above, which scrolls back to it.
+    return target === null ? isInView(rect) : target.matches(VIDEO_LINK_SELECTOR)
+  })
+  const tiles = videos.length > 0 ? videos : entries
+  let index = tiles.findIndex(({ rect }) => isInView(rect))
+  // A tile taller than the space, or the first one below the window
+  if (index === -1) index = tiles.findIndex(({ rect }) => rect.bottom > top)
+  return focusTile(tiles[index === -1 ? tiles.length - 1 : index].tile)
 }
 
 /**

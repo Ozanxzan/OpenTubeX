@@ -13,14 +13,14 @@ const SEEN_REPLY_LIMIT = 500
 export const COMMENT_TEXT_LIMIT = 500
 
 /** An author's comments per thread whose hearts are checked, as each may need a request of its own. */
-export const HEART_COMMENT_LIMIT = 10
+const HEART_COMMENT_LIMIT = 10
 
 const ID_PATTERN = /^[\w-]+$/
 // Post IDs, like comment IDs, start with Ug and are longer than the 11
 // characters of video IDs, which tells the pages that comments are on apart.
 const POST_ID_PATTERN = /^Ug[\w-]{20,}$/
 
-const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-·`
+const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-\u00B7`
 
 /**
  * A watched comment, the account's or anyone else's. `commentId` is
@@ -104,7 +104,7 @@ function isTrackedCommentThread(value) {
  * When a watched comment was last active, which its watching follows.
  * @param {TrackedCommentThread} thread
  */
-export function getLastActivity(thread) {
+function getLastActivity(thread) {
   return thread.activeAt ?? thread.postedAt
 }
 

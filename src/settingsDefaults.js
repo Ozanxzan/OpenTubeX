@@ -159,6 +159,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     disableSmoothScrolling: false,
     disableChannelLinks: false,
     displayVideoPlayButton: false,
+    displayCenterSkipButtons: true,
     ambientMode: false,
     // How bright the ambient glow is, in percent; 50 is the standard glow and 100 doubles it
     ambientModeStrength: 50,
@@ -197,6 +198,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     continuePlaybackWhenScreenIsLocked: true,
     switchToAudioInBackground: false,
     ignoreHeadphoneControls: false,
+    seekWithHeadphoneControls: false,
     pauseWhenHeadphonesDisconnect: true,
     externalLinkHandling: '',
     externalPlayer: '',
@@ -354,6 +356,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideVideoViews: false,
     shortenViewCounts: true,
     showWatchDates: false,
+    // Video lengths as they take at the speed the video starts at
+    showDurationsAtPlaybackSpeed: false,
     hideWatchedSubs: false,
     hideWatchedInSearchAndRecommendations: false,
     hideSubscribedInUpNext: false,
@@ -635,6 +639,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     channelSubtitlesStates: '{}',
     autoUpdateChannelVolumes: false,
     channelVolumes: '{}',
+    autoUpdateChannelVolumeBoosts: false,
+    channelVolumeBoosts: '{}',
     enableScreenshot: false,
     screenshotMode: 'prompt_folder',
     screenshotFormat: 'png',
@@ -647,6 +653,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     obsidianVault: '',
     highlightChangedSettings: true,
     showPerformanceImpactIndicators: false,
+    // Marks the settings that the previous release doesn't have
+    showNewSettingIndicators: false,
     fetchSubscriptionsAutomatically: true,
     showScheduledLiveStreamsFirst: true,
     showNewSubscriptionFeed: true,

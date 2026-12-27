@@ -118,10 +118,14 @@
               :to="titleActionsRef"
               :disabled="!actionsBesideTitle"
             >
-              <div class="headerActions">
+              <!-- Hidden instead of removed, as the refresh widget also handles pull to refresh -->
+              <div
+                v-show="showHeaderActions"
+                class="headerActions"
+              >
                 <!-- The refresh status takes the row of the actions on phones -->
                 <Teleport
-                  v-if="currentTab === 'new' || currentTab === 'feeds' || currentTab === 'platforms'"
+                  v-if="followsAnything && (currentTab === 'new' || currentTab === 'feeds' || currentTab === 'platforms')"
                   :to="titleControlsRef"
                   :disabled="!viewControlsBesideTitle"
                 >
@@ -215,12 +219,15 @@
                     </FtButton>
                   </Transition>
                 </Teleport>
+                <!-- Phones keep its row, so that switching feeds doesn't move the tabs -->
                 <FtRefreshWidget
+                  v-show="showRefreshWidget"
                   class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
                   :disable-refresh="refreshDisabled"
                   :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
+                  :empty-status="emptyRefreshStatus"
                   :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
-                  :next-auto-refresh-at="currentAutoRefresh.timestamp"
+                  :next-auto-refresh-at="showRefreshWidget ? currentAutoRefresh.timestamp : 0"
                   :auto-refresh-interval="currentAutoRefresh.interval"
                   :title="currentTabPanel.refreshTitle"
                   :refresh-in-progress="currentTabRefreshInProgress"
@@ -443,6 +450,7 @@ import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptio
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
 import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
+import { readStored, writeStored } from '../../helpers/deviceStorage'
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
@@ -477,7 +485,6 @@ import {
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { isRendered } from '../../helpers/rendered'
-import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage'
 import { selectAdjacentTab } from '../../helpers/tabKeys'
 
 /** The code of the feeds that load it when they first show, by tab */
@@ -505,7 +512,6 @@ const ASYNC_TAB_COMPONENTS = {
 
 const subscriptionsTabsId = useId()
 const isElectron = process.env.IS_ELECTRON
-const usesLogicalTabs = process.env.IS_NATIVE
 const openMobileContextActions = inject('openMobileContextActions')
 const FEED_TAB_SELECTOR = '[data-subscription-feed-tab], [data-new-feed-tab], [data-rss-feeds-tab], [data-new-feed-rss-tab], ' +
   '[data-platforms-tab], [data-new-feed-platforms-tab]'
@@ -680,6 +686,13 @@ const showNewSubscriptionFeed = computed(() => {
 const enableRssFeeds = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds)
 const followedRssFeeds = computed(() => store.getters.getFollowedRssFeeds)
 const followedChannels = computed(() => getFollowedChannels())
+/**
+ * Whether any feed has something to refresh, sort or filter. Until then, the
+ * header leaves out the actions of every feed. After that, feeds that are
+ * still empty keep them, so that switching feeds doesn't move the tabs.
+ */
+const followsAnything = computed(() => store.getters.getActiveProfile.subscriptions.length > 0 ||
+  (enableRssFeeds.value && followedRssFeeds.value.length > 0) || followedChannels.value.length > 0)
 
 const newFeedSortBy = computed(() => {
   const value = store.getters.getNewSubscriptionFeedSortBy
@@ -739,7 +752,7 @@ const platformFeedTabs = computed(() => platformFeedCategories.value.map(id => (
   label: { videos: t('Global.Videos'), live: t('Global.Live'), clips: t('Subscriptions.Platforms.Clips') }[id]
 })))
 /** @type {import('vue').Ref<'videos' | 'live' | 'clips'>} */
-const storedPlatformFeedTab = ref(/** @type {'videos' | 'live' | 'clips'} */ (getLocalStorageItem(PLATFORM_FEED_TAB_STORAGE_KEY) ?? 'videos'))
+const storedPlatformFeedTab = ref(/** @type {'videos' | 'live' | 'clips'} */ (readStored(PLATFORM_FEED_TAB_STORAGE_KEY) ?? 'videos'))
 /** The stored tab, or the first one while the shown platforms have no such items */
 const currentPlatformFeedTab = computed(() => platformFeedCategories.value.includes(storedPlatformFeedTab.value)
   ? storedPlatformFeedTab.value
@@ -751,7 +764,7 @@ const currentPlatformFeedTab = computed(() => platformFeedCategories.value.inclu
 function changePlatformFeedTab(tab) {
   if (tab === currentPlatformFeedTab.value) return
   storedPlatformFeedTab.value = tab
-  setLocalStorageItem(PLATFORM_FEED_TAB_STORAGE_KEY, tab)
+  writeStored(PLATFORM_FEED_TAB_STORAGE_KEY, tab)
   resetTabScroll('platforms')
 }
 
@@ -946,19 +959,15 @@ onBeforeUnmount(() => {
 
 watch(currentTab, async (value) => {
   resetHeaderScrollVisibility()
-  if (value !== null) {
-    // Use the last selected feed when opening another subscription view
-    setLocalStorageItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY, value)
-  } else {
-    removeLocalStorageItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
-  }
+  // Use the last selected feed when opening another subscription view
+  writeStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY, value)
 
   if (!isMounted) {
     scrollPositionOwnerTab = value
     return
   }
 
-  if (usesLogicalTabs && isTabPresented?.value !== true) {
+  if (isTabPresented?.value !== true) {
     // The shared window scroll still belongs to the presented logical tab.
     // Restore this feed only after tab activation restores its page-level scroll.
     scrollPositionOwnerTab = null
@@ -977,7 +986,7 @@ watch(currentTab, async (value) => {
   if (
     value !== currentTab.value ||
     !isMounted ||
-    (usesLogicalTabs && isTabPresented?.value !== true)
+    isTabPresented?.value !== true
   ) {
     return
   }
@@ -1030,7 +1039,7 @@ const visibleNewFeedTabs = computed(() => visibleTabs.value
   .filter(tab => tab != null && isNewSubscriptionFeedContentType(store.getters, tab.id) &&
     (tab.id !== 'posts' || !store.getters.getUseRssFeeds)))
 
-const storedNewFeedTab = getLocalStorageItem(currentNewFeedTabStorageKey)
+const storedNewFeedTab = readStored(currentNewFeedTabStorageKey)
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'>} */
 const currentNewFeedTab = ref(storedNewFeedTab ?? 'videos')
 // Like the tabs, the dots leave out the items that the feed filters hide
@@ -1081,10 +1090,10 @@ const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.v
   (currentTab.value !== 'new' || newFeedView.value === 'tabbed' || combinedNewFeedHasSubscriptions.value))
 // The navigation marks the selected group's pin while the tab on screen shows it
 watchEffect(() => {
-  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
+  if (isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
 })
 onBeforeUnmount(() => {
-  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
+  if (isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
 })
 
 watch(visibleNewFeedTabs, tabs => {
@@ -1094,7 +1103,7 @@ watch(visibleNewFeedTabs, tabs => {
 }, { immediate: true })
 
 watch(currentNewFeedTab, value => {
-  setLocalStorageItem(currentNewFeedTabStorageKey, value)
+  writeStored(currentNewFeedTabStorageKey, value)
 })
 
 watch(visibleTabs, (value) => {
@@ -1112,7 +1121,7 @@ if (visibleTabs.value.length === 0) {
   currentTab.value = null
 } else {
   const requestedTabId = typeof route.query.tab === 'string' ? route.query.tab : null
-  const lastCurrentTabId = getLocalStorageItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
+  const lastCurrentTabId = readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
   if (requestedTabId !== null && visibleTabs.value.includes(requestedTabId)) {
     changeTab(requestedTabId)
   } else if (lastCurrentTabId !== null) {
@@ -1187,7 +1196,7 @@ function changeTab(tab) {
   if (
     !isMounted ||
     target === null ||
-    (usesLogicalTabs && isTabPresented?.value !== true)
+    isTabPresented?.value !== true
   ) {
     currentTab.value = target
     return
@@ -1255,16 +1264,12 @@ async function resetTabScroll(tab) {
 
   if (
     currentTab.value !== tab ||
-    (usesLogicalTabs && isTabPresented?.value !== true)
+    isTabPresented?.value !== true
   ) {
     return
   }
 
-  if (usesLogicalTabs && tabId) {
-    getTabNavigationService().resetScroll(tabId)
-  } else {
-    window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
-  }
+  getTabNavigationService().resetScroll(tabId)
 
   await nextTick()
   await nextAnimationFrame()
@@ -1272,7 +1277,7 @@ async function resetTabScroll(tab) {
   if (
     isMounted &&
     currentTab.value === tab &&
-    (!usesLogicalTabs || isTabPresented?.value === true)
+    isTabPresented?.value === true
   ) {
     window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
     scrollPositionOwnerTab = tab
@@ -1403,7 +1408,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
     }
     const markedNewFeedView = newFeedView.value
     const isVisibleNewFeed = () => isMounted && tab === 'new' && currentTab.value === 'new' &&
-      (!usesLogicalTabs || isTabPresented?.value === true) &&
+      isTabPresented?.value === true &&
       newFeedView.value === markedNewFeedView &&
       (newFeedView.value !== 'tabbed' || currentNewFeedTab.value === newFeedTab)
 
@@ -1541,13 +1546,30 @@ function refreshCurrentTab() {
   currentTabPanel.value?.refresh()
 }
 
+/** Whether the current tab shows any channels or feeds that can refresh */
+const currentTabHasSources = computed(() => {
+  if (currentPlatformsView.value) return followedChannels.value.length > 0
+  if (currentTab.value === 'feeds' || currentNewFeedRssTab.value) return followedRssFeeds.value.length > 0
+  return activeSubscriptionList.value.length > 0 || newFeedRefreshesRssFeeds.value || newFeedRefreshesPlatforms.value
+})
+
+// A running refresh stays cancelable after switching to an empty group or unfollowing everything
+const showRefreshWidget = computed(() => currentTabHasSources.value || currentTabRefreshInProgress.value)
+const showHeaderActions = computed(() => followsAnything.value || currentTabRefreshInProgress.value)
+
 const refreshDisabled = computed(() => {
   const panel = currentTabPanel.value
-  if (panel === null) return true
-  if (currentPlatformsView.value) return panel.isLoading || followedChannels.value.length === 0
-  if (currentTab.value === 'feeds' || currentNewFeedRssTab.value) return panel.isLoading || followedRssFeeds.value.length === 0
-  return subscriptionFeedRefreshInProgress.value || panel.isLoading ||
-    (activeSubscriptionList.value.length === 0 && !newFeedRefreshesRssFeeds.value && !newFeedRefreshesPlatforms.value)
+  if (panel === null || panel.isLoading || !currentTabHasSources.value) return true
+  if (currentPlatformsView.value || currentTab.value === 'feeds' || currentNewFeedRssTab.value) return false
+  return subscriptionFeedRefreshInProgress.value
+})
+
+/** What the header shows until the current tab was updated once. The New feed has its controls there. */
+const emptyRefreshStatus = computed(() => {
+  if (currentTab.value === 'new') return ''
+  if (currentTabRefreshing.value) return t('Feed.Refreshing')
+  // Whether it was updated before is only known once its cache loaded
+  return currentTabPanel.value?.isLoading === false ? t('Feed.Not Updated Yet') : ''
 })
 
 // Refresh requests from outside the page, such as the launcher shortcut, wait
@@ -1645,7 +1667,7 @@ watch([headerFitsOneRow, markAllSeenBesideTitle], ([fitsOneRow, besideTitle]) =>
  * tabs, so the feed tabs sit right above the groups and stay the first row that
  * comes back mid-feed: beside the title in landscape, and on a line of their own
  * below it otherwise. That line is there for every feed, at the same height, so
- * switching feeds doesn't move the tabs.
+ * switching feeds doesn't move the tabs, unless nothing is followed yet.
  * @type {import('vue').Ref<boolean>}
  */
 const actionsBesideTitle = ref(false)
@@ -1786,7 +1808,7 @@ function updateActionsBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const actions = row.querySelector('.headerActions')
 
-  if (headerFitsOneRow.value || title === null || actions === null) {
+  if (headerFitsOneRow.value || title === null || actions === null || !showHeaderActions.value) {
     actionsBesideTitle.value = false
     return
   }
@@ -2129,7 +2151,11 @@ watch(() => [...pageTabs.value, ...visibleNewFeedTabs.value, ...platformFeedTabs
 
 // A shortened status keeps the row's size when its text changes, which would
 // leave it shortened once the whole text fits again
-watch(() => [currentTabPanel.value?.lastRefreshTimestamp, currentTabPanel.value?.nextAutoRefreshTimestamp], () => {
+watch(() => [
+  currentTabPanel.value?.lastRefreshTimestamp,
+  currentTabPanel.value?.nextAutoRefreshTimestamp,
+  emptyRefreshStatus.value
+], () => {
   nextTick(fitHeaderActions)
 })
 
@@ -2171,6 +2197,8 @@ watch([
   markAllSeenBesideTitle,
   actionsBesideTitle,
   viewControlsBesideTitle,
+  followsAnything,
+  showHeaderActions,
   newFeedView,
   visibleNewFeedTabs,
   currentNewFeedRssTab,

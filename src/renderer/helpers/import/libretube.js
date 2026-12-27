@@ -203,8 +203,6 @@ export function convertLibreTubeWatchHistory(backupData, now = Date.now()) {
       title: typeof item.title === 'string' ? item.title : '',
       author: typeof item.uploader === 'string' ? item.uploader : '',
       authorId: extractChannelIdFromUploaderUrl(item.uploaderUrl),
-      // History page displays `published`; LibreTube does not store watch timestamps.
-      published: timeWatched,
       timeWatched,
       lengthSeconds: isLive ? null : duration,
       watchProgress,

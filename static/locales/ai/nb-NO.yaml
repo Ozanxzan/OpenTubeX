@@ -363,6 +363,8 @@ Most Popular Load Error: "Kunne ikke laste inn Most Popular-strømmen."
 Feed:
   Cancel Refresh: Avbryt oppdatering
   Next Auto Refresh: 'Neste automatiske oppdatering: {date}'
+  Not Updated Yet: Ikke oppdatert ennå
+  Refreshing: Oppdaterer…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Uten gruppe"
@@ -636,6 +638,10 @@ Settings:
       Network: nettverk
       Disk: disk
     Label: Ytelse
+  Indicators: Indikatorer
+  New Settings:
+    Show New Settings: Merk innstillinger som ble lagt til i den nyeste versjonen
+    Description: Lagt til i den nyeste versjonen
   General Settings:
     Vim Navigation:
       Label: 'Navigasjon i Vim-stil'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Vis dager i lange varigheter
       Description: Vis tider på 24 timer eller mer som «1:10:04:50», med dager først, i stedet for «34:04:50».
+    Durations at Playback Speed:
+      Label: Vis varigheter ved standard avspillingshastighet
+      Description: Vis hvor lenge videoer varer ved denne hastigheten, for eksempel 5:00 i stedet for 10:00 ved 2x.
+      Tooltip: Hold pekeren over et miniatyrbilde for å se den vanlige varigheten. Hvis en kanal har sin egen lagrede hastighet, brukes den, og musikk regnes ved normal hastighet.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systemets innstilling for haptisk tilbakemelding
     Share Menu Playlist: Spilleliste for delte videoer
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Fortsett avspillingen når skjermen er låst'
     Switch to Audio in Background: 'Bytt til lydformater i bakgrunnen'
     Ignore Headphone Controls: 'Ignorer hodetelefonkontroller'
+    Seek With Headphone Controls: "Spol med hodetelefonknapper"
     Pause When Headphones Disconnect: 'Sett på pause når hodetelefoner kobles fra'
     Music Visualizer: Musikkvisualisering
     Automatically Open Chapters: Åpne kapitler automatisk
@@ -1226,6 +1237,8 @@ Settings:
       Auto Picture in Picture: Start bilde-i-bilde automatisk
       On Tab Change: Ved bytte av fane
       On Window Minimize: Når vinduet minimeres
+      On Browser Tab Change: Når vinduet minimeres, eller ved bytte av nettleserfane
+      Browser Restrictions: Nettlesere tillater dette bare i noen sekunder etter et klikk. Chrome tillater det også senere når du bytter fane, hvis du gir tillatelse.
       On Window Hide: Når vinduet mister fokus eller du bytter til et annet vindu
       Wayland Minimize Unsupported: Wayland varsler ikke programmer når vinduer minimeres, så denne utløseren er utilgjengelig. Bruk «Når vinduet mister fokus eller du bytter til et annet vindu» i stedet. Dette gjelder også ved minimering.
       On Tab Change Mini Player: Ved bytte av fane vises minispilleren i stedet. For å bruke dette, slå av «Fortsett avspilling etter at du forlater en video».
@@ -1325,6 +1338,8 @@ Settings:
       Seek Bar Filmstrip Description: Viser bilder rundt knappen mens du drar den
       Center Play Button: Avspillingsknapp i midten
       Center Play Button Description: Viser store avspillingsknapper over videoen
+      Center Skip Buttons: "Forrige- og neste-knapper i midten"
+      Center Skip Buttons Description: "Viser dem over videoen. Du kan også bytte video fra spillelisten, minispilleren og mediekontrollene."
       Google Cast: Google Cast
       Google Cast Description: Chromecast og TV-er med innebygd Google Cast
       FCast: FCast
@@ -1342,6 +1357,9 @@ Settings:
       Metered: "På nettverk med datamåling"
       Always: "Alltid"
       Custom: "Tilpasset"
+      Settings It Changes: "Innstillinger dette endrer"
+      Only Some Save Data: "Bare noen av disse innstillingene sparer data"
+      Saves Data: "Sparer data"
     Landscape Rotation Modes:
       Always: 'Alltid'
       Fullscreen Button: 'Bare med fullskjermknappen'
@@ -1356,6 +1374,7 @@ Settings:
     Auto Save Audio Track: Lagre endringer i lydsporet automatisk
     Auto Save Subtitles State: Lagre endringer i undertekststatusen automatisk
     Auto Save Volume: Lagre endringer i lydstyrken automatisk
+    Auto Save Volume Boost: Lagre endringer i volumforsterkning automatisk
     Manage Saved Channels: Administrer lagrede kanaler ({channelCount})
     Saved Channels: Lagrede kanalinnstillinger
     Enable Saved Channel Settings Sync: Synkroniser lagrede kanalinnstillinger
@@ -2019,6 +2038,8 @@ Settings:
     Pairing Failed: Sammenkoblingen av enhetene mislyktes. Prøv på nytt med en ny kode.
     Pairing Request Changed: Sammenkoblingsforespørselen er endret, utløpt eller allerede brukt. Opprett en ny kode.
     Pairing Server Mismatch: Denne koden tilhører en annen synkroniseringsserver.
+    Pairing Switch Server Hint: For å pare bytter denne enheten til den serveren. Fortsett bare hvis du kjenner den igjen.
+    Pairing Switch Server: Bytt og fortsett
     Pairing Verification Unavailable: Ingen kryptert synkroniseringssamling er tilgjengelig for å kontrollere den overførte nøkkelen. Synkroniser den eksisterende enheten, og prøv på nytt.
     Pairing Completed: Sammenkoblingen av enhetene er fullført
     Pairing Approved: Sammenkoblingen av enhetene er godkjent
@@ -2316,6 +2337,9 @@ About:
   Matrix: Matrix
   Show tutorial: Vis veiledning
 Profile:
+  Search Profiles: Søk i profiler
+  Not In Any Profile: "Ikke i noen profil"
+  Every Channel Is In A Profile: "Alle kanaler er i en profil."
   Keep Data Separate: "Hold data adskilt"
   Keep Data Separate Tooltip: "Gir denne profilen egne abonnementer, visningshistorikk, spillelister, søkehistorikk, seerstatistikk og kø. De andre profilene dine ser dem ikke, og denne profilen ser ikke deres. Du kan ikke endre dette etter at profilen er opprettet."
   Separate Profile: "Separat profil"
@@ -2445,7 +2469,8 @@ Video:
     Empty: (tom)
   Fetching Streams: Henter strømmer med yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube begrenser forespørsler fra tilkoblingen din, så yt-dlp lastet inn denne videoen på en annen måte, muligens i lavere kvalitet."
-  Waiting For Connection: "Fikk ikke kontakt med serveren. Prøver automatisk på nytt…"
+  Server Unreachable: "Fikk ikke kontakt med serveren"
+  Retrying Automatically: "Prøver automatisk på nytt…"
   Retry Now: "Prøv på nytt nå"
   Transcript:
     Title: Transkripsjon
@@ -2482,7 +2507,9 @@ Video:
   Save Channel Subtitles State: Lagre undertekststatus for kanalen
   Channel Subtitles State Saved: Undertekststatusen for kanalen er lagret
   Save Channel Volume: Lagre volum for kanalen
+  Save Channel Volume Boost: Lagre volumforsterkning for kanalen
   Channel Volume Saved: Volumet for kanalen er lagret
+  Channel Volume Boost Saved: Volumforsterkningen for kanalen er lagret
   Save Channel Setting: Lagre kanalinnstillingen…
   Channel Setting Already Set: '{setting} er allerede satt til {value}'
   Video has been saved to {playlistName}: Videoen er lagret i {playlistName}
@@ -3151,6 +3178,7 @@ Tooltips:
     Picture in Picture Buttons: "Knappene ved siden av Spill av og Pause. Hvis de ikke er tilgjengelige for en video, vises de andre i stedet."
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
+    Seek With Headphone Controls: "Neste og forrige på Bluetooth-enheter, kablede hodetelefoner og tastaturer hopper fremover og bakover i videoen i stedet for å bytte video. Hvis det ikke går an å spole i en video, som i noen direktesendinger, bytter de fortsatt video. Kontrollene i medievarselet forblir de samme."
     Pause When Headphones Disconnect: 'Setter avspillingen på pause når Bluetooth-enheten eller de kablede hodetelefonene som spiller av lyden, kobles fra, i stedet for å fortsette i høyttaleren.'
     Auto-select Translated Captions: Når dette er slått på, foretrekkes et automatisk oversatt spor på det foretrukne undertekstspråket når du slår på undertekster, hvis videoen ikke har et samsvarende originalspor. Oversatte spor er uansett tilgjengelige i undertekstmenyen.
     Use Quick Playback Speed Bar: Viser et hurtigfelt for avspillingshastighet til høyre blant spillerkontrollene. Hvis manuell lagring av avspillingshastighet per kanal er slått på, inneholder feltet også en knapp for å lagre hastigheten for den gjeldende kanalen.
@@ -3214,7 +3242,7 @@ Tooltips:
     Take a Break Reminder: "Setter videoen på pause etter så lang seertid. En pause på 10 minutter eller mer starter tellingen på nytt."
     Bedtime Reminder: "Setter videoen på pause og minner deg på å slutte å se mellom start- og sluttidspunktet."
     Shorten View Counts: "Viser tall som YouTube allerede har avrundet, i kortform, for eksempel 14k i stedet for 14 000. Nøyaktige tall vises i sin helhet."
-    Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. Vis ignorerer listene.
+    Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. I begge tilfeller sender de ingen varsler. Vis ignorerer listene.
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler du abonnerer på i Neste på avspillingssiden, også anbefalinger på sluttskjermen og i fullskjerm. Automatisk avspilling hopper også over dem.
@@ -3274,7 +3302,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Spillelisten er ved begynnelsen. Slå på gjentakelse for å fortsette avspillingen
 External link opening has been disabled in Settings → Privacy: Åpning av eksterne lenker er slått av under Innstillinger → Personvern
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokuser på den første synlige videoen"
   Mark Seen or Watched: "Merk det valgte elementet som sett, eller veksle om det er sett ferdig"
+  Move Between Videos: "Flytt mellom videoer når en har fokus"
+  Switch Page Tabs: "Bytt mellom fanene i en kanal eller abonnementsstrømmen"
   Toggle Quick Bookmark: Legg til i eller fjern fra hurtigbokmerke-spillelisten
   Reopen Closed Window: Åpne det sist lukkede vinduet igjen
   Edit Hint: Velg en hurtigtast, og trykk deretter på en ny tastekombinasjon. Trykk på Backspace eller Delete for å fjerne tilordningen.
@@ -3807,6 +3838,7 @@ x64 Build on Windows on Arm: 'Du bruker x64-versjonen på en Windows-PC med Arm-
 Download for Arm64: 'Last ned for Arm64'
 Outdated WebView: 'Android System WebView {version} er for gammel for OpenTubeX, så deler av appen kan se ødelagte ut eller ikke fungere. Oppdater Android System WebView til versjon {minimum} eller nyere, eller velg en nyere WebView-implementering i Utvikleralternativer.'
 Update WebView: Oppdater
+Donation Notice: 'Liker du OpenTubeX? Appen er gratis og uten reklame. En donasjon bidrar til å finansiere utviklingen. Dette er en engangsmelding, og den kommer ikke tilbake etter at du har lukket den.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} igjen av den daglige seertidsgrensen din"
   Shorts limit almost reached: "{duration} igjen av den daglige Shorts-grensen din"
@@ -3840,6 +3872,7 @@ Platforms:
   Playlists: Spillelister
   Follower Count: 1 følger | {count} følgere
   Open Website: Åpne på {platform}
+  Open Channel: Åpne kanal på {platform}
   Channel Not Found: Fant ikke denne kanalen.
   Playlist Not Found: Fant ikke denne spillelisten.
   Load Error: Kunne ikke laste inn denne siden fra {platform}.

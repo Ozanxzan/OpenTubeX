@@ -25,7 +25,6 @@
           :title="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
           :tooltip="t('Tooltips.General Settings.Stream Extraction Method')"
           :icon="['fas', 'circle-play']"
-          performance-impact-key="videoPlaybackEngine"
           :select-names="playbackEngineNames"
           :select-values="PLAYBACK_ENGINE_VALUES"
         />
@@ -55,7 +54,6 @@
         :title="t('Settings.General Settings.Preferred Video Codec')"
         :tooltip="t('Tooltips.General Settings.Preferred Video Codec')"
         :icon="['fas', 'file-video']"
-        performance-impact-key="preferredVideoCodec"
         :select-names="codecNames"
         :select-values="CODEC_VALUES"
       />
@@ -65,7 +63,6 @@
         :title="t('Settings.General Settings.Fallback Video Codec')"
         :tooltip="t('Tooltips.General Settings.Fallback Video Codec')"
         :icon="['fas', 'right-left']"
-        performance-impact-key="fallbackVideoCodec"
         :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
         :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
         :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"
@@ -366,7 +363,7 @@ async function testYatteeConnection() {
       // Like the API requests, the check uses native HTTP on mobile, but the player uses the WebView
       IS_CAPACITOR
         ? { fetch: (url, init) => capacitorHttpFetch(url, { ...init, allowHttp: true }), mediaFetch: fetch, requireHttps: !IS_IOS }
-        : undefined
+        : process.env.IS_ELECTRON ? undefined : { probeFetch: fetch }
     )
 
     // The fields may name a different server or credentials by now, whose
@@ -393,7 +390,7 @@ function getYatteeConnectionErrorMessage({ error, status }) {
     case 'unreachable':
       return t('Settings.General Settings.Yattee Server.Errors.Unreachable')
     case 'cors':
-      return t('Settings.General Settings.Yattee Server.Errors.Media not allowed', { origins: 'https://localhost,capacitor://localhost' })
+      return t('Settings.General Settings.Yattee Server.Errors.Media not allowed', { origins: IS_CAPACITOR ? 'https://localhost,capacitor://localhost' : window.location.origin })
     case 'https-required':
       return t('Yattee Server.Errors.HTTPS required')
     case 'not-yattee':

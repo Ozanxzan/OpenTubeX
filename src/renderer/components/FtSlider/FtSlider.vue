@@ -82,8 +82,12 @@
           />
         </span>
       </span>
-      <!-- Beside a visible title, the title shows the badge instead. -->
+      <!-- Beside a visible title, the title shows the badges instead. -->
       <FtPerformanceImpact
+        v-if="!hideLabel"
+        :setting-key="settingKey"
+      />
+      <FtNewSettingBadge
         v-if="!hideLabel"
         :setting-key="settingKey"
       />
@@ -125,9 +129,10 @@ import { Translation as I18nT } from 'vue-i18n'
 
 import { formatNumber } from '../../helpers/utils'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext'
+import { SETTINGS_ROW_DESCRIPTION_ID, useSettingsRowControl } from '../FtSettingsRow/settingsRowContext'
 
 const props = defineProps({
   label: {
@@ -187,6 +192,7 @@ const emit = defineEmits(['change', 'input', 'reset'])
 const id = useId()
 // A slider in a settings row is also described by the row's description.
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
+useSettingsRowControl(() => props.hideLabel ? { settingKey: props.settingKey } : null)
 const describedBy = computed(() => rowDescriptionId?.value || undefined)
 const currentValue = ref(props.defaultValue)
 

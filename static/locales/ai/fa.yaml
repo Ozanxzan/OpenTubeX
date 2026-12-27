@@ -386,6 +386,8 @@ Most Popular Load Error: "خوراک Most Popular بارگیری نشد."
 Feed:
   Cancel Refresh: لغو تازه‌سازی
   Next Auto Refresh: 'تازه‌سازی خودکار بعدی: {date}'
+  Not Updated Yet: هنوز به‌روزرسانی نشده
+  Refreshing: در حال تازه‌سازی…
 User Playlists:
   Playlist Groups:
     Ungrouped: "بدون گروه"
@@ -664,6 +666,10 @@ Settings:
       Network: شبکه
       Disk: دیسک
     Label: کارایی
+  Indicators: نشانگرها
+  New Settings:
+    Show New Settings: علامت‌گذاری تنظیمات افزوده‌شده در آخرین نسخه
+    Description: افزوده‌شده در آخرین نسخه
   General Settings:
     Vim Navigation:
       Label: 'ناوبری به سبک Vim'
@@ -900,6 +906,10 @@ Settings:
     Days in Durations:
       Label: نمایش روزها در مدت‌های طولانی
       Description: نمایش زمان‌های ۲۴ ساعت یا بیشتر به شکل «1:10:04:50»، با روزها در ابتدا، به‌جای «34:04:50».
+    Durations at Playback Speed:
+      Label: نمایش مدت‌زمان با سرعت پخش پیش‌فرض
+      Description: نشان می‌دهد ویدیوها با این سرعت چقدر طول می‌کشند، مثلاً 5:00 به‌جای 10:00 در 2x.
+      Tooltip: برای دیدن مدت‌زمان عادی، نشانگر را روی تصویر بندانگشتی ببرید. اگر کانالی سرعت ذخیره‌شدهٔ خودش را داشته باشد، همان به کار می‌رود و موسیقی با سرعت عادی حساب می‌شود.
     Haptic Feedback: بازخورد لمسی
     Ignore System Haptics Setting: نادیده گرفتن تنظیم بازخورد لمسی سیستم
     Share Menu Playlist: فهرست پخش برای ویدیوهای اشتراک‌گذاری‌شده
@@ -1206,6 +1216,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'ادامه پخش هنگام قفل بودن صفحه'
     Switch to Audio in Background: 'در پس‌زمینه به قالب‌های صوتی تغییر کن'
     Ignore Headphone Controls: 'نادیده گرفتن کنترل‌های هدفون'
+    Seek With Headphone Controls: "عقب و جلو بردن با دکمه‌های هدفون"
     Pause When Headphones Disconnect: 'توقف هنگام قطع شدن هدفون'
     Music Visualizer: تصویرساز موسیقی
     Automatically Open Chapters: بازکردن خودکار فصل‌ها
@@ -1263,6 +1274,8 @@ Settings:
       Auto Picture in Picture: ورود خودکار به حالت تصویر در تصویر
       On Tab Change: هنگام جابه‌جایی میان برگه‌ها
       On Window Minimize: هنگام کمینه‌کردن پنجره
+      On Browser Tab Change: هنگام کمینه‌کردن پنجره یا جابه‌جایی میان برگه‌های مرورگر
+      Browser Restrictions: مرورگرها این کار را فقط تا چند ثانیه پس از یک کلیک مجاز می‌دانند. Chrome اگر اجازه دهید، بعد از آن هم هنگام جابه‌جایی میان برگه‌ها آن را مجاز می‌داند.
       On Window Hide: هنگامی که پنجره تمرکز را از دست می‌دهد یا به پنجره‌ای دیگر می‌روید
       Wayland Minimize Unsupported: Wayland کمینه‌شدن پنجره را به برنامه‌ها گزارش نمی‌کند، پس این محرک در دسترس نیست. به‌جای آن از "هنگامی که پنجره تمرکز را از دست می‌دهد یا به پنجره‌ای دیگر می‌روید" استفاده کنید که کمینه‌کردن را نیز پوشش می‌دهد.
       On Tab Change Mini Player: جابه‌جایی میان برگه‌ها به‌جای آن پخش‌کنندهٔ کوچک را نشان می‌دهد. برای استفاده از این گزینه، «ادامهٔ پخش پس از خروج از ویدیو» را خاموش کنید.
@@ -1366,6 +1379,8 @@ Settings:
       Seek Bar Filmstrip Description: هنگام کشیدن دستگیره، فریم‌های اطراف آن را نشان می‌دهد
       Center Play Button: دکمهٔ پخش وسط
       Center Play Button Description: دکمه‌های بزرگ پخش را روی ویدیو نشان می‌دهد
+      Center Skip Buttons: "دکمه‌های قبلی و بعدی وسط"
+      Center Skip Buttons Description: "آن‌ها را روی ویدیو نشان می‌دهد. از فهرست پخش، پخش‌کنندهٔ کوچک و کنترل‌های رسانه هم می‌توان ویدیو را عوض کرد."
       Google Cast: Google Cast
       Google Cast Description: Chromecast و تلویزیون‌های دارای Google Cast داخلی
       FCast: FCast
@@ -1383,6 +1398,9 @@ Settings:
       Metered: "در شبکه‌های با حجم محدود"
       Always: "همیشه"
       Custom: "سفارشی"
+      Settings It Changes: "تنظیماتی که این گزینه تغییر می‌دهد"
+      Only Some Save Data: "فقط برخی از این تنظیمات در مصرف داده صرفه‌جویی می‌کنند"
+      Saves Data: "صرفه‌جویی در داده"
     Landscape Rotation Modes:
       Always: 'همیشه'
       Fullscreen Button: 'فقط با دکمهٔ تمام‌صفحه'
@@ -1397,6 +1415,7 @@ Settings:
     Auto Save Audio Track: ذخیرهٔ خودکار تغییرات تراک صوتی
     Auto Save Subtitles State: ذخیرهٔ خودکار تغییرات وضعیت زیرنویس
     Auto Save Volume: ذخیرهٔ خودکار تغییرات بلندی صدا
+    Auto Save Volume Boost: ذخیرهٔ خودکار تغییرات تقویت صدا
     Manage Saved Channels: مدیریت کانال‌های ذخیره‌شده ({channelCount})
     Saved Channels: تنظیمات ذخیره‌شدهٔ کانال‌ها
     Enable Saved Channel Settings Sync: همگام‌سازی تنظیمات ذخیره‌شدهٔ کانال‌ها
@@ -2079,6 +2098,8 @@ Settings:
     Pairing Failed: جفت‌سازی دستگاه ناموفق بود. با کدی جدید دوباره تلاش کنید.
     Pairing Request Changed: درخواست جفت‌سازی تغییر کرده، منقضی شده یا قبلاً استفاده شده است. کدی جدید بسازید.
     Pairing Server Mismatch: این کد متعلق به سرور همگام‌سازی دیگری است.
+    Pairing Switch Server Hint: برای جفت‌سازی، این دستگاه به آن سرور تغییر می‌کند. فقط اگر آن را می‌شناسید ادامه دهید.
+    Pairing Switch Server: تغییر و ادامه
     Pairing Verification Unavailable: هیچ مجموعهٔ همگام‌سازی رمزگذاری‌شده‌ای برای تأیید کلید منتقل‌شده در دسترس نیست. دستگاه فعلی را همگام و دوباره تلاش کنید.
     Pairing Completed: جفت‌سازی دستگاه کامل شد
     Pairing Approved: جفت‌سازی دستگاه تأیید شد
@@ -2384,6 +2405,9 @@ About:
   Matrix: Matrix
   Show tutorial: نمایش آموزش
 Profile:
+  Search Profiles: جستجو در نمایه‌ها
+  Not In Any Profile: "در هیچ پروفایلی نیست"
+  Every Channel Is In A Profile: "همهٔ کانال‌ها در یک پروفایل هستند."
   Keep Data Separate: "جدا نگه داشتن داده‌ها"
   Keep Data Separate Tooltip: "اشتراک‌ها، تاریخچهٔ تماشا، فهرست‌های پخش، تاریخچهٔ جست‌وجو، آمار تماشا و صف مخصوص خودش را به این نمایه می‌دهد. نمایه‌های دیگر شما آن‌ها را نمی‌بینند و این نمایه هم داده‌های آن‌ها را نمی‌بیند. پس از ساخت نمایه نمی‌توانید این را تغییر دهید."
   Separate Profile: "نمایهٔ جدا"
@@ -2521,7 +2545,8 @@ Video:
     Empty: (خالی)
   Fetching Streams: در حال دریافت جریان‌ها با yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube درخواست‌های اتصال شما را محدود می‌کند، بنابراین yt-dlp این ویدیو را به روش دیگری بارگیری کرد، شاید با کیفیت پایین‌تر."
-  Waiting For Connection: "دسترسی به سرور ممکن نشد. تلاش دوباره به‌صورت خودکار…"
+  Server Unreachable: "دسترسی به سرور ممکن نشد"
+  Retrying Automatically: "تلاش دوباره به‌صورت خودکار…"
   Retry Now: "اکنون دوباره تلاش کنید"
   Transcript:
     Title: رونوشت
@@ -2561,7 +2586,9 @@ Video:
   Save Channel Subtitles State: ذخیرهٔ وضعیت زیرنویس کانال
   Channel Subtitles State Saved: وضعیت زیرنویس کانال ذخیره شد
   Save Channel Volume: ذخیرهٔ صدای کانال
+  Save Channel Volume Boost: ذخیرهٔ تقویت صدای کانال
   Channel Volume Saved: صدای کانال ذخیره شد
+  Channel Volume Boost Saved: تقویت صدای کانال ذخیره شد
   Save Channel Setting: در حال ذخیرهٔ تنظیم کانال…
   Channel Setting Already Set: '{setting} از قبل روی {value} تنظیم شده است'
   Video has been saved to {playlistName}: ویدیو در {playlistName} ذخیره شد
@@ -3248,6 +3275,7 @@ Tooltips:
     Picture in Picture Buttons: "دکمه‌های کنار پخش و مکث. اگر برای ویدیویی در دسترس نباشند، دکمه‌های دیگر به‌جای آن‌ها نمایش داده می‌شوند."
     Switch to Audio in Background: 'تا وقتی برنامه در پس‌زمینه است یا صفحه خاموش است، قالب‌های صوتی را پخش می‌کند تا در مصرف داده و باتری صرفه‌جویی شود. حالت تصویر در تصویر ویدیو را نگه می‌دارد. با باز کردن دوباره برنامه، ویدیو برمی‌گردد. نیاز به ادامهٔ پخش هنگام قفل بودن صفحه دارد.'
     Ignore Headphone Controls: 'دستورهای پخش، توقف موقت و رد شدن از دستگاه‌های بلوتوث، هدفون‌های سیمی و کلیدهای رسانه‌ای صفحه‌کلیدها را نادیده می‌گیرد تا ضربه‌های ناخواسته روی هدفون پخش را قطع نکند. کنترل‌های داخل برنامه و اعلان رسانه همچنان کار می‌کنند.'
+    Seek With Headphone Controls: "دکمه‌های بعدی و قبلی در دستگاه‌های بلوتوث، هدفون‌های سیمی و صفحه‌کلیدها به‌جای عوض کردن ویدیو، در همان ویدیو جلو و عقب می‌روند. اگر جلو و عقب بردن ویدیو ممکن نباشد، مانند برخی پخش‌های زنده، همچنان ویدیو را عوض می‌کنند. کنترل‌های اعلان رسانه تغییری نمی‌کنند."
     Pause When Headphones Disconnect: 'هنگامی که دستگاه بلوتوث یا هدفون سیمی پخش‌کنندهٔ صدا قطع می‌شود، به‌جای ادامهٔ پخش از بلندگو، پخش را متوقف می‌کند.'
     Auto-select Translated Captions: در صورت فعال بودن، اگر ویدیو زیرنویس اصلی منطبق نداشته باشد، هنگام روشن کردن زیرنویس نسخه ترجمه‌شده خودکار به زبان زیرنویس ترجیحی انتخاب می‌شود. در هر صورت، زیرنویس‌های ترجمه‌شده در منوی زیرنویس در دسترس می‌مانند.
     Use Quick Playback Speed Bar: نوار سریع سرعت پخش را در سمت راست کنترل‌های پخش‌کننده نشان می‌دهد. اگر ذخیره دستی سرعت پخش برای هر کانال فعال باشد، دکمه ذخیره سرعت برای کانال فعلی نیز در این نوار قرار می‌گیرد.
@@ -3311,7 +3339,7 @@ Tooltips:
     Take a Break Reminder: "پس از این مدت تماشا، ویدیو را متوقف می‌کند. مکث ۱۰ دقیقه‌ای یا بیشتر، شمارش را از نو آغاز می‌کند."
     Bedtime Reminder: "ویدیو را متوقف می‌کند و بین زمان شروع و پایان به شما یادآوری می‌کند که تماشا را متوقف کنید."
     Shorten View Counts: "تعدادهایی را که YouTube از قبل گرد کرده، به‌شکل کوتاه نشان می‌دهد؛ مثلاً ۱۴ هزار به‌جای ۱۴٬۰۰۰. تعدادهای دقیق کامل نمایش داده می‌شوند."
-    Blocked Items: پنهان کردن ویدیوها، فهرست‌های پخش و کانال‌هایی را که با فهرست‌های زیر مطابقت دارند حذف می‌کند. تار کردن آن‌ها را تا زمانی که نمایانشان کنید تار نشان می‌دهد. نمایش فهرست‌ها را نادیده می‌گیرد.
+    Blocked Items: پنهان کردن ویدیوها، فهرست‌های پخش و کانال‌هایی را که با فهرست‌های زیر مطابقت دارند حذف می‌کند. تار کردن آن‌ها را تا زمانی که نمایانشان کنید تار نشان می‌دهد. در هر دو حالت، اعلانی برای آن‌ها فرستاده نمی‌شود. نمایش فهرست‌ها را نادیده می‌گیرد.
     Show Watch Dates: زیر ویدیوهای دیده‌شده در فهرست‌های ویدیو نشان می‌دهد آخرین بار چه زمانی آن‌ها را تماشا کرده‌اید.
     Minimum Views in Search Results: "ویدیوهای با بازدید کمتر را از نتایج جستجو پنهان می‌کند. پخش‌های زنده، اولین پخش‌های آینده و ویدیوهای بدون تعداد بازدید نمایان می‌مانند."
     Hide Subscribed in Up Next: ویدیوهای کانال‌هایی را که دنبال می‌کنید از بخش «تا بعدی» در صفحه تماشا پنهان می‌کند، از جمله پیشنهادهای صفحهٔ پایانی و حالت تمام‌صفحه. پخش خودکار نیز از آن‌ها رد می‌شود.
@@ -3375,7 +3403,10 @@ External link opening has been disabled in Settings → Privacy: بازکردن 
 Screenshot Clipboard Success: نماگرفت در بریده‌دان ذخیره شد
 Screenshot Clipboard Error: کپی نماگرفت در بریده‌دان ناموفق بود
 KeyboardShortcutPrompt:
+  Focus First Video: "تمرکز روی نخستین ویدیوی قابل مشاهده"
   Mark Seen or Watched: "علامت‌گذاری مورد انتخاب‌شده به‌عنوان دیده‌شده، یا تغییر وضعیت تماشای آن"
+  Move Between Videos: "جابه‌جایی میان ویدیوها وقتی یکی در تمرکز است"
+  Switch Page Tabs: "جابه‌جایی میان زبانه‌های یک کانال یا خوراک اشتراک‌ها"
   Toggle Quick Bookmark: افزودن به فهرست پخش نشانک سریع یا حذف از آن
   Reopen Closed Window: باز کردن دوبارهٔ آخرین پنجرهٔ بسته‌شده
   Edit Hint: یک میان‌بر را انتخاب کنید، سپس ترکیب کلید جدید را فشار دهید. برای حذف انتساب، Backspace یا Delete را فشار دهید.
@@ -3896,6 +3927,7 @@ x64 Build on Windows on Arm: 'شما از نسخهٔ x64 روی رایانهٔ W
 Download for Arm64: 'بارگیری برای Arm64'
 Outdated WebView: 'Android System WebView نسخهٔ {version} برای OpenTubeX خیلی قدیمی است، بنابراین ممکن است بخش‌هایی از برنامه خراب به نظر برسند یا کار نکنند. Android System WebView را به نسخهٔ {minimum} یا جدیدتر به‌روزرسانی کنید، یا در گزینه‌های برنامه‌نویسان پیاده‌سازی جدیدتری از WebView انتخاب کنید.'
 Update WebView: به‌روزرسانی
+Donation Notice: 'از OpenTubeX راضی هستید؟ رایگان و بدون تبلیغات است. کمک مالی شما به تأمین هزینهٔ توسعهٔ آن کمک می‌کند. این پیام فقط یک بار نمایش داده می‌شود و پس از بستن آن دیگر برنمی‌گردد.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} تا محدودیت روزانهٔ زمان تماشای شما باقی مانده است"
   Shorts limit almost reached: "{duration} تا محدودیت روزانهٔ Shorts شما باقی مانده است"
@@ -3929,6 +3961,7 @@ Platforms:
   Playlists: فهرست‌های پخش
   Follower Count: '{count} دنبال‌کننده | {count} دنبال‌کننده'
   Open Website: باز کردن در {platform}
+  Open Channel: باز کردن کانال در {platform}
   Channel Not Found: این کانال پیدا نشد.
   Playlist Not Found: این فهرست پخش پیدا نشد.
   Load Error: بارگیری این صفحه از {platform} ممکن نشد.

@@ -21,13 +21,13 @@
     </Teleport>
     <!-- Expanded Ambient Mode's backdrop already spreads the glow across the page. -->
     <canvas
-      v-show="ambientModeVisible && !ambientBackdropShown"
+      v-show="ambientModeVisible && !ambientFullscreen && !ambientBackdropShown"
       ref="ambientLayoutCanvas"
       class="ambientLayoutCanvas"
       aria-hidden="true"
     />
     <canvas
-      v-show="ambientModeVisible"
+      v-show="ambientModeVisible && !ambientFullscreen"
       ref="ambientCanvas"
       class="ambientCanvas"
       aria-hidden="true"
@@ -54,7 +54,7 @@
     <!-- eslint-disable vue/html-indent -->
     <Teleport
       to="#cross-tab-mini-player-layer"
-      :disabled="!scrollMiniPlayerDragStyle && !scrollMiniPlayerDetached && !(mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating))"
+      :disabled="!scrollMiniPlayerDragStyle && !scrollMiniPlayerDetached && !heldInMiniPlayerLayer && !(mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating))"
     >
     <!-- Keep controls visibility out of :class: Vue would erase Shaka's
          no-cursor class when the controls time out.
@@ -72,8 +72,8 @@
       :data-shaka-controls-shown="shakaControlsShown"
       :data-seek-only-controls="seekOnlyControls || undefined"
       :data-submenu-opened="isSubMenuOpened"
-      :inert="scrollMiniPlayerDismissed"
-      :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
+      :inert="scrollMiniPlayerDismissed || heldInMiniPlayerLayer"
+      :aria-hidden="scrollMiniPlayerDismissed || heldInMiniPlayerLayer ? 'true' : undefined"
       :class="[dockedPanelClasses, {
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
@@ -93,6 +93,7 @@
         scrollMiniPlayerStashed,
         scrollMiniPlayerAnimating,
         scrollMiniPlayerDismissed,
+        heldInMiniPlayerLayer,
         chaptersOverlayOpen: showChaptersOverlay && chapters.length > 0,
         endedScreenVisible,
         fullscreenDockLayoutOpen,
@@ -153,7 +154,7 @@
     >
       <!-- Ambient glow surface for fullscreen, where the host-level canvases are not rendered. -->
       <canvas
-        v-show="ambientModeVisible"
+        v-show="ambientModeVisible && ambientFullscreen"
         ref="ambientFullscreenCanvas"
         class="ambientFullscreenCanvas"
         aria-hidden="true"
@@ -375,23 +376,6 @@
         :value-change-popup="valueChangePopup"
         :video-zoom-gestures="videoZoomGestures"
       />
-      <div
-        v-if="showOfflineMessage"
-        class="offlineWrapper"
-      >
-        <ft-icon
-          class="offlineIcon"
-          :icon="['fas', 'wifi-slash']"
-        />
-        <p class="offlineMessage">
-          <span class="offlineMessageTitle">
-            {{ $t('Video.Player.You appear to be offline') }}
-          </span>
-          <span class="offlineMessageSubtitle">
-            {{ $t('Video.Player.Playback will resume automatically when your connection comes back') }}
-          </span>
-        </p>
-      </div>
       <WaitCountdownOverlay :wait-countdown="waitCountdown" />
       <SponsorBlockNotices
         :sponsor-block="sponsorBlock"
@@ -1030,6 +1014,17 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  /** Audio tracks that the source lacks, for which the page changes the source when the user picks one */
+  webAudioTracks: {
+    /** @type {import('vue').PropType<{ label: string, language: string | null }[]>} */
+    type: Array,
+    default: () => []
+  },
+  /** The label of the picked one of these while its source loads */
+  pendingWebAudioLabel: {
+    type: String,
+    default: null
+  },
   streamRecoveryNotice: {
     type: String,
     default: null
@@ -1074,6 +1069,7 @@ const emit = defineEmits([
   'subtitles-state-user-set',
   'volume-updated',
   'volume-user-set',
+  'volume-boost-updated',
   'skip-to-next',
   'skip-to-prev',
   'player-reload-requested',
@@ -1103,7 +1099,7 @@ const shortsNavigationSuspended = ref(false)
 
 const playerIsPresented = computed(() => !shortsNavigationSuspended.value && (isTabPresented?.value ?? true))
 
-const mediaTabId = tabId ?? 'web'
+const mediaTabId = tabId
 
 const lightsOff = computed(() => store.getters.getTabLightsOff(mediaTabId))
 const showHideVideoToggle = computed(() => store.getters.getShowHideVideoToggle)
@@ -1850,6 +1846,7 @@ const controlIcons = useControlStateIcons({
 
 const mediaSession = useMediaSession({
   ...playerContext,
+  autoPictureInPicture,
   playbackState,
   musicAudio,
   playbackIntent,
@@ -2102,6 +2099,7 @@ const ambientBackdrop = useAmbientBackdrop({
 })
 const {
   ambientModeVisible,
+  ambientFullscreen,
   fullscreenAmbientBarsVisible,
   ambientBackdropShown,
   ambientCanvas,
@@ -2118,7 +2116,7 @@ const pictureInPicture = usePlayerPictureInPicture({
   pictureInPictureActive,
   pictureInPictureStartPending,
 })
-const { handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
+const { heldInMiniPlayerLayer, handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
 
 const waitCountdown = useWaitCountdown({
   ...playerContext,
@@ -2774,7 +2772,6 @@ const playbackSource = usePlaybackSource({
 })
 
 const connectionStatus = useConnectionStatus({ ...playerContext, bufferingSpinner, pauseWhenMuted })
-const { showOfflineMessage } = connectionStatus
 
 onBeforeUnmount(() => {
   sponsorBlock.cancelSponsorBlockRequests()
@@ -2895,6 +2892,15 @@ function getLoadStartTime() {
   return playbackState.sourceStartTime ?? null
 }
 
+/**
+ * How far playback is behind the latest moment of a live stream.
+ * @returns {number | null} in seconds
+ */
+function getLiveDelay() {
+  if (!hasLoaded.value || !player) return null
+  return Math.max(0, player.seekRange().end - video.value.currentTime)
+}
+
 /** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
 function hasEnded() {
   return playbackEnded.value
@@ -2926,7 +2932,8 @@ function getPlayerHandoffState() {
   const captionIndex = player?.getTextTracks().findIndex(caption => caption.active) ?? -1
 
   return {
-    wasPlaying: !video.value?.paused || pendingAutoplay,
+    // A source switch pauses the element while it loads, also one that then fails
+    wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
     captionIndex: captionIndex >= 0 ? captionIndex : null,
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,
@@ -3100,6 +3107,7 @@ defineExpose({
   captureShortsFrame: shortsNavigation.captureShortsFrame,
   getCurrentTime,
   getLoadStartTime,
+  getLiveDelay,
   hasEnded,
   isRepeating,
   getCurrentPlaybackRate: playbackSpeed.getCurrentPlaybackRate,

@@ -96,36 +96,41 @@
               aria-hidden="true"
             >{{ t('KeyboardShortcutPrompt.Shortcuts Label') }}</span>
           </button>
-          <button
-            type="button"
-            class="settingsHeaderButton"
-            :class="{ active: highlightChangedSettings }"
-            :aria-label="t('Settings.Highlight Changed Settings')"
-            :title="t('Settings.Highlight Changed Settings')"
-            :aria-pressed="highlightChangedSettings"
-            @click="updateHighlightChangedSettings(!highlightChangedSettings)"
+          <FtIconButton
+            class="settingsIndicators"
+            :title="t('Settings.Indicators')"
+            :icon="['fas', 'eye']"
+            :size="16"
+            theme="base-no-default"
+            force-dropdown
+            mobile-sheet
+            dropdown-portal
+            dropdown-position-x="left"
+            dropdown-class="recommendationOptionsPopover"
           >
-            <FtIcon :icon="['fas', 'pen']" />
-            <span
-              class="settingsHeaderToolLabel"
-              aria-hidden="true"
-            >{{ t('Settings.Highlight Changed Settings Label') }}</span>
-          </button>
-          <button
-            type="button"
-            class="settingsHeaderButton"
-            :class="{ active: showPerformanceImpactIndicators }"
-            :aria-label="t('Settings.Performance Impact.Show Performance Impact')"
-            :title="t('Settings.Performance Impact.Show Performance Impact')"
-            :aria-pressed="showPerformanceImpactIndicators"
-            @click="updateShowPerformanceImpactIndicators(!showPerformanceImpactIndicators)"
-          >
-            <FtIcon :icon="['fas', 'gauge-high']" />
-            <span
-              class="settingsHeaderToolLabel"
-              aria-hidden="true"
-            >{{ t('Settings.Performance Impact.Label') }}</span>
-          </button>
+            <template #label>
+              <span
+                class="settingsHeaderToolLabel"
+                aria-hidden="true"
+              >{{ t('Settings.Indicators') }}</span>
+            </template>
+            <RecommendationOptionsSheet :title="t('Settings.Indicators')">
+              <div class="optionSwitches">
+                <FtToggleSwitch
+                  v-for="{ setting, label, description, icon, value } in indicators"
+                  :key="setting"
+                  :label="label"
+                  :description="description"
+                  :icon="icon"
+                  :default-value="value"
+                  compact
+                  trailing
+                  controlled
+                  @change="store.dispatch(defaultUpdaterId(setting), $event)"
+                />
+              </div>
+            </RecommendationOptionsSheet>
+          </FtIconButton>
         </div>
         <div class="settingsWindowControls">
           <button
@@ -353,7 +358,7 @@
                       type="button"
                       class="settingsSearchResultButton"
                       :aria-labelledby="`${settingsSearchResultIdPrefix}-${index}`"
-                      :aria-describedby="result.location ? `${settingsSearchResultIdPrefix}-${index}-location` : undefined"
+                      :aria-describedby="result.location || result.tags ? `${settingsSearchResultIdPrefix}-${index}-location ${settingsSearchResultIdPrefix}-${index}-tags` : undefined"
                       @click="openSearchResult(result.section.type, result.match)"
                     >
                       <span
@@ -379,6 +384,11 @@
                           class="settingsSearchResultLocation"
                         >{{ result.location }}</span>
                       </span>
+                      <span
+                        v-if="result.tags"
+                        :id="`${settingsSearchResultIdPrefix}-${index}-tags`"
+                        class="settingsSearchResultTags"
+                      >{{ result.tags }}</span>
                     </button>
                   </li>
                 </ul>
@@ -473,8 +483,11 @@
 </template>
 
 <script setup>
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
+import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import RecommendationOptionsSheet from '../../components/RecommendationOptionsSheet.vue'
 import FtDataScopeNotice from '../../components/FtDataScopeNotice/FtDataScopeNotice.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
@@ -520,6 +533,7 @@ import About from '../About/About.vue'
 import Downloads from '../Downloads/Downloads.vue'
 
 import store from '../../store/index'
+import { defaultUpdaterId } from '../../store/modules/settings'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
@@ -667,6 +681,8 @@ let settingsResizeObserver = null
 let settingsSectionResizeObserver = null
 let boundsSaveTimer = null
 let boundsAnimation = null
+// Rows that name a setting or item and hold its controls
+const SEARCH_HIGHLIGHT_ROWS = '.settingsRow, .storageItem, .dataItem, .dataHighlight, .reorderRow'
 let searchHighlightTimer = null
 /** @type {Element | null} */
 let searchHighlightTarget = null
@@ -712,6 +728,30 @@ const maximizeButtonLabel = computed(() => isMaximized.value ? t('Restore') : t(
 const settingsWindowMorphing = computed(() => store.getters.getSettingsWindowMorphing)
 const highlightChangedSettings = computed(() => store.getters.getHighlightChangedSettings)
 const showPerformanceImpactIndicators = computed(() => store.getters.getShowPerformanceImpactIndicators)
+const showNewSettingIndicators = computed(() => store.getters.getShowNewSettingIndicators)
+const indicators = computed(() => [
+  {
+    setting: 'highlightChangedSettings',
+    label: t('Settings.Highlight Changed Settings Label'),
+    description: t('Settings.Highlight Changed Settings'),
+    icon: ['fas', 'pen'],
+    value: highlightChangedSettings.value
+  },
+  {
+    setting: 'showPerformanceImpactIndicators',
+    label: t('Settings.Performance Impact.Label'),
+    description: t('Settings.Performance Impact.Show Performance Impact'),
+    icon: ['fas', 'gauge-high'],
+    value: showPerformanceImpactIndicators.value
+  },
+  {
+    setting: 'showNewSettingIndicators',
+    label: t('Global.New'),
+    description: t('Settings.New Settings.Show New Settings'),
+    icon: ['fas', 'bullhorn'],
+    value: showNewSettingIndicators.value
+  }
+])
 const isProfileManagerOpen = computed(() => store.getters.getSettingsWindowView === 'profile')
 const isAboutOpen = computed(() => store.getters.getSettingsWindowView === 'about')
 const isDownloadsOpen = computed(() => store.getters.getSettingsWindowView === 'downloads')
@@ -841,6 +881,7 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
   tm: tmWithFallback,
   icons: process.env.SETTINGS_SEARCH_ICONS,
+  tags: process.env.SETTINGS_SEARCH_TAGS,
   store,
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,
@@ -865,20 +906,27 @@ provide(settingsSearchNavigationKey, {
     // The section could not load, so the search and its focus stay as they are.
     if (target === false) return
     const focusable = 'button, input, select, textarea, [tabindex]'
-    // Prefer the form field over label-row buttons, such as tooltip triggers
-    // that open their tooltip on focus.
-    const control = target?.matches(focusable)
-      ? target
-      : target?.querySelector('input, [role="combobox"], textarea') ?? target?.querySelector(focusable)
+    // A checkbox's label is beside its input. Prefer the form field over
+    // label-row buttons, such as tooltip triggers that open their tooltip on
+    // focus.
+    const findControl = element => element.matches(focusable)
+      ? element
+      : element.control ?? element.querySelector('input, [role="combobox"], textarea') ?? element.querySelector(focusable)
+    const control = target && (findControl(target) ?? findControl(getSearchHighlightTarget(target)))
     settingsWindowRef.value?.focus({ preventScroll: true })
     control?.focus({ preventScroll: true })
   }
 })
+const settingsSearchTagNames = computed(() => ({
+  performance: t('Settings.Performance Impact.Label'),
+  new: t('Global.New')
+}))
 const settingsSearchMatches = computed(() => searchSettings(
   settingsSearchableValues.value,
   settingsSectionComponents.value,
   settingsSearchQuery.value,
-  locale.value
+  locale.value,
+  settingsSearchTagNames.value
 ))
 const settingsSearchResultCount = ref(SETTINGS_SEARCH_RESULT_PAGE_SIZE)
 watch(settingsSearchQuery, () => {
@@ -896,8 +944,18 @@ const settingsSearchResults = computed(() => {
     key: `${section.type}\n${match.label}\n${match.tab ?? ''}\n${match.subpage ?? ''}`,
     labelParts: splitSettingsSearchLabel(match.label, query, locale.value),
     // A category's own result describes it instead.
-    location: getSettingsSearchLocation(section, match).join(' › ') || section.description
+    location: getSettingsSearchLocation(section, match).join(' › ') || section.description,
+    tags: match.tags?.filter(tag => shownSettingsSearchTags.value[tag])
+      .map(tag => `#${settingsSearchTagNames.value[tag].replaceAll(/\s+/g, '')}`).join(' ')
   }))
+})
+// The tags show what to type while a query uses them, and beside the settings that have their indicator.
+const shownSettingsSearchTags = computed(() => {
+  const queryHasTag = /(?:^|\s)[#＃]/.test(settingsSearchQuery.value)
+  return {
+    performance: queryHasTag || showPerformanceImpactIndicators.value,
+    new: queryHasTag || showNewSettingIndicators.value
+  }
 })
 const settingsSearchResultIdPrefix = `settings-search-result-${useId().replaceAll(':', '')}`
 const settingsSearchMoreRef = useTemplateRef('settingsSearchMoreRef')
@@ -1737,14 +1795,15 @@ async function openSearchResult(sectionType, match) {
         const targetHeading = normalizeSearchText(subsectionTarget.target)
         const headingElement = [...content.querySelectorAll('h1, h2, h3, h4')]
           .find(element => getSearchTargetText(element) === targetHeading)
-        target = headingElement?.closest('.settingsSection') ?? null
+        target = headingElement ? getHeadedSearchTarget(headingElement) : null
       }
     }
     if (target === null) {
       const visibleTextElements = [...content.querySelectorAll(
         'label, button, input[aria-label], p, h1, h2, h3, h4, span, legend, div'
       )]
-        .filter(isShown)
+        // Links to other settings show their labels too.
+        .filter(element => isShown(element) && !element.closest('[data-settings-links]'))
       const ariaLabel = element => normalizeSearchText(element.getAttribute('aria-label') ?? '')
       const labelElement = visibleTextElements
         .find(element => ariaLabel(element) === normalizedLabel) ?? visibleTextElements
@@ -1757,16 +1816,13 @@ async function openSearchResult(sectionType, match) {
         // color of each SponsorBlock category.
         visibleTextElements.find(element => ariaLabel(element).startsWith(`${normalizedLabel}:`)) ??
         visibleTextElements.find(element => ariaLabel(element).endsWith(`: ${normalizedLabel}`))
-      // A heading highlights what it titles: its checkbox list or labeled
-      // group, or else its whole section.
-      const headedTarget = labelElement?.matches('h1, h2, h3, h4')
-        ? labelElement.closest('.pure-checkbox, [role="group"], .settingsSection')
-        : null
-      const control = headedTarget ?? labelElement?.closest(
-        '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
-        '.pure-checkbox, .themePickerEntry, ' +
-        '.settingChip, .settingsRow'
-      ) ?? labelElement
+      const control = labelElement?.matches('h1, h2, h3, h4')
+        ? getHeadedSearchTarget(labelElement)
+        : labelElement?.closest(
+          '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
+          '.pure-checkbox > label, .pure-checkbox, .themePickerEntry, ' +
+          '.settingChip, .settingsRow, button'
+        ) ?? labelElement
       target = control?.classList.contains('ft-input-component')
         ? control.querySelector('.ft-input')
         : control
@@ -1819,21 +1875,28 @@ async function openSearchResult(sectionType, match) {
   if (!target) return
   if (superseded()) return false
 
-  target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  const highlighted = getSearchHighlightTarget(target)
+  if (highlighted.offsetHeight > content.clientHeight) {
+    // Too long to center, so it starts at its title.
+    const title = highlighted.previousElementSibling?.matches('.groupTitle') ? highlighted.previousElementSibling : highlighted
+    title.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  } else {
+    highlighted.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
   // Clear the previous result's highlight, and restart the animation if the
   // same result is selected repeatedly.
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTarget?.classList.remove('settingsSearchTarget')
-  target.classList.remove('settingsSearchTarget')
-  searchHighlightTarget = target
+  highlighted.classList.remove('settingsSearchTarget')
+  searchHighlightTarget = highlighted
   await new Promise(resolve => requestAnimationFrame(resolve))
   // A newer search took over during the frame.
   if (superseded()) return false
-  if (searchHighlightTarget !== target) return target
-  target.classList.add('settingsSearchTarget')
+  if (searchHighlightTarget !== highlighted) return target
+  highlighted.classList.add('settingsSearchTarget')
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTimer = setTimeout(() => {
-    target.classList.remove('settingsSearchTarget')
+    highlighted.classList.remove('settingsSearchTarget')
     searchHighlightTimer = null
     searchHighlightTarget = null
   }, 2200)
@@ -1845,9 +1908,34 @@ function isShown(element) {
   return element.getClientRects().length > 0 && isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
 }
 
+/**
+ * A heading highlights what it titles: its row, checkbox list or labeled
+ * group, the settings below a group title, or else its whole section.
+ * @param {HTMLElement} heading
+ * @returns {Element}
+ */
+function getHeadedSearchTarget(heading) {
+  return heading.closest(`${SEARCH_HIGHLIGHT_ROWS}, .pure-checkbox, [role="group"]`) ??
+    (heading.matches('.groupTitle') ? heading.nextElementSibling : heading.closest('.settingsSection')) ??
+    heading
+}
+
+/**
+ * A control highlights the whole row that names it. A chip, or a control with
+ * its own label below a row's text, is a setting of its own and highlights alone.
+ * @param {HTMLElement} control
+ * @returns {HTMLElement}
+ */
+function getSearchHighlightTarget(control) {
+  const isOwnSetting = control.matches(
+    '.settingChip, :is(.settingsRowDetails, .storageSettingControl) :is(.switch-ctn, .select, .pure-material-slider, .ft-input)'
+  )
+  return isOwnSetting ? control : control.closest(SEARCH_HIGHLIGHT_ROWS) ?? control
+}
+
 function getSearchTargetText(element) {
   const clone = element.cloneNode(true)
-  clone.querySelectorAll('.tooltip, .changedSettingIndicator, .changedSettingIndicatorPlaceholder')
+  clone.querySelectorAll('.tooltip, .newSettingBadge, .changedSettingIndicator, .changedSettingIndicatorPlaceholder')
     .forEach(child => child.remove())
   return normalizeSearchText(clone.textContent.trim())
 }
@@ -2087,14 +2175,6 @@ function showKeyboardShortcutPrompt() {
   store.dispatch('showKeyboardShortcutPrompt')
 }
 
-function updateShowPerformanceImpactIndicators(value) {
-  store.dispatch('updateShowPerformanceImpactIndicators', value)
-}
-
-function updateHighlightChangedSettings(value) {
-  store.dispatch('updateHighlightChangedSettings', value)
-}
-
 function handleResize(width) {
   if (width <= 0) return
   const desktop = width >= SETTINGS_DESKTOP_WIDTH_THRESHOLD
@@ -2229,8 +2309,8 @@ function restoreSettingsWindow() {
 function handleSettingsEscape(event) {
   // Escape while composing cancels the composition first.
   if (isComposingKey(event)) return
-  // Popups in the window, such as icon button dropdowns, close themselves.
-  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer')) return
+  // Popups in the window, such as icon button dropdowns and sheets, close themselves.
+  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer, dialog[open]')) return
   event.preventDefault()
   event.stopPropagation()
   // Escape in the search first clears it, as in a search field, instead of
@@ -2552,4 +2632,5 @@ function scheduleBoundsSave() {
 </script>
 
 <style scoped src="../../components/FtSettingsMenu/categoryIcon.css" />
+<style src="../../components/recommendationOptions.css" />
 <style scoped src="./Settings.css" />

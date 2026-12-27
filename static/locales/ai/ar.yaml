@@ -311,6 +311,8 @@ Most Popular Load Error: "تعذّر تحميل الموجز الأكثر شهر
 Feed:
   Cancel Refresh: إلغاء التحديث
   Next Auto Refresh: 'التحديث التلقائي التالي: {date}'
+  Not Updated Yet: لم يُحدَّث بعد
+  Refreshing: جارٍ التحديث…
 User Playlists:
   Playlist Groups:
     Ungrouped: "بلا مجموعة"
@@ -587,6 +589,10 @@ Settings:
       Network: شبكة
       Disk: القرص
     Label: الأداء
+  Indicators: المؤشرات
+  New Settings:
+    Show New Settings: تمييز الإعدادات المضافة في أحدث إصدار
+    Description: أُضيف في أحدث إصدار
   General Settings:
     Vim Navigation:
       Label: 'التنقل بأسلوب Vim'
@@ -823,6 +829,10 @@ Settings:
     Days in Durations:
       Label: إظهار الأيام في المدد الطويلة
       Description: إظهار المدد التي تبلغ 24 ساعة أو أكثر بالشكل «1:10:04:50»، بدءًا بالأيام، بدلًا من «34:04:50».
+    Durations at Playback Speed:
+      Label: عرض المدد بسرعة التشغيل الافتراضية
+      Description: عرض الوقت الذي تستغرقه مشاهدة الفيديوهات بهذه السرعة، مثل 5:00 بدلًا من 10:00 عند 2x.
+      Tooltip: مرّر المؤشر فوق الصورة المصغّرة لرؤية المدة العادية. إذا كانت للقناة سرعة محفوظة خاصة بها، فستُستخدم تلك السرعة، وتُحسب الموسيقى بالسرعة العادية.
     Haptic Feedback: الاهتزاز اللمسي
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
@@ -1126,6 +1136,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'متابعة التشغيل عند قفل الشاشة'
     Switch to Audio in Background: 'التبديل إلى صيغ الصوت في الخلفية'
     Ignore Headphone Controls: 'تجاهل عناصر تحكم سماعات الرأس'
+    Seek With Headphone Controls: "الترجيع والتقديم السريع بأزرار سماعات الرأس"
     Pause When Headphones Disconnect: 'الإيقاف المؤقت عند فصل سماعات الرأس'
     Music Visualizer: مؤثرات موسيقية مرئية
     Automatically Open Chapters: فتح الفصول تلقائيا
@@ -1183,6 +1194,8 @@ Settings:
       Auto Picture in Picture: أدخل صورة داخل صورة تلقائيًا
       On Tab Change: عند تبديل علامات التبويب
       On Window Minimize: عند تصغير النافذة
+      On Browser Tab Change: عند تصغير النافذة أو تبديل علامات تبويب المتصفح
+      Browser Restrictions: لا تسمح المتصفحات بذلك إلا خلال بضع ثوانٍ بعد النقر. يسمح Chrome بذلك أيضًا لاحقًا عند تبديل علامات تبويب المتصفح، إذا منحته الإذن.
       On Window Hide: عندما تفقد النافذة التركيز أو يتم تبديلها
       Wayland Minimize Unsupported: لا يُبلغ Wayland عن تصغير النافذة للتطبيقات، لذا فإن هذا المشغل غير متاح. استخدم "عندما تفقد النافذة التركيز أو يتم تبديلها" بدلاً من ذلك، والتي تغطي أيضًا عملية التصغير.
       On Tab Change Mini Player: يؤدي تبديل علامات التبويب إلى إظهار المشغل الصغير بدلاً من ذلك. لاستخدام هذا، أوقف «متابعة التشغيل بعد مغادرة فيديو».
@@ -1282,6 +1295,8 @@ Settings:
       Seek Bar Filmstrip Description: يعرض الإطارات حول المقبض أثناء سحبه
       Center Play Button: زر التشغيل في المنتصف
       Center Play Button Description: يعرض أزرار تشغيل كبيرة فوق الفيديو
+      Center Skip Buttons: "زرا السابق والتالي في المنتصف"
+      Center Skip Buttons Description: "يعرضهما فوق الفيديو. يمكنك أيضًا التنقل من قائمة التشغيل والمشغّل المصغّر وعناصر التحكم بالوسائط."
       Google Cast: Google Cast
       Google Cast Description: Chromecast وأجهزة التلفاز المزوّدة بـ Google Cast
       FCast: FCast
@@ -1299,6 +1314,9 @@ Settings:
       Metered: "على الشبكات محدودة البيانات"
       Always: "دائمًا"
       Custom: "مخصص"
+      Settings It Changes: "الإعدادات التي يغيّرها هذا الخيار"
+      Only Some Save Data: "بعض هذه الإعدادات فقط يوفّر البيانات"
+      Saves Data: "يوفّر البيانات"
     Landscape Rotation Modes:
       Always: 'دائمًا'
       Fullscreen Button: 'فقط باستخدام زر ملء الشاشة'
@@ -1313,6 +1331,7 @@ Settings:
     Auto Save Audio Track: حفظ تغييرات المسار الصوتي تلقائيًا
     Auto Save Subtitles State: حفظ تغييرات حالة الترجمة تلقائيًا
     Auto Save Volume: حفظ تغييرات مستوى الصوت تلقائيًا
+    Auto Save Volume Boost: حفظ تغييرات تعزيز الصوت تلقائيًا
     Manage Saved Channels: إدارة القنوات المحفوظة ({channelCount})
     Saved Channels: إعدادات القناة المحفوظة
     Enable Saved Channel Settings Sync: مزامنة إعدادات القناة المحفوظة
@@ -1989,6 +2008,8 @@ Settings:
     Pairing Failed: فشل إقران الجهاز. حاول مرة أخرى باستخدام رمز جديد.
     Pairing Request Changed: تم تغيير طلب الاقتران أو انتهت صلاحيته أو تم استخدامه بالفعل. إنشاء رمز جديد.
     Pairing Server Mismatch: ينتمي هذا الرمز إلى خادم مزامنة مختلف.
+    Pairing Switch Server Hint: للاقتران، سينتقل هذا الجهاز إلى ذلك الخادم. تابع فقط إذا كنت تعرفه.
+    Pairing Switch Server: التبديل والمتابعة
     Pairing Verification Unavailable: لا تتوفر مجموعة مزامنة مشفرة للتحقق من المفتاح المنقول. قم بمزامنة الجهاز الموجود، ثم حاول مرة أخرى.
     Pairing Completed: اكتمل اقتران الجهاز
     Pairing Approved: تمت الموافقة على اقتران الجهاز
@@ -2294,6 +2315,9 @@ About:
   Matrix: Matrix
   Show tutorial: عرض الدليل التعليمي
 Profile:
+  Search Profiles: البحث في الملفات الشخصية
+  Not In Any Profile: "ليست في أي ملف شخصي"
+  Every Channel Is In A Profile: "كل القنوات موجودة في ملف شخصي."
   Keep Data Separate: "إبقاء البيانات منفصلة"
   Keep Data Separate Tooltip: "يمنح هذا الملف الشخصي اشتراكاته وسجل مشاهدته وقوائم تشغيله وسجل بحثه وإحصاءات مشاهدته وطابوره الخاصة. لا تراها ملفاتك الشخصية الأخرى، ولا يرى هذا الملف الشخصي بيانات تلك الملفات. لا يمكنك تغيير هذا بعد إنشاء الملف الشخصي."
   Separate Profile: "ملف شخصي منفصل"
@@ -2433,7 +2457,8 @@ Video:
     Empty: (فارغ)
   Fetching Streams: جارٍ جلب مجموعات البث باستخدام yt-dlp…
   yt-dlp Rate Limit Fallback: "يحدّ YouTube من الطلبات الواردة من اتصالك، لذلك حمّل yt-dlp هذا الفيديو بطريقة أخرى، وربما بجودة أقل."
-  Waiting For Connection: "تعذّر الوصول إلى الخادم. تجري إعادة المحاولة تلقائيًا…"
+  Server Unreachable: "تعذّر الوصول إلى الخادم"
+  Retrying Automatically: "تجري إعادة المحاولة تلقائيًا…"
   Retry Now: "أعد المحاولة الآن"
   Transcript:
     Title: نص
@@ -2471,7 +2496,9 @@ Video:
   Save Channel Subtitles State: حفظ حالة ترجمة القناة
   Channel Subtitles State Saved: تم حفظ حالة ترجمات القناة
   Save Channel Volume: حفظ حجم القناة
+  Save Channel Volume Boost: حفظ تعزيز الصوت للقناة
   Channel Volume Saved: تم حفظ حجم القناة
+  Channel Volume Boost Saved: تم حفظ تعزيز الصوت للقناة
   Save Channel Setting: حفظ إعداد القناة...
   Channel Setting Already Set: تم ضبط {setting} بالفعل على {value}
   Video has been saved to {playlistName}: تم حفظ الفيديو في {playlistName}
@@ -3150,6 +3177,7 @@ Tooltips:
     Picture in Picture Buttons: "الأزرار بجانب التشغيل والإيقاف المؤقت. إذا لم تتوفر لمقطع فيديو، تظهر الأزرار الأخرى بدلاً منها."
     Switch to Audio in Background: 'يشغّل صيغ الصوت فقط عندما يعمل التطبيق في الخلفية أو تكون الشاشة مطفأة، مما يوفّر البيانات والبطارية. يحتفظ وضع الصورة داخل الصورة بالفيديو. يعود الفيديو عند فتح التطبيق مجددًا. يتطلب تفعيل متابعة التشغيل عند قفل الشاشة.'
     Ignore Headphone Controls: 'يتجاهل أوامر التشغيل والإيقاف المؤقت والتخطي الصادرة من أجهزة البلوتوث وسماعات الرأس السلكية ومفاتيح الوسائط في لوحات المفاتيح، حتى لا تقاطع النقرات غير المقصودة على سماعات الأذن التشغيل. تظل عناصر التحكم في التطبيق وفي إشعار الوسائط تعمل.'
+    Seek With Headphone Controls: "ينتقل زرا التالي والسابق في أجهزة البلوتوث وسماعات الرأس السلكية ولوحات المفاتيح إلى الأمام والخلف داخل الفيديو بدلًا من تغيير الفيديو. إذا تعذّر التنقل داخل الفيديو، كما في بعض عمليات البث المباشر، فسيستمران في تغيير الفيديو. تبقى عناصر التحكم في إشعار الوسائط كما هي."
     Pause When Headphones Disconnect: 'يوقف التشغيل مؤقتًا عند فصل جهاز Bluetooth أو سماعات الرأس السلكية التي يُشغَّل الصوت عبرها، بدلًا من متابعة التشغيل عبر مكبر الصوت.'
     Auto-select Translated Captions: عند التمكين، يُفضَّل عند تشغيل التسميات التوضيحية المسار المترجم تلقائيًا بلغة التسميات التوضيحية المفضلة عندما لا يوفر الفيديو مسارًا أصليًا مطابقًا. تظل المسارات المترجمة متاحة في قائمة التسميات التوضيحية في كلتا الحالتين.
     Use Quick Playback Speed Bar: يُظهر شريط سرعة التشغيل السريع في عناصر تحكم المشغل على الجانب الأيمن. إذا تم تمكين توفير سرعة التشغيل اليدوي لكل قناة، فسيتضمن الشريط أيضًا زرًا لحفظ السرعة للقناة الحالية.
@@ -3215,7 +3243,7 @@ Tooltips:
     Take a Break Reminder: "يوقف الفيديو مؤقتًا بعد هذه المدة من المشاهدة. تؤدي استراحة مدتها 10 دقائق أو أكثر إلى بدء العد من جديد."
     Bedtime Reminder: "يوقف الفيديو مؤقتًا ويذكّرك بالتوقف عن المشاهدة بين وقت البداية ووقت النهاية."
     Shorten View Counts: "يعرض الأعداد التي قرّبها YouTube بالفعل بشكل مختصر، مثل 14 ألف بدلًا من 14,000. تبقى الأعداد الدقيقة كاملة."
-    Blocked Items: يزيل الإخفاء الفيديوهات وقوائم التشغيل والقنوات المطابقة للقوائم أدناه. يعرضها التمويه مموّهة حتى تكشفها. يتجاهل الإظهار القوائم.
+    Blocked Items: يزيل الإخفاء الفيديوهات وقوائم التشغيل والقنوات المطابقة للقوائم أدناه. يعرضها التمويه مموّهة حتى تكشفها. وفي الحالتين لا تصدر عنها أي إشعارات. يتجاهل الإظهار القوائم.
     Show Watch Dates: يعرض أسفل الفيديوهات المُشاهدة في قوائم الفيديو آخر مرة شاهدتها فيها.
     Minimum Views in Search Results: "يخفي الفيديوهات ذات المشاهدات الأقل من نتائج البحث. يبقى البث المباشر والعروض الأولى القادمة والفيديوهات التي لا يُعرف عدد مشاهداتها ظاهرة."
     Hide Subscribed in Up Next: يخفي الفيديوهات من القنوات التي اشتركت فيها في قسم «التالي» بصفحة المشاهدة، بما في ذلك التوصيات في شاشة النهاية وفي وضع ملء الشاشة. ويتخطاها التشغيل التلقائي أيضًا.
@@ -3277,7 +3305,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:
+  Focus First Video: "التركيز على أول فيديو ظاهر"
   Mark Seen or Watched: "وضع علامة على العنصر المحدد على أنه تمت رؤيته، أو تبديل حالة مشاهدته"
+  Move Between Videos: "التنقل بين الفيديوهات عند التركيز على أحدها"
+  Switch Page Tabs: "التبديل بين علامات تبويب القناة أو موجز الاشتراكات"
   Toggle Quick Bookmark: إضافة إلى قائمة تشغيل الإشارة المرجعية السريعة أو الإزالة منها
   Reopen Closed Window: إعادة فتح آخر نافذة مغلقة
   Edit Hint: حدد اختصارًا، ثم اضغط على مجموعة مفاتيح جديدة. اضغط على Backspace أو حذف لإلغاء تعيينه.
@@ -3804,6 +3835,7 @@ x64 Build on Windows on Arm: 'أنت تستخدم إصدار x64 على جهاز
 Download for Arm64: 'تنزيل لـ Arm64'
 Outdated WebView: 'إصدار Android System WebView {version} قديم جدًا بالنسبة إلى OpenTubeX، لذا قد تبدو أجزاء من التطبيق معطلة أو لا تعمل. حدّث Android System WebView إلى الإصدار {minimum} أو أحدث، أو اختر تنفيذ WebView أحدث من خيارات المطوّرين.'
 Update WebView: تحديث
+Donation Notice: 'هل يعجبك OpenTubeX؟ إنه مجاني وخالٍ من الإعلانات. يساعد تبرعك في تمويل تطويره. تظهر هذه الرسالة مرة واحدة فقط ولن تعود بعد إغلاقها.'
 Digital Wellbeing:
   Watch time limit almost reached: "تبقى {duration} من حدك اليومي لوقت المشاهدة"
   Shorts limit almost reached: "تبقى {duration} من حدك اليومي لـ Shorts"
@@ -3837,6 +3869,7 @@ Platforms:
   Playlists: قوائم التشغيل
   Follower Count: '{count} متابع | متابع واحد | متابعان ({count}) | {count} متابعين | {count} متابعًا | {count} متابع'
   Open Website: فتح في {platform}
+  Open Channel: فتح القناة في {platform}
   Channel Not Found: تعذّر العثور على هذه القناة.
   Playlist Not Found: تعذّر العثور على قائمة التشغيل هذه.
   Load Error: تعذّر تحميل هذه الصفحة من {platform}.

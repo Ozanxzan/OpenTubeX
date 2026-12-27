@@ -363,6 +363,8 @@ Most Popular Load Error: "Popüler Olanlar akışı yüklenemedi."
 Feed:
   Cancel Refresh: Yenilemeyi iptal et
   Next Auto Refresh: 'Sonraki otomatik yenileme: {date}'
+  Not Updated Yet: Henüz güncellenmedi
+  Refreshing: Yenileniyor…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Grupsuz"
@@ -636,6 +638,10 @@ Settings:
       Network: ağ
       Disk: disk
     Label: Performans
+  Indicators: Göstergeler
+  New Settings:
+    Show New Settings: En son sürümde eklenen ayarları işaretle
+    Description: En son sürümde eklendi
   General Settings:
     Vim Navigation:
       Label: 'Vim tarzı gezinme'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Uzun sürelerde günleri göster
       Description: 24 saat ve üzeri süreleri “34:04:50” yerine, günler başta olacak şekilde “1:10:04:50” olarak göster.
+    Durations at Playback Speed:
+      Label: Süreleri öntanımlı oynatma hızında göster
+      Description: Videoların bu hızda ne kadar sürdüğünü göster; örneğin 2x hızda 10:00 yerine 5:00.
+      Tooltip: Normal süreyi görmek için imleci küçük resmin üzerine getirin. Bir kanalın kendi kayıtlı hızı varsa o kullanılır, müzik ise normal hızda hesaplanır.
     Haptic Feedback: Dokunsal geri bildirim
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi
@@ -1173,6 +1183,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Ekran kilitliyken oynatmaya devam et'
     Switch to Audio in Background: 'Arka planda ses biçimlerine geç'
     Ignore Headphone Controls: 'Kulaklık kontrollerini yok say'
+    Seek With Headphone Controls: "Kulaklık düğmeleriyle geri ve ileri sar"
     Pause When Headphones Disconnect: 'Kulaklık bağlantısı kesildiğinde duraklat'
     Music Visualizer: Müzik görselleştirici
     Automatically Open Chapters: Bölümleri Otomatik Olarak Aç
@@ -1226,6 +1237,8 @@ Settings:
       Auto Picture in Picture: Otomatik olarak Resim İçinde Resim moduna geç
       On Tab Change: Sekme değiştirirken
       On Window Minimize: Pencereyi küçültürken
+      On Browser Tab Change: Pencereyi küçültürken veya tarayıcı sekmesini değiştirirken
+      Browser Restrictions: Tarayıcılar buna yalnızca bir tıklamadan sonraki birkaç saniye içinde izin verir. İzin verirseniz Chrome, sekme değiştirdiğinizde buna daha sonra da izin verir.
       On Window Hide: Pencere odağını kaybettiğinde veya başka pencereye geçildiğinde
       Wayland Minimize Unsupported: Wayland, pencerenin küçültüldüğünü uygulamalara bildirmediği için bu tetikleyici kullanılamaz. Bunun yerine küçültmeyi de kapsayan "Pencere odağını kaybettiğinde veya başka pencereye geçildiğinde" seçeneğini kullanın.
       On Tab Change Mini Player: Sekme değiştirmek bunun yerine mini oynatıcıyı gösterir. Bunu kullanmak için "Bir videodan ayrıldıktan sonra oynatmaya devam et" ayarını kapatın.
@@ -1325,6 +1338,8 @@ Settings:
       Seek Bar Filmstrip Description: Düğmeyi sürüklerken çevresindeki kareleri gösterir
       Center Play Button: Ortada Oynatma Düğmesi
       Center Play Button Description: Videonun üzerinde büyük oynatma düğmeleri gösterir
+      Center Skip Buttons: "Ortada Önceki ve Sonraki Düğmeleri"
+      Center Skip Buttons Description: "Bunları videonun üzerinde gösterir. Oynatma listesinden, mini oynatıcıdan ve medya denetimlerinden de video değiştirilebilir."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ve yerleşik Google Cast özellikli TV'ler
       FCast: FCast
@@ -1342,6 +1357,9 @@ Settings:
       Metered: "Tarifeli bağlantılarda"
       Always: "Her zaman"
       Custom: "Özel"
+      Settings It Changes: "Bunun değiştirdiği ayarlar"
+      Only Some Save Data: "Bu ayarların yalnızca bazıları veri tasarrufu sağlıyor"
+      Saves Data: "Veri tasarrufu sağlar"
     Landscape Rotation Modes:
       Always: 'Her zaman'
       Fullscreen Button: 'Yalnızca tam ekran düğmesiyle'
@@ -1356,6 +1374,7 @@ Settings:
     Auto Save Audio Track: Ses parçası değişikliklerini otomatik kaydet
     Auto Save Subtitles State: Alt yazı durumu değişikliklerini otomatik kaydet
     Auto Save Volume: Ses düzeyi değişikliklerini otomatik kaydet
+    Auto Save Volume Boost: Ses yükseltme değişikliklerini otomatik kaydet
     Manage Saved Channels: 'Kayıtlı Kanalları Yönet ({channelCount})'
     Saved Channels: Kayıtlı Kanal Ayarları
     Enable Saved Channel Settings Sync: Kayıtlı kanal ayarlarını eşitle
@@ -2020,6 +2039,8 @@ Settings:
     Pairing Failed: Cihaz eşleştirilemedi. Yeni bir kodla yeniden deneyin.
     Pairing Request Changed: Eşleştirme isteği değişti, süresi doldu veya zaten kullanıldı. Yeni bir kod oluşturun.
     Pairing Server Mismatch: Bu kod farklı bir eşitleme sunucusuna ait.
+    Pairing Switch Server Hint: Eşleştirmek için bu cihaz o sunucuya geçer. Yalnızca sunucuyu tanıyorsanız devam edin.
+    Pairing Switch Server: Geç ve devam et
     Pairing Verification Unavailable: Aktarılan anahtarı doğrulayacak şifrelenmiş eşitleme koleksiyonu yok. Mevcut cihazı eşitleyip yeniden deneyin.
     Pairing Completed: Cihaz eşleştirme tamamlandı
     Pairing Approved: Cihaz eşleştirme onaylandı
@@ -2316,6 +2337,9 @@ About:
   Matrix: Matrix
   Show tutorial: Eğitimi göster
 Profile:
+  Search Profiles: Profilleri ara
+  Not In Any Profile: "Hiçbir profilde değil"
+  Every Channel Is In A Profile: "Her kanal bir profilde."
   Keep Data Separate: "Verileri ayrı tut"
   Keep Data Separate Tooltip: "Bu profile kendi abonelikleri, izleme geçmişi, oynatma listeleri, arama geçmişi, izleme istatistikleri ve kuyruğu verilir. Diğer profilleriniz bunları görmez, bu profil de onlarınkini görmez. Profil oluşturulduktan sonra bu değiştirilemez."
   Separate Profile: "Ayrı profil"
@@ -2445,7 +2469,8 @@ Video:
     Empty: (boş)
   Fetching Streams: Akışlar yt-dlp ile getiriliyor…
   yt-dlp Rate Limit Fallback: "YouTube bağlantınızdan gelen istekleri sınırlıyor, bu yüzden yt-dlp bu videoyu başka bir yolla yükledi; kalite daha düşük olabilir."
-  Waiting For Connection: "Sunucuya ulaşılamadı. Otomatik olarak yeniden deneniyor…"
+  Server Unreachable: "Sunucuya ulaşılamadı"
+  Retrying Automatically: "Otomatik olarak yeniden deneniyor…"
   Retry Now: "Şimdi yeniden dene"
   Transcript:
     Title: Döküm
@@ -2482,7 +2507,9 @@ Video:
   Save Channel Subtitles State: Kanal Alt Yazı Durumunu Kaydet
   Channel Subtitles State Saved: Kanal Alt Yazı Durumu Kaydedildi
   Save Channel Volume: Kanal Ses Düzeyini Kaydet
+  Save Channel Volume Boost: Kanal Ses Yükseltmesini Kaydet
   Channel Volume Saved: Kanal Ses Düzeyi Kaydedildi
+  Channel Volume Boost Saved: Kanal Ses Yükseltmesi Kaydedildi
   Save Channel Setting: Kanal ayarını kaydet…
   Channel Setting Already Set: '{setting} zaten {value} olarak ayarlı'
   Video has been saved to {playlistName}: 'Video {playlistName} oynatma listesine kaydedildi'
@@ -3146,6 +3173,7 @@ Tooltips:
     Picture in Picture Buttons: "Oynat ve Duraklat'ın yanındaki düğmeler. Bir videoda kullanılamıyorlarsa yerlerine diğerleri görünür."
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'
+    Seek With Headphone Controls: "Bluetooth cihazlarındaki, kablolu kulaklıklardaki ve klavyelerdeki sonraki ve önceki düğmeleri, videoyu değiştirmek yerine video içinde ileri ve geri atlar. Bazı canlı yayınlar gibi sarılamayan videolarda videoyu değiştirmeye devam ederler. Medya bildirimindeki kontroller aynı kalır."
     Pause When Headphones Disconnect: 'Sesi çalan Bluetooth cihazının veya kablolu kulaklığın bağlantısı kesildiğinde, hoparlörden devam etmek yerine oynatmayı duraklatır.'
     Auto-select Translated Captions: Etkinleştirildiğinde ve videoda eşleşen özgün bir parça olmadığında, alt yazıları açtığınızda tercih edilen alt yazı diline otomatik çevrilmiş parçaya öncelik verilir. Çevrilmiş parçalar her durumda alt yazı menüsünde kullanılabilir kalır.
     Use Quick Playback Speed Bar: Sağdaki oynatıcı denetimlerinde hızlı oynatma hızı çubuğunu gösterir. Kanal başına oynatma hızını elle kaydetme etkinse çubukta geçerli kanalın hızını kaydetme düğmesi de bulunur.
@@ -3209,7 +3237,7 @@ Tooltips:
     Take a Break Reminder: "Bu kadar izledikten sonra videoyu duraklatır. 10 dakika veya daha uzun bir ara, sayımı yeniden başlatır."
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
     Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."
-    Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Göster, listeleri yok sayar.
+    Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Her iki durumda da bildirim göndermezler. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
@@ -3269,7 +3297,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Oynatma listesinin başındasınız. Oynatmaya devam etmek için döngüyü etkinleştirin
 External link opening has been disabled in Settings → Privacy: Harici bağlantıları açma, Ayarlar → Gizlilik bölümünde devre dışı bırakıldı
 KeyboardShortcutPrompt:
+  Focus First Video: "Görünen ilk videoya odaklan"
   Mark Seen or Watched: "Seçili öğeyi görüldü olarak işaretle veya izlenme durumunu değiştir"
+  Move Between Videos: "Biri odaktayken videolar arasında geçiş yap"
+  Switch Page Tabs: "Bir kanalın veya abonelik akışının sekmeleri arasında geçiş yap"
   Toggle Quick Bookmark: Hızlı yer imi oynatma listesine ekle veya listeden kaldır
   Reopen Closed Window: Son kapatılan pencereyi yeniden aç
   Edit Hint: Bir kısayol seçip yeni tuş birleşimine basın. Atamayı kaldırmak için Backspace veya Delete tuşuna basın.
@@ -3803,6 +3834,7 @@ x64 Build on Windows on Arm: 'Arm işlemcili bir Windows bilgisayarda x64 sürü
 Download for Arm64: 'Arm64 için indir'
 Outdated WebView: 'Android System WebView {version}, OpenTubeX için çok eski olduğundan uygulamanın bazı bölümleri bozuk görünebilir veya çalışmayabilir. Android System WebView''u {minimum} veya daha yeni bir sürüme güncelleyin ya da Geliştirici seçeneklerinden daha yeni bir WebView uygulaması seçin.'
 Update WebView: Güncelle
+Donation Notice: 'OpenTubeX''i beğendiniz mi? Ücretsizdir ve reklam içermez. Bağışlar, geliştirilmesini finanse etmeye yardımcı olur. Bu mesaj tek seferliktir ve kapattıktan sonra tekrar görünmez.'
 Digital Wellbeing:
   Watch time limit almost reached: "Günlük izleme süresi sınırınıza {duration} kaldı"
   Shorts limit almost reached: "Günlük kısa video sınırınıza {duration} kaldı"
@@ -3836,6 +3868,7 @@ Platforms:
   Playlists: Oynatma Listeleri
   Follower Count: 1 takipçi | {count} takipçi
   Open Website: '{platform} üzerinde aç'
+  Open Channel: Kanalı {platform} üzerinde aç
   Channel Not Found: Bu kanal bulunamadı.
   Playlist Not Found: Bu oynatma listesi bulunamadı.
   Load Error: Bu sayfa {platform} üzerinden yüklenemedi.

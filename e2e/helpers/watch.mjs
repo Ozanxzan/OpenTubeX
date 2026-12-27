@@ -249,6 +249,7 @@ function recordServedInnertubeResponses() {
  * @param {object[]} [options.infoPanels] raw info panel renderers to show below the video
  * @param {string} [options.mediaUrl] serve the demo video's progressive format from this URL
  * @param {Record<string, number>} [options.loudnessDb] YouTube's loudness above its playback target, by video ID
+ * @param {Record<string, string>} [options.channelIds] replace the channel ID, by video ID
  * @param {string[]} [options.upcomingVideoIds] serve these videos as scheduled live streams without a trailer
  * @param {string[]} [options.paidTrailerVideoIds] serve these videos as paid ones that YouTube offers, with a playable trailer
  * @param {{ title?: string, description?: string }} [options.originalTexts] the creator's title and description in the player response,
@@ -273,6 +274,7 @@ export async function mockWatchPage(app, page, {
   infoPanels,
   mediaUrl,
   loudnessDb = {},
+  channelIds = {},
   upcomingVideoIds = [],
   paidTrailerVideoIds = [],
   originalTexts,
@@ -326,6 +328,7 @@ export async function mockWatchPage(app, page, {
       const json = demoPlayerResponse(videoId)
       if (mediaUrl) json.streamingData.formats[0].url = mediaUrl
       json.playerConfig.audioConfig.loudnessDb = loudnessDb[videoId] ?? 0
+      if (channelIds[videoId]) json.videoDetails.channelId = channelIds[videoId]
       if (originalTexts?.title !== undefined) json.videoDetails.title = originalTexts.title
       if (originalTexts?.description !== undefined) json.videoDetails.shortDescription = originalTexts.description
 
@@ -723,7 +726,11 @@ export async function startFakeLiveChat(watchView, { replay = false, messages } 
         }
       },
       start(first = messages) {
-        if (first) chat.emit('start', { actions: first.map(toAction) })
+        if (!first) return
+        const actions = first.map(toAction)
+        chat.emit('start', { actions })
+        // Like youtubei.js, replays also emit each message of the first batch
+        if (replay) actions.forEach(action => chat.emit('chat-update', action))
       },
       update: added => added.forEach(message => chat.emit('chat-update', toAction(message))),
       stop() { chat.stopped = true },

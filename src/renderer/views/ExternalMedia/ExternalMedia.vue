@@ -135,6 +135,7 @@
                 :start-in-pip="!autoplaysInBackground && defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay || autoplaysInBackground"
                 :plays-silently-in-background="autoplaysInBackground"
+                :opened-in-background="openedInBackground"
                 :can-skip-next="nextQueuedItem !== null"
                 :can-skip-previous="canSkipToPrevious"
                 :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
@@ -142,7 +143,7 @@
                 :queue-available="queueAvailable"
                 :watching-playlist="playlistPanelAvailable"
                 playback-engine="yt-dlp"
-                @tv-back="leaveTvPlayback(tabId, router)"
+                @tv-back="leaveTvPlayback(tabId)"
                 @error="playerErrorHandler"
                 @loaded="handleMediaLoaded"
                 @legacy-format-selected="setCompanionFormat"
@@ -153,6 +154,7 @@
                 @ended="handleMediaEnded"
                 @volume-updated="updateVolume"
                 @volume-user-set="value => handleChannelPreferenceUserSet('volume', value)"
+                @volume-boost-updated="value => currentVolumeBoost = value"
                 @playback-rate-updated="updatePlaybackRate"
                 @playback-rate-controls-change="shown => playbackRateControlsShown = shown"
                 @playback-rate-user-set="value => handleChannelPreferenceUserSet('playbackSpeed', value)"
@@ -444,6 +446,7 @@
                     :current-audio-track="currentAudioTrack"
                     :current-subtitles-state="currentSubtitlesState"
                     :current-volume="currentVolume"
+                    :current-volume-boost="currentVolumeBoost"
                     :types="channelPreferenceTypes"
                     @save="saveChannelPreferenceManually"
                   />
@@ -713,7 +716,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
@@ -780,7 +783,8 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
-import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
+import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
@@ -907,12 +911,19 @@ let failedPlayback = null
 let appliedQueryTimestamp = null
 /** @type {number | null} where the viewer seeked to, until the media joins the history */
 let historyChosenSeconds = null
+/** @type {number | null} how far into its broadcast a live stream last played, for its recording to continue there */
+let livePosition = null
+/** @type {number | null} the start of the stream that Twitch had when the media loaded, in ms since the epoch */
+let loadedStreamStartedAt = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
 // Whether the last save ran during playback, which syncs less often
 let lastSaveWhilePlaying = false
 let lastPlaybackPosition = 0
 let hasBeenPresented = isTabPresented?.value ?? true
+// Like on the watch page, whether the media started loading in a tab the user had
+// not opened yet, which starts it once they do, see `autoplayVideosOpenedInBackground`
+const openedInBackground = ref(false)
 watch(() => isTabPresented?.value, presented => {
   if (presented) {
     hasBeenPresented = true
@@ -978,7 +989,7 @@ const downloadMenuItems = computed(() => downloadTemplateMenuItems({
 function openDownloadMenu() {
   openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
 }
-const musicMode = computed(() => store.getters.getTabMusicMode(tabId ?? 'web'))
+const musicMode = computed(() => store.getters.getTabMusicMode(tabId))
 const defaultPlaybackRate = computed(() => store.getters.getDefaultPlayback)
 const currentPlaybackRate = ref(defaultPlaybackRate.value)
 /** @type {import('vue').Ref<boolean | null>} null until the player reports it */
@@ -993,6 +1004,8 @@ const currentAudioTrack = ref(null)
 const currentSubtitlesState = ref(null)
 /** @type {import('vue').Ref<number | null>} */
 const currentVolume = ref(null)
+/** @type {import('vue').Ref<number | null>} also null while the player offers no volume boost */
+const currentVolumeBoost = ref(null)
 /** Whether the loaded media starts at its channel's speed and quality, which retries keep */
 let channelPreferencesApplied = false
 const ambientModeActive = computed(() => store.getters.getAmbientMode && source.value && !source.value.audioOnly)
@@ -1026,7 +1039,7 @@ watch(loadingInFullWindow, covers => {
 }, { immediate: true })
 
 function handleBackWhileLoading() {
-  if (store.getters.getTvLayout) leaveTvPlayback(tabId, router)
+  if (store.getters.getTvLayout) leaveTvPlayback(tabId)
   else startInline()
 }
 
@@ -1425,6 +1438,7 @@ function handleSeeking(time) {
 function handleSeeked(time) {
   currentTime.value = time
   syncCompanionAudio(time, 0)
+  if (source.value?.isLive) livePosition = getLivePosition()
   // Joining the history saves the chosen position as well
   if (!addToHistoryOnce(getPlaybackPosition() ?? time) &&
     (store.getters.getWatchedProgressSavingMode === 'auto' || player.value?.isPaused())) savePosition()
@@ -1542,7 +1556,8 @@ watch(() => liveStreamInfo.value?.title, title => {
 // also one that arrives while the first history write is pending. Only the title, since a whole
 // record from the cache could undo a newer save that hasn't reached it.
 watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]) => {
-  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title) return
+  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title ||
+    compareLiveEntry() !== 0) return
   trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: historyEntry.value.videoId, title }] }))
 })
 /** The other channels the Twitch stream streams together with */
@@ -1616,6 +1631,16 @@ const liveStartedAt = computed(() => {
   if (info.value?.liveStatus !== 'is_live') return null
   return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
 })
+watch(() => liveStreamInfo.value?.startedAt, startedAt => { loadedStreamStartedAt ??= startedAt ?? null }, { flush: 'sync' })
+
+/**
+ * When the stream that plays started. The refreshed info can already be about
+ * the channel's next stream, and cached metadata about the one before.
+ * @returns {number | null} in ms since the epoch
+ */
+function getPlayingStreamStart() {
+  return loadedStreamStartedAt ?? liveStartedAt.value
+}
 const publishedTimeAgo = computed(() => {
   if (!locale.value || publishedAt.value === null || publishedAt.value <= 0 || publishedAt.value > relativeTimeNow.value) return ''
   return getRelativeTimeFromDate(publishedAt.value, false, true, relativeTimeNow.value)
@@ -1804,11 +1829,14 @@ function getMediaDuration() {
 function addToHistory(watchProgress, isWatched) {
   // A record built while the startup history read is unfinished or failed
   // would replace the stored one's details, so it is read first.
-  if (historyEntry.value === undefined && store.state.history.historyDeferred) {
+  const prepared = historyEntry.value === undefined && store.state.history.historyDeferred
+    ? store.dispatch('ensureHistoryEntries', [historyId.value])
+    : null
+  if (prepared) {
     const id = historyId.value
     // A retry of the same media meanwhile clears what this record is built from.
     const generation = loadGeneration
-    return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
+    return trackAppExitWrite(prepared.then(
       // Saving history may have been turned off meanwhile.
       () => id === historyId.value && generation === loadGeneration && savesHistory.value
         ? writeHistory(watchProgress, isWatched)
@@ -1823,22 +1851,45 @@ function addToHistory(watchProgress, isWatched) {
 }
 
 /**
+ * A channel's live streams share their address, so the entry can be about
+ * another stream than the one that plays.
+ * @returns {number} below 0 for an earlier stream, above 0 for a later one
+ */
+function compareLiveEntry() {
+  const entry = historyEntry.value
+  const startedAt = getPlayingStreamStart()
+  if (!entry?.isLive || startedAt === null) return 0
+  const difference = (entry.published ?? 0) - startedAt
+  return Math.abs(difference) <= SAME_LIVE_STREAM_TOLERANCE_MS ? 0 : difference
+}
+
+/**
  * @param {number | (() => number)} watchProgress a function reads it once the entry is read
  * @param {boolean} [isWatched]
  */
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
-  return trackAppExitWrite(store.dispatch('updateHistory', {
+  const isLive = source.value.isLive === true
+  const startedAt = isLive ? getPlayingStreamStart() : null
+  // The channel's next stream has the entry now
+  if (isLive && compareLiveEntry() > 0) return Promise.resolve(false)
+  const previousStream = isLive && compareLiveEntry() < 0 ? { ...toRaw(historyEntry.value) } : null
+  const timeWatched = Date.now()
+  const write = trackAppExitWrite(store.dispatch('updateHistory', {
     ...historyEntry.value,
     thumbnail: '',
     ...mediaRecord(getMediaDuration()),
     description: info.value.description ?? '',
     watchProgress,
     isWatched,
-    timeWatched: Date.now(),
-    isLive: source.value.isLive === true,
+    timeWatched,
+    // Tells the channel's streams apart
+    ...(startedAt !== null ? { published: startedAt } : {}),
+    isLive,
     isUpcoming: false,
   }))
+  if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream, timeWatched))
+  return write
 }
 
 function engageHistory() {
@@ -1867,13 +1918,16 @@ function addToHistoryOnce(chosenSeconds) {
     (source.value.separateAudioUrl && !hasCompanionMetadata())) return false
   historyAdded = true
   // With progress saving off, a seek or timestamp link only sets where playback continues.
-  const chosen = store.getters.getWatchedProgressSavingMode === 'never' ? null : historyChosenSeconds ?? startTimestamp
+  const savesProgress = store.getters.getWatchedProgressSavingMode !== 'never'
+  const chosen = savesProgress ? historyChosenSeconds ?? startTimestamp : null
   // At a 0% threshold, joining the history already counts as watched, even
   // when the viewer pauses or leaves before the next time update could mark it.
   const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
     !isHistoryEntryWatched(historyEntry.value)
   // The saved progress is read once the entry is, as startup may not have read it yet.
-  const write = addToHistory(() => chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  const write = addToHistory(() => source.value.isLive
+    ? (savesProgress ? livePosition : null) ?? (compareLiveEntry() === 0 ? historyEntry.value?.watchProgress : null) ?? 0
+    : chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
   if (marksWatched) {
     watchedMarkPending = write
     write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
@@ -2074,7 +2128,7 @@ function updateVolume(volume) {
   if (companionAudio.value) companionAudio.value.volume = volume
 }
 
-/** The player applies the channel's audio track, subtitles state and volume on its own. */
+/** The player applies the channel's audio track, subtitles state, volume and volume boost on its own. */
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
@@ -2113,7 +2167,8 @@ function saveChannelPreferenceManually(type) {
     videoQuality: currentVideoQuality.value,
     audioTrack: currentAudioTrack.value,
     subtitlesState: currentSubtitlesState.value,
-    volume: currentVolume.value
+    volume: currentVolume.value,
+    volumeBoost: currentVolumeBoost.value
   }[type]
   saveChannelPreferenceWithToast(store, channelPreferenceKey.value, type, value, t)
 }
@@ -2141,6 +2196,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
+  // Only while it plays, as the clock runs on when the stream pauses or ends
+  if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.
   const duration = getMediaDuration()
   const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
@@ -2159,13 +2216,23 @@ function updateCurrentTime(seconds) {
     Date.now() - lastPositionSave >= WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS) savePosition(true)
 }
 
+/** @returns {number | null} how far into its broadcast the live stream plays, in seconds */
+function getLivePosition() {
+  const delay = player.value?.getLiveDelay() ?? null
+  const startedAt = getPlayingStreamStart()
+  return startedAt === null || delay === null
+    ? null
+    : Math.max(0, (Date.now() - startedAt) / 1000 - delay)
+}
+
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
 function savePosition(whilePlaying = false) {
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
-    loading.value || !source.value || source.value.isLive || !player.value?.hasPlaybackPosition ||
+    loading.value || !source.value || !player.value?.hasPlaybackPosition ||
     !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
-  const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
+  const seconds = source.value.isLive ? livePosition : getPlaybackPosition() ?? player.value.getCurrentTime()
+  if (seconds === null) return
   // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
   if (seconds === lastSavedPosition) {
     // Pausing right after a save during playback still syncs it as soon as other saves.
@@ -2175,9 +2242,11 @@ function savePosition(whilePlaying = false) {
     }
     return
   }
-  const duration = getMediaDuration()
+  // Once the stream ended, its recording or the channel's next stream can have replaced the entry
+  if (source.value.isLive && (!historyEntry.value || compareLiveEntry() > 0)) return
+  const duration = source.value.isLive ? 0 : getMediaDuration()
   // Choosing another format can change which track sets the length.
-  if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
+  if (historyEntry.value && compareLiveEntry() === 0 && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
     trackAppExitWrite(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
       videoId: historyId.value,
       watchProgress: seconds,
@@ -2219,7 +2288,7 @@ function handleMediaEnded(sleepTimerEnded = false) {
   if (sleepTimerEnded) showWellbeingPromptAtEnd()
   // Android keeps its playback service for the next item until this reports
   // that nothing follows.
-  if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId ?? 'web')
+  if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId)
 }
 
 /**
@@ -2344,7 +2413,7 @@ function playNextQueuedItem({ autoplay = true } = {}) {
 
 // The operating system's media controls offer the same skip as the player.
 watch([() => nextQueuedItem.value !== null, canSkipToPrevious], ([canSkipNext, canSkipPrevious]) => {
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {
+  tabMediaCoordinator.setActionHandlers(tabId, 'playlist', {
     ...canSkipPrevious ? { previoustrack: skipToPrevious } : {},
     ...canSkipNext ? { nexttrack: skipToNext } : {}
   })
@@ -2405,7 +2474,7 @@ function handlePlayerError(error) {
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
     return
   }
-  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+  tabMediaCoordinator.releasePlaybackStart(tabId)
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
     ? t('Video.External DRM Protected')
@@ -2644,12 +2713,13 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   currentAudioTrack.value = null
   currentSubtitlesState.value = null
   currentVolume.value = null
+  currentVolumeBoost.value = null
   playbackRateControlsShown.value = null
   const generation = ++loadGeneration
   // Android refuses to start its playback service again once the app is hidden,
   // so media that plays on keeps it while it loads.
-  if ((queuedAutoplay.value || tabMediaCoordinator.isPlaying(tabId ?? 'web')) && !autoplaysInBackground.value &&
-    store.getters.getContinuePlaybackWhenScreenIsLocked) tabMediaCoordinator.holdPlaybackStart(tabId ?? 'web')
+  if ((queuedAutoplay.value || tabMediaCoordinator.isPlaying(tabId)) && !autoplaysInBackground.value &&
+    store.getters.getContinuePlaybackWhenScreenIsLocked) tabMediaCoordinator.holdPlaybackStart(tabId)
   companionAudioNeeded.value = false
   playerErrorHandler.value = error => {
     if (generation === loadGeneration) handlePlayerError(error)
@@ -2673,10 +2743,13 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   failedPlayback = retriedPlayback
   appliedQueryTimestamp = null
   historyChosenSeconds = null
+  livePosition = null
+  loadedStreamStartedAt = null
   lastPositionSave = 0
   lastSavedPosition = 0
   lastPlaybackPosition = 0
   hasBeenPresented = isTabPresented?.value ?? true
+  openedInBackground.value = !hasBeenPresented
   historyAdded = false
   historyPlaybackSeconds = 0
   historyEngaged = false
@@ -2701,7 +2774,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   if (!isYtDlpMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
-    tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+    tabMediaCoordinator.releasePlaybackStart(tabId)
     return
   }
 
@@ -2787,7 +2860,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   } finally {
     if (generation === loadGeneration) {
       loading.value = false
-      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId)
       // Like on the watch page, the theatre default only applies to media that
       // loads with a sidebar until a panel opens.
       useTheatreMode.value &&= theatreTogglePossible.value
@@ -2837,8 +2910,8 @@ useTabLifecycle({
 onBeforeUnmount(() => {
   fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
-  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+  tabMediaCoordinator.setActionHandlers(tabId, 'playlist', {})
+  tabMediaCoordinator.releasePlaybackStart(tabId)
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   releaseDownloadedFiles()

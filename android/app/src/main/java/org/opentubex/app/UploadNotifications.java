@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -105,17 +106,20 @@ final class UploadNotifications {
         }
         for (String key : removed) known.remove(key);
         boolean changed = !removed.isEmpty();
-        JSONObject withheld = state.optJSONObject("withheld");
-        if (withheld == null) return changed;
-        List<String> forgotten = new ArrayList<>();
-        for (Iterator<String> keys = withheld.keys(); keys.hasNext();) {
-            String channelId = keys.next();
-            JSONObject channel = channels == null ? null : channels.optJSONObject(channelId);
-            JSONArray feedTypes = channel == null ? null : channel.optJSONArray("feedTypes");
-            if (feedTypes == null || feedTypes.length() == 0) forgotten.add(channelId);
+        for (String name : new String[] { "withheld", "upcoming" }) {
+            JSONObject byChannel = state.optJSONObject(name);
+            if (byChannel == null) continue;
+            List<String> forgotten = new ArrayList<>();
+            for (Iterator<String> keys = byChannel.keys(); keys.hasNext();) {
+                String channelId = keys.next();
+                JSONObject channel = channels == null ? null : channels.optJSONObject(channelId);
+                JSONArray feedTypes = channel == null ? null : channel.optJSONArray("feedTypes");
+                if (feedTypes == null || feedTypes.length() == 0) forgotten.add(channelId);
+            }
+            for (String channelId : forgotten) byChannel.remove(channelId);
+            changed |= !forgotten.isEmpty();
         }
-        for (String channelId : forgotten) withheld.remove(channelId);
-        return changed || !forgotten.isEmpty();
+        return changed;
     }
 
     /** Checks a raw response saved by the scheduled refresh worker. */
@@ -141,6 +145,10 @@ final class UploadNotifications {
 
         List<JSONObject> uploads = takeAndSave(context, channelId, feedType, available);
         if (uploads.isEmpty()) return;
+        JSONObject blockLists = configuration(context);
+        JSONObject channel = configuredChannel(blockLists, channelId, feedType);
+        if (channel == null || channel.optBoolean("blocked")) return;
+        uploads.removeIf(upload -> isUploadBlocked(blockLists, feedType, upload, null));
         // Another device may have read, removed or watched them since the last sync.
         for (JSONObject upload : uploads) {
             if (!isSuppressed(context, feedType, upload.getString("id"))) {
@@ -161,7 +169,8 @@ final class UploadNotifications {
         JSONObject upload, String body) throws Exception {
         JSONObject configuration = configuration(context);
         JSONObject channel = configuredChannel(configuration, channelId, feedType);
-        if (channel == null) return;
+        // The block lists may have changed during the lookup, or match only the original title.
+        if (channel == null || channel.optBoolean("blocked") || isUploadBlocked(configuration, feedType, upload, body)) return;
         JSONObject titles = configuration.optJSONObject("titles");
         String name = channel.optString("name");
         // Ended streams in the live feed are announced like videos.
@@ -403,8 +412,10 @@ final class UploadNotifications {
     private static String channelState(JSONObject state, String channelId, String feedType) {
         JSONObject known = state.optJSONObject("known");
         JSONObject withheld = state.optJSONObject("withheld");
+        JSONObject upcoming = state.optJSONObject("upcoming");
         return (known == null ? null : known.optJSONArray(channelId + ":" + feedType)) + "\n" +
-            (withheld == null ? null : withheld.optJSONArray(channelId));
+            (withheld == null ? null : withheld.optJSONArray(channelId)) + "\n" +
+            (upcoming == null ? null : upcoming.optJSONArray(channelId));
     }
 
     private static JSONObject configuration(Context context) throws Exception {
@@ -452,12 +463,18 @@ final class UploadNotifications {
      * Records a channel feed and returns its entries that appeared since the last
      * observation. The first observation of a feed only establishes a baseline,
      * and a response without overlap is treated as a replaced list, not as uploads.
+     * Both still return videos that a feed of the channel listed as upcoming.
+     * Upcoming entries are skipped until they go live or are published. Their IDs
+     * are kept per channel, as newer uploads can be listed above them by then.
      */
     static List<JSONObject> takeNewUploads(JSONObject state, String channelId, String feedType, List<JSONObject> entries, long now) throws Exception {
         String key = channelId + ":" + feedType;
         List<JSONObject> available = new ArrayList<>();
+        LinkedHashSet<String> nextUpcoming = new LinkedHashSet<>();
         for (JSONObject entry : entries) {
-            if (!entry.optBoolean("upcoming") && !entry.optString("id").isEmpty()) available.add(entry);
+            if (entry.optString("id").isEmpty()) continue;
+            if (entry.optBoolean("upcoming")) nextUpcoming.add(entry.getString("id"));
+            else available.add(entry);
         }
         JSONObject knownByFeed = state.optJSONObject("known");
         if (knownByFeed == null) state.put("known", knownByFeed = new JSONObject());
@@ -482,25 +499,37 @@ final class UploadNotifications {
             updated.add(known.getString(i));
         }
         knownByFeed.put(key, limit(updated, KNOWN_ID_LIMIT));
-        List<JSONObject> uploads = new ArrayList<>();
-        if (known == null) return uploads;
 
-        int firstKnownIndex = known.length() == 0 ? available.size() : -1;
+        JSONObject upcomingByChannel = state.optJSONObject("upcoming");
+        if (upcomingByChannel == null) state.put("upcoming", upcomingByChannel = new JSONObject());
+        JSONArray upcoming = upcomingByChannel.optJSONArray(channelId);
+        Set<String> scheduled = new HashSet<>();
+        if (upcoming != null) for (int i = 0; i < upcoming.length(); i++) {
+            scheduled.add(upcoming.getString(i));
+            nextUpcoming.add(upcoming.getString(i));
+        }
+        for (JSONObject entry : available) nextUpcoming.remove(entry.getString("id"));
+        if (nextUpcoming.isEmpty()) upcomingByChannel.remove(channelId);
+        else upcomingByChannel.put(channelId, limit(nextUpcoming, KNOWN_ID_LIMIT));
+
+        List<JSONObject> uploads = new ArrayList<>();
+        int firstKnownIndex = known != null && known.length() == 0 ? available.size() : -1;
         for (int i = 0; firstKnownIndex < 0 && i < available.size(); i++) {
             if (knownIds.contains(available.get(i).getString("id"))) firstKnownIndex = i;
         }
-        if (firstKnownIndex < 0) return uploads;
-
         // Shorts and streams can also appear in another feed of the same channel.
         Set<String> notifiedIds = new HashSet<>();
         for (int i = 0; i < notified.length(); i++) notifiedIds.add(notified.getString(i));
         LinkedHashSet<String> nextNotified = new LinkedHashSet<>();
-        for (JSONObject entry : available.subList(0, firstKnownIndex)) {
+        for (int i = 0; i < available.size(); i++) {
+            JSONObject entry = available.get(i);
+            String id = entry.getString("id");
+            if (i >= firstKnownIndex && (!scheduled.contains(id) || knownIds.contains(id))) continue;
             long published = entry.optLong("published");
-            if (notifiedIds.contains(entry.getString("id")) || knownElsewhere.contains(entry.getString("id")) ||
+            if (notifiedIds.contains(id) || knownElsewhere.contains(id) ||
                 !(entry.optBoolean("live") || published == 0 || now - published <= MAXIMUM_AGE_MILLIS)) continue;
             uploads.add(entry);
-            nextNotified.add(entry.getString("id"));
+            nextNotified.add(id);
         }
         for (int i = 0; i < notified.length(); i++) nextNotified.add(notified.getString(i));
         state.put("notified", limit(nextNotified, NOTIFIED_ID_LIMIT));
@@ -566,13 +595,18 @@ final class UploadNotifications {
         if (videos == null) return result;
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.getJSONObject(i);
+            // Invidious names the uploader instead of listing the channels
+            JSONArray channelIds = video.optJSONArray("channelIds");
+            if (channelIds == null && video.has("authorId")) channelIds = new JSONArray().put(video.optString("authorId"));
             result.put(new JSONObject()
                 .put("id", video.optString("videoId"))
                 .put("title", video.optString("title"))
                 .put("published", video.optLong("published") * 1000)
                 .put("live", video.optBoolean("liveNow"))
                 .put("upcoming", video.optBoolean("isUpcoming"))
-                .put("membersOnly", video.optBoolean("isMembersOnly")));
+                .put("membersOnly", video.optBoolean("isMembersOnly"))
+                .put("author", video.optString("author"))
+                .putOpt("channelIds", channelIds));
         }
         return result;
     }
@@ -637,6 +671,29 @@ final class UploadNotifications {
         }
         matcher.appendTail(result);
         return result.toString();
+    }
+
+    /** Mirrors isUploadBlocked in src/newUploadNotifications.js. */
+    static boolean isUploadBlocked(JSONObject configuration, String feedType, JSONObject upload, String shownTitle) {
+        JSONArray hiddenChannels = configuration.optJSONArray("hiddenChannels");
+        JSONArray channelIds = upload.optJSONArray("channelIds");
+        // Hidden channels are listed by ID or name
+        for (int i = 0; hiddenChannels != null && i < hiddenChannels.length(); i++) {
+            String hidden = hiddenChannels.optString(i);
+            if (hidden.equals(upload.optString("author", null)) || contains(channelIds, hidden)) return true;
+        }
+        if (feedType.equals("posts")) return false;
+        if (contains(configuration.optJSONArray("hiddenVideoIds"), upload.optString("id"))) return true;
+        JSONArray forbiddenTitles = configuration.optJSONArray("forbiddenTitles");
+        if (forbiddenTitles == null) return false;
+        String title = upload.optString("title").toLowerCase(Locale.ROOT);
+        String shown = shownTitle == null ? title : shownTitle.toLowerCase(Locale.ROOT);
+        String author = upload.optString("author").toLowerCase(Locale.ROOT);
+        for (int i = 0; i < forbiddenTitles.length(); i++) {
+            String forbidden = forbiddenTitles.optString(i);
+            if (title.contains(forbidden) || shown.contains(forbidden) || author.contains(forbidden)) return true;
+        }
+        return false;
     }
 
     /** Mirrors isWithinQuietHours in src/newUploadNotifications.js. */

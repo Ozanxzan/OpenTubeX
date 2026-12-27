@@ -87,20 +87,26 @@
               class="connectionWaitNotice"
               role="status"
             >
-              <span>{{ $t('Video.Waiting For Connection') }}</span>
-              <FtButton
-                background-color="var(--primary-color)"
-                text-color="var(--text-with-main-color)"
-                :aria-disabled="retryingConnection"
-                :aria-busy="retryingConnection"
-                @click="retryConnection"
+              <FtStatusMessage
+                class="connectionWaitMessage"
+                :message="$t('Video.Server Unreachable')"
+                :description="$t('Video.Retrying Automatically')"
+                :icon="['fas', 'server']"
               >
-                <FtIcon
-                  :icon="['fas', 'arrows-rotate']"
-                  :spin="retryingConnection"
-                />
-                {{ $t('Video.Retry Now') }}
-              </FtButton>
+                <FtButton
+                  variant="filled"
+                  theme="primary"
+                  :aria-disabled="retryingConnection"
+                  :aria-busy="retryingConnection"
+                  @click="retryConnection"
+                >
+                  <FtIcon
+                    :icon="['fas', 'arrows-rotate']"
+                    :spin="retryingConnection"
+                  />
+                  {{ $t('Video.Retry Now') }}
+                </FtButton>
+              </FtStatusMessage>
             </div>
             <ft-loader
               v-else
@@ -221,6 +227,8 @@
               :suppress-autoplay-after-sabr-reload="suppressAutoplayAfterSabrReload"
               :player-handoff-state="playerHandoffState"
               :picked-audio-track="pickedAudioTracks.get(videoId) ?? null"
+              :web-audio-tracks="webAudioTracks"
+              :pending-web-audio-label="pendingWebAudioTrack?.label ?? null"
               :stream-recovery-notice="streamRecoveryNotice"
               :waiting-for-connection="waitingForPlaybackConnection"
               :pause-for-stream-recovery="streamRecoveryNotice !== null && streamRecoveryPausesPlayback"
@@ -258,6 +266,7 @@
               @subtitles-state-user-set="handleSubtitlesStateUserSet"
               @volume-updated="updateVolume"
               @volume-user-set="handleVolumeUserSet"
+              @volume-boost-updated="value => currentVolumeBoost = value"
               @skip-to-next="handleSkipToNext"
               @skip-to-prev="handleSkipToPrev"
               @player-reload-requested="onPlayerReloadRequested"

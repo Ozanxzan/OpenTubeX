@@ -363,6 +363,8 @@ Most Popular Load Error: "Nid oedd modd llwytho'r ffrwd Mwyaf Poblogaidd."
 Feed:
   Cancel Refresh: Canslo'r adnewyddiad
   Next Auto Refresh: 'Adnewyddiad awtomatig nesaf: {date}'
+  Not Updated Yet: Heb ei ddiweddaru eto
+  Refreshing: 'Wrthi''n adnewyddu…'
 User Playlists:
   Playlist Groups:
     Ungrouped: "Heb grŵp"
@@ -637,6 +639,10 @@ Settings:
       Network: rhwydwaith
       Disk: disg
     Label: Perfformiad
+  Indicators: Dangosyddion
+  New Settings:
+    Show New Settings: Marcio gosodiadau a ychwanegwyd yn y fersiwn ddiweddaraf
+    Description: Ychwanegwyd yn y fersiwn ddiweddaraf
   General Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'
@@ -873,6 +879,10 @@ Settings:
     Days in Durations:
       Label: Dangos dyddiau mewn hydoedd hir
       Description: Dangos amseroedd o 24 awr neu fwy fel “1:10:04:50”, gyda’r dyddiau yn gyntaf, yn lle “34:04:50”.
+    Durations at Playback Speed:
+      Label: Dangos hydoedd ar y cyflymder chwarae rhagosodedig
+      Description: Dangos faint o amser mae fideos yn ei gymryd ar y cyflymder hwn, fel 5:00 yn lle 10:00 ar 2x.
+      Tooltip: Hofrwch dros fân-lun i weld yr hyd arferol. Os oes gan sianel ei chyflymder ei hun wedi’i gadw, defnyddir hwnnw, ac mae cerddoriaeth yn cyfrif ar gyflymder arferol.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
@@ -1176,6 +1186,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Parhau i chwarae pan fydd y sgrin wedi’i chloi'
     Switch to Audio in Background: 'Newid i fformatau sain yn y cefndir'
     Ignore Headphone Controls: 'Anwybyddu rheolyddion clustffonau'
+    Seek With Headphone Controls: "Weindio’n ôl ac ymlaen â botymau clustffonau"
     Pause When Headphones Disconnect: 'Oedi pan fydd clustffonau''n datgysylltu'
     Music Visualizer: Delweddydd cerddoriaeth
     Automatically Open Chapters: Agor penodau'n awtomatig
@@ -1229,6 +1240,8 @@ Settings:
       Auto Picture in Picture: Mynd i'r modd Llun-mewn-Llun yn awtomatig
       On Tab Change: Wrth newid tab
       On Window Minimize: Wrth leihau'r ffenestr
+      On Browser Tab Change: Wrth leihau'r ffenestr neu newid tab y porwr
+      Browser Restrictions: Dim ond o fewn ychydig eiliadau i glic y mae porwyr yn caniatáu hyn. Mae Chrome hefyd yn ei ganiatáu yn ddiweddarach wrth newid tab, os rhowch ganiatâd.
       On Window Hide: Pan fydd y ffenestr yn colli ffocws neu pan newidir i ffwrdd ohoni
       Wayland Minimize Unsupported: Nid yw Wayland yn rhoi gwybod i apiau pan gaiff ffenestr ei lleihau, felly nid yw'r sbardun hwn ar gael. Defnyddiwch "Pan fydd y ffenestr yn colli ffocws neu pan newidir i ffwrdd ohoni" yn ei le; mae hynny hefyd yn cynnwys lleihau.
       On Tab Change Mini Player: Mae newid tab yn dangos y chwaraewr bach yn lle hynny. I ddefnyddio hyn, diffoddwch “Parhau i chwarae ar ôl gadael fideo”.
@@ -1328,6 +1341,8 @@ Settings:
       Seek Bar Filmstrip Description: Yn dangos fframiau o amgylch y bwlyn wrth i chi ei lusgo
       Center Play Button: Botwm chwarae canol
       Center Play Button Description: Yn dangos botymau chwarae mawr dros y fideo
+      Center Skip Buttons: "Botymau blaenorol a nesaf canol"
+      Center Skip Buttons Description: "Yn eu dangos dros y fideo. Gallwch newid fideo hefyd o’r rhestr chwarae, y chwaraewr bach a’r rheolyddion cyfryngau."
       Google Cast: Google Cast
       Google Cast Description: Chromecast a setiau teledu â Google Cast wedi’i ymgorffori
       FCast: FCast
@@ -1345,6 +1360,9 @@ Settings:
       Metered: "Ar rwydweithiau mesuredig"
       Always: "Bob amser"
       Custom: "Personol"
+      Settings It Changes: "Gosodiadau y mae hwn yn eu newid"
+      Only Some Save Data: "Dim ond rhai o'r gosodiadau hyn sy'n arbed data"
+      Saves Data: "Yn arbed data"
     Landscape Rotation Modes:
       Always: 'Bob amser'
       Fullscreen Button: 'Dim ond gyda’r botwm sgrin lawn'
@@ -1359,6 +1377,7 @@ Settings:
     Auto Save Audio Track: "Cadw newidiadau i'r trac sain yn awtomatig"
     Auto Save Subtitles State: "Cadw newidiadau i gyflwr yr isdeitlau'n awtomatig"
     Auto Save Volume: Cadw newidiadau i lefel y sain yn awtomatig
+    Auto Save Volume Boost: Cadw newidiadau i'r hwb i'r sain yn awtomatig
     Manage Saved Channels: Rheoli sianeli a gadwyd ({channelCount})
     Saved Channels: Gosodiadau sianeli a gadwyd
     Enable Saved Channel Settings Sync: Cysoni gosodiadau sianeli a gadwyd
@@ -2024,6 +2043,8 @@ Settings:
     Pairing Failed: Methodd paru'r ddyfais. Rhowch gynnig arall arni gyda chod newydd.
     Pairing Request Changed: Mae'r cais paru wedi newid, wedi dod i ben, neu eisoes wedi'i ddefnyddio. Crëwch god newydd.
     Pairing Server Mismatch: Mae'r cod hwn yn perthyn i weinydd cysoni gwahanol.
+    Pairing Switch Server Hint: I baru, bydd y ddyfais hon yn newid i'r gweinydd hwnnw. Parhewch dim ond os ydych yn ei adnabod.
+    Pairing Switch Server: Newid a pharhau
     Pairing Verification Unavailable: Nid oes casgliad cysoni wedi'i amgryptio ar gael i ddilysu'r allwedd a drosglwyddwyd. Cysonwch y ddyfais bresennol, yna rhowch gynnig arall arni.
     Pairing Completed: Wedi cwblhau paru'r ddyfais
     Pairing Approved: Wedi cymeradwyo paru'r ddyfais
@@ -2326,6 +2347,9 @@ About:
   Matrix: Matrix
   Show tutorial: Dangos y tiwtorial
 Profile:
+  Search Profiles: "Chwilio'r proffiliau"
+  Not In Any Profile: "Ddim mewn unrhyw broffil"
+  Every Channel Is In A Profile: "Mae pob sianel mewn proffil."
   Keep Data Separate: "Cadw data ar wahân"
   Keep Data Separate Tooltip: "Yn rhoi tanysgrifiadau, hanes gwylio, rhestrau chwarae, hanes chwilio, ystadegau gwylio a chiw eu hunain i'r proffil hwn. Nid yw eich proffiliau eraill yn eu gweld, ac nid yw'r proffil hwn yn gweld eu data nhw. Ni allwch newid hyn ar ôl creu'r proffil."
   Separate Profile: "Proffil ar wahân"
@@ -2464,7 +2488,8 @@ Video:
     Empty: (gwag)
   Fetching Streams: Wrthi'n cyrchu ffrydiau gydag yt-dlp…
   yt-dlp Rate Limit Fallback: "Mae YouTube yn cyfyngu ar geisiadau o'ch cysylltiad, felly llwythodd yt-dlp y fideo hwn mewn ffordd arall, efallai mewn ansawdd is."
-  Waiting For Connection: "Methu cyrraedd y gweinydd. Yn ceisio eto'n awtomatig…"
+  Server Unreachable: "Methu cyrraedd y gweinydd"
+  Retrying Automatically: "Yn ceisio eto'n awtomatig…"
   Retry Now: "Ceisio eto nawr"
   Transcript:
     Title: Trawsgrifiad
@@ -2501,7 +2526,9 @@ Video:
   Save Channel Subtitles State: Cadw cyflwr isdeitlau'r sianel
   Channel Subtitles State Saved: Mae cyflwr isdeitlau'r sianel wedi'i gadw
   Save Channel Volume: Cadw lefel sain y sianel
+  Save Channel Volume Boost: Cadw hwb i sain y sianel
   Channel Volume Saved: Mae lefel sain y sianel wedi'i chadw
+  Channel Volume Boost Saved: Mae hwb i sain y sianel wedi'i gadw
   Save Channel Setting: Cadw gosodiad y sianel…
   Channel Setting Already Set: 'Mae {setting} eisoes wedi''i osod i {value}'
   Video has been saved to {playlistName}: Mae'r fideo wedi'i gadw i {playlistName}
@@ -3183,6 +3210,7 @@ Tooltips:
     Picture in Picture Buttons: "Y botymau wrth ymyl Chwarae a Seibio. Os nad ydyn nhw ar gael ar gyfer fideo, bydd y lleill yn ymddangos yn eu lle."
     Switch to Audio in Background: 'Yn chwarae fformatau sain tra bo’r ap yn y cefndir neu’r sgrin i ffwrdd, sy’n arbed data a batri. Mae Llun-mewn-Llun yn cadw’r fideo. Mae’r fideo’n dychwelyd pan fyddwch yn agor yr ap eto. Mae angen parhau i chwarae pan fydd y sgrin wedi’i chloi.'
     Ignore Headphone Controls: 'Yn anwybyddu gorchmynion chwarae, oedi a hepgor o ddyfeisiau Bluetooth, clustffonau â gwifren ac allweddi cyfryngau ar fysellfyrddau, fel nad yw tapiau damweiniol ar glustffonau yn torri ar draws y chwarae. Mae''r rheolyddion yn yr ap ac yn yr hysbysiad cyfryngau yn dal i weithio.'
+    Seek With Headphone Controls: "Mae’r botymau nesaf a blaenorol ar ddyfeisiau Bluetooth, clustffonau â gwifren a bysellfyrddau yn neidio ymlaen ac yn ôl yn y fideo yn lle newid fideo. Os na ellir neidio mewn fideo, fel rhai ffrydiau byw, maen nhw’n dal i newid fideo. Mae’r rheolyddion yn yr hysbysiad cyfryngau yn aros yr un fath."
     Pause When Headphones Disconnect: 'Yn oedi chwarae pan fydd y ddyfais Bluetooth neu''r clustffonau â gwifren sy''n chwarae''r sain yn datgysylltu, yn lle parhau ar yr uchelseinydd.'
     Auto-select Translated Captions: Pan fydd wedi'i alluogi ac nad yw'r fideo'n darparu trac gwreiddiol cyfatebol, bydd troi capsiynau ymlaen yn rhoi blaenoriaeth i drac sydd wedi'i gyfieithu'n awtomatig yn yr iaith capsiynau ddewisol. Mae traciau wedi'u cyfieithu ar gael yn newislen y capsiynau y naill ffordd neu'r llall.
     Use Quick Playback Speed Bar: Mae'n dangos bar cyflymder chwarae cyflym yn rheolyddion y chwaraewr ar y dde. Os yw cadw cyflymder chwarae â llaw fesul sianel wedi'i alluogi, mae'r bar hefyd yn cynnwys y botwm i gadw'r cyflymder ar gyfer y sianel bresennol.
@@ -3246,7 +3274,7 @@ Tooltips:
     Take a Break Reminder: "Mae'n seibio'r fideo ar ôl gwylio am gymaint â hyn. Mae seibiant o 10 munud neu fwy yn ailddechrau'r cyfrif."
     Bedtime Reminder: "Mae'n seibio'r fideo ac yn eich atgoffa i roi'r gorau i wylio rhwng yr amser dechrau a'r amser gorffen."
     Shorten View Counts: "Mae'n dangos cyfrifon y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Mae'r union gyfrifon yn aros yn llawn."
-    Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Mae Dangos yn anwybyddu'r rhestrau.
+    Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Yn y ddau achos, nid ydynt yn anfon hysbysiadau. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
     Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
@@ -3308,7 +3336,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
+  Focus First Video: "Canolbwyntio ar y fideo cyntaf yn y golwg"
   Mark Seen or Watched: "Marcio'r eitem dan sylw fel wedi'i gweld, neu doglo a yw wedi'i gwylio"
+  Move Between Videos: "Symud rhwng fideos pan fydd ffocws ar un"
+  Switch Page Tabs: "Newid rhwng tabiau sianel neu'r ffrwd danysgrifiadau"
   Toggle Quick Bookmark: Ychwanegu at y rhestr chwarae nod tudalen cyflym neu dynnu ohoni
   Reopen Closed Window: Ailagor y ffenestr ddiwethaf a gaewyd
   Edit Hint: Dewiswch lwybr byr, yna pwyswch gyfuniad newydd o fysellau. Pwyswch Backspace neu Delete i dynnu ei aseiniad.
@@ -3841,6 +3872,7 @@ x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrif
 Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
 Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
 Update WebView: Diweddaru
+Donation Notice: 'Mwynhau OpenTubeX? Mae am ddim a heb hysbysebion. Mae cyfraniad yn helpu i ariannu ei ddatblygiad. Neges untro yw hon ac ni fydd yn dod yn ôl ar ôl i chi ei chau.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} ar ôl tan eich terfyn amser gwylio dyddiol"
   Shorts limit almost reached: "{duration} ar ôl tan eich terfyn Byrion dyddiol"
@@ -3874,6 +3906,7 @@ Platforms:
   Playlists: Rhestrau Chwarae
   Follower Count: '{count} o ddilynwyr | 1 dilynwr | {count} dilynwr | {count} dilynwr | {count} dilynwr | {count} o ddilynwyr'
   Open Website: Agor ar {platform}
+  Open Channel: Agor y sianel ar {platform}
   Channel Not Found: Doedd dim modd dod o hyd i'r sianel hon.
   Playlist Not Found: Doedd dim modd dod o hyd i'r rhestr chwarae hon.
   Load Error: Doedd dim modd llwytho'r dudalen hon o {platform}.

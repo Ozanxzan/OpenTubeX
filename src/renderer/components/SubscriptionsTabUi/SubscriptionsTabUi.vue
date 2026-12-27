@@ -280,7 +280,7 @@ const emptyState = computed(() => {
     return { icon: ['fas', 'arrows-rotate'], message: t('Subscriptions.Disabled Automatic Fetching') }
   }
   return props.isCommunity
-    ? { icon: ['fas', 'rss'], message: t('Subscriptions.Empty Posts') }
+    ? { icon: ['fas', 'message'], message: t('Subscriptions.Empty Posts') }
     : { icon: ['fas', 'video'], message: t('Subscriptions.Empty Channels') }
 })
 

@@ -363,6 +363,8 @@ Most Popular Load Error: "Ezin izan da Ikusienak jarioa kargatu."
 Feed:
   Cancel Refresh: Utzi freskatzeari
   Next Auto Refresh: 'Hurrengo freskatze automatikoa: {date}'
+  Not Updated Yet: Oraindik eguneratu gabe
+  Refreshing: Freskatzen…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Talderik gabe"
@@ -636,6 +638,10 @@ Settings:
       Network: sarea
       Disk: diskoa
     Label: Errendimendua
+  Indicators: Adierazleak
+  New Settings:
+    Show New Settings: Markatu azken bertsioan gehitutako ezarpenak
+    Description: Azken bertsioan gehitua
   General Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'
@@ -872,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Erakutsi egunak iraupen luzeetan
       Description: Erakutsi 24 orduko edo gehiagoko denborak “1:10:04:50” gisa, egunak aurretik dituztela, “34:04:50” erakutsi ordez.
+    Durations at Playback Speed:
+      Label: Erakutsi iraupenak lehenetsitako erreprodukzio-abiaduran
+      Description: Erakutsi zenbat irauten duten bideoek abiadura honetan, adibidez 5:00, 10:00 ordez, 2x abiaduran.
+      Tooltip: Jarri kurtsorea koadro txiki baten gainean ohiko iraupena ikusteko. Kanal batek bere abiadura gordeta badu, hori erabiltzen da, eta musika abiadura normalean zenbatzen da.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
@@ -1017,7 +1027,6 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
-      Valyrian: Valyriarra
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Argia"
       Tally Dark: "Tally Iluna"
@@ -1173,6 +1182,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jarraitu erreproduzitzen pantaila blokeatuta dagoenean'
     Switch to Audio in Background: 'Aldatu audio-formatuetara atzeko planoan'
     Ignore Headphone Controls: 'Ez ikusi egin entzungailuen kontrolei'
+    Seek With Headphone Controls: "Atzeratu eta aurreratu entzungailuen botoiekin"
     Pause When Headphones Disconnect: 'Pausatu entzungailuak deskonektatzean'
     Music Visualizer: Musika-bistaratzailea
     Automatically Open Chapters: Ireki kapituluak automatikoki
@@ -1226,6 +1236,8 @@ Settings:
       Auto Picture in Picture: Sartu automatikoki Picture-in-Picture moduan
       On Tab Change: Fitxaz aldatzean
       On Window Minimize: Leihoa minimizatzean
+      On Browser Tab Change: Leihoa minimizatzean edo nabigatzailearen fitxaz aldatzean
+      Browser Restrictions: Nabigatzaileek klik baten ondorengo segundo batzuetan bakarrik uzten dute hau. Chrome-k geroago ere uzten du fitxaz aldatzean, baimena ematen badiozu.
       On Window Hide: Leihoak fokua galtzean edo beste leiho batera aldatzean
       Wayland Minimize Unsupported: Waylandek ez die aplikazioei jakinarazten leihoa minimizatzen denean; beraz, abiarazle hau ez dago erabilgarri. Erabili "Leihoak fokua galtzean edo beste leiho batera aldatzean" aukera, minimizatzea ere barne hartzen baitu.
       On Tab Change Mini Player: Fitxaz aldatzean minierreproduzigailua erakusten da horren ordez. Hau erabiltzeko, desaktibatu «Jarraitu erreproduzitzen bideo batetik irtetean».
@@ -1325,6 +1337,8 @@ Settings:
       Seek Bar Filmstrip Description: Kontrolaren inguruko fotogramak erakusten ditu arrastatzean
       Center Play Button: Erdiko erreproduzitzeko botoia
       Center Play Button Description: Erreprodukzio-botoi handiak erakusten ditu bideoaren gainean
+      Center Skip Buttons: "Erdiko aurrekoa eta hurrengoa botoiak"
+      Center Skip Buttons Description: "Bideoaren gainean erakusten ditu. Erreprodukzio-zerrendatik, minierreproduzigailutik eta multimedia-kontroletatik ere alda dezakezu bideoa."
       Google Cast: Google Cast
       Google Cast Description: Chromecast eta Google Cast integratua duten telebistak
       FCast: FCast
@@ -1342,6 +1356,9 @@ Settings:
       Metered: "Neurtutako sareetan"
       Always: "Beti"
       Custom: "Pertsonalizatua"
+      Settings It Changes: "Honek aldatzen dituen ezarpenak"
+      Only Some Save Data: "Ezarpen hauetako batzuek bakarrik aurrezten dituzte datuak"
+      Saves Data: "Datuak aurrezten ditu"
     Landscape Rotation Modes:
       Always: 'Beti'
       Fullscreen Button: 'Pantaila osoko botoiarekin soilik'
@@ -1356,6 +1373,7 @@ Settings:
     Auto Save Audio Track: Gorde automatikoki audio-pistaren aldaketak
     Auto Save Subtitles State: Gorde automatikoki azpitituluen egoeraren aldaketak
     Auto Save Volume: Gorde automatikoki bolumenaren aldaketak
+    Auto Save Volume Boost: Gorde automatikoki bolumen-igoeraren aldaketak
     Manage Saved Channels: Kudeatu gordetako kanalak ({channelCount})
     Saved Channels: Gordetako kanalen ezarpenak
     Enable Saved Channel Settings Sync: Sinkronizatu gordetako kanalen ezarpenak
@@ -2019,6 +2037,8 @@ Settings:
     Pairing Failed: Ezin izan da gailua parekatu. Saiatu berriro kode berri batekin.
     Pairing Request Changed: Parekatze-eskaera aldatu edo iraungi da, edo erabili da dagoeneko. Sortu kode berri bat.
     Pairing Server Mismatch: Kode hau beste sinkronizazio-zerbitzari batekoa da.
+    Pairing Switch Server Hint: Parekatzeko, gailu hau zerbitzari horretara aldatuko da. Jarraitu ezagutzen baduzu soilik.
+    Pairing Switch Server: Aldatu eta jarraitu
     Pairing Verification Unavailable: Ez dago sinkronizazio-bilduma zifraturik transferitutako gakoa egiaztatzeko. Sinkronizatu lehendik dagoen gailua eta saiatu berriro.
     Pairing Completed: Gailua parekatu da
     Pairing Approved: Gailuaren parekatzea onartu da
@@ -2316,6 +2336,9 @@ About:
   Matrix: Matrix
   Show tutorial: Erakutsi tutoriala
 Profile:
+  Search Profiles: Bilatu profilak
+  Not In Any Profile: "Ez dago inongo profiletan"
+  Every Channel Is In A Profile: "Kanal guztiak profil batean daude."
   Keep Data Separate: "Mantendu datuak bereizita"
   Keep Data Separate Tooltip: "Profil honi bere harpidetzak, ikustaldi-historia, erreprodukzio-zerrendak, bilaketa-historia, ikustaldien estatistikak eta ilara ematen dizkio. Zure beste profilek ez dituzte ikusten, eta profil honek ez ditu haienak ikusten. Ezin da aldatu profila sortu ondoren."
   Separate Profile: "Profil bereizia"
@@ -2445,7 +2468,8 @@ Video:
     Empty: (hutsik)
   Fetching Streams: Korronteak yt-dlp bidez eskuratzen…
   yt-dlp Rate Limit Fallback: "YouTube zure konexioko eskaerak mugatzen ari da, eta horregatik yt-dlp-k bideo hau beste modu batean kargatu du, agian kalitate txikiagoan."
-  Waiting For Connection: "Ezin izan da zerbitzarira iritsi. Automatikoki berriro saiatzen…"
+  Server Unreachable: "Ezin izan da zerbitzarira iritsi"
+  Retrying Automatically: "Automatikoki berriro saiatzen…"
   Retry Now: "Saiatu berriro orain"
   Transcript:
     Title: Transkripzioa
@@ -2482,7 +2506,9 @@ Video:
   Save Channel Subtitles State: Gorde kanalaren azpitituluen egoera
   Channel Subtitles State Saved: Kanalaren azpitituluen egoera gorde da
   Save Channel Volume: Gorde kanalaren bolumena
+  Save Channel Volume Boost: Gorde kanalaren bolumen-igoera
   Channel Volume Saved: Kanalaren bolumena gorde da
+  Channel Volume Boost Saved: Kanalaren bolumen-igoera gorde da
   Save Channel Setting: Gorde kanalaren ezarpena…
   Channel Setting Already Set: '{setting} ezarpenak {value} balioa du dagoeneko'
   Video has been saved to {playlistName}: Bideoa {playlistName} zerrendan gorde da
@@ -3156,6 +3182,7 @@ Tooltips:
     Picture in Picture Buttons: "Erreproduzitu eta Pausatu ondoko botoiak. Bideo baterako erabilgarri ez badaude, besteak agertzen dira."
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
+    Seek With Headphone Controls: "Bluetooth gailuetako, kabledun entzungailuetako eta teklatuetako hurrengoa eta aurrekoa botoiek bideoan aurrera eta atzera egiten dute, bideoz aldatu beharrean. Bideo batean ezin bada aurreratu edo atzeratu, zuzeneko emankizun batzuetan bezala, bideoz aldatzen jarraitzen dute. Multimedia-jakinarazpeneko kontrolak ez dira aldatzen."
     Pause When Headphones Disconnect: 'Erreprodukzioa pausatzen du audioa erreproduzitzen ari den Bluetooth gailua edo kable bidezko entzungailuak deskonektatzean, bozgorailuan jarraitu beharrean.'
     Auto-select Translated Captions: Gaituta dagoenean, azpitituluak aktibatzean hobetsitako azpititulu-hizkuntzara automatikoki itzulitako pista aukeratzen da, bideoak hizkuntza horretako jatorrizko pistarik ez badu. Itzulitako pistak azpitituluen menuan erabilgarri daude beti.
     Use Quick Playback Speed Bar: Erreprodukzio-abiaduraren barra azkar bat erakusten du eskuineko erreproduzigailu-kontroletan. Kanal bakoitzaren erreprodukzio-abiadura eskuz gordetzea gaituta badago, barrak uneko kanalerako abiadura gordetzeko botoia ere izango du.
@@ -3219,7 +3246,7 @@ Tooltips:
     Take a Break Reminder: "Bideoa pausatzen du denbora hori ikusi ondoren. 10 minutuko edo gehiagoko etenaldi batek zenbaketa berriro hasten du."
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
     Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 1,4 M, 1.400.000 ordez. Kopuru zehatzak osorik erakusten dira."
-    Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
+    Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Bi kasuetan, ez dute jakinarazpenik bidaltzen. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
     Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
@@ -3279,7 +3306,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokuratu ikusgai dagoen lehen bideoa"
   Mark Seen or Watched: "Markatu fokuratutako elementua ikusitako gisa, edo aldatu ikusita dagoen ala ez"
+  Move Between Videos: "Mugitu bideoen artean, bat fokuratuta dagoenean"
+  Switch Page Tabs: "Aldatu kanal baten edo harpidetzen jarioaren fitxen artean"
   Toggle Quick Bookmark: Gehitu laster-markaren erreprodukzio-zerrendara edo kendu bertatik
   Reopen Closed Window: Ireki berriro itxitako azken leihoa
   Edit Hint: Hautatu lasterbide bat eta sakatu tekla-konbinazio berria. Sakatu Atzera-tekla edo Ezabatu esleipena kentzeko.
@@ -3813,6 +3843,7 @@ x64 Build on Windows on Arm: 'x64 bertsioa erabiltzen ari zara Arm prozesadorea 
 Download for Arm64: 'Deskargatu Arm64rentzat'
 Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
 Update WebView: Eguneratu
+Donation Notice: 'OpenTubeX gustatzen zaizu? Doakoa da eta ez du iragarkirik. Dohaintza batek garapena finantzatzen laguntzen du. Mezu hau behin bakarrik agertzen da, eta ez da berriro agertuko itxi ondoren.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} geratzen zaizu eguneko ikusteko denbora-mugara iristeko"
   Shorts limit almost reached: "{duration} geratzen zaizu eguneko Shorts bideoen mugara iristeko"
@@ -3846,6 +3877,7 @@ Platforms:
   Playlists: Erreprodukzio-zerrendak
   Follower Count: Jarraitzaile 1 | {count} jarraitzaile
   Open Website: Ireki {platform} plataforman
+  Open Channel: Ireki kanala {platform} plataforman
   Channel Not Found: Ezin izan da kanal hau aurkitu.
   Playlist Not Found: Ezin izan da erreprodukzio-zerrenda hau aurkitu.
   Load Error: Ezin izan da orri hau {platform} plataformatik kargatu.

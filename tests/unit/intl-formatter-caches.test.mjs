@@ -91,6 +91,7 @@ test('the audio track menu constructs Intl.DisplayNames once per rebuild', async
     getLanguageDisplayName,
   }, { shallow: true })
   const self = {
+    props_: { webAudioTracks: [], pendingWebAudioLabel: null },
     player: { getAudioTracks: () => Array.from({ length: 50 }, (_, index) => ({ language: 'de', active: index === 0 })) },
     menu,
     currentSelection: {},

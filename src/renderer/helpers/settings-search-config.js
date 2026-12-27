@@ -49,6 +49,7 @@ const GENERAL_SECTION_TABS = {
 
 const GENERAL_APPEARANCE_KEYS = new Set([
   'Data Saver Thumbnails',
+  'Durations at Playback Speed',
   'Extra Thumbnail Action Button',
   'Grid Columns',
   'Link Underlines',
@@ -403,7 +404,7 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Caption Appearance',
       // Short labels, descriptions, and group titles that read well only in
       // their group. Search lists the full labels below instead, which
-      // contain the short ones, except for the Center Play Button.
+      // contain the short ones, except for the center button switches.
       'Player Controls',
       'Display Play Button In Video Player',
       'Voice-over Translation',
@@ -434,7 +435,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
-    include: new Set(['Seek Bar Filmstrip', 'Center Play Button', 'Cast To']),
+    include: new Set(['Seek Bar Filmstrip', 'Center Play Button', 'Center Skip Buttons', 'Cast To']),
     tab: 'controls'
   }, {
     // Player Controls switches that use their player control's own label
@@ -735,7 +736,8 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
   },
   'player-controls': {
     'Settings.Player Settings.Player Controls.Seek Bar Filmstrip': 'showSeekBarFilmstrip',
-    'Settings.Player Settings.Player Controls.Center Play Button': 'displayVideoPlayButton'
+    'Settings.Player Settings.Player Controls.Center Play Button': 'displayVideoPlayButton',
+    'Settings.Player Settings.Player Controls.Center Skip Buttons': 'displayCenterSkipButtons'
   },
   // The System Tray options only show in its menu.
   general: {
@@ -751,7 +753,8 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
     'Settings.Channel Settings.Auto Save Video Quality': 'autoUpdateChannelVideoQualities',
     'Settings.Channel Settings.Auto Save Audio Track': 'autoUpdateChannelAudioTracks',
     'Settings.Channel Settings.Auto Save Subtitles State': 'autoUpdateChannelSubtitlesStates',
-    'Settings.Channel Settings.Auto Save Volume': 'autoUpdateChannelVolumes'
+    'Settings.Channel Settings.Auto Save Volume': 'autoUpdateChannelVolumes',
+    'Settings.Channel Settings.Auto Save Volume Boost': 'autoUpdateChannelVolumeBoosts'
   }
 }
 
@@ -844,7 +847,8 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Auto Save Video Quality',
       'Auto Save Audio Track',
       'Auto Save Subtitles State',
-      'Auto Save Volume'
+      'Auto Save Volume',
+      'Auto Save Volume Boost'
     ]
   },
   download: {

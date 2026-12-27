@@ -403,6 +403,8 @@ Feed:
   Feed Last Updated: 'Kanalas „{feedName}“ paskutinį kartą atnaujintas: {date}'
   Next Auto Refresh: 'Kitas automatinis atnaujinimas: {date}'
   Refresh Feed: Atnaujinti {subscriptionName}
+  Not Updated Yet: Dar neatnaujinta
+  Refreshing: Atnaujinama…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Be grupės"
@@ -751,6 +753,10 @@ Settings:
       Network: tinklo
       Disk: disko
     Label: Našumas
+  Indicators: Indikatoriai
+  New Settings:
+    Show New Settings: Žymėti naujausioje versijoje pridėtus nustatymus
+    Description: Pridėta naujausioje versijoje
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
     Vim Navigation:
@@ -993,6 +999,10 @@ Settings:
     Days in Durations:
       Label: Rodyti dienas ilgose trukmėse
       Description: Rodyti 24 valandų ar ilgesnį laiką kaip „1:10:04:50“, su dienomis pradžioje, o ne „34:04:50“.
+    Durations at Playback Speed:
+      Label: Rodyti trukmes numatytuoju atkūrimo greičiu
+      Description: Rodyti, kiek laiko vaizdo įrašai trunka šiuo greičiu, pvz., 5:00 vietoj 10:00 esant 2x.
+      Tooltip: Užveskite žymeklį ant miniatiūros, kad pamatytumėte įprastą trukmę. Jei kanalas turi savo išsaugotą greitį, naudojamas jis, o muzika skaičiuojama įprastu greičiu.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
@@ -1359,6 +1369,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Tęsti atkūrimą, kai ekranas užrakintas'
     Switch to Audio in Background: 'Fone perjungti į garso formatus'
     Ignore Headphone Controls: 'Nepaisyti ausinių valdiklių'
+    Seek With Headphone Controls: "Atsukti atgal ir prasukti pirmyn ausinių mygtukais"
     Pause When Headphones Disconnect: 'Pristabdyti atjungus ausines'
     Music Visualizer: Muzikos vizualizacija
     Automatically Open Chapters: Automatiškai atverti skyrius
@@ -1421,6 +1432,8 @@ Settings:
       Auto Picture in Picture: Automatiškai įjungti vaizdo vaizde režimą
       On Tab Change: Perjungiant skirtukus
       On Window Minimize: Sumažinant langą
+      On Browser Tab Change: Sumažinant langą arba perjungiant naršyklės skirtukus
+      Browser Restrictions: Naršyklės tai leidžia tik kelias sekundes po spustelėjimo. „Chrome“ tai leidžia ir vėliau, kai perjungiate skirtuką, jei suteikiate leidimą.
       On Window Hide: Langui praradus aktyvumą arba perėjus į kitą langą
       Wayland Minimize Unsupported: Wayland nepraneša programoms apie lango sumažinimą, todėl šis paleidiklis nepasiekiamas. Vietoj jo naudokite „Langui praradus aktyvumą arba perėjus į kitą langą“, nes tai taip pat apima sumažinimą.
       On Tab Change Mini Player: Perjungiant skirtukus vietoj to rodomas mini leistuvas. Norėdami tai naudoti, išjunkite „Tęsti atkūrimą išėjus iš vaizdo įrašo“.
@@ -1525,6 +1538,8 @@ Settings:
       Seek Bar Filmstrip Description: Tempiant rankenėlę rodo aplink ją esančius kadrus
       Center Play Button: Centrinis paleidimo mygtukas
       Center Play Button Description: Virš vaizdo įrašo rodo didelius atkūrimo mygtukus
+      Center Skip Buttons: "Centriniai ankstesnio ir kito mygtukai"
+      Center Skip Buttons Description: "Rodo juos virš vaizdo įrašo. Vaizdo įrašą perjungti galima ir grojaraštyje, mini leistuve bei medijos valdikliais."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ir televizoriai su integruota Google Cast
       FCast: FCast
@@ -1542,6 +1557,9 @@ Settings:
       Metered: "Ribotuose tinkluose"
       Always: "Visada"
       Custom: "Pasirinktinai"
+      Settings It Changes: "Nustatymai, kuriuos tai keičia"
+      Only Some Save Data: "Tik kai kurie iš šių nustatymų taupo duomenis"
+      Saves Data: "Taupo duomenis"
     Landscape Rotation Modes:
       Always: 'Visada'
       Fullscreen Button: 'Tik viso ekrano mygtuku'
@@ -1556,6 +1574,7 @@ Settings:
     Auto Save Audio Track: Automatiškai išsaugoti garso takelio pakeitimus
     Auto Save Subtitles State: Automatiškai išsaugoti subtitrų būsenos pakeitimus
     Auto Save Volume: Automatiškai išsaugoti garsumo pakeitimus
+    Auto Save Volume Boost: Automatiškai išsaugoti garsumo stiprinimo pakeitimus
     Manage Saved Channels: Tvarkyti išsaugotus kanalus ({channelCount})
     Saved Channels: Išsaugoti kanalų nustatymai
     Enable Saved Channel Settings Sync: Sinchronizuoti išsaugotus kanalų nustatymus
@@ -2271,6 +2290,8 @@ Settings:
     Pairing Failed: Įrenginio susieti nepavyko. Bandykite dar kartą su nauju kodu.
     Pairing Request Changed: Susiejimo prašymas pasikeitė, nebegalioja arba jau buvo panaudotas. Sukurkite naują kodą.
     Pairing Server Mismatch: Šis kodas priklauso kitam sinchronizavimo serveriui.
+    Pairing Switch Server Hint: Kad būtų susietas, šis įrenginys persijungs į tą serverį. Tęskite tik jei jį atpažįstate.
+    Pairing Switch Server: Perjungti ir tęsti
     Pairing Verification Unavailable: Nėra užšifruotų sinchronizuojamų duomenų rinkinio perduotam raktui patikrinti. Sinchronizuokite esamą įrenginį ir bandykite dar kartą.
     Pairing Completed: Įrenginys susietas
     Pairing Approved: Įrenginio susiejimas patvirtintas
@@ -2593,6 +2614,9 @@ About:
   Matrix: Matrix
   Show tutorial: Rodyti mokomąjį vadovą
 Profile:
+  Search Profiles: Ieškoti profilių
+  Not In Any Profile: "Nėra jokiame profilyje"
+  Every Channel Is In A Profile: "Visi kanalai yra kuriame nors profilyje."
   Keep Data Separate: "Laikyti duomenis atskirai"
   Keep Data Separate Tooltip: "Šiam profiliui suteikia savo prenumeratas, žiūrėjimo istoriją, grojaraščius, paieškos istoriją, žiūrėjimo statistiką ir eilę. Kiti jūsų profiliai jų nemato, o šis profilis nemato jų duomenų. Sukūrus profilį to pakeisti negalima."
   Separate Profile: "Atskiras profilis"
@@ -2765,7 +2789,8 @@ Video:
     Empty: (tuščia)
   Fetching Streams: Gaunami srautai naudojant yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube riboja jūsų ryšio užklausas, todėl yt-dlp įkėlė šį vaizdo įrašą kitu būdu, galbūt prastesne kokybe."
-  Waiting For Connection: "Nepavyko pasiekti serverio. Automatiškai bandoma dar kartą…"
+  Server Unreachable: "Nepavyko pasiekti serverio"
+  Retrying Automatically: "Automatiškai bandoma dar kartą…"
   Retry Now: "Bandyti dabar"
   Transcript:
     Title: Nuorašas
@@ -2812,7 +2837,9 @@ Video:
   Save Channel Subtitles State: Išsaugoti kanalo subtitrų būseną
   Channel Subtitles State Saved: Kanalo subtitrų būsena išsaugota
   Save Channel Volume: Išsaugoti kanalo garsumą
+  Save Channel Volume Boost: Išsaugoti kanalo garsumo stiprinimą
   Channel Volume Saved: Kanalo garsumas išsaugotas
+  Channel Volume Boost Saved: Kanalo garsumo stiprinimas išsaugotas
   Save Channel Setting: Išsaugomas kanalo nustatymas…
   Channel Setting Already Set: 'Nustatymui {setting} jau priskirta reikšmė {value}'
   Video has been saved to {playlistName}: Vaizdo įrašas išsaugotas grojaraštyje {playlistName}
@@ -3558,6 +3585,7 @@ Tooltips:
     Picture in Picture Buttons: "Mygtukai šalia leidimo ir pristabdymo. Jei vaizdo įrašui jie negalimi, vietoj jų rodomi kiti."
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
+    Seek With Headphone Controls: "„Bluetooth“ įrenginių, laidinių ausinių ir klaviatūrų mygtukai „Kitas“ ir „Ankstesnis“ persuka vaizdo įrašą pirmyn ir atgal, o ne perjungia vaizdo įrašus. Jei vaizdo įrašo negalima persukti, pavyzdžiui, kai kurių tiesioginių transliacijų, jie toliau perjungia vaizdo įrašus. Medijos pranešimo valdikliai lieka tokie patys."
     Pause When Headphones Disconnect: 'Pristabdo atkūrimą, kai atjungiamas garsą leidžiantis „Bluetooth“ įrenginys arba laidinės ausinės, užuot tęsus per garsiakalbį.'
     Auto-select Translated Captions: Jei ši parinktis įjungta, įjungus subtitrus pirmenybė teikiama automatiškai išverstam takeliui pageidaujama subtitrų kalba, kai vaizdo įraše nėra atitinkamo originalaus takelio. Bet kuriuo atveju išversti takeliai lieka pasiekiami subtitrų meniu.
     Use Quick Playback Speed Bar: Dešinėje leistuvo valdiklių pusėje rodo sparčiojo atkūrimo greičio juostą. Jei įjungtas rankinis atkūrimo greičio išsaugojimas kiekvienam kanalui, juostoje taip pat yra mygtukas dabartinio kanalo greičiui išsaugoti.
@@ -3624,7 +3652,7 @@ Tooltips:
     Take a Break Reminder: "Pristabdo vaizdo įrašą po tiek žiūrėjimo laiko. 10 minučių ar ilgesnė pertrauka pradeda skaičiavimą iš naujo."
     Bedtime Reminder: "Pristabdo vaizdo įrašą ir primena nustoti žiūrėti tarp pradžios ir pabaigos laiko."
     Shorten View Counts: "Sutrumpintai rodo YouTube jau suapvalintus skaičius, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai rodomi nesutrumpinti."
-    Blocked Items: Slėpti pašalina vaizdo įrašus, grojaraščius ir kanalus, atitinkančius toliau pateiktus sąrašus. Sulieti rodo juos suliestus, kol juos atskleisite. Rodyti nepaiso sąrašų.
+    Blocked Items: Slėpti pašalina vaizdo įrašus, grojaraščius ir kanalus, atitinkančius toliau pateiktus sąrašus. Sulieti rodo juos suliestus, kol juos atskleisite. Abiem atvejais jie nesiunčia pranešimų. Rodyti nepaiso sąrašų.
     Hide Channels: "Įveskite YouTube kanalo ID arba kanalo kitoje svetainėje adresą, kad visi jo vaizdo įrašai, grojaraščiai ir pats kanalas nebūtų rodomi paieškoje, tarp populiarėjančių, populiariausių ir rekomenduojamų elementų bei kitų svetainių sąrašuose. Kanalo ID turi tiksliai sutapti, taip pat skiriamos didžiosios ir mažosios raidės."
     Hide Subscriptions Live: Šį nustatymą pakeičia visai programai taikomas nustatymas „{appWideSetting}“, esantis „{settingsSection}“ skiltyje „{subsection}“
     Hide Videos, Playlists and Channels Containing Text: Įveskite žodį, žodžio dalį arba frazę (didžiosios ir mažosios raidės neskiriamos), kad visoje OpenTubeX nebūtų rodomi vaizdo įrašai, grojaraščiai ir kanalai, kurių originaliuose pavadinimuose yra šis tekstas. Filtras netaikomas tik istorijai, jūsų grojaraščiams ir grojaraščiuose esantiems vaizdo įrašams.
@@ -3710,7 +3738,6 @@ Yes, Delete: Taip, ištrinti
 Yes, Restart: Taip, paleisti iš naujo
 Yes, Open Link: Taip, atverti nuorodą
 Cancel: Atšaukti
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
@@ -3726,7 +3753,10 @@ Keys:
   arrowright: Rodyklė dešinėn
   arrowup: Rodyklė aukštyn
 KeyboardShortcutPrompt:
+  Focus First Video: "Perkelti fokusą į pirmą matomą vaizdo įrašą"
   Mark Seen or Watched: "Pažymėti pasirinktą elementą kaip matytą arba perjungti, ar jis peržiūrėtas"
+  Move Between Videos: "Judėti tarp vaizdo įrašų, kai vienas iš jų turi fokusą"
+  Switch Page Tabs: "Perjungti kanalo arba prenumeratų srauto korteles"
   Toggle Quick Bookmark: Pridėti į sparčiųjų žymių grojaraštį arba pašalinti iš jo
   Reopen Closed Window: Vėl atverti paskutinį užvertą langą
   Keyboard Shortcuts: Spartieji klavišai
@@ -4289,6 +4319,7 @@ x64 Build on Windows on Arm: 'Naudojate x64 versiją „Windows“ kompiuteryje 
 Download for Arm64: 'Atsisiųsti Arm64 versiją'
 Outdated WebView: 'Android System WebView {version} yra per sena OpenTubeX programai, todėl kai kurios programos dalys gali atrodyti sugadintos arba neveikti. Atnaujinkite Android System WebView į {minimum} ar naujesnę versiją arba kūrėjo parinktyse pasirinkite naujesnį WebView diegimą.'
 Update WebView: Atnaujinti
+Donation Notice: 'Patinka „OpenTubeX“? Programa nemokama ir be reklamų. Parama padeda finansuoti jos kūrimą. Tai vienkartinis pranešimas ir jį uždarius jis daugiau nebepasirodys.'
 Digital Wellbeing:
   Watch time limit almost reached: "Iki dienos žiūrėjimo laiko limito liko {duration}"
   Shorts limit almost reached: "Iki dienos „Shorts“ limito liko {duration}"
@@ -4322,6 +4353,7 @@ Platforms:
   Playlists: Grojaraščiai
   Follower Count: '{count} sekėjas | {count} sekėjai | {count} sekėjų'
   Open Website: Atidaryti platformoje {platform}
+  Open Channel: Atidaryti kanalą platformoje {platform}
   Channel Not Found: Šio kanalo rasti nepavyko.
   Playlist Not Found: Šio grojaraščio rasti nepavyko.
   Load Error: Nepavyko įkelti šio puslapio iš {platform}.

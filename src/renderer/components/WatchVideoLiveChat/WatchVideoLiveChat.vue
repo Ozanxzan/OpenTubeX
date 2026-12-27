@@ -512,6 +512,8 @@ const requestMoreReplayComments = createCoalescingPoller(async () => {
   }
 
   await liveChatInstance.pollNext()
+  // A paused player sends no time update that would show them
+  releaseReplayComments()
 })
 
 const isLoading = ref(true)
@@ -736,10 +738,11 @@ function startLiveChatLocal() {
   liveChatInstance.on('error', handleError)
   liveChatInstance.once('end', handleEnd)
 
-  // Videos opened at a saved watch progress start midway through the replay.
+  // Videos opened at a saved watch progress start midway through the replay, and
+  // a chat that ran before advanced past the messages this component needs.
   const startSeconds = pendingReplaySeekSeconds ?? (typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime)
   pendingReplaySeekSeconds = null
-  if (isReplay.value && startSeconds > 0) {
+  if (isReplay.value && (startSeconds > 0 || liveChatInstance.initial_info)) {
     liveChatInstance.seekTo(startSeconds * 1000)
   }
 
@@ -753,6 +756,7 @@ function startLiveChatLocal() {
   }
 
   liveChatInstance.start()
+  if (isReplay.value) requestMoreReplayComments()
 }
 
 const commentsRef = useTemplateRef('commentsRef')
@@ -827,21 +831,21 @@ function handleStart(initialData) {
     return
   }
 
-  const initialLiveComments = []
-  for (const action of initialData.actions) {
-    handleChatAction(action, undefined, initialLiveComments)
-  }
-  if (initialLiveComments.length > 0) {
-    deliverComments(initialLiveComments)
+  // Replays also emit each of these messages as a `chat-update`
+  if (!isReplay.value) {
+    const initialLiveComments = []
+    for (const action of initialData.actions) {
+      handleChatAction(action, undefined, initialLiveComments)
+    }
+    if (initialLiveComments.length > 0) {
+      deliverComments(initialLiveComments)
+    }
   }
 
   isLoading.value = false
   scrollToLiveAfterLayout()
 
-  if (isReplay.value) {
-    releaseReplayComments()
-    requestMoreReplayComments()
-  }
+  if (isReplay.value) requestMoreReplayComments()
 }
 
 /**

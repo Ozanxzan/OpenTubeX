@@ -199,6 +199,7 @@ export const syncDeletions = createSyncDeletionDecisions(getLocalStorage())
  */
 const SYNC_DELETION_ACTIONS = new Map([
   ['removeFromHistory', 'history'],
+  ['moveLiveStreamToRecording', 'history'],
   ['removeHistoryOlderThan', 'history'],
   ['removeAllHistory', 'history'],
   ['removeVideo', 'playlists'],
@@ -329,10 +330,11 @@ export function trackLocalSyncDeletions({ isRemoteDispatch, mainProfileId, dataS
           const rawState = toRaw(store.state)
           // Fast-path targeted single/bulk deletions in O(1)/O(k) instead of
           // building full-library Sets over 20,000+ history or playlist entries twice.
-          if (action.type === 'removeFromHistory' && typeof action.payload === 'string') {
+          const removedId = action.type === 'moveLiveStreamToRecording' ? action.payload.stream.videoId : action.payload
+          if ((action.type === 'removeFromHistory' || action.type === 'moveLiveStreamToRecording') && typeof removedId === 'string') {
             const byId = toRaw(rawState.history?.historyCacheById)
-            if (byId && Object.hasOwn(byId, action.payload)) {
-              before.set(action, { family, scope, targeted: { kind: 'history', videoId: action.payload } })
+            if (byId && Object.hasOwn(byId, removedId)) {
+              before.set(action, { family, scope, targeted: { kind: 'history', videoId: removedId } })
             }
             return
           }

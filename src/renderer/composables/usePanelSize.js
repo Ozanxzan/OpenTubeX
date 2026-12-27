@@ -1,8 +1,6 @@
 // @ts-check
 import { customRef } from 'vue'
-import { writeStored } from '../helpers/deviceStorage.js'
-
-import { getLocalStorageItem } from '../helpers/safeLocalStorage.js'
+import { readStored, writeStored } from '../helpers/deviceStorage.js'
 
 /**
  * @typedef {object} PanelSize
@@ -26,7 +24,7 @@ function parseSize(stored) {
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (event.key === null) {
-      for (const [key, size] of sizes) size.update(parseSize(getLocalStorageItem(key)))
+      for (const [key, size] of sizes) size.update(parseSize(readStored(key)))
     } else {
       sizes.get(event.key)?.update(parseSize(event.newValue))
     }
@@ -45,7 +43,7 @@ export function usePanelSize(storageKey) {
   if (existing) return existing.ref
 
   /** @type {number | null} */
-  let value = parseSize(getLocalStorageItem(storageKey))
+  let value = parseSize(readStored(storageKey))
   /** @type {() => void} */
   let notify = () => {}
   /** @param {number | null} next */

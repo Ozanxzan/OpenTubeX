@@ -5,18 +5,11 @@
       :icon="['fas', 'play']"
     >
       <div class="settingsRows">
-        <FtSettingPresetRow
-          :title="t('Settings.Player Settings.Data Saver.Data Saver')"
-          :description="t('Settings.Player Settings.Data Saver.Description')"
-          :icon="['fas', 'gauge']"
-          :presets="dataSaverPresets"
-          :names="dataSaverNames"
-        />
+        <DataSaverSettings />
         <FtSettingSelectRow
           setting="defaultQuality"
           :title="t('Settings.Player Settings.Default Quality.Default Quality')"
           :icon="['fas', 'video']"
-          performance-impact-key="defaultQuality"
           :value="defaultQuality"
           :select-names="qualityNames"
           :select-values="qualityValues"
@@ -120,6 +113,13 @@
           :title="t('Settings.Player Settings.Ignore Headphone Controls')"
           :tooltip="t('Tooltips.Player Settings.Ignore Headphone Controls')"
           :icon="['fas', 'ban']"
+        />
+        <FtSettingSwitchRow
+          v-if="IS_CAPACITOR && !IS_IOS && !ignoreHeadphoneControls"
+          setting="seekWithHeadphoneControls"
+          :title="t('Settings.Player Settings.Seek With Headphone Controls')"
+          :tooltip="t('Tooltips.Player Settings.Seek With Headphone Controls')"
+          :icon="['fas', 'forward-fast']"
         />
         <FtSettingSwitchRow
           v-if="IS_CAPACITOR"
@@ -672,6 +672,15 @@
           :description="t('Settings.Player Settings.Player Controls.Center Play Button Description')"
           :icon="['fas', 'circle-play']"
         />
+        <FtSettingSwitchRow
+          setting="displayCenterSkipButtons"
+          :title="t('Settings.Player Settings.Player Controls.Center Skip Buttons')"
+          :description="centerButtonsHidden
+            ? t('Settings.Turn On Above', { setting: t('Settings.Player Settings.Player Controls.Center Play Button') })
+            : t('Settings.Player Settings.Player Controls.Center Skip Buttons Description')"
+          :icon="['fas', 'backward-step']"
+          :disabled="centerButtonsHidden"
+        />
       </div>
     </FtSettingsSection>
     <FtSettingsSection
@@ -817,7 +826,6 @@
           :icon="['fas', 'forward-step']"
         />
         <FtSettingSwitchRow
-          v-if="USING_ELECTRON || IS_CAPACITOR"
           setting="keepPlayingOnNavigation"
           :title="t('Settings.Player Settings.Keep Playing After Leaving Video')"
           :icon="['fas', 'play']"
@@ -991,10 +999,10 @@ import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
-import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import DataSaverSettings from './DataSaverSettings.vue'
 import PlayerInterfaceSettings from './PlayerInterfaceSettings.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -1010,7 +1018,6 @@ import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQu
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
-import { getDataSaverPresets } from '../../../helpers/settingPresets'
 import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
 import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
@@ -1051,16 +1058,6 @@ const customizePlayerTabs = IS_CAPACITOR && !IS_IOS
   ? ['controlBar', 'fullscreenActions', 'miniPlayer', 'mediaNotification']
   : ['controlBar', 'fullscreenActions', 'miniPlayer']
 
-const dataSaverPresets = getDataSaverPresets(DEFAULT_SETTINGS, {
-  supportsMeteredNetworks: !!IS_CAPACITOR && !IS_IOS
-})
-const dataSaverNames = computed(() => ({
-  off: t('Settings.Player Settings.Data Saver.Off'),
-  metered: t('Settings.Player Settings.Data Saver.Metered'),
-  always: t('Settings.Player Settings.Data Saver.Always'),
-  custom: t('Settings.Player Settings.Data Saver.Custom')
-}))
-
 const MOBILE_SWIPE_ACTION_VALUES = ['disabled', 'brightness', 'volume', 'speed']
 const MOBILE_SWIPE_ACTION_ICONS = {
   disabled: ['fas', 'xmark'],
@@ -1075,6 +1072,9 @@ const videoVolumeMouseScroll = computed(() => !usesMobilePlayer && store.getters
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberVolume = computed(() => store.getters.getRememberVolume)
+
+// The mobile player always shows its center buttons.
+const centerButtonsHidden = computed(() => !usesMobilePlayer && !store.getters.getDisplayVideoPlayButton)
 
 const showSkipSilenceButton = computed(() => store.getters.getShowSkipSilenceButton)
 
@@ -1155,6 +1155,8 @@ const enterFullscreenOnDisplayRotate = computed(() => store.getters.getEnterFull
 /** @type {import('vue').ComputedRef<boolean>} */
 const continuePlaybackWhenScreenIsLocked = computed(() => store.getters.getContinuePlaybackWhenScreenIsLocked)
 
+const ignoreHeadphoneControls = computed(() => store.getters.getIgnoreHeadphoneControls)
+
 /** @type {import('vue').ComputedRef<string>} */
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
 
@@ -1192,23 +1194,27 @@ const viewingModes = computed(() => [
 const defaultViewingMode = computed(() => viewingModes.value
   .find(({ value }) => value === store.getters.getDefaultViewingMode)?.value ?? 'default')
 
-const AUTO_PIP_TRIGGER_VALUES = ['tab', 'minimize', 'blur']
+// The web app has no tabs of its own, and switching browser tabs hides it as minimizing does.
+const AUTO_PIP_TRIGGER_VALUES = USING_ELECTRON ? ['tab', 'minimize', 'blur'] : ['minimize', 'blur']
 
 const autoPictureInPictureTriggerLabels = computed(() => [
-  t('Settings.Player Settings.Auto Picture in Picture.On Tab Change'),
-  t('Settings.Player Settings.Auto Picture in Picture.On Window Minimize'),
+  ...(USING_ELECTRON ? [t('Settings.Player Settings.Auto Picture in Picture.On Tab Change')] : []),
+  USING_ELECTRON
+    ? t('Settings.Player Settings.Auto Picture in Picture.On Window Minimize')
+    : t('Settings.Player Settings.Auto Picture in Picture.On Browser Tab Change'),
   t('Settings.Player Settings.Auto Picture in Picture.On Window Hide')
 ])
 
 // Videos that keep playing in the mini player do not enter Picture-in-Picture on tab changes.
 const autoPictureInPictureDisabledTriggers = computed(() => [
-  ...(store.getters.getKeepPlayingOnNavigation && (USING_ELECTRON || IS_CAPACITOR) ? ['tab'] : []),
+  ...(!USING_ELECTRON || store.getters.getKeepPlayingOnNavigation ? ['tab'] : []),
   ...(supportsAutoPictureInPictureMinimize.value ? [] : ['minimize'])
 ])
 
-// Why some triggers can't be chosen
+// Why some triggers can't be chosen or may not work
 const autoPictureInPictureTooltip = computed(() => [
-  ...(autoPictureInPictureDisabledTriggers.value.includes('tab')
+  ...(USING_ELECTRON ? [] : [t('Settings.Player Settings.Auto Picture in Picture.Browser Restrictions')]),
+  ...(USING_ELECTRON && autoPictureInPictureDisabledTriggers.value.includes('tab')
     ? [t('Settings.Player Settings.Auto Picture in Picture.On Tab Change Mini Player')]
     : []),
   ...(supportsAutoPictureInPictureMinimize.value

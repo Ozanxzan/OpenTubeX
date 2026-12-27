@@ -30,7 +30,7 @@ async function notifierFixture(t, options) {
   t.after(() => rm(directory, { recursive: true, force: true }))
   const file = path.join(directory, 'state.json')
   const shown = []
-  const notifier = createUploadNotifier({ file, show: notification => shown.push(notification), ...options })
+  const notifier = createUploadNotifier({ file, show: ({ isWanted, ...notification }) => shown.push(notification), ...options })
   return {
     directory,
     file,
@@ -71,6 +71,27 @@ test('responses without overlap, old entries, and upcoming entries do not notify
   assert.deepEqual(takeNewUploads(state, 'UC1', 'live', [live, entry('a')], NOW).map(upload => upload.id), ['stream'])
 })
 
+test('a scheduled video notifies once it airs, even below a newer upload', () => {
+  const state = createUploadNotificationState()
+  const scheduled = entry('premiere', NOW + HOUR, { upcoming: true })
+  takeNewUploads(state, 'UC1', 'videos', [entry('a')], NOW)
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', [entry('b'), scheduled, entry('a')], NOW).map(upload => upload.id), ['b'])
+
+  const feed = [entry('b'), entry('premiere', NOW, { live: true }), entry('a')]
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', feed, NOW).map(upload => upload.id), ['premiere'])
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', feed, NOW), [])
+  assert.deepEqual(state.upcoming, {})
+})
+
+test('a scheduled video notifies when a newly watched feed lists it first', () => {
+  const state = createUploadNotificationState()
+  const premiere = entry('premiere', NOW, { live: true })
+  takeNewUploads(state, 'UC1', 'live', [entry('premiere', NOW + HOUR, { upcoming: true }), entry('a')], NOW)
+
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', [entry('b'), premiere], NOW).map(upload => upload.id), ['premiere'])
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'live', [premiere, entry('a')], NOW), [])
+})
+
 test('a feed that was empty notifies its first entries, and other feeds do not repeat them', () => {
   const state = createUploadNotificationState()
   takeNewUploads(state, 'UC1', 'shorts', [], NOW)
@@ -82,12 +103,12 @@ test('a feed that was empty notifies its first entries, and other feeds do not r
 
 test('feed entries are normalized for videos and posts', () => {
   assert.deepEqual(normalizeUploadEntries([
-    { videoId: 'v', title: 'Video', published: 5, liveNow: true, isMembersOnly: true },
+    { videoId: 'v', title: 'Video', published: 5, liveNow: true, isMembersOnly: true, author: 'One and Two', authorId: 'UC1', collaborators: [{ id: 'UC1' }, { id: 'UC2' }] },
     { postId: 'p', postText: 'Hello <a href="x">world</a> &amp; more', publishedTime: 6 },
     { title: 'missing id' }
   ]), [
-    { id: 'v', title: 'Video', published: 5, live: true, upcoming: false, membersOnly: true },
-    { id: 'p', title: 'Hello world & more', published: 6, live: false, upcoming: false, membersOnly: false }
+    { id: 'v', title: 'Video', published: 5, live: true, upcoming: false, membersOnly: true, author: 'One and Two', channelIds: ['UC1', 'UC1', 'UC2'] },
+    { id: 'p', title: 'Hello world & more', published: 6, live: false, upcoming: false, membersOnly: false, author: undefined, channelIds: [] }
   ])
   assert.equal(getUploadUrl('posts', 'p1'), 'https://www.youtube.com/post/p1')
   assert.equal(getUploadUrl('shorts', 's1'), 'https://www.youtube.com/shorts/s1')
@@ -136,7 +157,7 @@ test('the desktop notifier persists state and shows localized notifications', as
   await notifier.observe({ channelId: 'UC1', feedType: 'posts', entries: [entry('p')] })
 
   // Uploads already in the watch history, for example from another device, need no notification.
-  const restarted = createUploadNotifier({ file, show: notification => shown.push(notification), isWatched: async id => id === 'w' })
+  const restarted = createUploadNotifier({ file, show: ({ isWanted, ...notification }) => shown.push(notification), isWatched: async id => id === 'w' })
   await restarted.configure({
     enabled: true,
     thumbnailUrl: 'https://i.ytimg.com/vi/{id}/mqdefault.jpg',

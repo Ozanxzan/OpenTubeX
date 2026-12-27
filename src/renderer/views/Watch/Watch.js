@@ -57,6 +57,7 @@ import FtAddToPlaylistDropdown from '../../components/FtAddToPlaylistDropdown/Ft
 import FtPaidPromotionBadge from '../../components/FtPaidPromotionBadge/FtPaidPromotionBadge.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
@@ -281,6 +282,7 @@ export default defineComponent({
     FtAddToPlaylistDropdown,
     FtPaidPromotionBadge,
     FtButton,
+    FtStatusMessage,
     'ft-loader': FtLoader,
   },
   provide() {
@@ -528,6 +530,11 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
+      /**
+       * The labels of the audio tracks that need the WEB client's streams, by the ID of the videos that changed to those
+       * @type {Map<string, Set<string>>}
+       */
+      webStreamsAudioLabels: markRaw(new Map()),
 
       // Local, non-persistent toggle for temporarily disabling SponsorBlock auto-skipping
       sponsorBlockAutoSkipTemporarilyDisabled: false,
@@ -631,6 +638,7 @@ export default defineComponent({
         currentAudioTrack: this.currentAudioTrack,
         currentSubtitlesState: this.currentSubtitlesState,
         currentVolume: this.currentVolume,
+        currentVolumeBoost: this.currentVolumeBoost,
         sponsorBlockAvailable: this.useSponsorBlock,
         transcriptOpen: this.phonePanelsEnabled ? this.mobilePanel === 'transcript' : this.showTranscript,
         transcriptAvailable: this.transcriptAvailable,
@@ -879,7 +887,7 @@ export default defineComponent({
       )
     },
     musicMode() {
-      return this.$store.getters.getTabMusicMode(this.tabId ?? 'web')
+      return this.$store.getters.getTabMusicMode(this.tabId)
     },
     startTimeSeconds: function () {
       if (this.isLoading || this.isLive) {
@@ -1341,7 +1349,6 @@ export default defineComponent({
       getIndex: () => this.subscriptionShortsFeedIndex,
       isPresented: () => this.isCurrentlyPresented(),
       isTabSelected: () => !process.env.IS_ELECTRON ||
-        this.tabId == null ||
         this.$store.getters.getActiveTabId === this.tabId,
       isPanelOpen: () => this.shortsNavigationPanelOpen,
       getThumbnailUrl: short => this.shortsPlaybackCache.getFrame(short.videoId) ?? getShortThumbnailUrl(
@@ -1433,7 +1440,7 @@ export default defineComponent({
   },
   beforeUnmount: function () {
     this.fullWindowCover.hide()
-    this.$store.commit('endTabMusicModePlaylist', this.tabId ?? 'web')
+    this.$store.commit('endTabMusicModePlaylist', this.tabId)
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1461,19 +1468,11 @@ export default defineComponent({
     this.removeVideoMetadataCacheClearedListener?.()
     this.removeIpBlockRecoveryScriptFinishedListener?.()
     if ('mediaSession' in navigator) {
-      tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
+      tabMediaCoordinator.setActionHandlers(this.tabId, 'playlist', {})
     }
     this.deactivateWatchRuntime()
-    // When a logical-tab lifecycle is registered, its beforeDispose hook drives
-    // cleanupWatchRuntime before this component unmounts. Without one (e.g. the
-    // web build), beforeDispose never fires, so run the same teardown here so the
-    // beforeunload handlers, watch progress, and player are still disposed.
-    const lifecycleHandledDisposal = this.removeTabLifecycle != null
     this.removeTabLifecycle?.()
     this.removeTabLifecycle = null
-    if (!lifecycleHandledDisposal) {
-      this.cleanupWatchRuntime()
-    }
   },
   unmounted: function () {
     // The player hands Android rotation fullscreen over during unmount.
@@ -1865,6 +1864,7 @@ export default defineComponent({
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
+              useWebStreams: this.needsWebStreams(videoId),
               // As in getVideoInformationLocal, but the previous video's engine
               // fallback is only reset once its player is gone. Until then, a
               // different video uses the engine setting without that fallback.
@@ -1930,6 +1930,7 @@ export default defineComponent({
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
+              useWebStreams: this.needsWebStreams(videoId),
               // Metadata extraction can outlive a playback engine switch. Decide
               // when the token is needed, after the preceding network requests.
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
@@ -2502,7 +2503,7 @@ export default defineComponent({
 
           if (liveTargetDurationSec !== null) {
             // Only SABR offers ongoing streams above 1080p and their full DVR window
-            this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, [], liveTargetDurationSec)
+            this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, undefined, liveTargetDurationSec)
             this.manifestMimeType = MANIFEST_TYPE_SABR
             useRemoteManifest = false
           } else if (this.isPostLiveDvr) {
@@ -2649,10 +2650,7 @@ export default defineComponent({
           let storyboard
 
           if (result.storyboards?.type === 'PlayerStoryboardSpec' && !lateWatchNext) {
-            storyboard = pickLocalStoryboard(
-              result.storyboards.boards,
-              getViewportWidth() < 500 ? 90 : undefined
-            )
+            storyboard = this.chooseLocalStoryboard(result.storyboards)
             if (storyboard) {
               this.videoStoryboardSrc = this.createLocalStoryboardUrls(storyboard)
             }
@@ -2707,21 +2705,7 @@ export default defineComponent({
               videoInfo.info.streaming_data?.server_abr_streaming_url &&
               videoInfo.info.player_config.media_common_config.media_ustreamer_request_config
             ) {
-              const storyboards = storyboard
-                ? [{
-                    templateUrl: storyboard.template_url,
-                    mimeType: 'image/webp',
-                    columns: storyboard.columns,
-                    rows: storyboard.rows,
-                    thumbnailCount: storyboard.thumbnail_count,
-                    thumbnailWidth: storyboard.thumbnail_width,
-                    thumbnailHeight: storyboard.thumbnail_height,
-                    storyboardCount: storyboard.storyboard_count,
-                    interval: storyboard.interval > 0 ? storyboard.interval / 1000 : 0
-                  }]
-                : []
-
-              this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, storyboards)
+              this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, storyboard)
               this.manifestMimeType = MANIFEST_TYPE_SABR
             } else if (
               result.streaming_data.adaptive_formats[0]?.url ||
@@ -2734,6 +2718,7 @@ export default defineComponent({
               this.manifestMimeType = MANIFEST_TYPE_DASH
               this.refreshVisionOsStreams = videoInfo.refreshVisionOsStreams ?? null
               this.loadWebLegacyFormats = videoInfo.loadLegacyFormats ?? null
+              this.webAudio = videoInfo.webAudio ?? null
             } else {
               this.manifestSrc = null
               // yt-dlp provides the streams. Android loads for it skip the token
@@ -2755,10 +2740,10 @@ export default defineComponent({
           }
         }
 
-        // Playback that started from the visionOS streams gets the WEB legacy formats with the late metadata
-        if (metadataOnly && lateWatchNext && videoInfo.loadLegacyFormats && this.loadWebLegacyFormats === null &&
-          this.refreshVisionOsStreams !== null) {
-          this.loadWebLegacyFormats = videoInfo.loadLegacyFormats
+        // Playback that started from the visionOS streams gets what the WEB ones add with the late metadata
+        if (metadataOnly && lateWatchNext && this.refreshVisionOsStreams !== null) {
+          this.loadWebLegacyFormats ??= videoInfo.loadLegacyFormats ?? null
+          this.webAudio ??= videoInfo.webAudio ?? null
         }
 
         this.finishVideoInfoLoad({
@@ -3671,13 +3656,23 @@ export default defineComponent({
     },
 
     /**
+     * @param {import('youtubei.js').YTNodes.PlayerStoryboardSpec} storyboards
+     * @returns {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData | undefined}
+     */
+    chooseLocalStoryboard: function ({ boards }) {
+      // The shared picker caps the board list and drops boards whose spec,
+      // sheet count or template the VTT and SABR paths cannot use.
+      return pickLocalStoryboard(boards, getViewportWidth() < 500 ? 90 : undefined)
+    },
+
+    /**
      * @param {import('youtubei.js').IParsedResponse} videoInfo
      * @param {Pick<SabrData, 'poToken' | 'mintPoToken'>} poTokens the session's token, and how to mint another
      * @param {SabrData['clientInfo']} clientInfo
-     * @param {import('../../helpers/player/SabrManifestParser').SabrManifest['storyboards']} storyboards
+     * @param {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData} [storyboard]
      * @param {number | null} liveTargetDurationSec segment duration of an ongoing stream
      */
-    createLocalSabrManifest: function (videoInfo, { poToken, mintPoToken }, clientInfo, storyboards, liveTargetDurationSec = null) {
+    createLocalSabrManifest: function (videoInfo, { poToken, mintPoToken }, clientInfo, storyboard, liveTargetDurationSec = null) {
       const url = new URL(videoInfo.streaming_data.server_abr_streaming_url)
       url.searchParams.set('cpn', videoInfo.cpn)
       // Shaka's scheme registry is renderer-global. Each retained tab therefore
@@ -3751,7 +3746,19 @@ export default defineComponent({
                 language: format.language
               })),
         chapters: this.videoChapters,
-        storyboards
+        storyboards: storyboard
+          ? [{
+              templateUrl: storyboard.template_url,
+              mimeType: 'image/webp',
+              columns: storyboard.columns,
+              rows: storyboard.rows,
+              thumbnailCount: storyboard.thumbnail_count,
+              thumbnailWidth: storyboard.thumbnail_width,
+              thumbnailHeight: storyboard.thumbnail_height,
+              storyboardCount: storyboard.storyboard_count,
+              interval: storyboard.interval > 0 ? storyboard.interval / 1000 : 0
+            }]
+          : []
       }
 
       return `data:${MANIFEST_TYPE_SABR},${encodeURIComponent(JSON.stringify(sabrManifest))}`
@@ -3988,7 +3995,7 @@ export default defineComponent({
           this.playlistAfterQueue = { ...this.playlistAfterQueue, autoplay, autoplayChosen: true }
         } else {
           // The page's own value stays the default for other playlists it opens.
-          this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId ?? 'web', key: this.autoplayPlaylistSessionKey, autoplay })
+          this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId, key: this.autoplayPlaylistSessionKey, autoplay })
         }
       } else {
         this.autoplayNextRecommendedVideo = !this.autoplayToggleEnabled
@@ -4016,7 +4023,7 @@ export default defineComponent({
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
       // The next video or the reloaded one plays on, also while the app is hidden
-      if (!closing && tabMediaCoordinator.isPlaying(this.tabId ?? 'web')) this.holdPlaybackService()
+      if (!closing && tabMediaCoordinator.isPlaying(this.tabId)) this.holdPlaybackService()
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
         const uiState = await player.destroyPlayer(options)

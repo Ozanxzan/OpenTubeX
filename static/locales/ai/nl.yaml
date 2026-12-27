@@ -365,6 +365,8 @@ Most Popular Load Error: "De feed Populairst kan niet worden geladen."
 Feed:
   Cancel Refresh: Vernieuwen annuleren
   Next Auto Refresh: 'Volgende automatische vernieuwing: {date}'
+  Not Updated Yet: Nog niet bijgewerkt
+  Refreshing: Vernieuwen…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Zonder groep"
@@ -641,6 +643,10 @@ Settings:
       Network: netwerk
       Disk: schijf
     Label: Prestaties
+  Indicators: Indicatoren
+  New Settings:
+    Show New Settings: Instellingen markeren die in de nieuwste versie zijn toegevoegd
+    Description: Toegevoegd in de nieuwste versie
   General Settings:
     Vim Navigation:
       Label: 'Navigatie in Vim-stijl'
@@ -877,6 +883,10 @@ Settings:
     Days in Durations:
       Label: Dagen weergeven bij lange tijdsduren
       Description: Tijden van 24 uur of meer weergeven als ‘1:10:04:50’, met de dagen voorop, in plaats van ‘34:04:50’.
+    Durations at Playback Speed:
+      Label: Tijdsduur bij de standaardafspeelsnelheid tonen
+      Description: Toon hoelang video’s duren bij deze snelheid, zoals 5:00 in plaats van 10:00 bij 2x.
+      Tooltip: Beweeg de muis over een miniatuur om de gewone tijdsduur te zien. Als een kanaal een eigen opgeslagen snelheid heeft, wordt die gebruikt, en muziek telt op normale snelheid.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s
@@ -1180,6 +1190,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Doorgaan met afspelen wanneer het scherm is vergrendeld'
     Switch to Audio in Background: 'Op de achtergrond overschakelen naar audioformaten'
     Ignore Headphone Controls: 'Hoofdtelefoonbediening negeren'
+    Seek With Headphone Controls: "Terug- en vooruitspoelen met koptelefoonknoppen"
     Pause When Headphones Disconnect: 'Pauzeren wanneer de koptelefoon wordt losgekoppeld'
     Music Visualizer: Muziekvisualisatie
     Automatically Open Chapters: Hoofdstukken automatisch openen
@@ -1237,6 +1248,8 @@ Settings:
       Auto Picture in Picture: Beeld-in-beeld automatisch inschakelen
       On Tab Change: Bij wisselen van tabblad
       On Window Minimize: Bij minimaliseren van venster
+      On Browser Tab Change: Bij minimaliseren van venster of wisselen van browsertabblad
+      Browser Restrictions: Browsers staan dit alleen toe binnen enkele seconden na een klik. Chrome staat het ook later toe wanneer je van tabblad wisselt, als je toestemming geeft.
       On Window Hide: Wanneer het venster de focus verliest of je naar een ander venster gaat
       Wayland Minimize Unsupported: Wayland meldt het minimaliseren van vensters niet aan apps, waardoor deze trigger niet beschikbaar is. Gebruik in plaats daarvan "Wanneer het venster de focus verliest of je naar een ander venster gaat". Dit geldt ook voor minimaliseren.
       On Tab Change Mini Player: Bij wisselen van tabblad verschijnt in plaats daarvan de minispeler. Schakel ‘Blijven afspelen na het verlaten van een video’ uit om dit te gebruiken.
@@ -1340,6 +1353,8 @@ Settings:
       Seek Bar Filmstrip Description: Toont frames rond de knop terwijl je die sleept
       Center Play Button: Afspeelknop in het midden
       Center Play Button Description: Toont grote afspeelknoppen over de video
+      Center Skip Buttons: "Knoppen Vorige en Volgende in het midden"
+      Center Skip Buttons Description: "Toont ze over de video. Je kunt ook van video wisselen via de afspeellijst, de minispeler en mediabediening."
       Google Cast: Google Cast
       Google Cast Description: Chromecast en tv's met ingebouwde Google Cast
       FCast: FCast
@@ -1357,6 +1372,9 @@ Settings:
       Metered: "Op netwerken met datalimiet"
       Always: "Altijd"
       Custom: "Aangepast"
+      Settings It Changes: "Instellingen die dit wijzigt"
+      Only Some Save Data: "Alleen sommige van deze instellingen besparen data"
+      Saves Data: "Bespaart data"
     Landscape Rotation Modes:
       Always: 'Altijd'
       Fullscreen Button: 'Alleen met de knop voor volledig scherm'
@@ -1371,6 +1389,7 @@ Settings:
     Auto Save Audio Track: Wijzigingen in audiospoor automatisch opslaan
     Auto Save Subtitles State: Wijzigingen in ondertitelingsstatus automatisch opslaan
     Auto Save Volume: Wijzigingen in volume automatisch opslaan
+    Auto Save Volume Boost: Wijzigingen in volumeversterking automatisch opslaan
     Manage Saved Channels: Opgeslagen kanalen beheren ({channelCount})
     Saved Channels: Opgeslagen kanaalinstellingen
     Enable Saved Channel Settings Sync: Opgeslagen kanaalinstellingen synchroniseren
@@ -2047,6 +2066,8 @@ Settings:
     Pairing Failed: Koppelen van apparaat mislukt. Probeer het opnieuw met een nieuwe code.
     Pairing Request Changed: Het koppelverzoek is gewijzigd, verlopen of al gebruikt. Maak een nieuwe code.
     Pairing Server Mismatch: Deze code hoort bij een andere synchronisatieserver.
+    Pairing Switch Server Hint: Om te koppelen schakelt dit apparaat over naar die server. Ga alleen verder als je die herkent.
+    Pairing Switch Server: Overschakelen en doorgaan
     Pairing Verification Unavailable: Er is geen versleutelde synchronisatieverzameling beschikbaar om de overgedragen sleutel te verifiëren. Synchroniseer het bestaande apparaat en probeer het opnieuw.
     Pairing Completed: Apparaat gekoppeld
     Pairing Approved: Apparaatkoppeling goedgekeurd
@@ -2352,6 +2373,9 @@ About:
   Matrix: Matrix
   Show tutorial: Rondleiding tonen
 Profile:
+  Search Profiles: Profielen zoeken
+  Not In Any Profile: "Niet in een profiel"
+  Every Channel Is In A Profile: "Elk kanaal staat in een profiel."
   Keep Data Separate: "Gegevens gescheiden houden"
   Keep Data Separate Tooltip: "Geeft dit profiel zijn eigen abonnementen, kijkgeschiedenis, afspeellijsten, zoekgeschiedenis, kijkstatistieken en wachtrij. Je andere profielen zien ze niet, en dit profiel ziet die van hen niet. Je kunt dit niet meer wijzigen nadat het profiel is aangemaakt."
   Separate Profile: "Apart profiel"
@@ -2489,7 +2513,8 @@ Video:
     Empty: (leeg)
   Fetching Streams: Streams ophalen met yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube beperkt verzoeken van je verbinding, daarom heeft yt-dlp deze video op een andere manier geladen, mogelijk in lagere kwaliteit."
-  Waiting For Connection: "Kan de server niet bereiken. Automatisch opnieuw proberen…"
+  Server Unreachable: "Kan de server niet bereiken"
+  Retrying Automatically: "Automatisch opnieuw proberen…"
   Retry Now: "Nu opnieuw proberen"
   Transcript:
     Title: Transcript
@@ -2529,7 +2554,9 @@ Video:
   Save Channel Subtitles State: Ondertitelingsstatus voor kanaal opslaan
   Channel Subtitles State Saved: Ondertitelingsstatus voor kanaal opgeslagen
   Save Channel Volume: Volume voor kanaal opslaan
+  Save Channel Volume Boost: Volumeversterking voor kanaal opslaan
   Channel Volume Saved: Volume voor kanaal opgeslagen
+  Channel Volume Boost Saved: Volumeversterking voor kanaal opgeslagen
   Save Channel Setting: Kanaalinstelling opslaan…
   Channel Setting Already Set: '{setting} is al ingesteld op {value}'
   Video has been saved to {playlistName}: Video is opgeslagen in {playlistName}
@@ -3210,6 +3237,7 @@ Tooltips:
     Picture in Picture Buttons: "De knoppen naast Afspelen en Pauzeren. Als ze voor een video niet beschikbaar zijn, verschijnen de andere."
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'
+    Seek With Headphone Controls: "Volgende en vorige op Bluetooth-apparaten, bedrade koptelefoons en toetsenborden springen vooruit en terug in de video in plaats van van video te wisselen. Als je in een video niet kunt spoelen, zoals bij sommige livestreams, wisselen ze nog steeds van video. De bediening in de mediamelding blijft hetzelfde."
     Pause When Headphones Disconnect: 'Pauzeert het afspelen wanneer het Bluetooth-apparaat of de bekabelde koptelefoon waarop het geluid speelt, wordt losgekoppeld, in plaats van verder te spelen via de luidspreker.'
     Auto-select Translated Captions: Als dit is ingeschakeld en de video geen overeenkomend oorspronkelijk ondertitelingsspoor heeft, krijgt bij het inschakelen van ondertiteling een automatisch vertaald spoor in de voorkeurstaal voor ondertiteling de voorkeur. Vertaalde sporen blijven in beide gevallen beschikbaar in het ondertitelingsmenu.
     Use Quick Playback Speed Bar: Toont rechts in de spelerbediening een balk om snel de afspeelsnelheid te kiezen. Als het handmatig opslaan van afspeelsnelheid per kanaal is ingeschakeld, bevat de balk ook een knop om de snelheid voor het huidige kanaal op te slaan.
@@ -3273,7 +3301,7 @@ Tooltips:
     Take a Break Reminder: "Pauzeert de video na zoveel kijktijd. Een pauze van 10 minuten of langer start de telling opnieuw."
     Bedtime Reminder: "Pauzeert de video en herinnert je eraan om tussen de begin- en eindtijd te stoppen met kijken."
     Shorten View Counts: "Toont aantallen die YouTube al heeft afgerond in verkorte vorm, zoals 14K in plaats van 14.000. Exacte aantallen blijven volledig."
-    Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
+    Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. In beide gevallen sturen ze geen meldingen. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
@@ -3337,7 +3365,10 @@ External link opening has been disabled in Settings → Privacy: Het openen van 
 Screenshot Clipboard Success: Schermafbeelding op klembord opgeslagen
 Screenshot Clipboard Error: Kopiëren van schermafbeelding naar klembord mislukt
 KeyboardShortcutPrompt:
+  Focus First Video: "Focus naar de eerste zichtbare video verplaatsen"
   Mark Seen or Watched: "Het geselecteerde item als gezien markeren of wisselen of het bekeken is"
+  Move Between Videos: "Tussen video's bewegen zodra er een de focus heeft"
+  Switch Page Tabs: "Wisselen tussen de tabbladen van een kanaal of de abonnementenfeed"
   Toggle Quick Bookmark: Toevoegen aan of verwijderen uit de afspeellijst voor snel opslaan
   Reopen Closed Window: Laatst gesloten venster opnieuw openen
   Edit Hint: Selecteer een sneltoets en druk daarna op een nieuwe toetsencombinatie. Druk op Backspace of Delete om de toewijzing te verwijderen.
@@ -3872,6 +3903,7 @@ x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met ee
 Download for Arm64: 'Downloaden voor Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud voor OpenTubeX, waardoor delen van de app kapot kunnen lijken of niet werken. Werk Android System WebView bij naar versie {minimum} of nieuwer, of kies een nieuwere WebView-implementatie in de Ontwikkelaarsopties.'
 Update WebView: Bijwerken
+Donation Notice: 'Bevalt OpenTubeX je? Het is gratis en zonder advertenties. Een donatie helpt de ontwikkeling te bekostigen. Dit is een eenmalig bericht en het komt niet terug nadat je het hebt gesloten.'
 Digital Wellbeing:
   Watch time limit almost reached: "Nog {duration} tot je daglimiet voor kijktijd"
   Shorts limit almost reached: "Nog {duration} tot je daglimiet voor Shorts"
@@ -3905,6 +3937,7 @@ Platforms:
   Playlists: Afspeellijsten
   Follower Count: 1 volger | {count} volgers
   Open Website: Openen op {platform}
+  Open Channel: Kanaal openen op {platform}
   Channel Not Found: Dit kanaal kon niet worden gevonden.
   Playlist Not Found: Deze afspeellijst kon niet worden gevonden.
   Load Error: Deze pagina kon niet worden geladen van {platform}.
