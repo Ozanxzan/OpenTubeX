@@ -58,6 +58,20 @@ test('a non-finite bitrate or dimension does not win over a real format', () => 
   assert.equal(findLegacyFormatForQuality([dimensionless, ...formats], 100).itag, 18)
 })
 
+test('a format with unusable dimensions does not win as the closest below', () => {
+  // A zero or negative size is no dimension, like a missing one: at a low
+  // preferred quality it must not count as the highest format below it.
+  const real = { width: 640, height: 360, bitrate: 500_000, itag: 18 }
+  for (const corrupt of [
+    { width: 0, height: 0, bitrate: 900_000, itag: 99 },
+    { width: -640, height: -360, bitrate: 900_000, itag: 98 },
+    { width: 640, height: 0, bitrate: 900_000, itag: 97 },
+  ]) {
+    assert.equal(findLegacyFormatForQuality([corrupt, real], 144).itag, 18)
+    assert.equal(findLegacyFormatForQuality([corrupt, real], 720).itag, 18)
+  }
+})
+
 test('the lowest legacy format is used when they are all above the preferred quality', () => {
   const format = findLegacyFormatForQuality(LANDSCAPE_FORMATS, 100)
 

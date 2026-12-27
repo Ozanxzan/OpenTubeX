@@ -12,9 +12,14 @@
  */
 export function getLegacyFormatResolution(legacyFormats) {
   const first = legacyFormats[0]
-  const isPortrait = first?.width != null && first.height != null && first.height > first.width
+  // A zero or negative size is no dimension, like a missing one
+  const usable = (dimension) => Number.isFinite(dimension) && dimension > 0
+  const isPortrait = usable(first?.width) && usable(first?.height) && first.height > first.width
 
-  return (format) => (isPortrait ? format.width ?? format.height : format.height ?? format.width) ?? null
+  return (format) => {
+    const resolution = isPortrait ? format.width ?? format.height : format.height ?? format.width
+    return usable(resolution) ? resolution : null
+  }
 }
 
 /**

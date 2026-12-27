@@ -7,7 +7,7 @@
  * @returns {number | null}
  */
 export function getDashQualityFromDimensions(width, height) {
-  if (typeof width !== 'number' || typeof height !== 'number') {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
     return null
   }
 

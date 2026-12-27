@@ -17,7 +17,11 @@ import { getLocalStorageItem, setLocalStorageItem } from '../safeLocalStorage.js
  * @returns {T | null}
  */
 export function chooseStartVariant(variants, quality) {
-  const withVideo = variants.filter(variant => variant.video?.width && variant.video?.height)
+  const withVideo = variants.filter(variant => {
+    const { width, height } = variant.video ?? {}
+    return typeof width === 'number' && Number.isFinite(width) && width > 0 &&
+      typeof height === 'number' && Number.isFinite(height) && height > 0
+  })
   if (withVideo.length === 0) return null
 
   /** @param {T} variant */

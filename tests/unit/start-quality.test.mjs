@@ -17,6 +17,13 @@ test('playback starts in the chosen quality, with its best audio', () => {
   assert.equal(chooseStartVariant([{ video: null, audio: { bandwidth: 1 } }], 720), null)
 })
 
+test('a variant with unusable dimensions is not chosen to start playback', () => {
+  const real = variant(640, 360)
+  assert.equal(chooseStartVariant([variant(-640, -360), real], 144), real)
+  assert.equal(chooseStartVariant([variant(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY), real], 144), real)
+  assert.equal(chooseStartVariant([variant(0, 360), variant(-640, -360)], 720), null)
+})
+
 test('a portrait video starts in the quality of its width', () => {
   const chosen = variant(720, 1280)
   assert.equal(chooseStartVariant([variant(1080, 1920), chosen, variant(480, 854)], 720), chosen)

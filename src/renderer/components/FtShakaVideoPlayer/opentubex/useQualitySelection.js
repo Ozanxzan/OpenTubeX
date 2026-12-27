@@ -12,7 +12,7 @@ import { getDashQualityFromDimensions } from '../../../helpers/player/videoQuali
  * @returns {string | null}
  */
 function getQualityFromDimensions(width, height) {
-  if (typeof width !== 'number' || typeof height !== 'number') {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
     return null
   }
 
@@ -98,6 +98,11 @@ export function useQualitySelection({
       variants = audioTracks.chooseAudioVariants(variants)
     }
 
+    // A zero, negative, or non-finite size is no quality: it must not compare
+    // as below every quality, or as the lowest or highest variant
+    variants = variants.filter(variant => Number.isFinite(variant.width) && variant.width > 0 &&
+      Number.isFinite(variant.height) && variant.height > 0)
+
     // In the codecs that automatic quality would play, so the preferred codec
     // can limit the resolution
     const autoVariants = variants.filter(variant => playerConfig.getAutoQualityVideoIds().has(variant.videoId))
@@ -162,7 +167,12 @@ export function useQualitySelection({
   function setLegacyQuality(playbackPosition = null, previousQuality = networkQuality.preferredVideoQuality.value) {
     if (props.legacyFormats.length === 0) { return }
 
-    const format = findLegacyFormatForQuality(props.legacyFormats, previousQuality)
+    // The previous quality comes from the active variant's size, which a
+    // corrupt manifest can report as zero, negative, or non-finite
+    const quality = Number.isFinite(previousQuality) && previousQuality > 0
+      ? previousQuality
+      : networkQuality.preferredVideoQuality.value
+    const format = findLegacyFormatForQuality(props.legacyFormats, quality)
 
     hasMultipleAudioTracks.value = false
 

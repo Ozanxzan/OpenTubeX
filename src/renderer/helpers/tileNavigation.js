@@ -219,7 +219,10 @@ export function focusTile(tile) {
 function revealTile(tile) {
   const rect = tile.getBoundingClientRect()
   const top = getStickyHeaderBottom(tile, (rect.left + rect.right) / 2) + SCROLL_MARGIN
-  const bottom = window.innerHeight - SCROLL_MARGIN
+  // The root scroll padding reserves the fixed bottom bars' height (mobile
+  // navigation, bottom tabs), which this manual scroll must honor itself.
+  const bottomBar = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd) || 0
+  const bottom = window.innerHeight - bottomBar - SCROLL_MARGIN
   if (rect.top < top) {
     window.scrollBy({ top: rect.top - top, behavior: 'instant' })
   } else if (rect.bottom > bottom) {

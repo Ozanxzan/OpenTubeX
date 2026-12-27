@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { findAdjacentTileIndex } from '../../src/renderer/helpers/tileNavigation.js'
+import { findAdjacentTileIndex, focusTile } from '../../src/renderer/helpers/tileNavigation.js'
 
 function tile(left, top, width = 100, height = 80) {
   return { left, top, right: left + width, bottom: top + height }
@@ -36,4 +36,46 @@ test('moves one item at a time in a list', () => {
 
   assert.equal(findAdjacentTileIndex(list, 0, 'down'), 1)
   assert.equal(findAdjacentTileIndex(list, 2, 'up'), 1)
+})
+
+// Arrow-key focus scrolls by hand with preventScroll, so it must keep the
+// card clear of the fixed bottom bar itself: the root scroll padding is the
+// space that bar (mobile navigation, bottom tabs) reserves.
+test('revealing a focused tile keeps it above the bottom bar', () => {
+  class FakeElement {
+    closest() { return null }
+    focus() {}
+  }
+  const target = new FakeElement()
+  const card = {
+    isConnected: true,
+    classList: { contains: () => false },
+    querySelectorAll: () => [target],
+    getBoundingClientRect: () => ({ left: 0, right: 160, top: 500, bottom: 760 }),
+  }
+  const scrolls = []
+  const saved = {
+    document: globalThis.document,
+    window: globalThis.window,
+    HTMLElement: globalThis.HTMLElement,
+    getComputedStyle: globalThis.getComputedStyle,
+  }
+  globalThis.HTMLElement = FakeElement
+  globalThis.document = {
+    documentElement: {},
+    elementFromPoint: () => null,
+  }
+  globalThis.window = {
+    innerHeight: 700,
+    scrollBy: options => scrolls.push(options.top),
+  }
+  globalThis.getComputedStyle = () => ({ scrollPaddingBlockEnd: '60px' })
+  try {
+    assert.equal(focusTile(card), true)
+  } finally {
+    Object.assign(globalThis, saved)
+  }
+  // The card's bottom lands 8px above the 60px bottom bar, not 8px above
+  // the viewport edge behind it.
+  assert.deepEqual(scrolls, [760 - (700 - 60 - 8)])
 })
