@@ -46,6 +46,12 @@
 	handle /self-hosted.js {
 		header Content-Type "text/javascript; charset=utf-8"
 		header Cache-Control no-cache
+		# The same document headers as the static files above
+		header X-Content-Type-Options nosniff
+		header Referrer-Policy no-referrer
+		header X-Frame-Options DENY
+		header Content-Security-Policy "frame-ancestors 'none'"
+		header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
 		respond `globalThis.opentubexSelfHosted = Object.freeze({ invidious: '{$OPENTUBEX_INVIDIOUS:true}' !== 'false' })`
 	}
 
@@ -68,6 +74,15 @@
 			# The upstream's session cookies are not this origin's, as in
 			# functions/_shared/upstream.js
 			header_down -Set-Cookie
+			# The document headers static files carry, as in functions/_shared/upstream.js:
+			# without nosniff an image whose bytes look like HTML can be sniffed into a page here
+			header_down X-Content-Type-Options nosniff
+			header_down Referrer-Policy no-referrer
+			header_down X-Frame-Options DENY
+			# frame-ancestors wins over X-Frame-Options, so the upstream policy must not decide framing
+			header_down Content-Security-Policy "frame-ancestors 'none'"
+			header_down -Content-Security-Policy-Report-Only
+			header_down Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
 		}
 	}
 
@@ -85,6 +100,15 @@
 			header_down -NEL
 			header_down -Alt-Svc
 			header_down -Set-Cookie
+			# The document headers static files carry, as in functions/_shared/upstream.js:
+			# without nosniff an image whose bytes look like HTML can be sniffed into a page here
+			header_down X-Content-Type-Options nosniff
+			header_down Referrer-Policy no-referrer
+			header_down X-Frame-Options DENY
+			# frame-ancestors wins over X-Frame-Options, so the upstream policy must not decide framing
+			header_down Content-Security-Policy "frame-ancestors 'none'"
+			header_down -Content-Security-Policy-Report-Only
+			header_down Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
 		}
 	}
 
@@ -100,6 +124,15 @@
 			header_down -NEL
 			header_down -Alt-Svc
 			header_down -Set-Cookie
+			# The document headers static files carry, as in functions/_shared/upstream.js:
+			# without nosniff an image whose bytes look like HTML can be sniffed into a page here
+			header_down X-Content-Type-Options nosniff
+			header_down Referrer-Policy no-referrer
+			header_down X-Frame-Options DENY
+			# frame-ancestors wins over X-Frame-Options, so the upstream policy must not decide framing
+			header_down Content-Security-Policy "frame-ancestors 'none'"
+			header_down -Content-Security-Policy-Report-Only
+			header_down Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
 		}
 	}
 }

@@ -324,6 +324,7 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { settingsSubpageKey } from '../FtSettingsSubpage/settingsSubpage'
 
@@ -483,6 +484,9 @@ const props = defineProps({
 const emit = defineEmits(['change', 'open', 'preview', 'reset'])
 
 const id = useId()
+// The resolved app locale, not the stored setting: that can be "system" or
+// an imported value no formatter accepts, which search casing must not see.
+const { locale } = useI18n()
 // A select in a settings row is also described by the row's description.
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 // The selects of a settings row list share the width of their longest option.
@@ -511,10 +515,10 @@ const showSearch = computed(() => searchPanel.value || (phoneLayout.value && (pr
 // Cached apart from the query, so typing doesn't refold every name, and
 // only read once a search is typed, so plain selects never pay for it.
 const normalizedSelectNames = computed(() =>
-  props.selectNames.map(name => normalizeSearchText(name, store.getters.getCurrentLocale)))
+  props.selectNames.map(name => normalizeSearchText(name, locale.value)))
 const filteredOptions = computed(() => {
   const options = props.selectNames.map((name, index) => ({ name, index }))
-  const query = showSearch.value ? normalizeSearchText(search.value, store.getters.getCurrentLocale) : ''
+  const query = showSearch.value ? normalizeSearchText(search.value, locale.value) : ''
   return query === '' ? options : options.filter(({ index }) => normalizedSelectNames.value[index].includes(query))
 })
 // The positioned menu surface: the panel with its search field, or the list itself.
@@ -981,8 +985,8 @@ function handleTypeahead(character) {
     typeahead = ''
   }, 700)
 
-  const query = typeahead.toLocaleLowerCase()
-  const match = props.selectNames.findIndex(name => name.toLocaleLowerCase().startsWith(query))
+  const query = typeahead.toLocaleLowerCase(locale.value)
+  const match = props.selectNames.findIndex(name => name.toLocaleLowerCase(locale.value).startsWith(query))
   if (match === -1) {
     return
   }

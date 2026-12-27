@@ -272,6 +272,7 @@ test('the Invidious proxy does not echo a misconfigured upstream back to the cli
     { INVIDIOUS_UPSTREAM: 'not-a-url-with-a-secret' }
   )
   assert.equal(response.status, 500)
+  assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff')
   assert.ok(!(await response.text()).includes('not-a-url-with-a-secret'))
 })
 
@@ -363,6 +364,21 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
       NEL: '{"report_to":"default","max_age":31536000}',
       'Alt-Svc': 'h3=":443"; ma=86400',
       'Set-Cookie': 'session=upstream',
+      // The document headers public/_headers sets on static assets do not
+      // reach function responses, so the proxy sets its own instead of
+      // passing the upstream's: without nosniff an avatar or thumbnail
+      // whose bytes look like HTML can be sniffed into a page on this
+      // origin, and the rest would frame, refer, and grant permissions
+      // on the upstream's terms.
+      'X-Content-Type-Options': 'sniff',
+      'Referrer-Policy': 'unsafe-url',
+      'X-Frame-Options': 'SAMEORIGIN',
+      // frame-ancestors wins over X-Frame-Options, so an upstream policy
+      // allowing framing must not survive either, and its report-only
+      // twin would report to an upstream endpoint.
+      'Content-Security-Policy': 'frame-ancestors *',
+      'Content-Security-Policy-Report-Only': "default-src 'none'; report-uri https://upstream.example/report",
+      'Permissions-Policy': 'camera=*',
       'Content-Type': 'image/jpeg'
     }
   })
@@ -380,6 +396,12 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
     assert.equal(response.headers.get('NEL'), null)
     assert.equal(response.headers.get('Alt-Svc'), null)
     assert.equal(response.headers.get('Set-Cookie'), null)
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff')
+    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer')
+    assert.equal(response.headers.get('X-Frame-Options'), 'DENY')
+    assert.equal(response.headers.get('Content-Security-Policy'), "frame-ancestors 'none'")
+    assert.equal(response.headers.get('Content-Security-Policy-Report-Only'), null)
+    assert.equal(response.headers.get('Permissions-Policy'), 'camera=(self), microphone=(), geolocation=(), payment=()')
     assert.equal(response.headers.get('Content-Type'), 'image/jpeg')
   } finally {
     globalThis.fetch = originalFetch
@@ -398,6 +420,20 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
   // Cloudflare proxy drops Set-Cookie, so the Docker proxies do too, or
   // an Invidious or Google response sets cookies on the app's origin.
   assert.equal(caddyfile.match(/header_down -Set-Cookie/g)?.length, 3)
+  // The Docker proxies set the same document headers the Cloudflare proxy
+  // does, and the generated self-hosted.js carries them like a static file.
+  assert.equal(caddyfile.match(/header_down X-Content-Type-Options nosniff/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down Referrer-Policy no-referrer/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down X-Frame-Options DENY/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down Content-Security-Policy "frame-ancestors 'none'"/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Content-Security-Policy-Report-Only/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down Permissions-Policy "camera=\(self\), microphone=\(\), geolocation=\(\), payment=\(\)"/g)?.length, 3)
+  const selfHosted = caddyfile.match(/handle \/self-hosted\.js \{([^}]*)\}/)[1]
+  assert.match(selfHosted, /header X-Content-Type-Options nosniff/)
+  assert.match(selfHosted, /header Referrer-Policy no-referrer/)
+  assert.match(selfHosted, /header X-Frame-Options DENY/)
+  assert.match(selfHosted, /header Content-Security-Policy "frame-ancestors 'none'"/)
+  assert.match(selfHosted, /header Permissions-Policy "camera=\(self\), microphone=\(\), geolocation=\(\), payment=\(\)"/)
 })
 
 test('Cloudflare Pages and the Docker Caddyfile cache the build the same way', async () => {

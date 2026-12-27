@@ -2161,3 +2161,14 @@ Peninjau: handle akun ikut dinormalisasi;
 forbidden titles edit removed/added.
 Lint, typecheck, test 51 lulus. Sisa handle lama
 tersimpan, perangkat fisik.
+
+### 2026-12-27 ronde 156, commit ronde ini
+
+Pekerja 1: FtSelect memakai locale ter-resolusi,
+setting rusak tidak melempar RangeError.
+Pekerja 2: header keamanan dipasang di respons
+proxy Cloudflare dan Caddy.
+Peninjau: CSP frame-ancestors upstream diganti
+'none', report-only dibuang.
+Lint, typecheck, test 78 lulus. Sisa Caddy
+sungguhan, header live, perangkat fisik.

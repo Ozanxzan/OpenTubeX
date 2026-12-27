@@ -58,6 +58,9 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 // origin's network error reports, page URLs included, to an endpoint the
 // upstream picks. `alt-svc` likewise names an alternative service for this
 // host, not the upstream's, so it could steer later connections elsewhere.
+// `content-security-policy-report-only` is dropped for the reporting reason;
+// the enforcing policy is replaced below, since an upstream
+// `frame-ancestors *` would override this site's X-Frame-Options.
 const STRIPPED_RESPONSE_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -72,6 +75,7 @@ const STRIPPED_RESPONSE_HEADERS = new Set([
   'reporting-endpoints',
   'nel',
   'alt-svc',
+  'content-security-policy-report-only',
 ])
 
 /**
@@ -100,6 +104,20 @@ function corsHeaders(request) {
     'Access-Control-Allow-Origin': new URL(request.url).origin,
     'Access-Control-Allow-Credentials': 'true',
     Vary: 'Origin',
+    // The document headers public/_headers sets on static assets, which
+    // Pages does not apply to function responses. Set here, they also
+    // replace the upstream's own: without nosniff an avatar or thumbnail
+    // whose bytes look like HTML can be sniffed into a page on this
+    // origin, and the rest would frame, refer, and grant permissions on
+    // the upstream's terms instead of this site's.
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    // As on the Docker host's static files: frame-ancestors wins over
+    // X-Frame-Options where both are present, so the upstream's policy
+    // must not be the one that decides who may frame this response.
+    'Content-Security-Policy': "frame-ancestors 'none'",
+    'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=()',
   })
 }
 
