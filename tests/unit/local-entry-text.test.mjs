@@ -250,3 +250,13 @@ test('examines only the first metadata parts of an oversized channel header and 
   assert.equal(oversized.handle, null)
   assert.equal(oversized.subscribers, null)
 })
+
+test('caps a panel paragraphs and drops ones that are not text', () => {
+  const entry = boundLocalEntryText({
+    paragraphs: [42, null, { text: 'not text' }, '', big, ...Array.from({ length: 40 }, (_, i) => `Paragraph ${i}`)]
+  })
+  // Only the first 32 are examined, corrupt ones included, as tags are
+  assert.equal(entry.paragraphs.length, 28)
+  assert.equal(entry.paragraphs[0].length, 5000)
+  assert.equal(entry.paragraphs.every(paragraph => typeof paragraph === 'string'), true)
+})

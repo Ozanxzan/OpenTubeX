@@ -30,30 +30,38 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
    jadwal pantau tiap jam dihapus sesudahnya. Berlaku juga bila 100%
    tercapai di tengah ronde: selesaikan commit yang sedang jalan, lalu
    berhenti. Wilayah berstatus "sudah dikeraskan sebagian" belum 100%.
+8. **2 ronde perbaikan dianggap selesai (keputusan Zan 27 Desember 2026
+   16.29 MYT: "oke lakukan ke semua pengerasan 2 ronde perbaikan
+   dianggap selesai").** Wilayah dianggap selesai sesudah 2 ronde
+   perbaikan di wilayah itu, bukan menunggu tanpa sisa. Sisa temuan
+   kecil dicatat saja, tidak menghalangi selesai. Pengerasan berhenti
+   total bila semua wilayah selesai menurut aturan ini.
 
 ## Peta wilayah
 
-Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-28, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
-wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
-total sesuai aturan 7.
+Kemajuan: 10 dari 10 wilayah selesai menurut aturan 8 (keputusan Zan
+27 Desember 2026). Tiap wilayah sudah mendapat minimal 2 ronde
+perbaikan sejak ronde 1-10, dan pengerasan berlanjut sampai ronde 178.
+Pengerasan BERHENTI TOTAL 27 Desember 2026, jangan buat ronde baru
+kecuali Zan menyuruh lagi. Sisa temuan kecil di buku catatan tidak
+menghalangi selesai.
 
 | Wilayah | Cakupan | Status |
 | --- | --- | --- |
-| player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: download/caption/live chat/manifest; playback live SABR dan relay audio se-itage butuh browser/HP)
-| ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
-| settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: URL instance/add-on, locale picker, cleanup, dialog restore, Escape, sentuh; section async dan merge playlist snapshot dicatat)
+| player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 1+5 dan ronde-ronde berikutnya sampai 178; sisa dicatat: download/caption/live chat/manifest; playback live SABR dan relay audio se-itage butuh browser/HP)
+| ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 1+5 dan ronde-ronde berikutnya sampai 178; sisa dicatat: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
+| settings-about | `views/Settings/`, `views/About/`, komponen setting | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 1+6 dan ronde-ronde berikutnya sampai 178; sisa dicatat: URL instance/add-on, locale picker, cleanup, dialog restore, Escape, sentuh; section async dan merge playlist snapshot dicatat)
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian; ronde 10 tidak menghasilkan perubahan terverifikasi, sisa auto-page dan verifikasi live dicatat)
-| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: merge impor playlist, compact profil, atomik cache/stats, sync paging/auth, cap sesi; antrian tonton snapshot dan sync live dicatat)
-| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
-| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: region br/cy/eo, format kustom gregory, validator placeholder, plural; tooltip modifier 47 locale dan plural manusia tidak lengkap dicatat)
-| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: 404 aset, Vary proxy; Docker/Caddy/Electron/Capacitor dan chunk Settings dicatat)
-| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4+9, sebagian: skip link, fokus navigasi, auto-page, tab, tablet, link metadata; FtIconButton global dan verifikasi perangkat dicatat)
-| performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4+9+10, sebagian: section Settings async chunk 881KB jadi 267KB JS; antrian tonton dan verifikasi browser dicatat)
+| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 2+7 dan ronde-ronde berikutnya sampai 178; sisa dicatat: merge impor playlist, compact profil, atomik cache/stats, sync paging/auth, cap sesi; antrian tonton snapshot dan sync live dicatat)
+| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 2+7 dan ronde-ronde berikutnya sampai 178; sisa dicatat: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
+| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 3+8 dan ronde-ronde berikutnya sampai 178; sisa dicatat: region br/cy/eo, format kustom gregory, validator placeholder, plural; tooltip modifier 47 locale dan plural manusia tidak lengkap dicatat)
+| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 3+8 dan ronde-ronde berikutnya sampai 178; sisa dicatat: 404 aset, Vary proxy; Docker/Caddy/Electron/Capacitor dan chunk Settings dicatat)
+| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 4+9 dan ronde-ronde berikutnya sampai 178; sisa dicatat: skip link, fokus navigasi, auto-page, tab, tablet, link metadata; FtIconButton global dan verifikasi perangkat dicatat)
+| performa | daftar panjang, windowing, observer, animasi, beban library besar | selesai menurut aturan 8, minimal 2 ronde perbaikan (ronde 4+9+10 dan ronde-ronde berikutnya sampai 178; sisa dicatat: section Settings async chunk 881KB jadi 267KB JS; antrian tonton dan verifikasi browser dicatat)
 
-Catatan: semua wilayah sudah dikeraskan sebagian ronde 1-4.
-Ronde berikutnya menyelesaikan sisa tiap wilayah, paling lama tidak
-disentuh dulu, sampai semua 100% lalu berhenti total.
+Catatan: hitung ulang 27 Desember 2026 dari riwayat ronde, semua
+10 wilayah sudah 2 ronde perbaikan atau lebih, jadi semua selesai
+menurut aturan 8 dan pengerasan berhenti total sesudah ronde 178.
 
 ## Buku catatan penemuan
 
@@ -2416,3 +2424,29 @@ Lint, typecheck, unit penuh 7.002 lulus
 (6 skipped).
 Sisa impor settings .db/.json dan sync
 di luar validator, browser/HP.
+
+### 2026-12-27 ronde 178, commit ronde ini
+
+Pekerja 1: cap teks settings di impor
+.db/.json dan sync, tema kustom ter-cap.
+Pekerja 2: RSS pengguna maks 1000 item
+terbaru, judul/author/URL ter-cap;
+paragraphs panel info maks 32.
+Peninjau: pilihan tema perangkat lain
+tidak tertimpa saat tema raksasa di-skip.
+Lint, typecheck, unit penuh 7.009 lulus
+(6 skipped).
+Sisa dicatat saja: baseTheme profil,
+kandidat RSS pertama, sapuan parse RSS,
+browser/HP.
+
+### 2026-12-27 pengerasan selesai
+
+Keputusan Zan 16.29 MYT: 2 ronde
+perbaikan dianggap selesai. Hitung ulang:
+10 dari 10 wilayah sudah minimal 2 ronde
+perbaikan sejak ronde 1-10, total sampai
+ronde 178. Pengerasan berhenti total,
+tidak ada ronde baru kecuali Zan
+menyuruh lagi. Jadwal pantau tiap jam
+dihapus agen utama sesudah laporan ini.

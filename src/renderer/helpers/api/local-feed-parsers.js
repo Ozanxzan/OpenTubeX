@@ -8,7 +8,7 @@ import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
 import { boundEntryTextValue, boundInvidiousEntryText, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers.js'
 import { MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
-import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TAGS, MAX_METADATA_PARTS, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TAGS, MAX_METADATA_PARTS, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_SUMMARY_PARAGRAPHS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 
 /**
  * The text fields of one locally parsed entry, cut like the Invidious
@@ -42,7 +42,11 @@ export function boundLocalEntryText(entry, depth = 0) {
     }
   }
   if (Array.isArray(entry.paragraphs)) {
-    entry.paragraphs = entry.paragraphs.map(paragraph => boundEntryTextValue(paragraph, MAX_ENTRY_DESCRIPTION_LENGTH))
+    // A panel's paragraphs render whole, so only a handful are examined,
+    // as a summary's are; one that is not text is no paragraph to render
+    entry.paragraphs = limitMediaList(entry.paragraphs, MAX_SUMMARY_PARAGRAPHS)
+      .filter(paragraph => typeof paragraph === 'string' && paragraph !== '')
+      .map(paragraph => boundEntryTextValue(paragraph, MAX_ENTRY_DESCRIPTION_LENGTH))
   }
   if (Array.isArray(entry.collaborators)) {
     entry.collaborators.forEach(collaborator => boundInvidiousEntryText(collaborator))

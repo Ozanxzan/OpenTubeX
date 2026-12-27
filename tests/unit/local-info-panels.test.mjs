@@ -96,3 +96,22 @@ test('falls back to the link host and drops links that cannot open externally', 
     }])
   }
 })
+
+test('caps panels, their paragraphs, and their source address', () => {
+  const panel = (paragraphs, url) => ({
+    infoPanelContentRenderer: {
+      paragraphs: paragraphs.map(text => ({ runs: [{ text }] })),
+      ...(url !== undefined && { sourceEndpoint: urlEndpoint(url) })
+    }
+  })
+  const many = extract(videoInfo([panel(Array.from({ length: 40 }, (_, i) => `Paragraph ${i}`))]))
+  assert.equal(many[0].paragraphs.length, 32)
+  assert.equal(many[0].paragraphs.at(-1), 'Paragraph 31')
+
+  const absurd = extract(videoInfo([panel(['A notice.'], `https://example.org/${'a'.repeat(9000)}`)]))
+  assert.deepEqual(absurd, [{ title: '', paragraphs: ['A notice.'], source: '', disclaimer: '', url: '' }])
+
+  const panels = extract(videoInfo(...Array.from({ length: 40 }, (_, i) => [panel([`Notice ${i}`])])))
+  assert.equal(panels.length, 32)
+  assert.equal(panels.at(-1).paragraphs[0], 'Notice 31')
+})

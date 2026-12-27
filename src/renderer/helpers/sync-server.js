@@ -91,6 +91,7 @@ import {
   applyPlaylistPreferencesSync
 } from './playlist-preferences-sync'
 import { isPlainObject, normalizeHttpUrl } from '../../sharedUtils.js'
+import { isValidSettingValue } from './unifiedBackup.js'
 import { readLimitedText, ResponseTooLargeError } from '../../platforms/request.js'
 
 const LEGACY_HISTORY_PAGE_SIZE = 50
@@ -2363,6 +2364,15 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   const baselineOf = (key, entry) => profileSettingsProfiles.has(key)
     ? withUnsyncedSettings(syncedEntry(entry), previousLists[key], syncedEntry(previousLists[key])?.value)
     : entry
+  // Whether an entry's value keeps to the caps a backup's settings keep to,
+  // so storing it, as a setting or as a baseline, stores no giant text.
+  const boundedEntry = (key, entry) => isPlainObject(entry) && key.length <= 8192 &&
+    (isProfileSettingsId(key)
+      ? entry.value === null || isValidSettingValue('profileSettings', { profile: entry.value })
+      : isValidSettingValue(key, entry.value)) &&
+    // The entry's other fields, such as a profile entry's edit times by
+    // setting, are stored with it in the baseline.
+    isValidSettingValue('syncEntry', { ...entry, value: undefined })
   // Lists and failed saves this sync didn't apply, which keep their previous baseline
   const skippedSettings = new Set()
   // Untouched defaults this sync kept off the server, with their baseline
@@ -2376,6 +2386,10 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       if (themesDeferred && THEME_SELECTION_KEYS.has(key)) {
         if (remoteEntry) merged[key] = remoteEntry
         else delete merged[key]
+        // It was not applied, so it keeps its previous baseline; the
+        // server's entry as baseline would make this device's older
+        // selection look like an edit that replaces it next sync.
+        skippedSettings.add(key)
         continue
       }
       // A setting this device never edited, which no device shared yet, holds
@@ -2424,6 +2438,21 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
           !store.state.profiles.profileList.some(profile => profile._id === entry.value)) {
         entry = { key, value: MAIN_PROFILE_ID, updatedAt: now }
         merged[key] = entry
+      }
+      // A merged value past the caps a backup's settings keep to would be
+      // stored as it is, and in the sync baseline too. The server keeps its
+      // entry and this device its value and baseline, so the other settings
+      // still sync and a later edit within the caps wins as usual.
+      if (!boundedEntry(key, entry)) {
+        if (remoteEntry) merged[key] = remoteEntry
+        else delete merged[key]
+        skippedSettings.add(key)
+        // The themes a selection names may be the ones just skipped, so
+        // resolving it against this device's themes would replace the
+        // other device's selection on the server, as when replacing the
+        // themes failed.
+        if (key === CUSTOM_THEMES_SYNC_KEY) themesDeferred = true
+        continue
       }
       const currentValue = key === CUSTOM_THEMES_SYNC_KEY || itemKeys.has(key)
         ? value
@@ -2495,7 +2524,10 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
           continue
         }
       }
-      if (remoteEntry && !skippedSettings.has(key)) applied[key] = baselineOf(key, remoteEntry)
+      if (remoteEntry && !skippedSettings.has(key)) {
+        const baseline = baselineOf(key, remoteEntry)
+        if (boundedEntry(key, baseline)) applied[key] = baseline
+      }
     }
   } finally {
     await store.persistSettingsSyncBaseline?.(applied)
@@ -2518,15 +2550,18 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     if (isProfileSettingsId(key)) {
       // Settings waiting for a profile this device lacks have no baseline, so
       // when the profile arrives, they apply instead of looking turned off here.
-      if (profileSettingsProfiles.has(key)) snapshot[key] = baselineOf(key, snapshot[key])
-      // Without Settings sync, they keep the baseline of their last merge.
-      else if (!syncsAppSettings && previous[key]) snapshot[key] = previous[key]
-      else delete snapshot[key]
+      if (profileSettingsProfiles.has(key)) {
+        const baseline = baselineOf(key, snapshot[key])
+        if (boundedEntry(key, baseline)) snapshot[key] = baseline
+      } else if (!syncsAppSettings && boundedEntry(key, previous[key])) {
+        // Without Settings sync, they keep the baseline of their last merge.
+        snapshot[key] = previous[key]
+      } else delete snapshot[key]
     } else if (!Object.hasOwn(local, key)) {
       // A setting this device doesn't sync keeps the baseline of its last
       // merge, so once it syncs, its local value only replaces the server's
       // when edited since.
-      if (previous[key]) snapshot[key] = previous[key]
+      if (boundedEntry(key, previous[key])) snapshot[key] = previous[key]
       else delete snapshot[key]
     }
   }
@@ -2534,7 +2569,8 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   // Items from the server that this device never applied must not count as removed here next time.
   for (const key of skippedSettings) {
     const old = mergesAgainstLists(key) ? previousLists[key] : previous[key]
-    if (old) snapshot[key] = baselineOf(key, old)
+    const baseline = old && baselineOf(key, old)
+    if (baseline && boundedEntry(key, baseline)) snapshot[key] = baseline
     else delete snapshot[key]
   }
   return snapshot

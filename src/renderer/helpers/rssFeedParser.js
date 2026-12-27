@@ -16,6 +16,38 @@ export const MAX_RSS_DESCRIPTION_LENGTH = 1500
  * which keeps the cached items of feeds with long back catalogs small.
  */
 export const MAX_DETAILED_RSS_ITEMS = 100
+/**
+ * A feed's items are cached and listed whole, a page of 100 at a time, so
+ * only the newest thousand of a back catalog are kept; a feed answering
+ * with far more would otherwise swell the cache and every list sweep.
+ */
+export const MAX_RSS_ITEMS = 1000
+/** Titles render in cards and are cut like other feed titles */
+const MAX_RSS_TITLE_LENGTH = 500
+/** Author names render in cards and are cut like other feed names */
+const MAX_RSS_AUTHOR_LENGTH = 200
+/** An address past the media bound is no address to store or open */
+const MAX_RSS_URL_LENGTH = 8192
+
+/**
+ * @param {string} text
+ * @param {number} maxLength
+ */
+function capRssText(text, maxLength) {
+  // The cut can split an emoji in half; its orphaned half is not text
+  return text.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '')
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} [base]
+ * @returns {string | null}
+ */
+function boundedRssUrl(value, base) {
+  const url = normalizeHttpUrl(value, base)
+  return url !== null && url.length <= MAX_RSS_URL_LENGTH ? url : null
+}
+
 const ATOM_NAMESPACE = 'http://www.w3.org/2005/Atom'
 
 /** @typedef {import('./rssFeeds.js').RssFeedItem} RssFeedItem */
@@ -69,8 +101,8 @@ function itemMedia(item, base) {
     ...childElements(item, ['enclosure']).map(element => [element.getAttribute('url'), element.getAttribute('type')]),
     ...childElements(item, ['link']).filter(link => link.getAttribute('rel')?.trim().toLowerCase() === 'enclosure')
       .map(link => [link.getAttribute('href'), link.getAttribute('type')])
-  ].find(([url, type]) => MEDIA_TYPE.test(type?.split(';')[0].trim() ?? '') && normalizeHttpUrl(url, base))
-  return media ? normalizeHttpUrl(media[0], base) : null
+  ].find(([url, type]) => MEDIA_TYPE.test(type?.split(';')[0].trim() ?? '') && boundedRssUrl(url, base))
+  return media ? boundedRssUrl(media[0], base) : null
 }
 
 /**
@@ -87,15 +119,15 @@ function itemLink(item, base) {
   // a working one after it.
   for (const candidate of links.filter(link => link.hasAttribute('href') &&
     (link.getAttribute('rel')?.trim().toLowerCase() ?? 'alternate') === 'alternate')) {
-    const link = normalizeHttpUrl(candidate.getAttribute('href'), base)
+    const link = boundedRssUrl(candidate.getAttribute('href'), base)
     if (link) return link
   }
-  const link = normalizeHttpUrl(links.find(link => !link.hasAttribute('href'))?.textContent, base)
+  const link = boundedRssUrl(links.find(link => !link.hasAttribute('href'))?.textContent, base)
   if (link) return link
 
   const guid = childElements(item, ['guid'])[0]
   if (guid && guid.getAttribute('isPermaLink')?.trim().toLowerCase() !== 'false') {
-    const permalink = normalizeHttpUrl(guid.textContent, base)
+    const permalink = boundedRssUrl(guid.textContent, base)
     if (permalink) return permalink
   }
   return null
@@ -129,7 +161,7 @@ function itemThumbnail(item, base) {
     ...childElements(item, ['image']).map(element => element.getAttribute('href'))
   ]
   for (const candidate of candidates) {
-    const url = normalizeHttpUrl(candidate, base)
+    const url = boundedRssUrl(candidate, base)
     if (url) return url
   }
 
@@ -139,7 +171,7 @@ function itemThumbnail(item, base) {
     const source = html.getAttribute('type') === 'xhtml' ? html.innerHTML : html.textContent
     if (!source?.includes('<img')) continue
     const image = new DOMParser().parseFromString(source, 'text/html').querySelector('img[src]')
-    const url = normalizeHttpUrl(image?.getAttribute('src'), base)
+    const url = boundedRssUrl(image?.getAttribute('src'), base)
     if (url) return url
   }
   return ''
@@ -180,7 +212,7 @@ function feedImage(channel, base) {
     childText(channel, ['logo'])
   ]
   for (const candidate of candidates) {
-    const url = normalizeHttpUrl(candidate, base)
+    const url = boundedRssUrl(candidate, base)
     if (url) return url
   }
   return null
@@ -247,7 +279,7 @@ function itemInlineChapters(item, base) {
   return orderChapters(childElements(container, ['chapter']).flatMap((chapter, index) => {
     const startSeconds = parseNormalPlayTime(chapter.getAttribute('start') ?? '')
     if (startSeconds === undefined) return []
-    const image = normalizeHttpUrl(chapter.getAttribute('image'), base)
+    const image = boundedRssUrl(chapter.getAttribute('image'), base)
     return [{ startSeconds, title: chapterTitle(chapter.getAttribute('title'), index), ...(image ? { image } : {}) }]
   }))
 }
@@ -261,7 +293,7 @@ function itemInlineChapters(item, base) {
 function itemChaptersUrl(item, base) {
   const element = childElements(item, ['chapters']).find(element => element.hasAttribute('url') &&
     /^application\/json(?:\+chapters)?$/i.test(element.getAttribute('type')?.split(';')[0].trim() ?? 'application/json+chapters'))
-  return normalizeHttpUrl(element?.getAttribute('url'), base)
+  return boundedRssUrl(element?.getAttribute('url'), base)
 }
 
 /**
@@ -389,7 +421,7 @@ export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
   const channel = root.localName === 'feed' ? root : childElements(root, ['channel'])[0]
   if (!channel) throw new Error('Not an RSS or Atom feed')
 
-  const title = childPlainText(channel, ['title']) || new URL(feedUrl).hostname
+  const title = capRssText(childPlainText(channel, ['title']) || new URL(feedUrl).hostname, MAX_RSS_TITLE_LENGTH)
   const image = feedImage(channel, baseUrl)
   const entries = root.localName === 'feed'
     ? childElements(root, ['entry'])
@@ -398,18 +430,21 @@ export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
   const parsed = entries.flatMap(entry => {
     // Podcast feeds without a page link still point to their media
     const media = itemMedia(entry, baseUrl) ??
-      (itemLink(entry, baseUrl) ? null : normalizeHttpUrl(childElements(entry, ['enclosure'])[0]?.getAttribute('url'), baseUrl))
+      (itemLink(entry, baseUrl) ? null : boundedRssUrl(childElements(entry, ['enclosure'])[0]?.getAttribute('url'), baseUrl))
     const url = media ?? itemLink(entry, baseUrl)
     if (!url) return []
     const podcastEpisode = isPodcastEpisode(entry)
     const duration = podcastEpisode ? parsePodcastDuration(childText(entry, ['duration'])) : undefined
     const chaptersUrl = itemChaptersUrl(entry, baseUrl)
+    const id = childText(entry, ['id', 'guid'])
     /** @type {RssFeedItem} */
     const item = {
-      id: childText(entry, ['id', 'guid']) || url,
+      // An ID is not cut, as a cut one names nothing, so an absurd one
+      // falls back to the item's address, as a missing one does
+      id: id !== '' && id.length <= MAX_RSS_URL_LENGTH ? id : url,
       url,
-      title: childPlainText(entry, ['title']) || url,
-      author: itemAuthor(entry) || title,
+      title: capRssText(childPlainText(entry, ['title']) || url, MAX_RSS_TITLE_LENGTH),
+      author: capRssText(itemAuthor(entry) || title, MAX_RSS_AUTHOR_LENGTH),
       // Episodes without their own image show the podcast's cover
       thumbnail: itemThumbnail(entry, baseUrl) || (podcastEpisode ? image ?? '' : ''),
       published: itemPublished(entry),
@@ -423,7 +458,7 @@ export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
   })
   parsed.sort((a, b) => compareFeedItems(a.item, b.item))
   // Reading the HTML of every item would take long for feeds with many items
-  const items = parsed.map(({ item, entry }, index) => {
+  const items = parsed.slice(0, MAX_RSS_ITEMS).map(({ item, entry }, index) => {
     if (index >= MAX_DETAILED_RSS_ITEMS) return item
     const description = itemDescription(entry)
     const chapters = itemInlineChapters(entry, baseUrl)

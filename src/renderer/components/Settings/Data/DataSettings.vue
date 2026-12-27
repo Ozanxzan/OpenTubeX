@@ -275,7 +275,7 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
-import { BACKUP_SECTIONS, mergeImportedPlaylist, unrestorableBackupProfileIds } from '../../../helpers/unifiedBackup'
+import { BACKUP_SECTIONS, isValidSettingValue, mergeImportedPlaylist, unrestorableBackupProfileIds } from '../../../helpers/unifiedBackup'
 import { readBackupData } from '../../../../datastores/backupReaders.js'
 import { runBackgroundJob } from '../../../helpers/background-jobs'
 import { isExternalMediaHistoryId, normalizeImportedPlaylistVideos } from '../../../helpers/externalMediaHistory'
@@ -2226,6 +2226,15 @@ async function applyImportedSettings(importedSettings, authorizedRulesWrite) {
   let failed = 0
 
   for (const [importedKey, importedValue] of Object.entries(importedSettings)) {
+    // A value past the caps a backup's settings keep to would be stored as
+    // it is, as in a backup. The other settings still import, and a key
+    // past the cap is not named in a toast either.
+    if (!isValidSettingValue(importedKey, importedValue)) {
+      total++
+      failed++
+      continue
+    }
+
     if (!Object.hasOwn(currentSettings, importedKey)) {
       const message = t('Settings.Data Settings.Unknown setting key', { key: importedKey })
       showToast({ message: message, icon: ['fas', 'circle-exclamation'] })
@@ -2263,7 +2272,8 @@ async function applyImportedSettings(importedSettings, authorizedRulesWrite) {
   if (profileSettings !== null && typeof profileSettings === 'object' && !Array.isArray(profileSettings)) {
     for (const [profileId, settings] of Object.entries(profileSettings)) {
       total++
-      if (!store.getters.profileById(profileId)) {
+      if (!store.getters.profileById(profileId) ||
+        !isValidSettingValue('profileSettings', { [profileId]: settings })) {
         failed++
         continue
       }

@@ -606,6 +606,91 @@ test('an untouched default stays off the server, so another device\'s edit befor
   assert.deepEqual(laterEdit.dispatched.map(([, value]) => value), [[...groups, ...later]])
 })
 
+test('settings sync does not store a value past the backup text caps, the rest still sync', async () => {
+  const keys = ['subscriptionGroups', 'sponsorBlockUrl']
+  const syncSettings = await loadSyncSettings(keys, { subscriptionGroups: [], sponsorBlockUrl: '' })
+  const now = Date.now()
+  // A group name past 1,000 from another device, and an address within the caps
+  const giantGroups = [{ id: 'group', name: 'a'.repeat(1001), channelIds: [] }]
+  const client = {
+    entries: [
+      { key: 'subscriptionGroups', value: giantGroups, updatedAt: now - 1000 },
+      { key: 'sponsorBlockUrl', value: 'https://example.com', updatedAt: now - 1000 },
+    ],
+    async getSettings() { return structuredClone(this.entries) },
+    async putSettings(value) { this.entries = value },
+  }
+  const dispatched = []
+  const settings = {
+    subscriptionGroups: [],
+    sponsorBlockUrl: '',
+    syncServerSettingUpdatedAt: {},
+    syncServerSettingsExcluded: [],
+    ...SYNC_OPTIONS,
+  }
+  const store = {
+    state: { settings, profiles: { profileList: [{ subscriptions: [] }] }, utils: { customThemes: [] }, playlists: { playlists: [] } },
+    dispatch: async (action, update) => {
+      dispatched.push([action, typeof update === 'function' ? update(settings.subscriptionGroups) : update])
+    },
+    persistSettingsSyncBaseline: async entries => { dispatched.push(['baseline', entries]) },
+  }
+  const snapshot = await syncSettings(client, store, {})
+  // The giant groups are neither applied nor kept as the baseline, the
+  // server keeps its entry, and the other setting applies and baselines.
+  assert.deepEqual(dispatched.filter(([action]) => action !== 'baseline'),
+    [['updateSponsorBlockUrl', 'https://example.com']])
+  assert.equal('subscriptionGroups' in snapshot, false)
+  assert.deepEqual(dispatched.find(([action]) => action === 'baseline')[1].sponsorBlockUrl.value,
+    'https://example.com')
+  assert.equal('subscriptionGroups' in dispatched.find(([action]) => action === 'baseline')[1], false)
+  assert.deepEqual(client.entries.find(entry => entry.key === 'subscriptionGroups').value, giantGroups)
+
+  // A group name exactly at the cap still syncs.
+  const groups = [{ id: 'group', name: 'a'.repeat(1000), channelIds: ['a'.repeat(8192)] }]
+  client.entries = [{ key: 'subscriptionGroups', value: groups, updatedAt: now }]
+  dispatched.length = 0
+  const nextSnapshot = await syncSettings(client, store, snapshot)
+  assert.deepEqual(dispatched.filter(([action]) => action !== 'baseline'),
+    [['updateSubscriptionGroups', groups]])
+  assert.deepEqual(nextSnapshot.subscriptionGroups.value, groups)
+})
+
+test('custom themes past the text caps keep the other device theme selection', async () => {
+  const syncSettings = await loadSyncSettings(['baseTheme'], { baseTheme: 'system' })
+  const now = Date.now()
+  // Another device selected a theme whose name is past the cap, so the
+  // themes do not apply here; resolving the selection against this
+  // device's themes would replace it with the system theme on the server.
+  const giantThemes = [{ id: 'giant', name: 'a'.repeat(1001), basedOn: 'system' }]
+  const client = {
+    entries: [
+      { key: 'customThemes', value: giantThemes, updatedAt: now - 1000 },
+      { key: 'baseTheme', value: 'custom:giant', updatedAt: now - 1000 },
+    ],
+    async getSettings() { return structuredClone(this.entries) },
+    async putSettings(value) { this.entries = value },
+  }
+  const dispatched = []
+  const settings = {
+    baseTheme: 'system',
+    syncServerSettingUpdatedAt: {},
+    syncServerSettingsExcluded: [],
+    ...SYNC_OPTIONS,
+  }
+  const store = {
+    state: { settings, profiles: { profileList: [{ subscriptions: [] }] }, utils: { customThemes: [] }, playlists: { playlists: [] } },
+    dispatch: async (action, value) => { dispatched.push([action, value]) },
+  }
+  const snapshot = await syncSettings(client, store, {})
+  assert.deepEqual(dispatched, [])
+  assert.deepEqual(client.entries.find(entry => entry.key === 'customThemes').value, giantThemes)
+  assert.deepEqual(client.entries.find(entry => entry.key === 'baseTheme'),
+    { key: 'baseTheme', value: 'custom:giant', updatedAt: now - 1000 })
+  assert.equal('customThemes' in snapshot, false)
+  assert.equal('baseTheme' in snapshot, false)
+})
+
 test('an untouched default that older versions derive from a shared setting is shared with it', async () => {
   // Older versions only have Auto Load Next Page, which controlled comments too.
   const syncSettings = await loadSyncSettings(

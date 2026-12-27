@@ -60,7 +60,7 @@ import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { parseVideoClipsParams } from './shared'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
-import { limitMediaList, MAX_CAPTION_TRACKS, MAX_CHANNEL_HOME_SECTIONS, MAX_DESCRIPTION_SECTIONS, MAX_ENDSCREEN_ELEMENTS, MAX_ENGAGEMENT_PANELS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_THUMBNAILS, MAX_THUMBNAIL_OVERLAYS } from '../../../mediaLimits.js'
+import { limitMediaList, MAX_CAPTION_TRACKS, MAX_CHANNEL_HOME_SECTIONS, MAX_DESCRIPTION_SECTIONS, MAX_ENDSCREEN_ELEMENTS, MAX_ENGAGEMENT_PANELS, MAX_INFO_PANELS, MAX_MEDIA_FORMATS, MAX_MEDIA_URL_LENGTH, MAX_PAGE_ENTRIES, MAX_SUMMARY_PARAGRAPHS, MAX_THUMBNAILS, MAX_THUMBNAIL_OVERLAYS } from '../../../mediaLimits.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
@@ -2752,20 +2752,24 @@ export function extractLocalInfoPanels(info) {
     return null
   }
 
-  const containers = memo.getType(YTNodes.InfoPanelContainer).filter(container => container.content)
+  const containers = limitMediaList(memo.getType(YTNodes.InfoPanelContainer), MAX_INFO_PANELS)
+    .filter(container => container.content)
   const nestedContents = new Set(containers.map(container => container.content))
 
   const panels = [
-    ...containers.map(container => ({ title: container.title.text, content: container.content })),
-    ...memo.getType(YTNodes.InfoPanelContent)
+    ...containers.map(container => ({ title: container.title?.text, content: container.content })),
+    ...limitMediaList(memo.getType(YTNodes.InfoPanelContent), MAX_INFO_PANELS)
       .filter(content => !nestedContents.has(content))
-      .map(content => ({ title: content.title.text, content })),
-  ].map(({ title, content }) => {
-    const paragraphs = (content.paragraphs ?? content.attributed_paragraphs ?? [])
-      .map(paragraph => paragraph.text?.trim())
+      .map(content => ({ title: content.title?.text, content })),
+  ].slice(0, MAX_INFO_PANELS).map(({ title, content }) => {
+    const rawParagraphs = Array.isArray(content.paragraphs) ? content.paragraphs : content.attributed_paragraphs
+    const paragraphs = limitMediaList(rawParagraphs, MAX_SUMMARY_PARAGRAPHS)
+      .map(paragraph => typeof paragraph?.text === 'string' ? paragraph.text.trim() : '')
       .filter(Boolean)
-    let source = content.inline_source?.text || content.source.text || ''
-    const disclaimer = content.disclaimer?.text ?? ''
+    let source = typeof content.inline_source?.text === 'string' && content.inline_source.text
+      ? content.inline_source.text
+      : typeof content.source?.text === 'string' ? content.source.text : ''
+    const disclaimer = typeof content.disclaimer?.text === 'string' ? content.disclaimer.text : ''
 
     const sourcePrefix = !source && paragraphs.length > 0 ? INFO_PANEL_SOURCE_PREFIX_REGEX.exec(paragraphs[0]) : null
     if (sourcePrefix) {
@@ -2774,16 +2778,18 @@ export function extractLocalInfoPanels(info) {
     }
 
     let url = content.source_endpoint?.payload?.url ?? content.source_endpoint?.metadata?.url ?? ''
-    if (url.startsWith('//')) {
+    if (typeof url !== 'string') {
+      url = ''
+    } else if (url.startsWith('//')) {
       url = `https:${url}`
     }
-    if (!/^https?:\/\//.test(url) || !URL.canParse(url)) {
+    if (url.length > MAX_MEDIA_URL_LENGTH || !/^https?:\/\//.test(url) || !URL.canParse(url)) {
       url = ''
     } else if (!source && !disclaimer) {
       source = new URL(url).hostname
     }
 
-    return boundLocalEntryText({ title: title ?? '', paragraphs, source, disclaimer, url })
+    return boundLocalEntryText({ title: typeof title === 'string' ? title : '', paragraphs, source, disclaimer, url })
   }).filter(panel => panel.title || panel.paragraphs.length > 0)
 
   return panels.length > 0 ? panels : null

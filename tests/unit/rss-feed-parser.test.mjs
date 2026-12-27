@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom'
 const { window } = new JSDOM('')
 globalThis.DOMParser = window.DOMParser
 
-const { decodeRssFeed, htmlToPlainText, MAX_DETAILED_RSS_ITEMS, MAX_RSS_DESCRIPTION_LENGTH, parseRssFeed } = await import('../../src/renderer/helpers/rssFeedParser.js')
+const { decodeRssFeed, htmlToPlainText, MAX_DETAILED_RSS_ITEMS, MAX_RSS_DESCRIPTION_LENGTH, MAX_RSS_ITEMS, parseRssFeed } = await import('../../src/renderer/helpers/rssFeedParser.js')
 
 const FEED_URL = 'https://podcast.example.test/feed.xml'
 
@@ -283,4 +283,62 @@ test('reads feeds whose titles hold characters XML forbids', () => {
   </channel></rss>`, FEED_URL)
 
   assert.equal(items[0].title, 'Null \uFFFD surrogate \uFFFD beyond \uFFFD control \uFFFD noncharacter \uFFFD literal \uFFFD upper A')
+})
+
+test('cuts absurd feed and item text and drops addresses past the bound', () => {
+  const long = 'x'.repeat(9000)
+  const exactUrl = `https://feed.example.test/${'a'.repeat(8192 - 'https://feed.example.test/'.length)}`
+  const { title, image, items } = parseRssFeed(`<rss version="2.0"><channel>
+    <title>${'F'.repeat(600)}</title>
+    <image><url>https://feed.example.test/${long}.jpg</url></image>
+    <item>
+      <title>${'T'.repeat(600)}</title>
+      <guid isPermaLink="false">${long}</guid>
+      <link>https://feed.example.test/item</link>
+      <author>${'A'.repeat(300)}</author>
+      <media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://feed.example.test/${long}.jpg"/>
+      <podcast:chapters xmlns:podcast="https://podcastindex.org/namespace/1.0" url="https://feed.example.test/${long}.json" type="application/json+chapters"/>
+    </item>
+    <item>
+      <title>Exact address</title>
+      <link>${exactUrl}</link>
+    </item>
+    <item>
+      <title>Only an absurd address</title>
+      <link>https://feed.example.test/${long}</link>
+    </item>
+    <item>
+      <title>Absurd media, working page</title>
+      <link>https://feed.example.test/page</link>
+      <enclosure url="https://cdn.example.test/${long}.mp3" type="audio/mpeg"/>
+    </item>
+  </channel></rss>`, FEED_URL)
+
+  assert.equal(title.length, 500)
+  assert.equal(image, null)
+  assert.equal(items.length, 3)
+  assert.equal(items[0].title.length, 500)
+  assert.equal(items[0].author.length, 200)
+  // An absurd ID is not cut into a name for nothing; the address stands in
+  assert.equal(items[0].id, 'https://feed.example.test/item')
+  assert.equal(items[0].thumbnail, '')
+  assert.equal(items[0].chaptersUrl, undefined)
+  assert.equal(items[1].url, exactUrl)
+  assert.equal(items[2].url, 'https://feed.example.test/page')
+  assert.equal(items[2].enclosure, undefined)
+})
+
+test('keeps only the newest items of an oversized feed', () => {
+  const episodes = Array.from({ length: MAX_RSS_ITEMS + 5 }, (_, index) => `
+    <item>
+      <title>Episode ${index}</title>
+      <pubDate>${new Date(Date.UTC(2026, 0, 1) - index * 86_400_000).toUTCString()}</pubDate>
+      <link>https://feed.example.test/${index}</link>
+    </item>`)
+  // Feeds can list older episodes first, so the cap applies after sorting
+  const { items } = parseRssFeed(podcastFeed(episodes.toReversed().join('')), FEED_URL)
+
+  assert.equal(items.length, MAX_RSS_ITEMS)
+  assert.equal(items[0].title, 'Episode 0')
+  assert.equal(items.at(-1).title, `Episode ${MAX_RSS_ITEMS - 1}`)
 })

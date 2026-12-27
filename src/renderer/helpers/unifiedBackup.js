@@ -478,6 +478,11 @@ export function validateUnifiedBackup(data) {
           (thumbnail(entry.thumbnail) && name(entry.name))))) &&
     groupFields(settings.subscriptionGroups, 'channelIds') &&
     groupFields(settings.playlistGroups, 'playlistIds') &&
+    // Custom themes sync as a setting of their own; where they are made, a
+    // name is cut to 80 characters and an ID to 80, and the rest are colors
+    // and theme IDs.
+    listFields(settings.customThemes, entry => name(entry.name) && id(entry.id) &&
+      name(entry.basedOn) && name(entry.mainColor) && name(entry.secondaryColor)) &&
     // A hidden channel is keyed by its ID or platform address, and shows
     // its preferred name and icon; a legacy entry is the key alone.
     jsonListFields(settings.channelsHidden, entry => typeof entry === 'string'
@@ -596,5 +601,22 @@ export function validateUnifiedBackup(data) {
         }
       }
     }
+  }
+}
+
+/**
+ * Whether one setting's value keeps to the caps a backup's settings keep
+ * to, for the settings file import and settings sync, which store the
+ * value as it is the same way. A profile's own settings pass as the
+ * `profileSettings` value, by profile ID.
+ * @param {string} key
+ * @param {unknown} value
+ */
+export function isValidSettingValue(key, value) {
+  try {
+    validateUnifiedBackup({ settings: { [key]: value } })
+    return true
+  } catch {
+    return false
   }
 }

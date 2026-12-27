@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
+import { isValidSettingValue } from '../../src/renderer/helpers/unifiedBackup.js'
 import { isRecord } from '../../src/sharedUtils.js'
 import { setUpComponent } from '../helpers/mount-component.mjs'
 
 async function importFile(content, failingKeys = [], authorizedRulesWrite = null) {
   const changes = {}
   const toasts = []
-  const settings = { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}', syncServerToken: 'private' }
+  const settings = {
+    uiScale: 100,
+    rememberHistory: true,
+    ytDlpAutomaticDownloadRules: '{}',
+    syncServerToken: 'private',
+    subscriptionGroups: [],
+    sponsorBlockUrl: '',
+    channelsHidden: '[]',
+  }
   const { importSettings } = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
     stand: {
       parseLineDelimitedJson,
@@ -19,12 +28,22 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
         return content === null ? null : { content }
       },
       migrateLegacySettings: value => value,
+      isValidSettingValue,
       defaultUpdaterId: key => key,
       withSharedSettings: operation => operation(),
       NON_TRANSFERABLE_SETTINGS: new Set(['syncServerToken']),
-      transferableSettings: { value: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
+      transferableSettings: {
+        value: {
+          uiScale: 100,
+          rememberHistory: true,
+          ytDlpAutomaticDownloadRules: '{}',
+          subscriptionGroups: [],
+          sponsorBlockUrl: '',
+          channelsHidden: '[]',
+        },
+      },
       store: {
-        getters: {},
+        getters: { profileById: id => id === 'profile' ? { _id: id } : undefined },
         state: { settings },
         dispatch: async (key, value) => {
           if (failingKeys.includes(key)) return false
@@ -83,6 +102,37 @@ test('settings that fail to save are reported instead of announcing success', as
 
   const failed = await importFile('{"uiScale":125}', ['uiScale'])
   assert.deepEqual(toastText(failed.toasts), ['circle-exclamation: Settings.Data Settings.Settings could not be imported'])
+})
+
+test('settings past the backup text caps do not import, the rest still do', async () => {
+  // A group name past 1,000, an address past 8,192, a key past 8,192 and a
+  // profile's own giant group name would be stored as they are, as in a
+  // backup, so each fails on its own while the other settings import.
+  const giantName = 'a'.repeat(1001)
+  const giantId = 'a'.repeat(8193)
+  for (const content of [
+    JSON.stringify({ uiScale: 125, subscriptionGroups: [{ id: 'group', name: giantName, channelIds: [] }] }),
+    `{"_id":"uiScale","value":125}\n${JSON.stringify({ _id: 'sponsorBlockUrl', value: giantId })}`,
+    `{"_id":"uiScale","value":125}\n${JSON.stringify({ _id: giantId, value: true })}`,
+    JSON.stringify({
+      uiScale: 125,
+      profileSettings: { profile: { subscriptionGroups: [{ id: 'group', name: giantName, channelIds: [] }] } },
+    }),
+  ]) {
+    const result = await importFile(content)
+    assert.deepEqual(result.applied, [{ uiScale: 125 }], content.slice(0, 60))
+    assert.deepEqual(result.toasts.map(toast => toast.message), [
+      'Settings.Data Settings.Some settings could not be imported {"failed":1,"total":2}',
+    ])
+  }
+  // Ones exactly at the caps still import, as does a JSON list setting that
+  // many entries make longer than the text cap in total.
+  const groups = [{ id: 'group', name: 'a'.repeat(1000), channelIds: ['a'.repeat(8192)] }]
+  const hidden = JSON.stringify(Array.from({ length: 2000 }, (_, index) =>
+    ({ name: `channel${index}`, preferredName: `Channel ${index}`, icon: 'https://example.com/a.jpg' })))
+  const result = await importFile(JSON.stringify({ subscriptionGroups: groups, channelsHidden: hidden }))
+  assert.deepEqual(result.applied, [{ subscriptionGroups: groups, channelsHidden: hidden }])
+  assert.equal(result.toasts.at(-1).message, 'Settings.Data Settings.All settings have been successfully imported')
 })
 
 test('imported automatic download rules use the write authorized by the import click', async () => {
