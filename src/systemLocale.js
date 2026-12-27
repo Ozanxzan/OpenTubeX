@@ -68,3 +68,20 @@ export function resolveSystemLocale(systemLocale) {
   options.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
   return options[0]?.name ?? null
 }
+
+/**
+ * The app locale for the first of the system's preferred languages that has
+ * a catalog, such as `id` for `['ms-MY', 'id']`, or `null` if none does.
+ * Browsers report every preferred language; only reading the first would
+ * show English to a user whose next language the app does speak.
+ * @param {unknown[]} systemLocales in preference order
+ * @returns {string | null}
+ */
+export function resolveSystemLocales(systemLocales) {
+  for (const systemLocale of systemLocales) {
+    if (typeof systemLocale !== 'string') continue
+    const locale = resolveSystemLocale(systemLocale)
+    if (locale !== null) return locale
+  }
+  return null
+}

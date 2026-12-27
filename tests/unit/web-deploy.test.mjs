@@ -614,6 +614,58 @@ test('the Invidious proxy drops every Cloudflare header, not only the listed one
   assert.equal(caddyfile.match(/header_down -Service-Worker-Allowed/g)?.length, 3)
 })
 
+test('the Invidious proxy drops the Forwarded header and every X-Forwarded variant', async () => {
+  // The stripped list names x-forwarded-for/-host/-proto, but a client or an
+  // intermediate proxy can carry the same visitor address in the standard
+  // Forwarded header or another X-Forwarded-* variant, and the upstream
+  // would trust or learn it all the same.
+  const { forwardToUpstream } = await loadUpstream()
+  const originalFetch = globalThis.fetch
+  let forwarded
+  globalThis.fetch = async (url, init) => {
+    forwarded = new Headers(init.headers)
+    return new Response('ok', { status: 200 })
+  }
+  try {
+    const response = await forwardToUpstream(
+      new Request('https://example.test/api/v1/search', {
+        headers: {
+          Forwarded: 'for=203.0.113.7;host=example.test;proto=https',
+          'X-Forwarded-Port': '443',
+          'X-Forwarded-Server': 'example.test',
+          'True-Client-IP': '203.0.113.7',
+          'X-Client-IP': '203.0.113.7',
+          // Only the forwarded names go: a header that merely contains the
+          // word is the client's own and the upstream may rely on it.
+          'X-Not-Forwarded': 'kept',
+          Accept: 'application/json'
+        }
+      }),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    )
+    assert.equal(response.status, 200)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+
+  assert.equal(forwarded.get('forwarded'), null)
+  assert.equal(forwarded.get('x-forwarded-port'), null)
+  assert.equal(forwarded.get('x-forwarded-server'), null)
+  assert.equal(forwarded.get('true-client-ip'), null)
+  assert.equal(forwarded.get('x-client-ip'), null)
+  assert.equal(forwarded.get('x-not-forwarded'), 'kept')
+  assert.equal(forwarded.get('accept'), 'application/json')
+
+  // The Docker host proxies the same upstreams, and Caddy passes incoming
+  // headers through apart from the X-Forwarded-* trio it sets itself, so a
+  // client's Forwarded would reach Invidious and the companion spoofed.
+  // The ggpht proxy already drops every request header.
+  const caddyfile = await readFile(new URL('../../docker/Caddyfile', import.meta.url), 'utf8')
+  for (const name of ['Forwarded', 'X-Forwarded-Port', 'X-Forwarded-Server', 'X-Real-IP', 'True-Client-IP', 'X-Client-IP']) {
+    assert.equal(caddyfile.match(new RegExp(`header_up -${name}\\n`, 'g'))?.length, 2, name)
+  }
+})
+
 test('the download relay path is forwarded to the upstream on Cloudflare Pages', async () => {
   // Web downloads ask the instance for /latest_version, and a self-hosted
   // build's instance is its own origin. Docker's Caddyfile passes the path

@@ -752,24 +752,28 @@ export function replaceFilenameForbiddenChars(filenameOriginal) {
 }
 
 /**
- * @returns {Promise<string>}
+ * The system's preferred languages, most preferred first. Electron and
+ * Android report one language; browsers report every preference, and the
+ * first one without a catalog must not hide the next one the user reads.
+ * @returns {Promise<string[]>}
  */
-export async function getSystemLocale() {
-  let locale
+export async function getSystemLocales() {
+  let locales
   if (process.env.IS_ELECTRON) {
-    locale = await window.ftElectron.getSystemLocale()
+    locales = [await window.ftElectron.getSystemLocale()]
   } else if (process.env.IS_ANDROID) {
-    locale = await getAndroidSystemLocale().catch(error => {
+    // navigator.languages would report the app's own language once
+    // setNativeAppLocale has set one, so Android keeps its single locale.
+    locales = [await getAndroidSystemLocale().catch(error => {
       console.error(error)
       return navigator.language
-    })
+    })]
   } else {
-    if (navigator && navigator.language) {
-      locale = navigator.language
-    }
+    locales = navigator.languages?.length ? [...navigator.languages] : [navigator.language]
   }
 
-  return locale || 'en-US'
+  // No language reported at all is not an unsupported language.
+  return locales.some(Boolean) ? locales : ['en-US']
 }
 
 /**

@@ -60,8 +60,17 @@
 		reverse_proxy companion:8282 {
 			# Cloudflare headers describe the visitor going up and the
 			# upstream's deployment coming down; neither crosses, as in
-			# functions/_shared/upstream.js
+			# functions/_shared/upstream.js. Caddy sets the X-Forwarded-*
+			# trio itself and ignores the client's, but passes every other
+			# forwarded/client-IP name through, so those are dropped by name;
+			# a wildcard would take the trio Caddy just set with it.
 			header_up -Cf-*
+			header_up -Forwarded
+			header_up -X-Forwarded-Port
+			header_up -X-Forwarded-Server
+			header_up -X-Real-IP
+			header_up -True-Client-IP
+			header_up -X-Client-IP
 			header_down -Cf-*
 			# Acts on this origin, not the upstream: see functions/_shared/upstream.js
 			header_down -Clear-Site-Data
@@ -121,6 +130,13 @@
 	handle {
 		reverse_proxy invidious:3000 {
 			header_up -Cf-*
+			# As on the companion proxy above: Caddy passes these through
+			header_up -Forwarded
+			header_up -X-Forwarded-Port
+			header_up -X-Forwarded-Server
+			header_up -X-Real-IP
+			header_up -True-Client-IP
+			header_up -X-Client-IP
 			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed

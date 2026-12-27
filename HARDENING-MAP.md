@@ -2269,3 +2269,14 @@ Peninjau: tag kosong/duplikat dibuang;
 surrogate yatim nama grup CSV dibuang.
 Lint, typecheck, unit penuh 6.955 lulus.
 Sisa paragraphs, tag lama storage.
+
+### 2026-12-27 ronde 166, commit ronde ini
+
+Pekerja 1: bahasa sistem web memilih
+katalog pertama yang cocok dari daftar.
+Pekerja 2: proxy membuang Forwarded dan
+semua varian X-Forwarded.
+Peninjau: True-Client-IP dan X-Client-IP
+ikut dibuang, paritas Caddy.
+Lint, typecheck, unit penuh 6.956 lulus.
+Sisa Electron satu bahasa, Caddy live.

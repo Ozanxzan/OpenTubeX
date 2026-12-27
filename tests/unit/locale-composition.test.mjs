@@ -227,8 +227,8 @@ test('a system locale picks the catalog of its own written norm', async () => {
   // without an import attribute, so run it with the list handed in.
   const code = await readFile(new URL('../../src/systemLocale.js', import.meta.url), 'utf8')
   const activeLocales = JSON.parse(await readFile(new URL('../../static/locales/activeLocales.json', import.meta.url), 'utf8'))
-  const resolveSystemLocale = vm.runInNewContext(
-    `${code.replace(/^import.*$/m, '').replace('export function', 'function')}\nresolveSystemLocale`,
+  const { resolveSystemLocale, resolveSystemLocales } = vm.runInNewContext(
+    `${code.replace(/^import.*$/m, '').replaceAll('export function', 'function')}\n({ resolveSystemLocale, resolveSystemLocales })`,
     { activeLocales, Intl }
   )
 
@@ -258,6 +258,14 @@ test('a system locale picks the catalog of its own written norm', async () => {
   // A stored setting is arbitrary text: `constructor` must resolve to
   // nothing, not to the inherited Object constructor in the map above.
   assert.equal(resolveSystemLocale('constructor'), null)
+  // Browsers report every preferred language, not just the first: a first
+  // language without a catalog must not hide the next one the user reads.
+  assert.equal(resolveSystemLocales(['ms-MY', 'id']), 'id')
+  assert.equal(resolveSystemLocales(['tl-PH', 'es-CO']), 'es-MX')
+  assert.equal(resolveSystemLocales(['fr-CA', 'de']), 'fr-FR')
+  assert.equal(resolveSystemLocales(['ms-MY', 'tl-PH']), null)
+  assert.equal(resolveSystemLocales([]), null)
+  assert.equal(resolveSystemLocales([42, null, 'de']), 'de-DE')
 })
 
 test('a locale key with no YAML value falls back instead of crashing the build', async () => {

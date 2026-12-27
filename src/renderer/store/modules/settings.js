@@ -14,7 +14,7 @@ import { getApiOrder, normalizeBackendPreference, splitInvidiousInstanceCredenti
 import { normalizeMaterialSeedColor } from '../../../materialThemeConstants.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
 import i18n, { activeLocales, loadLocale, rememberStartupLocale, setAITranslationCompletionsEnabled } from '../../i18n/index'
-import { resolveSystemLocale } from '../../../systemLocale.js'
+import { resolveSystemLocale, resolveSystemLocales } from '../../../systemLocale.js'
 import { resolveSupportedLocale } from '../../../localeComposition.js'
 import { applyKeyboardShortcutOverrides, resolveLandingPage, sanitizeKeyboardShortcutOverrides, SyncEvents } from '../../../constants'
 import { DBProfileHandlers, DBSettingHandlers, getDataScope } from '../../../datastores/handlers/index'
@@ -28,7 +28,7 @@ import { ANDROID_PROXY_SETTING_KEYS, configureAndroidProxy, readAndroidProxySett
 import { ensureAndroidLocalNetworkAccess } from '../../helpers/androidLocalNetwork'
 import { setNativeAppLocale } from '../../helpers/nativeAppLocale'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
-import { getSystemLocale, showToast } from '../../helpers/utils'
+import { getSystemLocales, showToast } from '../../helpers/utils'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { setReducedMotionPreference } from '../../helpers/reducedMotion'
 import { whenStartupSplashHidden } from '../../helpers/startupSplash'
@@ -426,7 +426,7 @@ const sideEffectHandlers = {
     // of handing an invalid tag to the Intl formatters.
     let targetLocale = resolveSupportedLocale(value, activeLocales, resolveSystemLocale) ?? fallbackLocale
     if (value === 'system') {
-      const systemLocale = resolveSystemLocale(await getSystemLocale())
+      const systemLocale = resolveSystemLocales(await getSystemLocales())
 
       if (systemLocale !== null) {
         targetLocale = systemLocale

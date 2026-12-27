@@ -38,10 +38,17 @@ const STRIPPED_REQUEST_HEADERS = new Set([
   // Cloudflare adds grows (visitor IP, country, city, ASN, ...), and a name
   // missing from a list would forward the visitor's location upstream.
   'cdn-loop',
-  'x-forwarded-for',
-  'x-forwarded-host',
-  'x-forwarded-proto',
+  // Every `x-forwarded-*` header is dropped by prefix below, not listed
+  // here: the trio an intermediate proxy sets (-for/-host/-proto) is not
+  // the whole family (-port, -server, ... carry the same visitor details),
+  // and `forwarded` is its standard-named twin.
+  'forwarded',
+  // The other names an intermediate proxy puts the visitor's address in;
+  // a client can also send them itself, and the upstream must not trust
+  // or learn either.
   'x-real-ip',
+  'true-client-ip',
+  'x-client-ip',
 ])
 
 // `fetch` already decoded the body, so the encoding headers no longer describe it.
@@ -177,7 +184,7 @@ export async function forwardToUpstream(request, env, options = {}) {
   const requestHeaders = new Headers()
   for (const [name, value] of request.headers) {
     const lowerName = name.toLowerCase()
-    if (!STRIPPED_REQUEST_HEADERS.has(lowerName) && !lowerName.startsWith('cf-')) {
+    if (!STRIPPED_REQUEST_HEADERS.has(lowerName) && !lowerName.startsWith('cf-') && !lowerName.startsWith('x-forwarded-')) {
       requestHeaders.set(name, value)
     }
   }
