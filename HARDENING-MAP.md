@@ -2203,3 +2203,15 @@ login sah; JOIN/PART maks 25 karakter.
 Peninjau: tidak ada celah turunan.
 Lint, typecheck, unit penuh 6.940 lulus.
 Sisa browser/HP, chat Twitch live.
+
+### 2026-12-27 ronde 160, commit ronde ini
+
+Pekerja 1: pemulihan cache decodingInfo
+dibatasi 500, kunci dan tanggal masa depan
+ditolak.
+Pekerja 2: tanggal Shorts Yattee absurd
+dibuang, cache beracun di-lookup ulang.
+Peninjau: flag exact/missing mengikuti
+tanggal, cache undefined tidak lookup.
+Lint, typecheck, unit penuh 6.941 lulus.
+Sisa browser/HP, server Yattee live.

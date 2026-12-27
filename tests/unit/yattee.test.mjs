@@ -499,6 +499,41 @@ test('Shorts dates come from earlier refreshes and lookups of new Shorts only', 
   lookups.length = 0
   assert.deepEqual(await fillYatteeShortDates([{ videoId: 'new' }], [unresolved], getVideo), [{ videoId: 'new', published: 1_700_000_000_000, isPublishedExact: true }])
   assert.deepEqual(lookups, ['new'])
+
+  // A date past the Date range or before the epoch is no date: it must not
+  // be cached as exact, and a poisoned cache entry is looked up again
+  for (const broken of [1e15, -1_700_000_000]) {
+    assert.deepEqual(
+      await fillYatteeShortDates([{ videoId: 'new' }], cached, async () => ({ published: broken })),
+      [unresolved],
+      String(broken)
+    )
+  }
+  lookups.length = 0
+  assert.deepEqual(
+    await fillYatteeShortDates([{ videoId: 'new', published: -5 }], [{ videoId: 'new', published: 1e18 }], getVideo),
+    [{ videoId: 'new', published: 1_700_000_000_000, isPublishedExact: true }]
+  )
+  assert.deepEqual(lookups, ['new'])
+  assert.deepEqual(await fillYatteeShortDates([{ videoId: 'new', published: 1e18 }], undefined, getVideo), [{ videoId: 'new' }])
+
+  // The flags follow the date: a stripped date is not exact, a filled date
+  // is not missing (or the next refresh would look it up all over again),
+  // and a cached entry whose date is simply absent stays unlooked-up
+  assert.deepEqual(
+    await fillYatteeShortDates([{ videoId: 'new', published: 1e18, isPublishedExact: true }], undefined, getVideo),
+    [{ videoId: 'new' }]
+  )
+  assert.deepEqual(
+    await fillYatteeShortDates([{ videoId: 'known', isYatteePublicationDateMissing: true }], cached, getVideo),
+    [{ videoId: 'known', published: 1_600_000_000_000, isPublishedExact: true }]
+  )
+  lookups.length = 0
+  assert.deepEqual(
+    await fillYatteeShortDates([{ videoId: 'new', published: -5 }], [{ videoId: 'new', published: undefined }], getVideo),
+    [{ videoId: 'new' }]
+  )
+  assert.deepEqual(lookups, [])
 })
 
 test('responses in another shape normalize instead of crashing', async () => {

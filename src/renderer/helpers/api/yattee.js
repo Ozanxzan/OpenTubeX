@@ -272,22 +272,50 @@ export function fillYatteeVideoAuthors(videos, channelId, channelName = '') {
  */
 export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
   shorts = objectList(shorts, MAX_PAGE_ENTRIES)
-  if (!cachedShorts) return shorts
+  // A date outside the Date range, or before the epoch, is no date: kept, it
+  // would order the feed by it, be cached as exact, and never be looked up
+  // again. The lookup answers in seconds, the entries and cache in
+  // milliseconds, as in enrichFallbackInvidiousPublicationDates.
+  const isValidPublishedMs = value => Number.isFinite(value) && value >= 0 && value <= 8.64e15
+  const withoutPublished = short => {
+    const copy = { ...short }
+    delete copy.published
+    delete copy.isPublishedExact
+    return copy
+  }
+  const withPublished = (short, published) => {
+    const copy = { ...short, published, isPublishedExact: true }
+    delete copy.isYatteePublicationDateMissing
+    return copy
+  }
+  if (!cachedShorts) {
+    return shorts.map(short => isValidPublishedMs(short.published) || !('published' in short)
+      ? short
+      : withoutPublished(short))
+  }
 
   const cached = new Map(objectList(cachedShorts, MAX_PAGE_ENTRIES).map(short => [short.videoId, short]))
   return await mapConcurrently(shorts, 3, async short => {
-    if (Number.isFinite(short.published)) return short
+    if (isValidPublishedMs(short.published)) return short
 
     const cachedShort = cached.get(short.videoId)
-    if (cachedShort && !cachedShort.isYatteePublicationDateMissing) {
-      return Number.isFinite(cachedShort.published) ? { ...short, published: cachedShort.published, isPublishedExact: true } : short
+    if (cachedShort && !cachedShort.isYatteePublicationDateMissing && isValidPublishedMs(cachedShort.published)) {
+      return withPublished(short, cachedShort.published)
+    }
+    // A cached entry without a usable date still needs its lookup, like one
+    // whose lookup failed; only an undated entry the cache already knows
+    // stays undated without one.
+    if (cachedShort && !cachedShort.isYatteePublicationDateMissing && cachedShort.published === undefined) {
+      return withoutPublished(short)
     }
 
     try {
       const seconds = (await getVideo(short.videoId)).published
-      if (Number.isFinite(seconds)) return { ...short, published: seconds * 1000, isPublishedExact: true }
+      if (Number.isFinite(seconds) && seconds >= 0 && seconds * 1000 <= 8.64e15) {
+        return withPublished(short, seconds * 1000)
+      }
     } catch { }
-    return { ...short, isYatteePublicationDateMissing: true }
+    return { ...withoutPublished(short), isYatteePublicationDateMissing: true }
   })
 }
 

@@ -15,6 +15,8 @@ import { getLocalStorageItem, setLocalStorageItem } from '../safeLocalStorage.js
 // Enough for the formats of many videos. The answers don't change while the app runs.
 const MAX_CACHED_TRACKS = 1000
 const MAX_PERSISTED_TRACKS = 500
+// A track key names a codec and a size, so it stays far below this
+const MAX_PERSISTED_KEY_LENGTH = 1024
 const STORAGE_KEY = 'opentubex:decodingInfoCache:v1'
 // The browser's smoothness predictions change as it records playback, so a
 // later session asks again for answers older than this
@@ -73,10 +75,21 @@ function hydratePersistedCache() {
     if (!raw) return
     const parsed = JSON.parse(raw)
     if (parsed?.ua !== ua || !Array.isArray(parsed.entries)) return
-    for (const item of parsed.entries) {
-      if (!Array.isArray(item) || typeof item[0] !== 'string' || !Array.isArray(item[1]) || item[1].length < 3) continue
+    // A damaged or edited cache can hold far more than was ever saved, with
+    // answers dated in the future that would never grow old. Restore only
+    // the newest answers within the saved limits, as saving writes them.
+    const now = Date.now()
+    /** @type {[string, TrackInfo][]} */
+    const restored = []
+    const seen = new Set()
+    for (let index = parsed.entries.length - 1; index >= 0 && restored.length < MAX_PERSISTED_TRACKS; index--) {
+      const item = parsed.entries[index]
+      if (!Array.isArray(item) || typeof item[0] !== 'string' || item[0].length > MAX_PERSISTED_KEY_LENGTH ||
+        seen.has(item[0]) || !Array.isArray(item[1]) || item[1].length < 3) continue
       const [key, flags, savedAt] = item
-      if (!(Date.now() - Number(savedAt) < PERSISTED_MAX_AGE_MS)) continue
+      const age = now - Number(savedAt)
+      if (!(age >= 0 && age < PERSISTED_MAX_AGE_MS)) continue
+      seen.add(key)
       /** @type {MediaCapabilitiesDecodingInfo} */
       const info = {
         supported: Boolean(flags[0]),
@@ -84,8 +97,9 @@ function hydratePersistedCache() {
         powerEfficient: Boolean(flags[2]),
         keySystemAccess: null,
       }
-      trackInfos.set(key, { query: Promise.resolve(info), info, answeredAt: Number(savedAt) })
+      restored.push([key, { query: Promise.resolve(info), info, answeredAt: Number(savedAt) }])
     }
+    for (const [key, track] of restored.reverse()) trackInfos.set(key, track)
   } catch {
     // Ignore malformed cache entries.
   }

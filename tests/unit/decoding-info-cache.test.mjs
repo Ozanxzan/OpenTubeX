@@ -107,6 +107,60 @@ test('encrypted media keeps its own query, and a failed or unanswered one is ask
   assert.equal(queries.filter(query => query.keySystemConfiguration).length, 2)
 })
 
+test('a saved cache is restored within its limits, and future answers expire', async (t) => {
+  const originalNavigator = globalThis.navigator
+  t.after(() => {
+    Object.defineProperty(globalThis, 'navigator', { value: originalNavigator, configurable: true })
+    delete globalThis.localStorage
+  })
+  const keyFor = (height, codecs = 'vp09.00.41.08') =>
+    JSON.stringify(['video', 'media-source', `video/webm; codecs="${codecs}"`, 1280, height, 30, null, 'srgb', null])
+  const configFor = (height, codecs = 'vp09.00.41.08') =>
+    ({ type: 'media-source', video: { ...video(codecs, height, 9e5), width: 1280 } })
+
+  async function restore(entries) {
+    const values = new Map([['opentubex:decodingInfoCache:v1', JSON.stringify({ ua: 'TestUA', entries })]])
+    globalThis.localStorage = {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+      removeItem: key => values.delete(key)
+    }
+    const mediaCapabilities = fakeMediaCapabilities()
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { userAgent: 'TestUA', mediaCapabilities },
+      configurable: true
+    })
+    const { installDecodingInfoCache } = await load()
+    installDecodingInfoCache(mediaCapabilities)
+    return mediaCapabilities
+  }
+
+  // More saved tracks than the cache ever persists: only the newest 500 return.
+  const now = Date.now()
+  const many = []
+  for (let height = 100; height < 700; height++) many.push([keyFor(height), [true, true, true], now])
+  let mediaCapabilities = await restore(many)
+  await mediaCapabilities.decodingInfo(configFor(699))
+  await mediaCapabilities.decodingInfo(configFor(200))
+  assert.equal(mediaCapabilities.queries.length, 0)
+  await mediaCapabilities.decodingInfo(configFor(199))
+  assert.equal(mediaCapabilities.queries.length, 1, 'the oldest saved answers are not restored')
+
+  // An answer dated far in the future would otherwise never grow old, and a
+  // key far longer than any track the app asks about is not restored either.
+  const longCodecs = 'x'.repeat(2000)
+  mediaCapabilities = await restore([
+    [keyFor(720), [true, true, true], now + 10 * 365 * 24 * 60 * 60 * 1000],
+    [keyFor(1080, longCodecs), [true, true, true], now],
+    [keyFor(360), [true, true, true], now]
+  ])
+  await mediaCapabilities.decodingInfo(configFor(360))
+  assert.equal(mediaCapabilities.queries.length, 0)
+  await mediaCapabilities.decodingInfo(configFor(720))
+  await mediaCapabilities.decodingInfo(configFor(1080, longCodecs))
+  assert.equal(mediaCapabilities.queries.length, 2)
+})
+
 test('codec strings are corrected like Shaka corrects them', async () => {
   const { normalizeContentType } = await load()
   assert.equal(normalizeContentType('video/mp4; codecs="avc1.66.30"'), 'video/mp4; codecs="avc1.42001e"')
