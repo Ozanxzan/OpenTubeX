@@ -6,7 +6,7 @@ import {
   isSubscriptionFeedTypeEnabled
 } from './subscription-channels'
 import { getSubscriptionVideoSortTimestamp, getUpcomingPremiereTimestamp } from './subscription-entries'
-import { isVideoHiddenByPreferences } from './subscriptionFilters'
+import { isVideoHiddenByPreferences, matchesForbiddenText } from './subscriptionFilters'
 import { SUBSCRIPTION_FEEDS } from './subscriptionFeeds'
 import { getNewSubscriptionEntriesSnapshot } from './subscription-entry-snapshot'
 
@@ -234,7 +234,7 @@ export function buildNewSubscriptionFeed({
         .filter(entry => {
           const lowerCaseAuthor = entry.author?.toLowerCase()
           return entry.postId != null &&
-            !forbiddenTitles.some(text => lowerCaseAuthor?.includes(text))
+            !matchesForbiddenText(lowerCaseAuthor, forbiddenTitles)
         })),
     },
     stableUntil,

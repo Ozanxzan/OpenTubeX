@@ -113,16 +113,33 @@ export function isVideoHiddenByPreferences(video, {
 
   if (!forbiddenTitles?.length) return false
 
-  const lowerCaseTitle = video.title?.toLowerCase()
-  const lowerCaseAuthor = hideChannelsBasedOnText ? video.author?.toLowerCase() : undefined
+  return matchesForbiddenText(video.title?.toLowerCase(), forbiddenTitles) ||
+    (hideChannelsBasedOnText && matchesForbiddenText(video.author?.toLowerCase(), forbiddenTitles))
+}
 
-  for (let i = 0; i < forbiddenTitles.length; i++) {
-    const text = forbiddenTitles[i]
-    if (lowerCaseTitle?.includes(text) || (hideChannelsBasedOnText && lowerCaseAuthor?.includes(text))) {
-      return true
-    }
+/** @type {WeakMap<string[], RegExp>} */
+const forbiddenMatchers = new WeakMap()
+
+/**
+ * Whether lowercased text contains any forbidden phrase. One combined
+ * pattern scans the text once; checking each phrase with `includes`
+ * rescanned the title and author per phrase, so a long imported list
+ * made filtering every feed quadratic in the list's length. The parsed
+ * list is replaced, not edited, when it changes, so it keys its matcher.
+ * @param {string | undefined | null} lowerCaseText
+ * @param {string[]} forbiddenTitles in lowercase
+ */
+export function matchesForbiddenText(lowerCaseText, forbiddenTitles) {
+  if (lowerCaseText == null || forbiddenTitles.length === 0) return false
+
+  let matcher = forbiddenMatchers.get(forbiddenTitles)
+  if (matcher === undefined) {
+    matcher = new RegExp(forbiddenTitles
+      .map(phrase => phrase.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`))
+      .join('|'))
+    forbiddenMatchers.set(forbiddenTitles, matcher)
   }
-  return false
+  return matcher.test(lowerCaseText)
 }
 
 /**

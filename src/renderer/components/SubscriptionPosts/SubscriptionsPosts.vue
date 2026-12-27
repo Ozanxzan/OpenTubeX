@@ -39,6 +39,7 @@ import SubscriptionsTabUi from '../SubscriptionsTabUi/SubscriptionsTabUi.vue'
 import store from '../../store/index'
 
 import { useSubscriptionFeedTab } from '../../composables/useSubscriptionFeedTab'
+import { matchesForbiddenText } from '../../helpers/subscriptionFilters'
 
 const { t } = useI18n()
 
@@ -60,7 +61,7 @@ const { isLoading, items: allPosts, attemptedFetch, exposed } = useSubscriptionF
 
 const postList = computed(() => {
   const forbiddenTitles = store.getters.getForbiddenTitlesToRemove
-  return allPosts.value.filter(post => !forbiddenTitles.some(text => post.author.toLowerCase().includes(text)))
+  return allPosts.value.filter(post => !matchesForbiddenText(post.author?.toLowerCase(), forbiddenTitles))
 })
 
 defineExpose(exposed)

@@ -1,5 +1,5 @@
 <template>
-  <main class="externalMedia">
+  <div class="externalMedia">
     <!-- One layout for the loading, failed and loaded media, so the sidebar's
          panels stay as they are while the next entry of a playlist loads. -->
     <!-- Like on the watch page, parental control keeps media for adults from showing -->
@@ -709,7 +709,7 @@
       :thumbnail="thumbnail"
       @close="showDownloadPrompt = false"
     />
-  </main>
+  </div>
 </template>
 
 <script setup>

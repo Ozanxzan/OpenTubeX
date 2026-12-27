@@ -285,7 +285,7 @@ import FtShareButton from '../FtShareButton/FtShareButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtTranslationButton from '../FtTranslationButton/FtTranslationButton.vue'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { isVideoHiddenByPreferences, matchesForbiddenText } from '../../helpers/subscriptionFilters'
 import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
@@ -351,7 +351,7 @@ const forbiddenTitles = computed(() => {
 const videoTitleBlocked = computed(() => {
   const rawTitle = props.data.postContent?.content?.title
   const title = typeof rawTitle === 'string' ? rawTitle.toLowerCase() : null
-  return title != null && forbiddenTitles.value.some((text) => title.includes(text))
+  return matchesForbiddenText(title, forbiddenTitles.value)
 })
 
 /** @type {import('vue').ComputedRef<string | null>} */

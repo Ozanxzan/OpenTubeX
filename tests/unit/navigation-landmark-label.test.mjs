@@ -49,3 +49,23 @@ test('every navigation landmark has an accessible name', () => {
   }
   assert.deepEqual(unnamed, [])
 })
+
+test('only the app shell declares the main landmark', () => {
+  // App.vue wraps every route in role="main", so a view adding its own
+  // <main> leaves two main landmarks and landmark navigation cannot tell
+  // which one is the page. StorageStartupError replaces the whole app
+  // (mounted on its own in main.js), so its <main> is the only one then.
+  const allowed = new Set(['App.vue', 'components/StorageStartupError/StorageStartupError.vue'])
+  const extra = []
+  for (const entry of readdirSync(renderer, { recursive: true })) {
+    // Recursive readdir joins with the platform separator
+    if (!entry.endsWith('.vue') || allowed.has(entry.replaceAll('\\', '/'))) continue
+    const source = readFileSync(new URL(entry, renderer), 'utf8')
+    for (const tag of openingTags(source)) {
+      const boundRole = /:role="([^"]*)"/.exec(tag.text)?.[1]
+      if (tag.name === 'main' || /\brole="main"/.test(tag.text) ||
+        /(['"`])main\1/.test(boundRole ?? '')) extra.push(entry)
+    }
+  }
+  assert.deepEqual(extra, [])
+})

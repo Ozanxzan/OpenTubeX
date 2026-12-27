@@ -127,7 +127,7 @@ import {
 
 import store from '../../store/index'
 import { isOnAiSlopList } from '../../helpers/aiSlopList'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { isVideoHiddenByPreferences, matchesForbiddenText } from '../../helpers/subscriptionFilters'
 import { externalMediaHistoryItem, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 
 // Functional pass-through avoids mounting a full FtBlockedItem component
@@ -342,13 +342,13 @@ function isHidden({ hiddenChannelNames, hiddenVideoIds, forbiddenTitles, otherFi
     // hide channels by author
     return attrsToCheck.some(a => a != null && hiddenChannelNames.has(a)) ||
       (otherFilters && isOnAiSlopList(aiSlopChannels.value, { authorId: props.data.id ?? props.data.authorId })) ||
-      (lowerCaseName != null && forbiddenTitles.some((text) => lowerCaseName.includes(text)))
+      matchesForbiddenText(lowerCaseName, forbiddenTitles)
   } else if (dataType === 'playlist') {
     const lowerCaseTitle = props.data.title?.toLowerCase()
     const lowerCaseChannelName = props.data.channelName?.toLowerCase()
 
-    if ((lowerCaseTitle != null && forbiddenTitles.some((text) => lowerCaseTitle.includes(text))) ||
-      (lowerCaseChannelName != null && forbiddenTitles.some((text) => lowerCaseChannelName.includes(text)))) {
+    if (matchesForbiddenText(lowerCaseTitle, forbiddenTitles) ||
+      matchesForbiddenText(lowerCaseChannelName, forbiddenTitles)) {
       return true
     }
 
@@ -389,7 +389,7 @@ const blocked = computed(() => {
   // Feeds remove posts by blocked authors themselves when blocked items are hidden
   if (finalDataType.value === 'community') {
     const lowerCaseAuthor = props.data.author?.toLowerCase()
-    return lowerCaseAuthor != null && forbiddenTitles.value.some((text) => lowerCaseAuthor.includes(text))
+    return matchesForbiddenText(lowerCaseAuthor, forbiddenTitles.value)
   }
 
   return isHidden({

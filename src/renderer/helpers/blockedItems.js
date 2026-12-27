@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 
 import store from '../store/index'
-import { isVideoHiddenByPreferences } from './subscriptionFilters'
+import { isVideoHiddenByPreferences, matchesForbiddenText } from './subscriptionFilters'
 
 /**
  * Whether a list shows the entry blurred because a block list matches it.
@@ -26,11 +26,7 @@ export function isBlurredByBlockLists(video, { useChannelsHidden = true, useVide
  * @param {string[]} forbiddenTitles in lowercase
  */
 export function containsForbiddenText(texts, forbiddenTitles) {
-  if (forbiddenTitles.length === 0) return false
-  return texts.some(text => {
-    const lowerCaseText = text?.toLowerCase()
-    return lowerCaseText != null && forbiddenTitles.some(forbidden => lowerCaseText.includes(forbidden))
-  })
+  return texts.some(text => matchesForbiddenText(text?.toLowerCase(), forbiddenTitles))
 }
 
 /**
