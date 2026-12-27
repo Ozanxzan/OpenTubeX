@@ -130,9 +130,25 @@ const emit = defineEmits(['timestamp-event'])
  * @param {PointerEvent} event
  */
 function catchTimestampClick(event) {
+  // Only the primary button seeks: a middle click opens the href in a new
+  // tab through `auxclick`, and a right click opens the context menu.
+  if (event.button !== 0) {
+    return
+  }
+
   const target = event.target instanceof Element
     ? event.target.closest('a[data-time]')
     : null
+
+  // Modified clicks (Ctrl/Cmd or Shift, including Ctrl+Enter on the focused
+  // link) open the timestamp href in a new tab or window instead of seeking.
+  // A timestamp anchor without an href (remote markup can carry `data-time`
+  // alone, or have its href stripped by the sanitizer) has nothing to open,
+  // so it still seeks.
+  if ((event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) &&
+    target?.getAttribute('href')) {
+    return
+  }
 
   if (target?.dataset.time) {
     const timeSeconds = parseInt(target.dataset.time)

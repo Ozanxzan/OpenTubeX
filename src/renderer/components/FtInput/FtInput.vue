@@ -1301,11 +1301,22 @@ async function updateVisibleDataList(preserveSelectionAfterRemoval = false) {
     // title of a link in the search history.
     const lowerCaseInputData = inputData.value.toLowerCase()
 
-    visibleDataListIndexes.value = props.dataList
-      .map((_, index) => index)
-      .filter(index => props.dataList[index].toLowerCase().includes(lowerCaseInputData) ||
-        props.dataListProperties[index]?.displayText?.toLowerCase().includes(lowerCaseInputData))
-    visibleDataList.value = visibleDataListIndexes.value.map(index => props.dataList[index])
+    // One pass, as a list can hold tens of thousands of rows (the RSSHub
+    // services) and this runs on every keystroke: an index array for every
+    // row, filtered and mapped back to entries, reads each row again.
+    const { dataList, dataListProperties } = props
+    const indexes = []
+    const visible = []
+    for (let index = 0, { length } = dataList; index < length; index++) {
+      const entry = dataList[index]
+      if (entry.toLowerCase().includes(lowerCaseInputData) ||
+        dataListProperties[index]?.displayText?.toLowerCase().includes(lowerCaseInputData)) {
+        indexes.push(index)
+        visible.push(entry)
+      }
+    }
+    visibleDataListIndexes.value = indexes
+    visibleDataList.value = visible
   }
 
   // Keep the same row selected only while the removal is reflected in the
