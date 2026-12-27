@@ -9,7 +9,7 @@ import {
   setLocalStorageItem
 } from '../../src/renderer/helpers/safeLocalStorage.js'
 import { usePanelSize } from '../../src/renderer/composables/usePanelSize.js'
-import { getRememberedPlayerVolume } from '../../src/renderer/helpers/player/volume-storage.js'
+import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../src/renderer/helpers/player/volume-storage.js'
 import { readAnnouncedRssFeedItems } from '../../src/renderer/helpers/rssFeedNewItems.js'
 import { loadLastSearchPlatform, saveLastSearchPlatform } from '../../src/renderer/helpers/searchPlatforms.js'
 import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from '../../src/renderer/views/ExternalMedia/twitchFrequentEmotes.js'
@@ -350,5 +350,65 @@ test('blocked session storage degrades the playback and paging memos instead of 
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor)
     else delete globalThis.sessionStorage
+  }
+})
+
+test('corrupt remembered volumes fall back instead of silencing or blasting playback', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const values = new Map()
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, value),
+        removeItem: key => values.delete(key)
+      }
+    })
+    values.set('playerVolume', '0.2')
+    // A string or array is not a device map: its length/index must not
+    // become a volume for a device that happens to be named so.
+    values.set('playerVolumePerOutputDevice', '"abc"')
+    assert.equal(getRememberedPlayerVolume('length').volume, 0.2)
+    values.set('playerVolumePerOutputDevice', '[0.9]')
+    assert.equal(getRememberedPlayerVolume('0').volume, 0.2)
+    // A device never stores 0, so a non-positive or non-finite entry is
+    // corrupt and must not silence (or blast) the next video.
+    for (const corrupt of ['{"speakers":-5}', '{"speakers":0}', '{"speakers":1e999}']) {
+      values.set('playerVolumePerOutputDevice', corrupt)
+      assert.equal(getRememberedPlayerVolume('speakers').volume, 0.2, corrupt)
+    }
+    values.set('playerVolume', 'Infinity')
+    assert.equal(getRememberedPlayerVolume(null), null)
+    values.set('playerVolume', '-5')
+    assert.equal(getRememberedPlayerVolume(null), null)
+
+    // Writing over a corrupt map drops it instead of spreading its indices,
+    // and a non-finite volume is never persisted.
+    values.set('playerVolumePerOutputDevice', '"abc"')
+    setRememberedPlayerVolume(0.4, false, 'speakers')
+    assert.deepEqual(JSON.parse(values.get('playerVolumePerOutputDevice')), { speakers: 0.4 })
+    setRememberedPlayerVolume(Number.NaN, false, 'speakers')
+    assert.equal(values.get('playerVolume'), '0.4')
+
+    // A device named like a prototype member is an own entry, not a setter,
+    // and an absent one falls back instead of answering with the prototype.
+    setRememberedPlayerVolume(0.7, false, '__proto__')
+    assert.deepEqual(Object.entries(JSON.parse(values.get('playerVolumePerOutputDevice'))).find(([name]) => name === '__proto__'), ['__proto__', 0.7])
+    assert.equal(getRememberedPlayerVolume('__proto__').volume, 0.7)
+    assert.equal(getRememberedPlayerVolume('toString').volume, 0.7)
+
+    // The device map stays bounded, keeping the most recently used devices.
+    for (let index = 0; index < 60; index++) {
+      setRememberedPlayerVolume(0.5, false, `device-${index}`)
+    }
+    setRememberedPlayerVolume(0.6, false, 'device-59')
+    const stored = JSON.parse(values.get('playerVolumePerOutputDevice'))
+    assert.equal(Object.keys(stored).length, 50)
+    assert.equal(stored['device-9'], undefined)
+    assert.equal(stored['device-59'], 0.6)
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+    else delete globalThis.localStorage
   }
 })

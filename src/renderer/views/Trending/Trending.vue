@@ -315,6 +315,12 @@ watch(region, () => {
   if (trendingCache.value[currentTab.value] === null) getTrendingInfo()
 })
 
+// A tab opened on an unsupported backend never loaded, so switching to a
+// supported one would otherwise leave a blank panel with no loader or retry.
+watch(isBackendSupported, (supported) => {
+  if (supported && trendingCache.value[currentTab.value] === null) getTrendingInfo()
+})
+
 useFeedRefreshShortcut(() => !isLoading.value[currentTab.value], () => getTrendingInfo(true))
 </script>
 

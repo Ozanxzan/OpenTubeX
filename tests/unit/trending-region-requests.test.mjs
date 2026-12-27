@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { nextTick, reactive } from 'vue'
+
+import { mountComponent, setUpComponent } from '../helpers/mount-component.mjs'
 
 const source = readFileSync(new URL('../../src/renderer/views/Trending/Trending.vue', import.meta.url), 'utf8')
 
@@ -77,4 +79,40 @@ test('a loaded but empty trending tab shows the empty state, an unloaded one doe
   assert.equal(showsEmptyTrending.value, true)
   currentTab.value = 'sports'
   assert.equal(showsEmptyTrending.value, false)
+})
+
+test('switching to a supported backend loads a trending tab that never loaded', async () => {
+  const requests = []
+  const commits = []
+  const getters = reactive({
+    getBackendPreference: 'invidious',
+    getBackendFallback: false,
+    getRegion: 'US',
+    getLastTrendingRefreshTimestamp: {},
+    getTrendingCacheForRegion: () => ({ gaming: null, music: null, sports: null, podcasts: null })
+  })
+  const { unmount } = await mountComponent('src/renderer/views/Trending/Trending.vue', {
+    stand: {
+      process: { env: { SUPPORTS_LOCAL_API: true } },
+      document: { activeElement: {}, body: {} },
+      store: { getters, commit: (name, payload) => commits.push({ name, payload }) },
+      getSessionStorageItem: () => null,
+      setSessionStorageItem() {},
+      getLocalTrending: (region, category) => new Promise(resolve => {
+        requests.push({ region, category, resolve })
+      })
+    }
+  })
+
+  // Opened on an unsupported backend, the tab has nothing cached or loading.
+  assert.deepEqual(requests, [])
+
+  getters.getBackendPreference = 'local'
+  await nextTick()
+
+  assert.deepEqual(requests.map(({ region, category }) => [region, category]), [['US', 'gaming']])
+  requests[0].resolve(['current'])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(commits.find(({ name }) => name === 'setTrendingCache')?.payload.value, ['current'])
+  unmount()
 })
