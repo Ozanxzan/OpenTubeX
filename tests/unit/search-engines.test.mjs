@@ -45,6 +45,32 @@ test('accepts valid custom engines and rejects unsafe templates', () => {
   assert.equal(engines.some(engine => engine.id === 'custom-unsafe'), false)
 })
 
+test('keeps only the first custom engine per id without wasting the cap', () => {
+  const duplicate = {
+    id: 'custom-duplicate',
+    name: 'First',
+    url: 'https://first.example/search?q=%s',
+    enabled: true
+  }
+  const engines = parseSearchEngines([
+    // An invalid namesake doesn't claim the id from the valid engine after it
+    { ...duplicate, name: 'Invalid', url: 'javascript:alert(%s)' },
+    duplicate,
+    { ...duplicate, name: 'Second', url: 'https://second.example/search?q=%s' },
+    ...Array.from({ length: 19 }, () => ({ ...duplicate })),
+    {
+      id: 'custom-distinct',
+      name: 'Distinct',
+      url: 'https://distinct.example/search?q=%s',
+      enabled: true
+    }
+  ])
+
+  const custom = engines.slice(DEFAULT_SEARCH_ENGINES.length)
+  assert.deepEqual(custom.map(engine => engine.id), ['custom-duplicate', 'custom-distinct'])
+  assert.equal(custom[0].name, 'First')
+})
+
 test('validates reusable HTTP search URL templates', () => {
   assert.equal(isValidSearchUrlTemplate('https://example.com/search?q=%s'), true)
   assert.equal(isValidSearchUrlTemplate('https://example.com/search'), false)

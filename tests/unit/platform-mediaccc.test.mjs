@@ -289,6 +289,36 @@ test('keeps only the page of talk search results that was asked for', async () =
   assert.equal(widePage.continuation, '2')
 })
 
+test('keeps only the newest 10000 talks and conference search results it caches', async () => {
+  // Both lists come whole and stay in a cache of four for their later
+  // pages, so an answer naming far more than any conference or search
+  // holds must not keep them all
+  const events = Array.from({ length: 10_001 }, (_, index) => event(index + 1, {
+    release_date: new Date(Date.UTC(2024, 0, 1) + index * 1000).toISOString()
+  }))
+  const talks = fakeFetch(() => Response.json({ ...conference(), events }))
+  const channel = { platform: 'mediaccc', id: 'exc24', name: 'Example Conference 2024', url: 'https://media.ccc.de/c/exc24' }
+  const first = await mediaccc.getChannelPage(talks.fetch, channel, 'videos', null)
+  assert.equal(first.results[0].item.id, 'guid-10001')
+  const last = await mediaccc.getChannelPage(talks.fetch, channel, 'videos', '200')
+  assert.equal(last.results.length, 50)
+  assert.equal(last.results.at(-1).item.id, 'guid-2')
+  assert.equal(last.continuation, null)
+
+  const conferences = Array.from({ length: 10_001 }, (_, index) => conference({
+    acronym: `exc${index}`,
+    title: `Example Conference ${index}`,
+    event_last_released_at: new Date(Date.UTC(2024, 0, 1) + index * 1000).toISOString()
+  }))
+  const search = fakeFetch(() => Response.json({ conferences }))
+  const found = await mediaccc.search(search.fetch, 'example conference', 'channels', null)
+  assert.equal(found.results[0].channel.id, 'exc10000')
+  const foundLast = await mediaccc.search(search.fetch, 'example conference', 'channels', '200')
+  assert.equal(foundLast.results.length, 50)
+  assert.equal(foundLast.results.at(-1).channel.id, 'exc1')
+  assert.equal(foundLast.continuation, null)
+})
+
 test('drops talks whose GUID is not a GUID', async () => {
   const events = [
     event(1, { guid: 'x'.repeat(100_000) }),

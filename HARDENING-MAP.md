@@ -2247,3 +2247,14 @@ Peninjau: setDashQuality dan previousQuality
 korup ikut disaring.
 Lint, typecheck, unit penuh 6.950 lulus.
 Sisa browser/HP, manifest korup live.
+
+### 2026-12-27 ronde 164, commit ronde ini
+
+Pekerja 1: engine pencarian custom ber-id
+sama didedupe sebelum cap 20.
+Pekerja 2: daftar cache Bilibili dan
+media.ccc dibatasi 10.000 entri.
+Peninjau: entri rusak tidak memakan cap;
+parse engine berhenti di 20 custom.
+Lint, typecheck, unit penuh 6.953 lulus.
+Sisa URL kredensial, daftar transien.

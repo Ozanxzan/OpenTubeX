@@ -73,8 +73,11 @@ export function parseSearchEngines(setting) {
 
   if (!Array.isArray(entries)) entries = []
 
+  // Only the built-ins' stored states are read back, so an imported list
+  // naming far more engines doesn't leave a map of all of them behind
+  const builtInIds = new Set(DEFAULT_SEARCH_ENGINES.map(engine => engine.id))
   const storedById = new Map(entries
-    .filter(entry => entry != null && typeof entry === 'object' && typeof entry.id === 'string')
+    .filter(entry => entry != null && typeof entry === 'object' && builtInIds.has(entry.id))
     .map(entry => [entry.id, entry]))
 
   const builtIns = DEFAULT_SEARCH_ENGINES.map(engine => ({
@@ -84,15 +87,24 @@ export function parseSearchEngines(setting) {
       : engine.enabled
   }))
 
-  const custom = entries
-    .filter(isValidCustomEngine)
-    .slice(0, MAX_CUSTOM_SEARCH_ENGINES)
-    .map(engine => ({
+  // Settings rows are keyed and edited by id, so a repeated id would make
+  // toggling, renaming, or removing one engine hit its namesake too. The
+  // first valid engine per id wins, and entries past the cap of distinct
+  // engines can't change the result, so they aren't validated at all.
+  const seenCustomIds = new Set()
+  /** @type {{ id: string, name: string, url: string, enabled: boolean }[]} */
+  const custom = []
+  for (const engine of entries) {
+    if (custom.length >= MAX_CUSTOM_SEARCH_ENGINES) break
+    if (!isValidCustomEngine(engine) || seenCustomIds.has(engine.id)) continue
+    seenCustomIds.add(engine.id)
+    custom.push({
       id: engine.id,
       name: engine.name.trim(),
       url: engine.url,
       enabled: engine.enabled
-    }))
+    })
+  }
 
   return [...builtIns, ...custom]
 }

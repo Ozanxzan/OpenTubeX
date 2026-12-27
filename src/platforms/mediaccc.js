@@ -23,6 +23,8 @@ const SEARCH_PAGE_SIZE = 25
 const PAGE_SIZE = 50
 /** How many conferences or conference searches, and for how long, keep their lists for their later pages */
 const CONFERENCE_CACHE_SIZE = 4
+/** Talks or conferences of one cached list, far more than a conference or search holds */
+const MAX_CACHED_RESULTS = 10_000
 const CONFERENCE_CACHE_MS = 10 * 60_000
 
 /** Acronyms are case-sensitive, and some have spaces. Dot-only ones would climb API paths. */
@@ -148,8 +150,12 @@ async function getConference(fetch, acronym, signal) {
   const channel = parseConference(response?.data)
   if (!channel) return null
   const events = Array.isArray(response?.data.events) ? response.data.events : []
+  // The whole conference stays cached for its later pages, so an answer
+  // naming far more talks than a conference holds keeps only its newest
+  // ones instead of retaining them all in each of the cached conferences
   const items = events.flatMap(event => parseEvent(event, channel) ?? [])
     .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
+    .slice(0, MAX_CACHED_RESULTS)
   return { channel, items }
 }
 
@@ -260,6 +266,8 @@ async function searchConferences(fetch, query, page, signal) {
       .flatMap(data => {
         return channelResults(parseConference(data))
       })
+      // As with a conference's talks, only the newest of the cached list
+      .slice(0, MAX_CACHED_RESULTS)
     // A search that started later already cached its list; this older one
     // must not replace it for the pages that follow that one.
     if ((conferenceSearches.get(query)?.order ?? 0) < order) {

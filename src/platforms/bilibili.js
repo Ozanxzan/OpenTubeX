@@ -37,6 +37,8 @@ const SEARCH_DURATIONS = /** @type {Record<string, string | undefined>} */ ({ '-
 const SEASON_PAGE_SIZE = 50
 /** How many collections, and for how long, keep their videos for their later pages */
 const SEASON_CACHE_SIZE = 4
+/** Videos of one collection kept for its later pages, far more than a collection holds */
+const MAX_SEASON_ITEMS = 10_000
 const SEASON_CACHE_MS = 10 * 60_000
 /** How many channels' live rooms one request looks up */
 const LIVE_STATUS_BATCH = 50
@@ -534,16 +536,27 @@ async function loadSeason(fetch, id, signal) {
   const itemCount = count(info.media_count)
   if (itemCount !== undefined) playlist.itemCount = itemCount
   const medias = Array.isArray(data.medias) ? data.medias : []
-  const items = medias.flatMap(media => videoItem({
-    bvid: media?.bvid,
-    title: media?.title,
-    cover: media?.cover,
-    published: media?.pubtime,
-    duration: media?.duration,
-    views: media?.cnt_info?.play,
-    author: boundedText(media?.upper?.name, MAX_DISPLAY_NAME_LENGTH) || author,
-    channelId: mid(media?.upper?.mid) || channelId
-  }) ?? [])
+  // The whole collection stays cached for its later pages, so an answer
+  // naming far more videos than a collection holds keeps only its first
+  // ones instead of retaining them all in each of the cached collections.
+  // Entries without a usable video id don't spend that allowance, so a
+  // run of them at the front can't push every showable video out.
+  /** @type {PlatformItem[]} */
+  const items = []
+  for (const media of medias) {
+    if (items.length >= MAX_SEASON_ITEMS) break
+    const item = videoItem({
+      bvid: media?.bvid,
+      title: media?.title,
+      cover: media?.cover,
+      published: media?.pubtime,
+      duration: media?.duration,
+      views: media?.cnt_info?.play,
+      author: boundedText(media?.upper?.name, MAX_DISPLAY_NAME_LENGTH) || author,
+      channelId: mid(media?.upper?.mid) || channelId
+    })
+    if (item) items.push(item)
+  }
   return { playlist, items }
 }
 

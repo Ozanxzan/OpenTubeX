@@ -426,3 +426,36 @@ test('leaves absurd image addresses out and keeps the unscaled image at the cap'
   const fits = `https://i0.hdslb.com/bfs/archive/${'a'.repeat(2048 - 'https://i0.hdslb.com/bfs/archive/'.length - '.jpg'.length - '@480w_270h_1c.webp'.length)}.jpg`
   assert.equal(await thumbnail(fits), `${fits}@480w_270h_1c.webp`)
 })
+
+test('keeps only the first 10000 videos of a collection it caches', async () => {
+  // A collection comes whole and stays in a cache of four for its later
+  // pages, so an answer naming far more videos than a collection holds
+  // must not keep them all
+  const videoId = index => `BV1${[...String(index).padStart(9, '0')].map(digit => 'ABCDEFGHJK'[Number(digit)]).join('')}`
+  const medias = Array.from({ length: 10_001 }, (_, index) => ({ bvid: videoId(index), title: `Video ${index}` }))
+  const { fetch } = fakeFetch(() => ok({
+    info: { title: 'Collection', media_count: 10_001, upper: { mid: 123456, name: 'Example User' } },
+    medias
+  }))
+
+  const first = await bilibili.getPlaylist(fetch, 'season:99', null)
+  assert.equal(first.page.results[0].item.id, videoId(0))
+  assert.equal(first.page.continuation, '2')
+  const last = await bilibili.getPlaylist(fetch, 'season:99', '200')
+  assert.equal(last.page.results.length, 50)
+  assert.equal(last.page.results.at(-1).item.id, videoId(9999))
+  assert.equal(last.page.continuation, null)
+
+  // Entries without a usable video id don't spend the allowance either,
+  // so a run of them at the front can't hide every showable video
+  const broken = fakeFetch(() => ok({
+    info: { title: 'Collection', media_count: 10_001, upper: { mid: 123456, name: 'Example User' } },
+    medias: [
+      ...Array.from({ length: 10_000 }, () => ({ bvid: 'bad', title: 'Broken' })),
+      { bvid: videoId(10_000), title: 'Tail' }
+    ]
+  }))
+  const tail = await bilibili.getPlaylist(broken.fetch, 'season:100', null)
+  assert.deepEqual(tail.page.results.map(result => result.item.id), [videoId(10_000)])
+  assert.equal(tail.page.continuation, null)
+})
