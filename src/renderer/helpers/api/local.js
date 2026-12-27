@@ -596,7 +596,7 @@ export async function getLocalSearchResults(query, filters, safetyMode, signal, 
 
   return parseInRequestLanguage(innertube, () => ({
     ...handleSearchResponse(response),
-    searchCorrection: parseSearchCorrection(response.results),
+    searchCorrection: parseSearchCorrection(limitMediaList(response.results, MAX_PAGE_ENTRIES)),
     searchParams
   }))
 }
@@ -3517,7 +3517,12 @@ export async function getLocalArtistTopicChannelReleasesContinuation(channel, co
  * @param {YT.Search} response
  */
 function handleSearchResponse(response) {
-  const notice = response.results?.find(item => item.type === 'BackgroundPromo')
+  // A search page holds a few dozen entries, like an Invidious page, so
+  // only that many are examined: an oversized page is not parsed,
+  // retained, or rendered whole, and its continuation still loads the
+  // next page.
+  const pageResults = limitMediaList(response.results, MAX_PAGE_ENTRIES)
+  const notice = pageResults.find(item => item.type === 'BackgroundPromo')
   const searchNotice = notice
     ? boundLocalEntryText({
         title: notice.title?.toString() ?? '',
@@ -3533,7 +3538,7 @@ function handleSearchResponse(response) {
     }
   }
 
-  const results = response.results
+  const results = pageResults
     .filter((item) => {
       return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView'
     })

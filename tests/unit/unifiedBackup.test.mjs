@@ -315,3 +315,91 @@ test('a backup setting with a nested __proto__ key is invalid', () => {
   assert.equal({}.polluted, undefined)
   validateUnifiedBackup({ settings: { subscriptionChannelSettings: { channel: { notify: true } } } })
 })
+
+test('a backup thumbnail or profile icon of absurd size is invalid', () => {
+  // Thumbnails are image addresses and profile icons are 256-pixel data URLs;
+  // a giant one would be stored as-is and carried into every later backup.
+  const giantThumbnail = `https://example.com/${'a'.repeat(8192)}`
+  const giantIcon = `data:image/webp;base64,${'A'.repeat(1024 * 1024)}`
+  assert.throws(
+    () => validateUnifiedBackup({ profiles: [{ _id: MAIN_PROFILE_ID, name: null, icon: { type: 'image', value: giantIcon }, subscriptions: [] }] }),
+    /Invalid backup profiles/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ profiles: [{ _id: MAIN_PROFILE_ID, name: null, subscriptions: [{ id: 'channel', thumbnail: giantThumbnail }] }] }),
+    /Invalid backup profiles/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ playlists: [{ _id: 'list', playlistName: 'List', videos: [{ videoId: 'abcdefghijk', thumbnail: giantThumbnail }] }] }),
+    /Invalid backup playlists/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', thumbnail: giantThumbnail }] }),
+    /Invalid backup history/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', thumbnail: { url: 'https://example.com/a.jpg' } }] }),
+    /Invalid backup history/
+  )
+  // Saved playlists and pinned comment copies carry thumbnails the same way.
+  const bookmark = thumbnailUrl => ({
+    playlist: { id: 'list', title: 'List', thumbnail_url: thumbnailUrl },
+    uploader: { id: 'channel', name: 'Channel', avatar: 'https://example.com/a.jpg' }
+  })
+  assert.throws(
+    () => validateUnifiedBackup({ settings: { playlistBookmarks: [bookmark(giantThumbnail)] } }),
+    /Invalid backup settings/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({
+      profiles: [{ _id: MAIN_PROFILE_ID, name: null, subscriptions: [], playlistBookmarks: [{ ...bookmark(null), uploader: { id: 'channel', name: 'Channel', avatar: giantThumbnail } }] }]
+    }),
+    /Invalid backup profiles/
+  )
+  for (const settings of [
+    { pinnedChannels: [{ id: 'channel', thumbnail: giantThumbnail }] },
+    { pinnedChannelMetadata: { channel: { thumbnail: giantThumbnail } } },
+    { timestampNotes: [{ id: 'note', thumbnail: giantThumbnail }] },
+    { followedChannels: [{ id: 'channel', avatar: giantThumbnail }] },
+    { followedRssFeeds: [{ url: 'https://example.com/feed', avatar: giantThumbnail }] },
+  ]) {
+    assert.throws(() => validateUnifiedBackup({ settings }), /Invalid backup settings/)
+  }
+  assert.throws(
+    () => validateUnifiedBackup({
+      commentPins: [{
+        _id: 'abcdefghijk',
+        commentIds: ['comment'],
+        commentSnapshots: [{ id: 'comment', replies: [{ id: 'reply', authorThumb: giantThumbnail, replies: [] }] }]
+      }]
+    }),
+    /Invalid backup commentPins/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({
+      commentPins: [{
+        _id: 'abcdefghijk',
+        commentIds: ['comment'],
+        commentSnapshots: [{ id: 'comment', imageAttachment: { image: { sources: [{ url: giantThumbnail }] } }, replies: [] }]
+      }]
+    }),
+    /Invalid backup commentPins/
+  )
+  // Ordinary thumbnails, a missing one, and a small icon still restore,
+  // as do ones exactly at the limits.
+  validateUnifiedBackup({
+    profiles: [{ _id: MAIN_PROFILE_ID, name: null, icon: { type: 'image', value: 'A'.repeat(1024 * 1024) }, subscriptions: [] }],
+    history: [{ videoId: 'abcdefghijk', thumbnail: 'a'.repeat(8192) }],
+  })
+  validateUnifiedBackup({
+    profiles: [{ _id: MAIN_PROFILE_ID, name: null, icon: { type: 'image', value: 'data:image/webp;base64,AA==' }, subscriptions: [{ id: 'channel', thumbnail: null }, { id: 'other' }] }],
+    playlists: [{ _id: 'list', playlistName: 'List', videos: [{ videoId: 'abcdefghijk', thumbnail: 'https://i.ytimg.com/vi/abcdefghijk/default.jpg' }] }],
+    history: [{ videoId: 'abcdefghijk', thumbnail: 'https://i.ytimg.com/vi/abcdefghijk/default.jpg' }, { videoId: 'lmnopqrstuv' }],
+    settings: { playlistBookmarks: [bookmark('https://i.ytimg.com/vi/abcdefghijk/default.jpg')] },
+    commentPins: [{
+      _id: 'abcdefghijk',
+      commentIds: ['comment'],
+      commentSnapshots: [{ id: 'comment', authorThumb: 'https://example.com/a.jpg', replies: [] }]
+    }],
+  })
+})

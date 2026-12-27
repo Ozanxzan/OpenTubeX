@@ -2370,3 +2370,15 @@ key preview berprefix channel-.
 Lint, typecheck, unit penuh 6.982 lulus.
 Sisa tmi-sent-ts, edges/offset replay,
 blocked users, thumbnail raksasa backup.
+
+### 2026-12-27 ronde 175, commit ronde ini
+
+Pekerja 1: thumbnail/ikon backup raksasa
+ditolak validasi, cap 8192 dan 1 MiB.
+Pekerja 2: halaman search lokal dibatasi
+100 entri seperti Invidious.
+Peninjau: thumbnail bookmark, settings,
+dan commentPins backup ikut dibatasi.
+Lint, typecheck, unit penuh 6.984 lulus.
+Sisa teks backup raksasa, Trending/hashtag
+lokal, community posts, lampiran lokal.

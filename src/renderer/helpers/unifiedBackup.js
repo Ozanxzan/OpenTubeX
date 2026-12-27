@@ -23,6 +23,11 @@ export const PROFILE_DATA_SECTIONS = ['playlists', 'history', 'searchHistory', '
 const MAX_ARCHIVE_SIZE = 128 * 1024 * 1024
 const MAX_ENTRY_SIZE = 256 * 1024 * 1024
 const MAX_TOTAL_SIZE = 256 * 1024 * 1024
+// Thumbnails are image addresses, as long as other media addresses get, and
+// profile icons are 256-pixel data URLs, far below this. A giant one would
+// be stored as-is and carried into every later backup.
+const MAX_THUMBNAIL_LENGTH = 8192
+const MAX_PROFILE_ICON_LENGTH = 1024 * 1024
 
 /**
  * Subscription imports add the channels a profile lacks and may set its icon.
@@ -352,21 +357,62 @@ export function validateUnifiedBackup(data) {
     }
     return false
   }
-  if (Object.hasOwn(data, 'settings') && (!isRecord(data.settings) || hasProtoKey(data.settings))) throw new Error('Invalid backup settings')
+  const thumbnail = value => value === undefined || value === null ||
+    (typeof value === 'string' && value.length <= MAX_THUMBNAIL_LENGTH)
+  const profileIcon = value => value === undefined || value === null ||
+    (isRecord(value) && (value.value === undefined ||
+      (typeof value.value === 'string' && value.value.length <= MAX_PROFILE_ICON_LENGTH)))
+  // Saved playlists keep their thumbnail and the uploader's avatar, in the
+  // shared settings or on a separate profile, and restore as they are.
+  const bookmarkThumbnails = value => value === undefined || value === null ||
+    (Array.isArray(value) && value.every(bookmark => !isRecord(bookmark) ||
+      ((!isRecord(bookmark.playlist) || thumbnail(bookmark.playlist.thumbnail_url)) &&
+        (!isRecord(bookmark.uploader) || thumbnail(bookmark.uploader.avatar)))))
+  // Pinned comment copies keep their author and creator thumbnails and any
+  // attached image's sources, replies included, and restore as they are.
+  const snapshotThumbnails = snapshots => {
+    if (!Array.isArray(snapshots)) return true
+    const stack = [...snapshots]
+    while (stack.length > 0) {
+      const snapshot = stack.pop()
+      if (!isRecord(snapshot)) continue
+      if (!thumbnail(snapshot.authorThumb) || !thumbnail(snapshot.creatorThumbnail) ||
+        !thumbnail(snapshot.memberIconUrl)) return false
+      const sources = snapshot.imageAttachment?.image?.sources
+      if (Array.isArray(sources) && !sources.every(source => !isRecord(source) || thumbnail(source.url))) return false
+      if (Array.isArray(snapshot.replies)) stack.push(...snapshot.replies)
+    }
+    return true
+  }
+  // The shared settings' own thumbnails and avatars restore as they are too:
+  // pinned channels and their refreshed metadata, timestamp notes, and the
+  // followed platform channels and RSS feeds.
+  const listThumbnails = (value, field) => value === undefined || value === null ||
+    (Array.isArray(value) && value.every(entry => !isRecord(entry) || thumbnail(entry[field])))
+  const settingsThumbnails = settings => bookmarkThumbnails(settings.playlistBookmarks) &&
+    listThumbnails(settings.pinnedChannels, 'thumbnail') &&
+    listThumbnails(settings.timestampNotes, 'thumbnail') &&
+    listThumbnails(settings.followedChannels, 'avatar') &&
+    listThumbnails(settings.followedRssFeeds, 'avatar') &&
+    (settings.pinnedChannelMetadata === undefined || settings.pinnedChannelMetadata === null ||
+      (isRecord(settings.pinnedChannelMetadata) &&
+        Object.values(settings.pinnedChannelMetadata).every(entry => !isRecord(entry) || thumbnail(entry.thumbnail))))
+  if (Object.hasOwn(data, 'settings') && (!isRecord(data.settings) || hasProtoKey(data.settings) ||
+    !settingsThumbnails(data.settings))) throw new Error('Invalid backup settings')
   // The own settings of profiles, by profile ID
   const profileSettings = data.settings?.profileSettings
   if (profileSettings !== undefined && (!isRecord(profileSettings) || Object.values(profileSettings).some(settings => !isRecord(settings)))) throw new Error('Invalid backup settings')
   const sections = {
     // A separate profile whose ID can't name its datastores would silently share the others' data.
     profiles: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' &&
-      (record.separate !== true || record._id === MAIN_PROFILE_ID || isValidSeparateProfileId(record._id)) && (record._id === MAIN_PROFILE_ID ? record.name === null || typeof record.name === 'string' : typeof record.name === 'string' && record.name !== '') && Array.isArray(record.subscriptions) && record.subscriptions.every(channel => isRecord(channel) && typeof channel.id === 'string' && channel.id !== ''),
-    playlists: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && typeof record.playlistName === 'string' && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && typeof video.videoId === 'string' && video.videoId !== ''),
-    history: record => isRecord(record) && typeof record.videoId === 'string' && record.videoId !== '' && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
+      (record.separate !== true || record._id === MAIN_PROFILE_ID || isValidSeparateProfileId(record._id)) && (record._id === MAIN_PROFILE_ID ? record.name === null || typeof record.name === 'string' : typeof record.name === 'string' && record.name !== '') && profileIcon(record.icon) && bookmarkThumbnails(record.playlistBookmarks) && Array.isArray(record.subscriptions) && record.subscriptions.every(channel => isRecord(channel) && typeof channel.id === 'string' && channel.id !== '' && thumbnail(channel.thumbnail)),
+    playlists: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && typeof record.playlistName === 'string' && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && typeof video.videoId === 'string' && video.videoId !== '' && thumbnail(video.thumbnail)),
+    history: record => isRecord(record) && typeof record.videoId === 'string' && record.videoId !== '' && thumbnail(record.thumbnail) && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
     // A legacy search can have no time and no query, its ID is the query,
     // but a time or query that is there must be usable, or the search never
     // expires and sorts unpredictably.
     searchHistory: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && (record.query === undefined || (typeof record.query === 'string' && record.query !== '')) && (record.lastUpdatedAt === undefined || (Number.isFinite(record.lastUpdatedAt) && record.lastUpdatedAt >= 0)),
-    commentPins: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && Array.isArray(record.commentIds) && record.commentIds.every(commentId => typeof commentId === 'string'),
+    commentPins: record => isRecord(record) && typeof record._id === 'string' && record._id !== '' && Array.isArray(record.commentIds) && record.commentIds.every(commentId => typeof commentId === 'string') && snapshotThumbnails(record.commentSnapshots),
   }
   for (const [section, valid] of Object.entries(sections)) {
     if (Object.hasOwn(data, section) && (!Array.isArray(data[section]) || !data[section].every(valid))) throw new Error(`Invalid backup ${section}`)

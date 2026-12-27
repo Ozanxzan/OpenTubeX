@@ -73,6 +73,18 @@ test('does not offer authentication for unrelated YouTube search notices', () =>
   assert.equal(result.searchNotice.requiresAuthentication, false)
 })
 
+test('examines only a page of an oversized local search response', () => {
+  const items = Array.from({ length: 150 }, (_, index) => ({
+    videoRenderer: { videoId: `video-${index}`, title: { runs: [{ text: `Video ${index}` }] } }
+  }))
+  const result = normalize(searchResponse(items))
+  // A search page holds a few dozen entries, like an Invidious page;
+  // entries past the page bound are not parsed or rendered whole.
+  assert.equal(result.results.length, 100)
+  assert.equal(result.results[0].video_id, 'video-0')
+  assert.equal(result.results[99].video_id, 'video-99')
+})
+
 test('parses a search continuation that has no header, as YouTube sends to mobile browsers', () => {
   const response = new YT.Search({}, {
     data: {
