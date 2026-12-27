@@ -544,6 +544,7 @@
 }
 
 .tabBarResizeHandle:hover,
+.tabBarResizeHandle:focus-visible,
 .tab-bar-resizing .tabBarResizeHandle {
   background: linear-gradient(
     to right,

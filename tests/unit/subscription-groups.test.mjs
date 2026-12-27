@@ -213,6 +213,25 @@ test('imported CSV group columns add channels to existing groups and create miss
   ])
 })
 
+test('importing many channels into one group keeps each channel once, in order', () => {
+  const channels = Array.from({ length: 3000 }, (_, index) => ({
+    id: `UC${index}`,
+    groups: ['Tech', ...(index % 2 === 0 ? ['News'] : [])],
+  }))
+  // A second pass over the same channels, in reverse, adds nothing
+  const groups = addChannelsToNamedGroups(
+    [{ id: 'tech', name: 'Tech', channelIds: ['UC0'] }],
+    [...channels, ...channels.toReversed()],
+    () => 'news'
+  )
+  assert.deepEqual(groups.map(group => group.id), ['tech', 'news'])
+  assert.deepEqual(groups[0].channelIds, channels.map(channel => channel.id))
+  assert.deepEqual(
+    groups[1].channelIds,
+    channels.filter((_, index) => index % 2 === 0).map(channel => channel.id)
+  )
+})
+
 test('exported group names read back unchanged', () => {
   const names = ['News;Tech', 'Q & A, more', 'C:\\Videos', 'Ends with \\', '\\;', 'Music']
   assert.deepEqual(parseImportedGroupNames([formatExportedGroupNames(names)]), names)

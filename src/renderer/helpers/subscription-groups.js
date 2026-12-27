@@ -184,6 +184,9 @@ export function parseImportedGroupNames(cells) {
 export function addChannelsToNamedGroups(groups, channels, createId = () => crypto.randomUUID()) {
   const result = groups.map(group => ({ ...group, channelIds: [...group.channelIds] }))
   const byName = new Map(result.map(group => [group.name.toLowerCase(), group]))
+  // Membership checks against a Set: scanning channelIds for every imported
+  // channel makes a large import into one group quadratic.
+  const memberIds = new Map(result.map(group => [group, new Set(group.channelIds)]))
   for (const channel of channels) {
     for (const name of channel.groups ?? []) {
       // The group editor limits names to 255 characters; the cut can
@@ -195,8 +198,13 @@ export function addChannelsToNamedGroups(groups, channels, createId = () => cryp
         group = { id: createId(), name: groupName, channelIds: [] }
         result.push(group)
         byName.set(groupName.toLowerCase(), group)
+        memberIds.set(group, new Set())
       }
-      if (!group.channelIds.includes(channel.id)) group.channelIds.push(channel.id)
+      const members = memberIds.get(group)
+      if (!members.has(channel.id)) {
+        members.add(channel.id)
+        group.channelIds.push(channel.id)
+      }
     }
   }
   return result

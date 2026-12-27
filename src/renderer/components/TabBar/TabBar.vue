@@ -162,9 +162,14 @@
     :class="`position-${tabBarPosition}`"
     role="separator"
     aria-orientation="vertical"
+    tabindex="0"
     :aria-label="t('Resize Tab Bar')"
+    :aria-valuemin="MIN_VERTICAL_TAB_BAR_WIDTH"
+    :aria-valuemax="MAX_VERTICAL_TAB_BAR_WIDTH"
+    :aria-valuenow="store.getters.getVerticalTabBarWidth"
     :title="t('Resize Tab Bar')"
     @pointerdown="handleResizePointerDown"
+    @keydown="handleResizeKeydown"
     @dblclick="resetTabBarWidth"
   />
 </template>
@@ -1422,6 +1427,35 @@ function stopTabBarResize() {
 
 function resetTabBarWidth() {
   store.dispatch('updateVerticalTabBarWidth', DEFAULT_VERTICAL_TAB_BAR_WIDTH)
+}
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function handleResizeKeydown(event) {
+  // Alt/Cmd+arrows navigate back and forward and Ctrl+arrows are shortcuts;
+  // Shift+arrows still step, as on the panel resize handle, but
+  // Shift+Home/End extends a text selection or is a shortcut, as on
+  // other sliders.
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.shiftKey && (event.key === 'Home' || event.key === 'End')) return
+  const current = store.getters.getVerticalTabBarWidth
+  let width
+  if (event.key === 'Home') {
+    width = MIN_VERTICAL_TAB_BAR_WIDTH
+  } else if (event.key === 'End') {
+    width = MAX_VERTICAL_TAB_BAR_WIDTH
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    // Arrows move the handle itself, so on a right-hand bar ArrowLeft widens.
+    const direction = (event.key === 'ArrowRight' ? 1 : -1) *
+      (tabBarPosition.value === 'right' ? -1 : 1)
+    width = current + direction * 10
+  } else {
+    return
+  }
+  event.preventDefault()
+  width = Math.max(MIN_VERTICAL_TAB_BAR_WIDTH, Math.min(MAX_VERTICAL_TAB_BAR_WIDTH, width))
+  if (width !== current) store.dispatch('updateVerticalTabBarWidth', width)
 }
 
 // ===== Tab actions =====
