@@ -186,6 +186,15 @@ test('parses who is in the chat, and who joins and leaves it', () => {
   assert.deepEqual(parseTwitchMembership(':viewer.tmi.twitch.tv 353 viewer = #example :Example helper  lurker'), { left: false, logins: ['example', 'helper', 'lurker'] })
   assert.deepEqual(parseTwitchMembership(':helper!helper@helper.tmi.twitch.tv JOIN #example'), { left: false, logins: ['helper'] })
   assert.deepEqual(parseTwitchMembership(':lurker!lurker@lurker.tmi.twitch.tv PART #example'), { left: true, logins: ['lurker'] })
+  // Twitch names the chatters of small channels only, so a broken line
+  // naming far more, or names no login can be, is not retained whole in
+  // the presence sets, whose cap counts entries, not their size.
+  const many = Array.from({ length: 5000 }, (_, index) => `user${index}`).join(' ')
+  assert.deepEqual(parseTwitchMembership(`:viewer.tmi.twitch.tv 353 viewer = #example :${many}`).logins,
+    Array.from({ length: 1000 }, (_, index) => `user${index}`))
+  assert.deepEqual(parseTwitchMembership(`:viewer.tmi.twitch.tv 353 viewer = #example :${'a'.repeat(100_000)} not-a-login helper`),
+    { left: false, logins: ['helper'] })
+  assert.equal(parseTwitchMembership(`:${'a'.repeat(100_000)}!${'a'.repeat(100_000)}@example.tmi.twitch.tv JOIN #example`), null)
   // Messages that only read like them are chat.
   assert.equal(parseTwitchMembership('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :lurker PART #example'), null)
   assert.equal(parseTwitchMembership(':viewer.tmi.twitch.tv 366 viewer #example :End of /NAMES list'), null)

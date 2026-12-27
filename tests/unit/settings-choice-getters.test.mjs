@@ -727,6 +727,12 @@ test('saved sync strings that are not strings show as empty', () => {
     setSyncServerTokenRotation: 'syncServerTokenRotation',
     // Its settings field calls `trim` on the saved value.
     setPeerTubeSearchServer: 'peerTubeSearchServer',
+    // SponsorBlock calls `trim` on the user ID, a truthy non-string
+    // generated ID shows as set and is hashed as the ID, and the RSSHub
+    // prompt calls `trim` on the saved instance when it opens.
+    setSponsorBlockUserId: 'sponsorBlockUserId',
+    setSponsorBlockGeneratedUserId: 'sponsorBlockGeneratedUserId',
+    setRssHubInstance: 'rssHubInstance',
   }
   for (const [mutation, field] of Object.entries(fields)) {
     for (const value of [null, 123, true, {}, undefined]) {
@@ -761,6 +767,13 @@ test('saved sync strings that are not strings show as empty', () => {
   }, 'profile')
   assert.equal(plan(123).values.peerTubeSearchServer, '')
   assert.equal(plan(' own.example ').values.peerTubeSearchServer, ' own.example ')
+  // A profile's own RSSHub instance skips the mutation the same way.
+  const rssHubPlan = own => settingsModule.planProfileSettings({
+    rssHubInstance: 'shared.example',
+    profileSettingsState: { applied: null, shared: {}, overrides: { profile: { rssHubInstance: own } } },
+  }, 'profile')
+  assert.equal(rssHubPlan(123).values.rssHubInstance, '')
+  assert.equal(rssHubPlan(' own.example ').values.rssHubInstance, ' own.example ')
 })
 
 test('imported pinned lists that are not lists of pins show as the usable pins', () => {

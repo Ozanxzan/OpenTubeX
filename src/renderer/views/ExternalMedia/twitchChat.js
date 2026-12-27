@@ -101,8 +101,18 @@ export function parseTwitchChatNotice(id, text) {
  */
 export function parseTwitchMembership(line) {
   const names = /^:[^ ]+ 353 [^ ]+ [=*@] #[^ ]+ :(.*)$/.exec(line)
-  if (names) return { left: false, logins: names[1].toLowerCase().split(' ').filter(Boolean) }
-  const change = /^:(\w+)![^ ]+ (JOIN|PART) #[^ ]+$/.exec(line)
+  if (names) {
+    // Only the names Twitch could send for such a channel are read, and
+    // only logins among them: a broken line naming far more, or one name
+    // without end, must not be allocated and retained whole in the
+    // presence sets, whose cap counts entries, not their size.
+    const logins = []
+    for (const name of names[1].split(' ', 1000)) {
+      if (/^\w{1,25}$/.test(name)) logins.push(name.toLowerCase())
+    }
+    return { left: false, logins }
+  }
+  const change = /^:(\w{1,25})![^ ]+ (JOIN|PART) #[^ ]+$/.exec(line)
   return change ? { left: change[2] === 'PART', logins: [change[1].toLowerCase()] } : null
 }
 

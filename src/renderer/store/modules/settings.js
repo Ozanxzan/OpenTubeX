@@ -776,8 +776,9 @@ function normalizeProfileSetting(settingId, value) {
   switch (settingId) {
     case 'preferredCaptionLocale': return normalizeYouTubeCaptionLanguageCode(value)
     case 'tabBarPosition': return normalizeTabBarPosition(value)
-    // The one string setting a profile can own, see `customMutations`.
-    case 'peerTubeSearchServer': return typeof value === 'string' ? value : ''
+    // The string settings a profile can own, see `customMutations`.
+    case 'peerTubeSearchServer':
+    case 'rssHubInstance': return typeof value === 'string' ? value : ''
     default: {
       const fallback = DEFAULT_SETTINGS[settingId]
       return typeof fallback === 'boolean' ? settingBoolean(value, fallback) : value
@@ -1781,14 +1782,17 @@ const customMutations = {
   // key or salt passes the saved-key checks, then fails every encrypted
   // sync without prompting for the passphrase. The URL falls back to empty,
   // not the default server, so a saved token is never sent somewhere the
-  // user did not name. The PeerTube search server is the same: its settings
-  // field calls `trim` on the saved value. A real string keeps its exact
-  // value, spaces and all.
+  // user did not name. The PeerTube search server and the RSSHub instance
+  // are the same: their settings fields call `trim` on the saved value, as
+  // SponsorBlock does on its user ID, and a truthy non-string generated ID
+  // would show as set and be hashed as the ID. A real string keeps its
+  // exact value, spaces and all.
   ...Object.fromEntries([
     'syncServerUrl', 'syncServerUsername', 'syncServerToken',
     'syncServerDeviceId', 'syncServerDeviceName', 'syncServerPrivacyKey',
     'syncServerPrivacySalt', 'syncServerExpiredSession',
     'syncServerTokenRotation', 'peerTubeSearchServer',
+    'sponsorBlockUserId', 'sponsorBlockGeneratedUserId', 'rssHubInstance',
   ].map(settingId => [defaultMutationId(settingId), (state, value) => {
     assignSharedSetting(state, settingId, typeof value === 'string' ? value : '')
   }])),
