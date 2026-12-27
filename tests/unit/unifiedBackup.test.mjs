@@ -403,3 +403,153 @@ test('a backup thumbnail or profile icon of absurd size is invalid', () => {
     }],
   })
 })
+
+test('a backup name, title or description of absurd size is invalid', () => {
+  // Names and titles are made far shorter than this, and descriptions and
+  // comment text too; a giant one would be stored as-is and carried into
+  // every later backup, as a giant thumbnail would.
+  const giantName = 'a'.repeat(1001)
+  const giantDescription = 'a'.repeat(20_001)
+  const giantId = 'a'.repeat(8193)
+  assert.throws(
+    () => validateUnifiedBackup({ profiles: [{ _id: 'profile', name: giantName, subscriptions: [] }] }),
+    /Invalid backup profiles/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ profiles: [{ _id: MAIN_PROFILE_ID, name: null, subscriptions: [{ id: 'channel', name: giantName }] }] }),
+    /Invalid backup profiles/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ playlists: [{ _id: 'list', playlistName: giantName, videos: [] }] }),
+    /Invalid backup playlists/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ playlists: [{ _id: 'list', playlistName: 'List', description: giantDescription, videos: [] }] }),
+    /Invalid backup playlists/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ playlists: [{ _id: 'list', playlistName: 'List', videos: [{ videoId: 'abcdefghijk', title: giantName }] }] }),
+    /Invalid backup playlists/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ playlists: [{ _id: 'list', playlistName: 'List', videos: [{ videoId: giantId }] }] }),
+    /Invalid backup playlists/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', title: giantName }] }),
+    /Invalid backup history/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', author: giantName }] }),
+    /Invalid backup history/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', title: { text: 'Title' } }] }),
+    /Invalid backup history/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({
+      commentPins: [{
+        _id: 'abcdefghijk',
+        commentIds: ['comment'],
+        commentSnapshots: [{ id: 'comment', author: 'Author', text: 'Text', replies: [{ id: 'reply', author: 'Author', text: giantDescription, replies: [] }] }]
+      }]
+    }),
+    /Invalid backup commentPins/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({
+      commentPins: [{
+        _id: 'abcdefghijk',
+        commentIds: ['comment'],
+        commentSnapshots: [{ id: 'comment', author: giantName, text: 'Text', replies: [] }]
+      }]
+    }),
+    /Invalid backup commentPins/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({
+      watchStats: { records: [{ date: '2026-09-26', seconds: 1, channels: [{ id: 'channel', name: giantName }] }], adjustment: null }
+    }),
+    /Invalid backup watchStats/
+  )
+  // The settings' own lists and saved playlists carry names and titles the
+  // same way, in a profile's own settings too.
+  for (const settings of [
+    { playlistBookmarks: [{ playlist: { id: 'list', title: giantName }, uploader: { id: 'channel', name: 'Channel' } }] },
+    { playlistBookmarks: [{ playlist: { id: 'list', title: 'List', description: giantDescription }, uploader: { id: 'channel', name: 'Channel' } }] },
+    { pinnedChannels: [{ id: 'channel', name: giantName }] },
+    { pinnedChannelMetadata: { channel: { name: giantName } } },
+    { timestampNotes: [{ id: 'note', title: 'Title', text: 'a'.repeat(5001) }] },
+    { timestampNotes: [{ id: 'note', title: giantName, text: 'Note' }] },
+    { followedChannels: [{ platform: 'peertube', id: 'channel', name: giantName }] },
+    { followedRssFeeds: [{ url: 'https://example.com/feed', title: giantName }] },
+    { profileSettings: { profile: { pinnedChannels: [{ id: 'channel', name: giantName }] } } },
+  ]) {
+    assert.throws(() => validateUnifiedBackup({ settings }), /Invalid backup settings/)
+  }
+  assert.throws(
+    () => validateUnifiedBackup({
+      profiles: [{
+        _id: MAIN_PROFILE_ID,
+        name: null,
+        subscriptions: [],
+        playlistBookmarks: [{ playlist: { id: 'list', title: 'List' }, uploader: { id: 'channel', name: giantName } }]
+      }]
+    }),
+    /Invalid backup profiles/
+  )
+  // Ordinary names, titles and descriptions still restore, as do ones
+  // exactly at the limits and a long history description, which is cut as
+  // the record is saved.
+  validateUnifiedBackup({
+    profiles: [{ _id: 'profile', name: 'a'.repeat(1000), subscriptions: [{ id: 'channel', name: 'Channel' }] }],
+    playlists: [{ _id: 'list', playlistName: 'List', description: 'a'.repeat(20_000), videos: [{ videoId: 'abcdefghijk', title: 'Title', author: 'Author' }] }],
+    history: [{ videoId: 'abcdefghijk', title: 'Title', author: 'Author', description: 'a'.repeat(20_001) }],
+    settings: { timestampNotes: [{ id: 'note', title: 'Title', channelName: 'Channel', text: 'a'.repeat(5000) }] },
+    commentPins: [{
+      _id: 'abcdefghijk',
+      commentIds: ['comment'],
+      commentSnapshots: [{ id: 'comment', author: 'Author', text: 'a'.repeat(20_000), replies: [] }]
+    }],
+    watchStats: { records: [{ date: '2026-09-26', seconds: 1, channels: [{ id: 'channel', name: 'Channel', videos: ['abcdefghijk'] }] }], adjustment: null },
+  })
+})
+
+test('a name saved as its own long ID or address still restores, other giant fields do not', () => {
+  // Untitled media from other sites and unnamed channels are saved under
+  // their address or ID, which can pass the name limit on its own.
+  const longId = `https://example.com/${'a'.repeat(2000)}`
+  validateUnifiedBackup({
+    profiles: [{ _id: MAIN_PROFILE_ID, name: null, subscriptions: [{ id: longId, name: longId }] }],
+    playlists: [{ _id: 'list', playlistName: 'List', videos: [{ videoId: longId, title: longId }] }],
+    history: [{ videoId: longId, title: longId }],
+    settings: {
+      pinnedChannels: [{ id: longId, name: longId }],
+      followedChannels: [{ platform: 'peertube', id: longId, name: longId }],
+      timestampNotes: [{ id: 'note', videoId: longId, externalUrl: longId, title: longId, text: 'Note' }],
+    },
+  })
+  const giantName = 'a'.repeat(1001)
+  const giantId = 'a'.repeat(8193)
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', title: 'Title', authorThumbnail: giantId }] }),
+    /Invalid backup history/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({
+      commentPins: [{
+        _id: 'abcdefghijk',
+        commentIds: ['comment'],
+        commentSnapshots: [{ id: 'comment', author: 'Author', text: 'Text', dataType: giantName, replies: [] }]
+      }]
+    }),
+    /Invalid backup commentPins/
+  )
+  for (const settings of [
+    { pinnedChannels: [{ id: 'channel', name: 'Channel', channelId: giantId }] },
+    { pinnedChannels: [{ id: 'channel', name: 'Channel', platform: giantName }] },
+  ]) {
+    assert.throws(() => validateUnifiedBackup({ settings }), /Invalid backup settings/)
+  }
+})

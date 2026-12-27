@@ -123,6 +123,7 @@ import { vTouchRange } from '../../helpers/touchRange'
 import { computed, inject, ref, useId, watch } from 'vue'
 import { Translation as I18nT } from 'vue-i18n'
 
+import { formatNumber } from '../../helpers/utils'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -208,12 +209,17 @@ const valuePrecision = computed(() => {
 
 const showsMinValueLabel = computed(() => props.minValueLabel !== '' && currentValue.value === props.minValue)
 
-const displayValue = computed(() => currentValue.value.toFixed(valuePrecision.value))
+const formatValue = (value) => formatNumber(value, {
+  minimumFractionDigits: valuePrecision.value,
+  maximumFractionDigits: valuePrecision.value
+})
+
+const displayValue = computed(() => formatValue(currentValue.value))
 
 // Reserve room for the complete value and unit, without spacing them apart.
 const widestValue = computed(() => {
-  const min = props.minValue.toFixed(valuePrecision.value)
-  const max = props.maxValue.toFixed(valuePrecision.value)
+  const min = formatValue(props.minValue)
+  const max = formatValue(props.maxValue)
   return `${min.length > max.length ? min : max}${props.valueExtension ?? ''}`
 })
 
