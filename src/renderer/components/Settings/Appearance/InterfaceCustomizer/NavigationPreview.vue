@@ -178,9 +178,15 @@ const channels = computed(() => {
     ? store.getters.getCurrentInvidiousInstanceUrl
     : null
   const subscriptions = activeProfile.value.subscriptions.slice(0, 4).map(channel => {
-    const thumbnail = channel.thumbnail?.replace(/=s\d+/, '=s35')
+    // A restored backup only has to name each channel by a string ID, so a
+    // corrupt one can leave a non-string thumbnail behind. Only a string
+    // thumbnail can be resized or shown; the rest falls back to no thumbnail
+    // like the side navigation's does, instead of throwing while rendering.
+    const thumbnail = typeof channel.thumbnail === 'string' && channel.thumbnail.trim() !== '' ? channel.thumbnail.replace(/=s\d+/, '=s35') : null
     return {
-      key: channel.id,
+      // Prefixed like the side navigation's pinned channels, so a channel
+      // whose ID names a placeholder cannot share its key.
+      key: `channel-${channel.id}`,
       thumbnail: thumbnail && instanceUrl ? youtubeImageUrlToInvidious(thumbnail, instanceUrl) : thumbnail,
     }
   })

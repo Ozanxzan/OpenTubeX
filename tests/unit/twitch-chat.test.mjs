@@ -472,3 +472,72 @@ test('caps chat display names and falls back to the login for blank ones', () =>
   assert.equal(parseTwitchChatUser({ data: { user: { id: '1', login: 'viewer', displayName: huge } } }).name, 'x'.repeat(200))
   assert.equal(parseTwitchChatUser({ data: { user: { id: '1', login: 'viewer', displayName: '  ' } } }).name, 'viewer')
 })
+
+test('caps chat message text however Twitch sends it', () => {
+  const huge = 'x'.repeat(100_000)
+  const capped = 'x'.repeat(2000)
+  // A Twitch message holds at most 500 characters, as a saved chat's parser
+  // already assumes; a broken line or answer naming far more must not be
+  // retained and rendered whole in the chat list.
+  const live = parseTwitchIrcMessage(`@id=1;reply-parent-msg-body=${huge};reply-parent-msg-id=p1;reply-parent-user-login=parent :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :${huge}`)
+  assert.equal(live.text, capped)
+  assert.equal(live.reply.text, capped)
+  assert.equal(parseTwitchIrcMessage(`@id=2 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :${capped}`).text, capped)
+  // The cut does not leave half an emoji behind
+  assert.equal(parseTwitchIrcMessage(`@id=3 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :${'x'.repeat(1999)}😀`).text, 'x'.repeat(1999))
+
+  assert.equal(parseTwitchIrcCommand(`:tmi.twitch.tv NOTICE #example :${huge}`).text, capped)
+
+  const notice = parseTwitchUserNotice(`@id=n1;login=fan;msg-id=resub;system-msg=${huge} :tmi.twitch.tv USERNOTICE #example :${huge}`)
+  assert.equal(notice.text, capped)
+  assert.equal(notice.notice.system, capped)
+
+  const replay = parseTwitchReplayPage({
+    data: {
+      video: {
+        comments: {
+          edges: [{
+            node: {
+              id: 'm1',
+              contentOffsetSeconds: 1,
+              commenter: { login: 'viewer' },
+              message: { fragments: [{ text: huge }, { text: huge }] }
+            }
+          }]
+        }
+      }
+    }
+  })
+  assert.equal(replay.messages[0].text, capped)
+
+  const recent = parseTwitchRecentMessages({
+    data: {
+      channel: {
+        recentChatMessages: [{
+          id: 'm1',
+          sentAt: '2026-12-06T12:00:01Z',
+          sender: { login: 'viewer' },
+          content: { text: huge, fragments: [{ text: huge }] },
+          parentMessage: { id: 'm0', sender: { login: 'parent' }, content: { text: huge } }
+        }, {
+          id: 'm2',
+          sentAt: '2026-12-06T12:00:02Z',
+          sender: { login: 'viewer' },
+          content: { fragments: [{ text: huge }, { text: huge }] }
+        }]
+      }
+    }
+  })
+  assert.equal(recent[0].text, capped)
+  assert.equal(recent[0].reply.text, capped)
+  assert.equal(recent[1].text, capped)
+
+  // Empty fragments are examined only up to the fragment bound, so a list
+  // of nothing else is not walked whole to find its text.
+  const replayWith = fragments => parseTwitchReplayPage({
+    data: { video: { comments: { edges: [{ node: { id: 'm1', contentOffsetSeconds: 1, commenter: { login: 'viewer' }, message: { fragments } } }] } } }
+  }).messages[0].text
+  const empty = Array.from({ length: 1000 }, () => ({ text: '' }))
+  assert.equal(replayWith([...empty, { text: 'hello' }]), '')
+  assert.equal(replayWith([...empty.slice(1), { text: 'hello' }]), 'hello')
+})

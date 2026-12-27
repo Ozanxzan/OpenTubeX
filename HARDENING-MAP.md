@@ -2358,3 +2358,15 @@ cache main, label pinned ikut dijaga.
 Lint, typecheck, unit penuh 6.980 lulus.
 Sisa NavigationPreview thumbnail, label
 Download, box SIDX/Cues, live playback.
+
+### 2026-12-27 ronde 174, commit ronde ini
+
+Pekerja 1: thumbnail korup tidak lagi
+crash pratinjau navigasi Settings.
+Pekerja 2: teks chat Twitch semua jalur
+dibatasi 2000 karakter.
+Peninjau: fragment/emote replay dibatasi,
+key preview berprefix channel-.
+Lint, typecheck, unit penuh 6.982 lulus.
+Sisa tmi-sent-ts, edges/offset replay,
+blocked users, thumbnail raksasa backup.

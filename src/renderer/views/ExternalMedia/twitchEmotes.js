@@ -71,12 +71,23 @@ export function getTwitchReplayEmotes(fragments) {
   // characters, so fragments past twice the emote bound are not its
   // fragments; a list of nothing but text is not walked whole either.
   let examined = 0
+  // A message's text is kept to at most 2000 characters, so an emote past
+  // that is never shown; a fragment's text is counted only up to there,
+  // never copied whole to find how far past it runs.
+  const MAX_MESSAGE_LENGTH = 2000
   for (const fragment of fragments) {
-    if (ranges.length >= MAX_MESSAGE_EMOTES || examined >= MAX_MESSAGE_EMOTES * 2) break
+    if (ranges.length >= MAX_MESSAGE_EMOTES || examined >= MAX_MESSAGE_EMOTES * 2 || position > MAX_MESSAGE_LENGTH) break
     examined++
-    const length = Array.from(typeof fragment?.text === 'string' ? fragment.text : '').length
+    let length = 0
+    if (typeof fragment?.text === 'string') {
+      const characters = fragment.text[Symbol.iterator]()
+      while (!characters.next().done) {
+        length++
+        if (position + length > MAX_MESSAGE_LENGTH) break
+      }
+    }
     const id = fragment?.emote?.emoteID
-    if (length > 0 && typeof id === 'string' && TWITCH_EMOTE_ID.test(id)) {
+    if (length > 0 && position + length <= MAX_MESSAGE_LENGTH && typeof id === 'string' && TWITCH_EMOTE_ID.test(id)) {
       ranges.push({ id, start: position, end: position + length - 1 })
     }
     position += length

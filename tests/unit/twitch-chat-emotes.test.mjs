@@ -251,7 +251,9 @@ test('bounds the emote ranges of one message, live and in replays', () => {
   const tag = `25:${Array.from({ length: 5000 }, () => '0-4').join(',')}`
   assert.equal(parseTwitchEmotesTag(tag).length, 500)
   const fragments = Array.from({ length: 5000 }, () => ({ text: 'Kappa', emote: { emoteID: '25' } }))
-  assert.equal(getTwitchReplayEmotes(fragments).length, 500)
+  // Only the emotes inside the kept 2000 characters can show, as in a
+  // saved chat, whose fragments are cut to that length first.
+  assert.equal(getTwitchReplayEmotes(fragments).length, 400)
   // Positions of hundreds of digits are not positions in a message.
   assert.deepEqual(parseTwitchEmotesTag(`25:${'9'.repeat(400)}-${'9'.repeat(400)},0-4`), [{ id: '25', start: 0, end: 4 }])
   // Invalid positions and text fragments are examined only up to the
@@ -262,4 +264,12 @@ test('bounds the emote ranges of one message, live and in replays', () => {
   const textFragments = Array.from({ length: 1000 }, () => ({ text: 'x' }))
   assert.deepEqual(getTwitchReplayEmotes([...textFragments, { text: 'Kappa', emote: { emoteID: '25' } }]), [])
   assert.equal(getTwitchReplayEmotes([...textFragments.slice(1), { text: 'Kappa', emote: { emoteID: '25' } }]).length, 1)
+  // A fragment's text is counted only up to the kept message length, so a
+  // huge one holds no shown emote and hides the fragments after it.
+  assert.deepEqual(getTwitchReplayEmotes([{ text: 'x'.repeat(100_000), emote: { emoteID: '25' } }]), [])
+  assert.deepEqual(getTwitchReplayEmotes([{ text: 'x'.repeat(100_000) }, { text: 'Kappa', emote: { emoteID: '25' } }]), [])
+  assert.deepEqual(
+    getTwitchReplayEmotes([{ text: 'x'.repeat(1995) }, { text: 'Kappa', emote: { emoteID: '25' } }]),
+    [{ id: '25', start: 1995, end: 1999 }]
+  )
 })

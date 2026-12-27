@@ -16,7 +16,7 @@ export function parseTwitchIrcCommand(line) {
     command: /** @type {'USERSTATE' | 'NOTICE'} */ (match[2]),
     tags: parseTags(match[1]),
     channel: match[3],
-    text: match[4] ?? ''
+    text: capMessageText(match[4] ?? '')
   }
 }
 
@@ -202,6 +202,41 @@ function parseTags(raw) {
   }))
 }
 
+// A Twitch message holds at most 500 characters, as a saved chat's parser
+// already assumes; a broken line or answer naming far more must not be
+// retained and rendered whole in the chat list.
+const MAX_MESSAGE_TEXT = 2000
+
+/**
+ * @param {unknown} value
+ * @returns {string} the text cut to the message bound, or empty for other values
+ */
+function capMessageText(value) {
+  // The cut can split an emoji in half; its orphaned half is not text
+  return typeof value === 'string' ? value.slice(0, MAX_MESSAGE_TEXT).replace(/[\uD800-\uDBFF]$/, '') : ''
+}
+
+/** Text and emote fragments alternate in a message, as the emote reader assumes */
+const MAX_MESSAGE_FRAGMENTS = 1000
+
+/**
+ * The text of a message's fragments, read only up to the message bound, so
+ * the rest of a huge fragment list is never joined whole. Empty fragments
+ * are examined only up to the same fragment bound, so a list of nothing
+ * else is not walked whole either.
+ * @param {{ text?: unknown }[]} fragments
+ */
+function fragmentsText(fragments) {
+  let text = ''
+  let examined = 0
+  for (const fragment of fragments) {
+    if (text.length >= MAX_MESSAGE_TEXT || examined >= MAX_MESSAGE_FRAGMENTS) break
+    examined++
+    if (typeof fragment?.text === 'string') text += fragment.text.slice(0, MAX_MESSAGE_TEXT - text.length)
+  }
+  return capMessageText(text)
+}
+
 const TAG_ESCAPES = { ':': ';', s: ' ', '\\': '\\', r: '\r', n: '\n' }
 
 /**
@@ -229,7 +264,7 @@ function parseReply(tags) {
     id,
     login,
     name: twitchDisplayName(unescapeTwitchTag(tags['reply-parent-display-name']), login),
-    text: unescapeTwitchTag(tags['reply-parent-msg-body']),
+    text: capMessageText(unescapeTwitchTag(tags['reply-parent-msg-body'])),
     threadId: tags['reply-thread-parent-msg-id'] || id
   }
 }
@@ -283,7 +318,7 @@ export function parseTwitchIrcMessage(line) {
   const login = match[2].split('!')[0].toLowerCase()
   const action = ACTION.exec(match[3])
   // The emote positions of an action count from its text.
-  const text = action ? action[1] : match[3]
+  const text = capMessageText(action ? action[1] : match[3])
   const reply = parseReply(tags)
   const bits = parseCount(tags.bits, 0)
   const effect = tags['msg-id']
@@ -396,13 +431,13 @@ export function parseTwitchUserNotice(line) {
   if (!type) return null
   const login = (tags.login ?? '').toLowerCase()
   const action = ACTION.exec(match[2] ?? '')
-  const text = action ? action[1] : match[2] ?? ''
+  const text = capMessageText(action ? action[1] : match[2] ?? '')
   const event = parseNoticeEvent(type, tags)
   return {
     ...parseSender(tags, login, text),
     text,
     ...(action ? { action: true } : {}),
-    notice: { ...event, system: unescapeTwitchTag(tags['system-msg']) }
+    notice: { ...event, system: capMessageText(unescapeTwitchTag(tags['system-msg'])) }
   }
 }
 
@@ -549,7 +584,7 @@ export function parseTwitchReplayPage(payload) {
       id: node.id,
       login,
       name: twitchDisplayName(node.commenter?.displayName, login),
-      text: fragments.map(fragment => typeof fragment?.text === 'string' ? fragment.text : '').join(''),
+      text: fragmentsText(fragments),
       color: /^#[\da-f]{6}$/i.test(node.message?.userColor ?? '') ? node.message.userColor : '',
       offset: node.contentOffsetSeconds,
       emotes: getTwitchReplayEmotes(fragments),
@@ -592,7 +627,7 @@ export function parseTwitchRecentMessages(body) {
     // Moderators removed the deleted ones.
     if (typeof node?.id !== 'string' || !node.id || typeof login !== 'string' || !login || !Number.isFinite(timestamp) || node.deletedAt) return []
     const fragments = Array.isArray(node.content?.fragments) ? node.content.fragments : []
-    const text = typeof node.content?.text === 'string' ? node.content.text : fragments.map(fragment => typeof fragment?.text === 'string' ? fragment.text : '').join('')
+    const text = typeof node.content?.text === 'string' ? capMessageText(node.content.text) : fragmentsText(fragments)
     const parent = node.parentMessage
     const parentLogin = parent?.sender?.login
     const reply = typeof parent?.id === 'string' && parent.id && typeof parentLogin === 'string' && parentLogin
@@ -600,7 +635,7 @@ export function parseTwitchRecentMessages(body) {
           id: parent.id,
           login: parentLogin.toLowerCase(),
           name: twitchDisplayName(parent.sender.displayName, parentLogin),
-          text: typeof parent.content?.text === 'string' ? parent.content.text : '',
+          text: capMessageText(parent.content?.text),
           threadId: typeof node.threadParentMessage?.id === 'string' && node.threadParentMessage.id ? node.threadParentMessage.id : parent.id
         }
       : null
@@ -615,7 +650,7 @@ export function parseTwitchRecentMessages(body) {
       ...(typeof sourceRoomId === 'string' && ROOM_ID.test(sourceRoomId) ? { sourceRoomId } : {}),
       color: /^#[\da-f]{6}$/i.test(node.sender.chatColor ?? '') ? node.sender.chatColor : '',
       timestamp,
-      emotes: getTwitchReplayEmotes(fragments.map(fragment => ({
+      emotes: getTwitchReplayEmotes(fragments.slice(0, MAX_MESSAGE_FRAGMENTS).map(fragment => ({
         text: fragment?.text,
         emote: fragment?.content?.__typename === 'Emote' ? { emoteID: fragment.content.id } : null
       }))),
