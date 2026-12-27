@@ -80,3 +80,18 @@ test('falls back to the first video chart when the global charts have no trendin
 
   assert.equal(getLocalMusicChartPlaylistId(charts), 'VLPL4fGSI1pDJn6t3TXLGiiJdD-sZbrG3tG0')
 })
+
+test('stops at the trending chart instead of sweeping the whole charts page', () => {
+  const item = id => ({ item_type: 'playlist', id })
+  const unreadable = {
+    item_type: 'playlist',
+    get id () { throw new Error('examined past the trending chart') }
+  }
+  const charts = {
+    contents_memo: {
+      getType: () => [item('VLPLfirst'), item('VLOLAK5uy_trending'), unreadable]
+    }
+  }
+
+  assert.equal(getLocalMusicChartPlaylistId(charts), 'VLOLAK5uy_trending')
+})

@@ -136,6 +136,7 @@ import { useRoute } from 'vue-router'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { getHashtagLocal, getHashtagShortsLocal, getHashtagVideosLocal, HASHTAG_PAGE_SIZE, hasHashtagShortsTab, parseLocalHashtagHeader, parseLocalListVideo, parseShort } from '../../helpers/api/local'
+import { limitMediaList, MAX_PAGE_ENTRIES } from '../../../mediaLimits'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import { formatNumber, getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../../helpers/utils'
 import { getHashtagInvidious } from '../../helpers/api/invidious'
@@ -336,7 +337,10 @@ async function getLocalHashtag(generation) {
     const hashtagData = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, undefined, signal => getHashtagLocal(hashtag.value, signal))
     if (generation !== requestGeneration) return
     counts.value = parseInRequestLanguage(hashtagData, () => parseLocalHashtagHeader(hashtagData.header))
-    videos.value = parseInRequestLanguage(hashtagData, () => hashtagData.videos.map((video) => parseLocalListVideo(video)).filter(_ => _))
+    // A hashtag page holds a few dozen entries, like an Invidious page, so
+    // an oversized one is not parsed or rendered whole; the next page is
+    // still requested by position
+    videos.value = parseInRequestLanguage(hashtagData, () => limitMediaList(hashtagData.videos, MAX_PAGE_ENTRIES).map((video) => parseLocalListVideo(video)).filter(_ => _))
     apiUsed.value = 'local'
     hashtagFeed.value = hashtagData
     nextVideosPosition.value = videos.value.length > 0 ? HASHTAG_PAGE_SIZE : null
@@ -411,7 +415,7 @@ async function changeTab(tab) {
     const shortsData = await getHashtagShortsLocal(feed)
     // Ignore responses for a hashtag the page has since left.
     if (feed !== hashtagFeed.value) return
-    shorts.value = parseInRequestLanguage(shortsData, () => shortsData.videos.map(short => parseShort(short)))
+    shorts.value = parseInRequestLanguage(shortsData, () => limitMediaList(shortsData.videos, MAX_PAGE_ENTRIES).map(short => parseShort(short)))
     shortsContinuationData.value = shortsData.has_continuation ? shortsData : null
     shortsLoaded.value = true
   } catch (error) {
@@ -433,7 +437,7 @@ async function getLocalHashtagShortsMore() {
     const continuation = await shortsContinuationData.value.getContinuation()
     if (feed !== hashtagFeed.value) return
     shortsContinuationData.value = continuation.has_continuation ? continuation : null
-    shorts.value = shorts.value.concat(parseInRequestLanguage(continuation, () => continuation.videos.map(short => parseShort(short))))
+    shorts.value = shorts.value.concat(parseInRequestLanguage(continuation, () => limitMediaList(continuation.videos, MAX_PAGE_ENTRIES).map(short => parseShort(short))))
   } catch (error) {
     if (feed !== hashtagFeed.value) return
     console.error(error)

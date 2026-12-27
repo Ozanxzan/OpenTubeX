@@ -8,7 +8,7 @@ import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
 import { boundEntryTextValue, boundInvidiousEntryText, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers.js'
 import { MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
-import { MAX_CHANNEL_TAGS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TAGS, MAX_METADATA_PARTS, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 
 /**
  * The text fields of one locally parsed entry, cut like the Invidious
@@ -229,10 +229,16 @@ export function isOriginalLocalText(runs, original) {
  * @returns {string | undefined} the playlist browse ID
  */
 export function getLocalMusicChartPlaylistId(charts) {
-  const playlists = charts.contents_memo?.getType(YTNodes.MusicTwoRowItem)
-    .filter(item => item.item_type === 'playlist' && typeof item.id === 'string' && item.id.trim() !== '') ?? []
-
-  return (playlists.find(item => item.id.startsWith('VLOLAK5uy_')) ?? playlists[0])?.id
+  // Only the first playlist and the trending one are kept, and the search
+  // stops at the trending one, so an oversized charts page is not swept
+  // into a retained list whole
+  let firstPlaylistId
+  for (const item of charts.contents_memo?.getType(YTNodes.MusicTwoRowItem) ?? []) {
+    if (item.item_type !== 'playlist' || typeof item.id !== 'string' || item.id.trim() === '') continue
+    if (item.id.startsWith('VLOLAK5uy_')) return item.id
+    firstPlaylistId ??= item.id
+  }
+  return firstPlaylistId
 }
 
 /**
@@ -402,7 +408,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         if (!onlyIdNameThumbnail) {
           bannerUrl = header.banner[0]?.url
 
-          const badges = header.badges.map(badge => badge.label).filter(tag => tag)
+          const badges = limitMediaList(header.badges, MAX_CHANNEL_TAGS)
+            .map(badge => badge?.label).filter(tag => tag)
           tags.push(...badges)
         }
         break
@@ -463,10 +470,14 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           // YouTube has already changed the indexes for where the information is stored once,
           // so we should search for it instead of using hardcoded indexes, just to be safe for the future
 
-          const partTexts = header.content.metadata.metadata_rows
-            .flatMap(row => row.metadata_parts ? row.metadata_parts : [])
-            .map(part => part.text?.text)
+          // A header carries a handful of metadata parts, as a hashtag
+          // header does, so only that many are examined for the counts
+          const partTexts = limitMediaList(header.content.metadata.metadata_rows, MAX_METADATA_PARTS)
+            .flatMap(row => limitMediaList(row?.metadata_parts, MAX_METADATA_PARTS))
+            .slice(0, MAX_METADATA_PARTS)
+            .map(part => part?.text?.text)
             .filter(text => typeof text === 'string')
+            .map(text => boundEntryTextValue(text, MAX_TITLE_LENGTH))
           subscriberText = partTexts.find(text => text.includes('subscriber'))
 
           // Other languages translate "subscribers", but the count comes before the video count.
@@ -495,6 +506,11 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     }
 
     const handle = getChannelHandleFromUrl(channel.metadata?.vanity_channel_url)
+
+    // The header's image addresses are saved with the channel, so one
+    // past the media bound is no address, as a post thumbnail's is
+    thumbnailUrl = boundedMediaUrl(thumbnailUrl) ?? undefined
+    bannerUrl = boundedMediaUrl(bannerUrl) ?? undefined
 
     if (onlyIdNameThumbnail) {
       return {
@@ -1150,16 +1166,27 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       case 'CHANNEL': {
         if (!lockupView.content_id) return null
 
-        const parts = (lockupView.metadata?.metadata?.metadata_rows ?? [])
-          .flatMap(row => row.metadata_parts ?? [])
-          .map(part => part.text?.text?.trim())
+        // A channel lockup carries a handful of metadata parts and
+        // thumbnail sizes, as a channel header does, so only that many
+        // are examined for the handle, the count, and the widest image
+        const parts = limitMediaList(lockupView.metadata?.metadata?.metadata_rows, MAX_METADATA_PARTS)
+          .flatMap(row => limitMediaList(row?.metadata_parts, MAX_METADATA_PARTS))
+          .slice(0, MAX_METADATA_PARTS)
+          .map(part => typeof part?.text?.text === 'string'
+            ? boundEntryTextValue(part.text.text, MAX_TITLE_LENGTH).trim()
+            : '')
           .filter(Boolean)
         const handle = parts.find(text => text.startsWith('@')) ?? null
         const subscribers = parts.filter(text => !text.startsWith('@'))
           .map(text => parseLocalSubscriberCount(text))
           .find(count => !isNaN(count)) ?? null
-        const thumbnail = lockupView.content_image?.image
-          ?.reduce((best, image) => image.width > best.width ? image : best)?.url
+        const images = limitMediaList(lockupView.content_image?.image, MAX_THUMBNAILS)
+          .filter(image => image && typeof image === 'object' && boundedMediaUrl(
+            typeof image.url === 'string' && image.url.startsWith('//') ? 'https:' + image.url : image.url
+          ) !== null)
+        const thumbnail = images.length > 0
+          ? images.reduce((best, image) => image.width > best.width ? image : best).url
+          : undefined
 
         return {
           type: 'channel',
@@ -1187,9 +1214,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         let isUpcoming = false
         let premiereDate
 
-        const isMemberOnly = lockupView.metadata?.metadata?.metadata_rows?.some(row => {
-          return row.badges?.some(badge => badge.style === 'BADGE_MEMBERS_ONLY')
-        })
+        const isMemberOnly = limitMediaList(lockupView.metadata?.metadata?.metadata_rows, MAX_METADATA_PARTS)
+          .some(row => limitMediaList(row?.badges, MAX_METADATA_PARTS)
+            .some(badge => badge?.style === 'BADGE_MEMBERS_ONLY'))
         if (shouldHideMembersOnly(isMemberOnly)) {
           return null
         }
@@ -1205,12 +1232,18 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         //   - 1 row:  [views]                           (e.g. live streams with watching count only)
         // Detect the uploader row structurally (only when 2+ rows are present),
         // and search every part dynamically for views and dates so the part order doesn't matter.
-        // Rows of badges alone, such as "Members only", are neither the author's nor the stats'
-        const metadataRows = (lockupView.metadata?.metadata?.metadata_rows ?? []).filter(row => row.metadata_parts?.length)
-        const metadataParts = metadataRows.flatMap(row => row.metadata_parts ?? [])
+        // Rows of badges alone, such as "Members only", are neither the author's nor the stats'.
+        // A lockup carries a handful of metadata rows and parts, as a
+        // channel header does, so only that many are examined.
+        const metadataRows = limitMediaList(lockupView.metadata?.metadata?.metadata_rows, MAX_METADATA_PARTS)
+          .filter(row => row?.metadata_parts?.length)
+        const partsOf = row => limitMediaList(row?.metadata_parts, MAX_METADATA_PARTS)
+        const metadataParts = metadataRows.flatMap(partsOf).slice(0, MAX_METADATA_PARTS)
 
         // The first of several rows is the byline, whose "and 2 more" or "2 Minute Papers" isn't a stat
-        const statsParts = metadataRows.length >= 2 ? metadataRows.slice(1).flatMap(row => row.metadata_parts ?? []) : metadataParts
+        const statsParts = metadataRows.length >= 2
+          ? metadataRows.slice(1).flatMap(partsOf).slice(0, MAX_METADATA_PARTS)
+          : metadataParts
 
         const findPartText = (predicate) => metadataParts
           .find(part => part.text?.text && predicate(part.text.text))?.text?.text
@@ -1691,14 +1724,19 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
     let texts
     if (header?.type === 'PageHeader') {
-      texts = header.content?.metadata?.metadata_rows
-        .flatMap(row => row.metadata_parts ?? [])
-        .map(part => part.text?.text)
+      // A header carries a handful of metadata parts; only that many are
+      // examined, so an oversized one is not swept whole for two counts
+      texts = limitMediaList(header.content?.metadata?.metadata_rows, MAX_METADATA_PARTS)
+        .flatMap(row => limitMediaList(row?.metadata_parts, MAX_METADATA_PARTS))
+        .slice(0, MAX_METADATA_PARTS)
+        .map(part => part?.text?.text)
     } else if (header?.type === 'HashtagHeader') {
       texts = [header.hashtag_info?.text]
     }
 
-    const segments = (texts ?? []).flatMap(text => text?.split('•') ?? [])
+    const segments = (texts ?? [])
+      .flatMap(text => typeof text === 'string' ? boundEntryTextValue(text, MAX_TITLE_LENGTH).split('•') : [])
+      .slice(0, MAX_METADATA_PARTS)
     for (const [index, segment] of segments.entries()) {
       // Other languages translate "videos" and "channels", but keep their order
       const key = /video/i.test(segment) ? 'videoCount' : /channel/i.test(segment) ? 'channelCount' : ['videoCount', 'channelCount'][index] ?? null
@@ -1716,14 +1754,19 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
    * Parse the community posts on a channel posts tab or post page
    * @param {import('youtubei.js').Mixins.Feed} feed
    * @param {import('youtubei.js').Mixins.Feed} [channelPage] the channel page, when `feed` is a continuation
+   * @param {number} [limit] entries examined; a post page is opened for one
    */
-  function parseLocalCommunityPosts(feed, channelPage = feed) {
+  function parseLocalCommunityPosts(feed, channelPage = feed, limit = MAX_PAGE_ENTRIES) {
     // `feed.posts` is grouped by post type and also lists the original post inside each SharedPost,
     // so read the post threads to keep the page order and skip the nested original posts.
-    const posts = feed.memo.getType(YTNodes.BackstagePostThread)
+    // A posts page holds a few dozen entries, like an Invidious page, so
+    // only that many are examined: an oversized page is not parsed,
+    // retained, or rendered whole, and its continuation still loads the
+    // next page.
+    const posts = limitMediaList(feed.memo.getType(YTNodes.BackstagePostThread), limit)
       .map(thread => thread.post)
       .filter(post => post != null)
-      .map(parseLocalCommunityPost)
+      .map(post => parseLocalCommunityPost(post))
 
     // Posts carry the channel's translated name, like the header.
     const channelId = channelPage?.metadata?.external_id
@@ -1739,20 +1782,22 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
   /**
    * Parse community post
    * @param {import('youtubei.js').YTNodes.BackstagePost | import('youtubei.js').YTNodes.SharedPost} post
+   * @param {number} [depth] how deep a shared post nests; YouTube nests one
+   * original, so a deeper chain is not followed without end
    */
-  function parseLocalCommunityPost(post) {
+  function parseLocalCommunityPost(post, depth = 0) {
     if (post.type === 'SharedPost') {
       return {
         postText: parseLocalPostText(post.content),
         postId: post.id,
-        authorThumbnails: fixProtocolRelativeThumbnails(post.thumbnail),
+        authorThumbnails: boundLocalThumbnails(post.thumbnail),
         publishedTime: calculatePublishedDate(post.published.text),
         // YouTube only shows likes and comments on the original post
         voteCount: null,
         postContent: {
           type: 'sharedPost',
           // `original_post` is null if it was deleted
-          content: post.original_post ? parseLocalCommunityPost(post.original_post) : null
+          content: post.original_post && depth < 4 ? parseLocalCommunityPost(post.original_post, depth + 1) : null
         },
         commentCount: null,
         authorId: post.author.id,
@@ -1769,7 +1814,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     return {
       postText: parseLocalPostText(post.content),
       postId: post.id,
-      authorThumbnails: fixProtocolRelativeThumbnails(post.author.thumbnails),
+      authorThumbnails: boundLocalThumbnails(post.author.thumbnails),
       publishedTime: calculatePublishedDate(post.published.text),
       // YouTube hides the vote/like count on posts when it is zero
       voteCount: post.vote_count ? parseLocalSubscriberCount(post.vote_count.text) : 0,
@@ -1789,16 +1834,23 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
   }
 
   /**
+   * A post's thumbnails, bounded like an Invidious post's: a handful of
+   * sizes, and one whose address is past the media bound or of another
+   * shape is no thumbnail at all, instead of one post retaining or
+   * crashing on the whole list, or a blanked widest size hiding the
+   * usable ones from the card that picks by width.
    * @param {import('youtubei.js').Misc.Thumbnail[]} thumbnails
    */
-  function fixProtocolRelativeThumbnails(thumbnails) {
-    thumbnails.forEach((thumbnail) => {
-      if (thumbnail.url.startsWith('//')) {
-        thumbnail.url = 'https:' + thumbnail.url
-      }
+  function boundLocalThumbnails(thumbnails) {
+    return limitMediaList(thumbnails, MAX_THUMBNAILS).flatMap((thumbnail) => {
+      if (!thumbnail || typeof thumbnail !== 'object') return []
+      const url = typeof thumbnail.url === 'string' && thumbnail.url.startsWith('//')
+        ? 'https:' + thumbnail.url
+        : thumbnail.url
+      if (boundedMediaUrl(url) === null) return []
+      thumbnail.url = url
+      return [thumbnail]
     })
-
-    return thumbnails
   }
 
   function parseLocalAttachment(attachment) {
@@ -1809,7 +1861,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     if (attachment.type === 'BackstageImage') {
       return {
         type: 'image',
-        content: attachment.image
+        content: boundLocalThumbnails(attachment.image)
       }
     } else if (attachment.type === 'Video') {
       const parsedVideo = parseLocalListVideo(attachment)
@@ -1825,31 +1877,45 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         content: parseLocalListPlaylist(attachment)
       }
     } else if (attachment.type === 'PostMultiImage') {
+      // A post carries a handful of images or choices, as on Invidious,
+      // so only that many are examined, retained, or rendered
       return {
         type: 'multiImage',
-        content: attachment.images.map(thumbnail => thumbnail.image)
+        content: limitMediaList(attachment.images, MAX_POST_ATTACHMENTS)
+          .map(thumbnail => boundLocalThumbnails(thumbnail?.image))
+          .filter(image => image.length > 0)
       }
     } else if (attachment.type === 'Poll') {
       return {
         type: 'poll',
         totalVotes: parseLocalSubscriberCount(attachment.total_votes.text) ?? 0,
-        content: attachment.choices.map(choice => {
+        content: limitMediaList(attachment.choices, MAX_POST_ATTACHMENTS).map(choice => {
           return {
-            text: choice.text.text,
-            image: choice.image
+            text: choice?.text?.text,
+            image: Array.isArray(choice?.image) ? boundLocalThumbnails(choice.image) : undefined
           }
         })
       }
     } else if (attachment.type === 'Quiz') {
+      // The choices arrive as an object, so take the first ones without
+      // building a list of every choice an oversized post carries
+      const choices = []
+      if (attachment.choices && typeof attachment.choices === 'object') {
+        for (const key in attachment.choices) {
+          if (!Object.hasOwn(attachment.choices, key)) continue
+          choices.push(attachment.choices[key])
+          if (choices.length >= MAX_POST_ATTACHMENTS) break
+        }
+      }
       return {
         type: 'quiz',
         totalVotes: parseLocalSubscriberCount(attachment.total_votes.text) ?? 0,
-        content: Object.values(attachment.choices).map(choice => {
+        content: choices.map(choice => {
           return {
-            text: choice.text.text,
-            isCorrect: choice.is_correct,
-            explanation: choice.explanation?.text || null,
-            image: choice.image
+            text: choice?.text?.text,
+            isCorrect: choice?.is_correct,
+            explanation: choice?.explanation?.text || null,
+            image: Array.isArray(choice?.image) ? boundLocalThumbnails(choice.image) : undefined
           }
         })
       }

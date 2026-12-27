@@ -835,3 +835,20 @@ test('search results read the views apart from a channel named like a count', as
   assert.equal(video.author, '71K')
   assert.equal(video.viewCount, 1200)
 })
+
+test('bounds the choices and nesting of a poll results page', () => {
+  const choice = () => ({
+    pollChoiceViewModel: {
+      unselectedStateData: { voteCount: 1, progressBarWidth: 0.5 },
+      selectedStateData: { voteCount: 2, progressBarWidth: 0.5 }
+    }
+  })
+  const page = choices => ({ contents: { attachment: { pollViewModel: { choices } } } })
+
+  // A poll carries a handful of choices, like the post it belongs to
+  assert.equal(parsePollResults(page(Array.from({ length: 40 }, choice))).length, 32)
+
+  let nested = page([choice()])
+  for (let depth = 0; depth < 100; depth++) nested = { contents: { wrapper: nested.contents } }
+  assert.equal(parsePollResults(nested), null)
+})

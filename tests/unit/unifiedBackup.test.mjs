@@ -553,3 +553,96 @@ test('a name saved as its own long ID or address still restores, other giant fie
     assert.throws(() => validateUnifiedBackup({ settings }), /Invalid backup settings/)
   }
 })
+
+test('a backup settings list, unknown field or object key of absurd size is invalid', () => {
+  // Groups, the block lists and the other settings lists restore as they
+  // are, as does a field this version doesn't know, so a giant name, ID or
+  // text in one would be stored and carried into every later backup.
+  const giantName = 'a'.repeat(1001)
+  const giantId = 'a'.repeat(8193)
+  const giantText = 'a'.repeat(20_001)
+  for (const settings of [
+    { subscriptionGroups: [{ id: 'group', name: giantName, channelIds: [] }] },
+    { playlistGroups: [{ id: 'group', name: 'Group', playlistIds: [giantId] }] },
+    { subscriptionGroups: [{ id: 'group', name: 'Group', channelIds: [], icon: { type: 'emoji', value: giantName } }] },
+    { channelsHidden: JSON.stringify([{ name: 'channel', preferredName: giantName, icon: '' }]) },
+    { channelsHidden: JSON.stringify([{ name: 'channel', preferredName: 'Channel', icon: giantId }]) },
+    { channelsHidden: JSON.stringify([giantId]) },
+    { videosHidden: JSON.stringify([{ videoId: 'abcdefghijk', title: giantName, author: 'Author' }]) },
+    { forbiddenTitles: JSON.stringify([giantText]) },
+    { contextMenuSearchEngines: JSON.stringify([{ id: 'custom-1', name: 'Engine', url: giantId }]) },
+    { quickPlaybackSpeedBarOptions: JSON.stringify([{ speed: 1, name: giantName }]) },
+    { pinnedPlaylistIds: [giantId] },
+    { sponsorBlockChannelWhitelist: [giantId] },
+    { sponsorBlockDraftSegmentsByVideoId: { abcdefghijk: [{ id: giantId, category: 'sponsor' }] } },
+    { sponsorBlockSponsor: { color: giantName, skip: 'autoSkip' } },
+    { sponsorBlockUrl: giantId },
+    // No setting this version knows, so a newer one's giant text, a giant
+    // key naming a channel, and a giant entry or key inside a JSON string
+    // setting are caught by the same caps.
+    { futureSetting: giantText },
+    { customThemes: [{ name: 'Theme', css: giantText }] },
+    { subscriptionChannelSettings: { channel: { note: giantText } } },
+    { pinnedChannelMetadata: { [giantId]: { name: 'Channel' } } },
+    { channelPlaybackSpeeds: JSON.stringify({ channel: giantText }) },
+    { channelPlaybackSpeeds: JSON.stringify({ [giantId]: 1.5 }) },
+    { profileSettings: { profile: { subscriptionGroups: [{ id: 'group', name: giantName, channelIds: [] }] } } },
+  ]) {
+    assert.throws(() => validateUnifiedBackup({ settings }), /Invalid backup settings/)
+  }
+  // An unknown field of a record and a giant key in one, the same way.
+  assert.throws(
+    () => validateUnifiedBackup({ history: [{ videoId: 'abcdefghijk', futureField: giantText }] }),
+    /Invalid backup history/
+  )
+  assert.throws(
+    () => validateUnifiedBackup({ playlists: [{ _id: 'list', playlistName: 'List', videos: [], [giantId]: true }] }),
+    /Invalid backup playlists/
+  )
+  // Ordinary groups and block lists still restore, as do ones exactly at
+  // the limits, a JSON string setting that many entries make long, a
+  // hidden video titled by its long address, and a long history
+  // description, which is cut as the record is saved.
+  const longId = `https://example.com/${'a'.repeat(2000)}`
+  validateUnifiedBackup({
+    settings: {
+      subscriptionGroups: [{ id: 'group', name: 'a'.repeat(1000), channelIds: ['a'.repeat(8192)] }],
+      channelsHidden: JSON.stringify(Array.from({ length: 2000 }, (_, index) =>
+        ({ name: `channel${index}`, preferredName: `Channel ${index}`, icon: 'https://example.com/a.jpg' }))),
+      videosHidden: JSON.stringify([{ videoId: longId, title: longId, author: 'Author' }]),
+      forbiddenTitles: JSON.stringify(['a'.repeat(20_000)]),
+      channelPlaybackSpeeds: JSON.stringify(Object.fromEntries(
+        Array.from({ length: 5000 }, (_, index) => [`channel${index}`, 1.5]))),
+      pinnedChannelMetadata: { ['a'.repeat(8192)]: { name: 'Channel' } },
+      futureSetting: 'a'.repeat(20_000),
+    },
+    history: [{ videoId: 'abcdefghijk', description: giantText, futureField: 'a'.repeat(20_000) }],
+  })
+})
+
+test('a playlist thumbnail data URL and a legacy long search still restore', () => {
+  // A playlist's own thumbnail is a data URL far past the text bound,
+  // kept to its own size where it is made; a search saved before its
+  // query was cut is cut as the entry is merged instead.
+  const thumbnail = `data:image/webp;base64,${'a'.repeat(100_000)}`
+  validateUnifiedBackup({
+    playlists: [{ _id: 'list', playlistName: 'List', videos: [], customThumbnail: thumbnail }],
+    searchHistory: [{
+      _id: 'x'.repeat(30_000),
+      query: 'x'.repeat(30_000),
+      title: 'x'.repeat(30_000),
+      lastUpdatedAt: 1
+    }]
+  })
+  assert.throws(
+    () => validateUnifiedBackup({
+      playlists: [{
+        _id: 'list',
+        playlistName: 'List',
+        videos: [],
+        customThumbnail: 'a'.repeat(2_000_001)
+      }]
+    }),
+    /Invalid backup playlists/
+  )
+})

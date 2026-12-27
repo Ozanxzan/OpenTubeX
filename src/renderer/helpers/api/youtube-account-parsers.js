@@ -3,6 +3,7 @@ import { YTNodes } from 'youtubei.js'
 import { calculatePublishedDate, normalizeChannelHandle } from '../feed-metadata.js'
 import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
+import { limitMediaList, MAX_POST_ATTACHMENTS } from '../../../mediaLimits.js'
 import { encodeNestedProtoParams, encodeProtoParams as encodeParams } from './protobufParams.js'
 
 // Signed-in requests use the YouTube TV client, the only one that accepts
@@ -177,14 +178,21 @@ export function getPostPageChannelId(params) {
 export function parsePollResults(data) {
   /** @type {any[] | null} */
   let choices = null
-  /** @param {any} value */
-  const find = value => {
-    if (choices || !value || typeof value !== 'object') return
-    if (Array.isArray(value.choices) && value.choices.some(choice => choice?.pollChoiceViewModel)) {
-      choices = value.choices
+  /**
+   * The choices sit a handful of renderers deep, and a poll carries a
+   * handful of them, like the post it belongs to, so neither the nesting
+   * nor the choices of an oversized page are followed whole
+   * @param {any} value
+   * @param {number} [depth]
+   */
+  const find = (value, depth = 0) => {
+    if (choices || depth > 32 || !value || typeof value !== 'object') return
+    if (Array.isArray(value.choices) &&
+      limitMediaList(value.choices, MAX_POST_ATTACHMENTS).some(choice => choice?.pollChoiceViewModel)) {
+      choices = limitMediaList(value.choices, MAX_POST_ATTACHMENTS)
       return
     }
-    for (const child of Object.values(value)) find(child)
+    for (const child of Object.values(value)) find(child, depth + 1)
   }
   find(data?.contents)
   if (!choices) return null

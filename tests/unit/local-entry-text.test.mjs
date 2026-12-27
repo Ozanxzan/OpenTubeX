@@ -196,3 +196,57 @@ test('joins only the emoji search terms that fit the alt text', () => {
     new RegExp(`alt="${'c'.repeat(499)}"`)
   )
 })
+
+test('examines only the first metadata parts of an oversized channel header and lockup', () => {
+  const { parseLocalChannelHeader } = createLocalFeedParsers(() => false)
+  const filler = Array.from({ length: 40 }, () => ({ text: { text: 'filler' } }))
+  const channel = parts => ({
+    header: {
+      type: 'PageHeader',
+      content: {
+        title: { text: { text: 'Channel' } },
+        metadata: { metadata_rows: [{ metadata_parts: parts }] }
+      }
+    },
+    metadata: { external_id: 'UCexample' }
+  })
+  const counts = [{ text: { text: '1.2M subscribers' } }, { text: { text: '300 videos' } }]
+
+  assert.equal(parseLocalChannelHeader(channel([...counts, ...filler])).subscriberText,
+    '1.2M subscribers')
+  assert.equal(parseLocalChannelHeader(channel([...filler, ...counts])).subscriberText, undefined)
+
+  const giantImage = channel(counts)
+  giantImage.header.content.image = {
+    type: 'ContentPreviewImageView',
+    image: [{ url: `https://example.com/${'a'.repeat(8192)}` }]
+  }
+  giantImage.header.content.banner = { image: [{ url: `https://example.com/${'a'.repeat(8192)}` }] }
+  const giantHeader = parseLocalChannelHeader(giantImage)
+  assert.equal(giantHeader.thumbnailUrl, undefined)
+  assert.equal(giantHeader.bannerUrl, undefined)
+
+  const lockup = parts => parseLockupView({
+    content_type: 'CHANNEL',
+    content_id: 'UCexample',
+    metadata: {
+      title: { text: 'Channel' },
+      metadata: { metadata_rows: [{ metadata_parts: parts }] }
+    },
+    content_image: {
+      image: [
+        { url: `https://example.com/${'a'.repeat(8192)}`, width: 4096 },
+        { url: '//yt3.googleusercontent.com/thumb=s76', width: 76 }
+      ]
+    }
+  })
+  const lockupCounts = [{ text: { text: '@example' } }, { text: { text: '1.2M subscribers' } }]
+  const parsed = lockup([...lockupCounts, ...filler])
+  assert.equal(parsed.handle, '@example')
+  assert.equal(parsed.subscribers, 1200000)
+  // The giant widest image is no thumbnail, so the usable one is kept
+  assert.equal(parsed.thumbnail, 'https://yt3.googleusercontent.com/thumb=s76')
+  const oversized = lockup([...filler, ...lockupCounts])
+  assert.equal(oversized.handle, null)
+  assert.equal(oversized.subscribers, null)
+})

@@ -28,6 +28,9 @@ const MAX_TOTAL_SIZE = 256 * 1024 * 1024
 // be stored as-is and carried into every later backup.
 const MAX_THUMBNAIL_LENGTH = 8192
 const MAX_PROFILE_ICON_LENGTH = 1024 * 1024
+// A playlist's own thumbnail is a data URL, kept to this size where it is
+// made and where an import normalizes it.
+const MAX_PLAYLIST_THUMBNAIL_LENGTH = 2_000_000
 // Names and titles are far shorter where they are made: the profile editor
 // allows 100 characters, a playlist name 255, and channel names and video
 // titles are cut to 200 and 500 as they arrive. Descriptions and comment
@@ -431,6 +434,36 @@ export function validateUnifiedBackup(data) {
   // channels and RSS feeds.
   const listFields = (value, check) => value === undefined || value === null ||
     (Array.isArray(value) && value.every(entry => !isRecord(entry) || check(entry)))
+  // Groups restore as they are too; reading them cuts a name to 255
+  // characters, but the saved one is carried into every later backup.
+  // Their members are channel and playlist IDs, which can be addresses.
+  const groupFields = (value, members) => listFields(value, entry =>
+    name(entry.name) && id(entry.id) &&
+    (entry[members] === undefined || entry[members] === null ||
+      (Array.isArray(entry[members]) && entry[members].every(member => id(member)))) &&
+    (typeof entry.icon !== 'string' || name(entry.icon)) &&
+    (!isRecord(entry.icon) || (name(entry.icon.type) && name(entry.icon.value))))
+  // The block lists and a few other lists are JSON string settings, saved
+  // as they are and only normalized where they are read, without a length
+  // cap. A list that many entries make long is fine; one giant entry is
+  // not. A value that is no list reads as empty and needs no cap here.
+  const jsonList = value => {
+    if (Array.isArray(value)) return value
+    if (typeof value !== 'string') return null
+    try {
+      const parsed = JSON.parse(value)
+      return Array.isArray(parsed) ? parsed : null
+    } catch {
+      return null
+    }
+  }
+  const jsonListFields = (value, check) => {
+    const list = jsonList(value)
+    return list === null || list.every(check)
+  }
+  // Plain lists of IDs and choices, likewise saved as they are.
+  const idListFields = value => value === undefined || value === null ||
+    (Array.isArray(value) && value.every(entry => id(entry)))
   const settingsFields = settings => bookmarkFields(settings.playlistBookmarks) &&
     listFields(settings.pinnedChannels, entry => thumbnail(entry.thumbnail) && nameOrId(entry.name, entry.id) && id(entry.id) && id(entry.channelId) && name(entry.platform) && address(entry.url)) &&
     listFields(settings.timestampNotes, entry => thumbnail(entry.thumbnail) && nameOrId(entry.title, entry.externalUrl) &&
@@ -442,7 +475,57 @@ export function validateUnifiedBackup(data) {
     (settings.pinnedChannelMetadata === undefined || settings.pinnedChannelMetadata === null ||
       (isRecord(settings.pinnedChannelMetadata) &&
         Object.values(settings.pinnedChannelMetadata).every(entry => !isRecord(entry) ||
-          (thumbnail(entry.thumbnail) && name(entry.name)))))
+          (thumbnail(entry.thumbnail) && name(entry.name))))) &&
+    groupFields(settings.subscriptionGroups, 'channelIds') &&
+    groupFields(settings.playlistGroups, 'playlistIds') &&
+    // A hidden channel is keyed by its ID or platform address, and shows
+    // its preferred name and icon; a legacy entry is the key alone.
+    jsonListFields(settings.channelsHidden, entry => typeof entry === 'string'
+      ? id(entry)
+      : !isRecord(entry) || (id(entry.name) && name(entry.preferredName) &&
+        address(entry.icon) && address(entry.iconHref))) &&
+    jsonListFields(settings.videosHidden, entry => !isRecord(entry) ||
+      (id(entry.videoId) && nameOrId(entry.title, entry.videoId) && name(entry.author))) &&
+    // A forbidden text is matched against titles, so it gets the room a
+    // description gets rather than a name's.
+    jsonListFields(settings.forbiddenTitles, entry => description(entry)) &&
+    jsonListFields(settings.contextMenuSearchEngines, entry => !isRecord(entry) ||
+      (id(entry.id) && name(entry.name) && address(entry.url))) &&
+    jsonListFields(settings.quickPlaybackSpeedBarOptions, entry => !isRecord(entry) || name(entry.name)) &&
+    [
+      'pinnedPlaylistIds', 'pinnedSubscriptionGroupIds', 'userPlaylistsPinnedIds',
+      'subscribedChannelsCustomOrder', 'userPlaylistsCustomOrder',
+      'twitchAutoplayLiveChannels', 'sponsorBlockChannelWhitelist',
+      'searchExcludedSources', 'subscriptionFeedsRefreshedTogether',
+      'commentTranslationIgnoredLanguages', 'disabledPlatforms',
+      'newSubscriptionFeedExcludedTypes', 'autoPictureInPictureTriggers',
+      'castProtocols', 'videoCardAiSummaries', 'ytDlpAutomaticDownloadConditions',
+    ].every(key => idListFields(settings[key])) &&
+    // Draft SponsorBlock segments by video ID, and the category choices:
+    // their IDs, categories and colors restore as they are.
+    (settings.sponsorBlockDraftSegmentsByVideoId === undefined ||
+      settings.sponsorBlockDraftSegmentsByVideoId === null ||
+      (isRecord(settings.sponsorBlockDraftSegmentsByVideoId) &&
+        Object.values(settings.sponsorBlockDraftSegmentsByVideoId).every(segments =>
+          listFields(segments, entry => id(entry.id) && name(entry.category) && name(entry.actionType))))) &&
+    [
+      'sponsorBlockSponsor', 'sponsorBlockSelfPromo', 'sponsorBlockInteraction',
+      'sponsorBlockIntro', 'sponsorBlockOutro', 'sponsorBlockRecap',
+      'sponsorBlockHook', 'sponsorBlockMusicOffTopic', 'sponsorBlockFiller',
+      'sponsorBlockHighlight',
+    ].every(key => !isRecord(settings[key]) ||
+      (name(settings[key].color) && name(settings[key].skip))) &&
+    // The settings that name a server, a playlist or a pattern, as text.
+    [
+      settings.sponsorBlockUrl, settings.returnYouTubeDislikesUrl,
+      settings.deArrowThumbnailGeneratorUrl, settings.defaultInvidiousInstance,
+      settings.peerTubeSearchServer, settings.rssHubInstance,
+      settings.quickBookmarkTargetPlaylistId, settings.sharePlaylistId,
+      settings.defaultProfile, settings.obsidianVault, settings.baseTheme,
+      settings.systemLightTheme, settings.systemDarkTheme,
+    ].every(value => address(value)) &&
+    [settings.thumbnailFilenamePattern, settings.screenshotFilenamePattern]
+      .every(value => name(value))
   if (Object.hasOwn(data, 'settings') && (!isRecord(data.settings) || hasProtoKey(data.settings) ||
     !settingsFields(data.settings))) throw new Error('Invalid backup settings')
   // The own settings of profiles, by profile ID, hold the same lists
@@ -453,7 +536,7 @@ export function validateUnifiedBackup(data) {
     // A separate profile whose ID can't name its datastores would silently share the others' data.
     profiles: record => isRecord(record) && requiredId(record._id) &&
       (record.separate !== true || record._id === MAIN_PROFILE_ID || isValidSeparateProfileId(record._id)) && (record._id === MAIN_PROFILE_ID ? record.name === null || typeof record.name === 'string' : typeof record.name === 'string' && record.name !== '') && name(record.name) && profileIcon(record.icon) && bookmarkFields(record.playlistBookmarks) && Array.isArray(record.subscriptions) && record.subscriptions.every(channel => isRecord(channel) && requiredId(channel.id) && thumbnail(channel.thumbnail) && nameOrId(channel.name, channel.id)),
-    playlists: record => isRecord(record) && requiredId(record._id) && typeof record.playlistName === 'string' && record.playlistName.length <= MAX_NAME_LENGTH && description(record.description) && id(record.sourcePlaylistId) && (!isRecord(record.youTube) || (name(record.youTube.title) && description(record.youTube.description) && id(record.youTube.playlistId))) && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && requiredId(video.videoId) && thumbnail(video.thumbnail) && nameOrId(video.title, video.videoId) && name(video.author) && id(video.authorId) && id(video.playlistItemId)),
+    playlists: record => isRecord(record) && requiredId(record._id) && typeof record.playlistName === 'string' && record.playlistName.length <= MAX_NAME_LENGTH && description(record.description) && bounded(record.customThumbnail, MAX_PLAYLIST_THUMBNAIL_LENGTH) && id(record.sourcePlaylistId) && (!isRecord(record.youTube) || (name(record.youTube.title) && description(record.youTube.description) && id(record.youTube.playlistId))) && Array.isArray(record.videos) && record.videos.every(video => isRecord(video) && requiredId(video.videoId) && thumbnail(video.thumbnail) && nameOrId(video.title, video.videoId) && name(video.author) && id(video.authorId) && id(video.playlistItemId)),
     // A history description is cut to 500 characters as the record is
     // saved, so a longer one from an older backup still restores.
     history: record => isRecord(record) && requiredId(record.videoId) && thumbnail(record.thumbnail) && thumbnail(record.authorThumbnail) && nameOrId(record.title, record.videoId) && name(record.author) && id(record.authorId) && (record.timeWatched === undefined || (Number.isFinite(record.timeWatched) && record.timeWatched >= 0)) && (record.watchProgress === undefined || (Number.isFinite(record.watchProgress) && record.watchProgress >= 0)),
@@ -468,4 +551,50 @@ export function validateUnifiedBackup(data) {
     if (Object.hasOwn(data, section) && (!Array.isArray(data[section]) || !data[section].every(valid))) throw new Error(`Invalid backup ${section}`)
   }
   if (Object.hasOwn(data, 'watchStats')) validateBackupWatchStats(data.watchStats)
+  // A field this version doesn't know, in a record or in the settings, is
+  // saved as it is when the record merges or the setting is one a newer
+  // version knows, and an object's key can name a channel or playlist by
+  // its address. So no text anywhere is longer than a description and no
+  // key longer than an ID, whatever field holds them. The profile icon,
+  // a playlist's own thumbnail and the history description keep their
+  // own room above, a search's ID, query and title are cut as the entry
+  // is merged, and a JSON string setting that many entries make long is
+  // checked by its entries instead of its total.
+  const stack = Object.entries(data).map(([section, value]) =>
+    ({ section, key: section, parentKey: null, depth: 0, value }))
+  while (stack.length > 0) {
+    const { section, key, parentKey, depth, value } = stack.pop()
+    if (typeof value === 'string') {
+      if (section === 'profiles' && depth === 3 && key === 'value' && parentKey === 'icon') continue
+      if (section === 'playlists' && depth === 2 && key === 'customThumbnail') continue
+      if (section === 'history' && depth === 2 && key === 'description') continue
+      if (section === 'searchHistory' && depth === 2 &&
+        (key === '_id' || key === 'query' || key === 'title')) continue
+      // A JSON string setting is checked by its entries, however long
+      // they make it in total, so a giant key or entry inside a short
+      // one is caught too.
+      if (section === 'settings' && /^\s*[[{]/.test(value)) {
+        let parsed = null
+        try { parsed = JSON.parse(value) } catch { /* no list or map, just text */ }
+        if (parsed !== null && typeof parsed === 'object') {
+          stack.push({ section, key, parentKey, depth, value: parsed })
+          continue
+        }
+      }
+      if (value.length > MAX_DESCRIPTION_LENGTH) throw new Error(`Invalid backup ${section}`)
+    } else if (Array.isArray(value)) {
+      for (const entry of value) {
+        if (typeof entry === 'string' || (entry !== null && typeof entry === 'object')) {
+          stack.push({ section, key: null, parentKey: key, depth: depth + 1, value: entry })
+        }
+      }
+    } else if (isRecord(value)) {
+      for (const [entryKey, entry] of Object.entries(value)) {
+        if (entryKey.length > MAX_ID_LENGTH) throw new Error(`Invalid backup ${section}`)
+        if (typeof entry === 'string' || (entry !== null && typeof entry === 'object')) {
+          stack.push({ section, key: entryKey, parentKey: key, depth: depth + 1, value: entry })
+        }
+      }
+    }
+  }
 }

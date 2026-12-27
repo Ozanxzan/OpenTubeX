@@ -533,7 +533,9 @@ export async function getLocalTrending(location, tab) {
       }
 
       const playlist = await innertube.getPlaylist(playlistId)
-      return parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
+      // A chart is one page of entries, like the other trending tabs, so
+      // an oversized one is not parsed, retained, or rendered whole
+      return parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(limitMediaList(playlist.items, MAX_PAGE_ENTRIES)))
     }
     case 'gaming':
       // https://www.youtube.com/gaming/trending
@@ -563,7 +565,7 @@ export async function getLocalTrending(location, tab) {
   const response = await innertube.actions.execute('/browse', args)
   const feed = new Mixins.Feed(innertube.actions, response)
 
-  return parseInRequestLanguage(innertube, () => feed.videos.map(video => parseLocalListVideo(video)).filter(_ => _))
+  return parseInRequestLanguage(innertube, () => limitMediaList(feed.videos, MAX_PAGE_ENTRIES).map(video => parseLocalListVideo(video)).filter(_ => _))
 }
 
 /**
@@ -4117,7 +4119,7 @@ export async function getHashtagVideosLocal(hashtagFeed, hashtag, position, show
     ])
     const continuation = encodeProtoParams([[80226972, [[2, 'FEhashtag'], [3, params], [35, 'browse-feedFEhashtag']]]])
     const feed = new Mixins.Feed(actions, await actions.execute('/browse', { continuation }))
-    const videos = parseInRequestLanguage(hashtagFeed, () => feed.videos.map(video => parseLocalListVideo(video)))
+    const videos = parseInRequestLanguage(hashtagFeed, () => limitMediaList(feed.videos, MAX_PAGE_ENTRIES).map(video => parseLocalListVideo(video)))
       .filter(video => video && !shownVideoIds.has(video.videoId))
     position += HASHTAG_PAGE_SIZE
     if (videos.length > 0) return { videos, nextPosition: position }
@@ -4155,7 +4157,7 @@ export async function getLocalCommunityPost(postId, channelId, signal = undefine
 
   const postPage = await innertube.getPost(postId, channelId)
   // Pages of deleted posts have no post
-  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage)[0] ?? null)
+  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage, postPage, 1)[0] ?? null)
 }
 
 /**

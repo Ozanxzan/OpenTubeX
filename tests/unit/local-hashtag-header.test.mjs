@@ -43,3 +43,23 @@ test('parses the counts of a legacy hashtag header', () => {
 
   assert.deepEqual(parseLocalHashtagHeader(header), { videoCount: 1, channelCount: 1 })
 })
+
+test('examines only the first metadata parts of an oversized hashtag header', () => {
+  const filler = Array.from({ length: 40 }, () => 'filler')
+  assert.deepEqual(parseLocalHashtagHeader(pageHeader(...filler, '47M videos', '5.6M channels')), {
+    videoCount: null,
+    channelCount: null
+  })
+  assert.deepEqual(parseLocalHashtagHeader(pageHeader('47M videos', '5.6M channels', ...filler)), {
+    videoCount: 47000000,
+    channelCount: 5600000
+  })
+})
+
+test('examines only the start of an absurd hashtag header text', () => {
+  const header = pageHeader(`47M videos • ${'x'.repeat(10_000)} • 5.6M channels`)
+  assert.deepEqual(parseLocalHashtagHeader(header), {
+    videoCount: 47000000,
+    channelCount: null
+  })
+})
