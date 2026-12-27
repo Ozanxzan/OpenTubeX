@@ -60,6 +60,17 @@ function mediaList(value, limit) {
   return objectList(value, limit).filter(entry => boundedMediaUrl(entry.url) !== null)
 }
 
+/**
+ * A continuation goes back to the instance as a query parameter, so it
+ * takes the bound of the address it rides in: another shape would go out
+ * as "[object Object]", and an absurd one only fails the next page.
+ * @param {unknown} value
+ * @returns {string | null}
+ */
+function boundContinuation(value) {
+  return boundedMediaUrl(value)
+}
+
 /** The thumbnail lists of one video entry, bounded like the video's own. */
 function boundEntryThumbnails(entry) {
   if (Array.isArray(entry.videoThumbnails)) entry.videoThumbnails = mediaList(entry.videoThumbnails, MAX_THUMBNAILS)
@@ -503,7 +514,9 @@ async function getInvidiousChannelTab(tab, channelId, continuation, sortBy, sign
     params,
     signal,
   })
-  return isRecord(response) ? response : {}
+  if (!isRecord(response)) return {}
+  response.continuation = boundContinuation(response.continuation)
+  return response
 }
 
 /**
@@ -1059,6 +1072,7 @@ export async function invidiousGetComments({ id, nextPageToken = '', sortNewest 
   } else if (isRecord(response)) {
     response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
   }
+  if (isRecord(response)) response.continuation = boundContinuation(response.continuation)
 
   const commentData = parseInvidiousCommentData(response)
 
@@ -1080,7 +1094,7 @@ export async function invidiousGetCommentReplies({ id, replyToken }) {
   } else if (isRecord(response)) {
     response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
   }
-  return { commentData: parseInvidiousCommentData(response), continuation: response?.continuation ?? null }
+  return { commentData: parseInvidiousCommentData(response), continuation: boundContinuation(response?.continuation) }
 }
 
 /**
@@ -1244,6 +1258,7 @@ export function invidiousImageUrlToInvidious(url, currentInstance = null) {
 function parseInvidiousCommentData(response) {
   return (Array.isArray(response?.comments) ? response.comments : []).map((rawComment) => {
     const comment = rawComment && typeof rawComment === 'object' ? rawComment : {}
+    const replyToken = boundContinuation(comment.replies?.continuation) ?? ''
     return {
       id: comment.commentId,
       authorLink: comment.authorId,
@@ -1259,8 +1274,8 @@ function parseInvidiousCommentData(response) {
       isOwner: comment.authorIsChannelOwner,
       isPinned: comment.isPinned,
       numReplies: count(comment.replies?.replyCount) ?? 0,
-      hasReplyToken: !!comment.replies?.continuation,
-      replyToken: comment.replies?.continuation ?? '',
+      hasReplyToken: replyToken !== '',
+      replyToken,
       showReplies: false,
       replies: [],
       isHearted: comment.creatorHeart !== undefined,
@@ -1292,7 +1307,7 @@ export async function invidiousGetCommunityPosts(channelId, continuation = null,
   const response = await invidiousAPICall(payload)
   const posts = limitMediaList(response?.comments, MAX_PAGE_ENTRIES)
     .map(communityPost => parseInvidiousCommunityData(communityPost))
-  return { posts, continuation: response?.continuation ?? null }
+  return { posts, continuation: boundContinuation(response?.continuation) }
 }
 
 /**
@@ -1343,7 +1358,10 @@ export async function getInvidiousCommunityPostComments({ postId, authorId, sign
   }
 
   const response = await invidiousAPICall(payload)
-  if (isRecord(response)) response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
+  if (isRecord(response)) {
+    response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
+    response.continuation = boundContinuation(response.continuation)
+  }
   const commentData = parseInvidiousCommentData(response)
 
   return { response, commentData }
@@ -1363,7 +1381,7 @@ export async function getInvidiousCommunityPostCommentReplies({ postId, replyTok
 
   const response = await invidiousAPICall(payload)
   if (isRecord(response)) response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
-  return { commentData: parseInvidiousCommentData(response), continuation: response?.continuation ?? null }
+  return { commentData: parseInvidiousCommentData(response), continuation: boundContinuation(response?.continuation) }
 }
 
 /**

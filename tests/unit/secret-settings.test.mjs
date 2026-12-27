@@ -260,3 +260,41 @@ test('safeStorage is not used on Linux when it would fall back to the hardcoded 
   }
   assert.equal(await createSafeStorageCipher({ app: { whenReady: async () => {} }, safeStorage }), null)
 })
+
+test('a cipher that returns malformed ciphertext does not destroy secrets', async t => {
+  const malformed = { encrypt: async () => [], decrypt: async texts => texts.map(() => null) }
+  t.mock.method(settings, 'cipher', () => Promise.resolve(malformed))
+
+  // Saving falls back like an encryption failure instead of storing nothing.
+  await settings.upsert('syncServerToken', 'sync-secret')
+  assert.equal((await stored('syncServerToken')).value, 'sync-secret')
+  assert.deepEqual(await saved(), { syncServerToken: 'sync-secret' })
+
+  // Startup migration likewise leaves a plaintext secret it cannot encrypt.
+  settings.migrationPromise = null
+  assert.deepEqual(await saved(), { syncServerToken: 'sync-secret' })
+  assert.equal((await stored('syncServerToken')).value, 'sync-secret')
+})
+
+test('malformed re-encryption keeps a stale secret readable', async t => {
+  t.mock.method(settings, 'cipher', () => Promise.resolve(cipher('old-key')))
+  await settings.upsert('proxyPassword', 'proxy-secret')
+  const stale = cipher('device', 'old-key')
+  settings.migrationPromise = null
+  t.mock.method(settings, 'cipher', () => Promise.resolve({ ...stale, encrypt: async () => [''] }))
+
+  assert.deepEqual(await saved(), { proxyPassword: 'proxy-secret' })
+  assert.match((await stored('proxyPassword')).encryptedValue, /^old-key:/)
+})
+
+test('a cipher that returns malformed plaintext does not delete secrets', async t => {
+  t.mock.method(settings, 'cipher', () => Promise.resolve(cipher('device')))
+  await settings.upsert('proxyPassword', 'proxy-secret')
+
+  for (const decrypt of [async () => 'garbage', async () => [{ text: {} }], async () => [{}]]) {
+    settings.migrationPromise = null
+    t.mock.method(settings, 'cipher', () => Promise.resolve({ encrypt: async texts => texts, decrypt }))
+    assert.deepEqual(await saved(), {})
+    assert.match((await stored('proxyPassword')).encryptedValue, /^device:/)
+  }
+})

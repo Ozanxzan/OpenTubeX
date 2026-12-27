@@ -218,3 +218,37 @@ test('Invidious JSON answers are read under a size cap', async () => {
   })
   await assert.rejects(readLimitedBytes(new Response(chunked), 4), /too large/)
 })
+
+test('Invidious continuations in another shape or past the bound end paging', async () => {
+  let response
+  const api = await loadInvidious({
+    store: { getters: { getBackendPreference: 'invidious', getApiServerUrl: 'https://instance.example' } },
+    invidiousAPICall: async () => structuredClone(response)
+  })
+
+  for (const continuation of [{}, [], 42, '', 'x'.repeat(8193)]) {
+    response = { videos: [], continuation }
+    assert.equal((await api.getInvidiousChannelVideos('UC123', undefined, null, { enrichPublicationDates: false })).continuation, null)
+
+    response = { comments: [], continuation }
+    assert.equal((await api.invidiousGetCommunityPosts('UC123')).continuation, null)
+    assert.equal((await api.invidiousGetComments({ id: 'video' })).response.continuation, null)
+    assert.equal((await api.invidiousGetCommentReplies({ id: 'video', replyToken: 'token' })).continuation, null)
+    assert.equal((await api.getInvidiousCommunityPostCommentReplies({ postId: 'post', replyToken: 'token', authorId: 'UC123' })).continuation, null)
+    assert.equal((await api.getInvidiousCommunityPostComments({ postId: 'post', authorId: 'UC123' })).response.continuation, null)
+
+    response = { comments: [{ commentId: 'comment', contentHtml: '', replies: { replyCount: 1, continuation } }] }
+    const [comment] = (await api.invidiousGetComments({ id: 'video' })).commentData
+    assert.equal(comment.hasReplyToken, false)
+    assert.equal(comment.replyToken, '')
+  }
+
+  for (const continuation of ['next-page', 'x'.repeat(8192)]) {
+    response = { videos: [], continuation }
+    assert.equal((await api.getInvidiousChannelVideos('UC123', undefined, null, { enrichPublicationDates: false })).continuation, continuation)
+    response = { comments: [{ commentId: 'comment', contentHtml: '', replies: { replyCount: 1, continuation } }], continuation }
+    const comments = await api.invidiousGetComments({ id: 'video' })
+    assert.equal(comments.response.continuation, continuation)
+    assert.equal(comments.commentData[0].replyToken, continuation)
+  }
+})

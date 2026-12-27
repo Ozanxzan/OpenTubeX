@@ -22,6 +22,22 @@ function isEncrypted(doc) {
 }
 
 /**
+ * Encrypts, refusing a malformed reply: storing it would replace the secret
+ * with nothing, while failing keeps the caller's fallback.
+ * @param {SecretCipher} cipher
+ * @param {string[]} texts
+ * @returns {Promise<string[]>}
+ */
+async function encrypt(cipher, texts) {
+  const encrypted = await cipher.encrypt(texts)
+  if (!Array.isArray(encrypted) || encrypted.length !== texts.length ||
+    encrypted.some(value => typeof value !== 'string' || value === '')) {
+    throw new TypeError('The cipher returned malformed ciphertext')
+  }
+  return encrypted
+}
+
+/**
  * The document that stores a setting. A secret is encrypted when a cipher is
  * available, and otherwise stored as it is.
  * @param {string} _id
@@ -34,7 +50,7 @@ export async function encodeSetting(_id, value, cipherPromise) {
   try {
     const cipher = await cipherPromise
     if (cipher) {
-      const [encryptedValue] = await cipher.encrypt([JSON.stringify(value)])
+      const [encryptedValue] = await encrypt(cipher, [JSON.stringify(value)])
       return { _id, encryptedValue }
     }
   } catch (error) {
@@ -69,6 +85,11 @@ export async function decodeSettings(docs, datastore, cipherPromise) {
       return docs.filter(doc => !isEncrypted(doc))
     }
     decrypted = await cipher.decrypt(encrypted.map(doc => /** @type {string} */ (doc.encryptedValue)))
+    // A malformed reply is not proof a secret cannot decrypt, so it must
+    // not reach the deletion below.
+    if (!Array.isArray(decrypted) || decrypted.length !== encrypted.length) {
+      throw new TypeError('The cipher returned malformed plaintext')
+    }
   } catch (error) {
     console.error('Unable to decrypt saved credentials', error)
     return docs.filter(doc => !isEncrypted(doc))
@@ -79,7 +100,7 @@ export async function decodeSettings(docs, datastore, cipherPromise) {
   const stale = []
   for (const [index, doc] of encrypted.entries()) {
     const result = decrypted[index]
-    if (result === undefined) {
+    if (result === undefined || (result !== null && typeof result.text !== 'string')) {
       console.warn(`Leaving out the saved ${doc._id} setting, which cannot be decrypted for now`)
       continue
     }
@@ -98,7 +119,7 @@ export async function decodeSettings(docs, datastore, cipherPromise) {
   }
   if (stale.length > 0) {
     try {
-      const reencrypted = await cipher.encrypt(stale.map(({ text }) => text))
+      const reencrypted = await encrypt(cipher, stale.map(({ text }) => text))
       for (const [index, { doc }] of stale.entries()) {
         // Only if it was not saved again in the meantime.
         await datastore.updateAsync({ _id: doc._id, encryptedValue: doc.encryptedValue }, { _id: doc._id, encryptedValue: reencrypted[index] }, {})
@@ -155,7 +176,7 @@ export async function migrateSecretSettings(datastore, cipherPromise, prefetched
   if (plaintext.length > 0) {
     if (cipher) {
       try {
-        const encrypted = await cipher.encrypt(plaintext.map(doc => JSON.stringify(doc.value)))
+        const encrypted = await encrypt(cipher, plaintext.map(doc => JSON.stringify(doc.value)))
         for (const [index, { _id }] of plaintext.entries()) {
           await datastore.updateAsync({ _id }, { _id, encryptedValue: encrypted[index] }, {})
         }
