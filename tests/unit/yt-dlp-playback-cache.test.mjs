@@ -27,6 +27,16 @@ test('uses the earliest expiry from the yt-dlp formats', () => {
   ]), new Date(1000 * 1000))
 })
 
+test('an expiry past the largest Date is no expiry, not an Invalid Date', () => {
+  assert.equal(getEarliestYtDlpFormatExpiry([
+    { url: 'https://example.com/videoplayback?expire=99999999999999999' }
+  ]), null)
+  assert.deepEqual(getEarliestYtDlpFormatExpiry([
+    { url: 'https://example.com/videoplayback?expire=99999999999999999' },
+    { url: 'https://example.com/videoplayback?expire=2000' }
+  ]), new Date(2000 * 1000))
+})
+
 test('reads the expiry from a yt-dlp HLS manifest path', () => {
   assert.deepEqual(getEarliestYtDlpFormatExpiry([{
     url: 'https://example.com/api/manifest/hls_playlist/expire/2000/master.m3u8'
@@ -271,6 +281,8 @@ test('persistent cache entries are serialized once and stored in their own files
   assert.deepEqual(Object.keys(JSON.parse(firstEntry)), ['videoId', 'cacheKeyHash', 'expiryTime', 'source'])
   await cache.applyYtDlpPlaybackCacheSettings()
   assert.equal(stringified.length, 2, 'revalidating stored entries reuses their sizes')
+  // Past the largest Date the expiry would read as never expiring
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'ccccccccccc', 'key', 1e20, SOURCE), false)
 
   const reloaded = []
   const restarted = await load({ stringified: reloaded })

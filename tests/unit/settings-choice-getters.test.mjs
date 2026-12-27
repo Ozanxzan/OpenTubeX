@@ -789,8 +789,10 @@ test('imported pinned lists that are not lists of pins show as the usable pins',
   }
   assert.deepEqual(getters.getPinnedChannels({
     pinnedChannels: [null, 'x', { id: '' }, { id: 123 }, { platform: 'twitch', id: 'twitch:1' }, pin, pin,
-      { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 42, thumbnail: 42, url: 42 }],
-  }), [pin, { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'UCbbbbbbbbbbbbbbbbbbbbbb', thumbnail: null }])
+      { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 42, thumbnail: 42, url: 42 },
+      { id: 'UCcccccccccccccccccccccc', name: '  ', thumbnail: null }],
+  }), [pin, { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'UCbbbbbbbbbbbbbbbbbbbbbb', thumbnail: null },
+    { id: 'UCcccccccccccccccccccccc', name: 'UCcccccccccccccccccccccc', thumbnail: null }])
 
   const metadata = { [pin.id]: { name: 'Channel', thumbnail: pin.thumbnail } }
   assert.deepEqual(getters.getPinnedChannelMetadata({ pinnedChannelMetadata: metadata }), metadata)
@@ -798,7 +800,7 @@ test('imported pinned lists that are not lists of pins show as the usable pins',
     assert.deepEqual(getters.getPinnedChannelMetadata({ pinnedChannelMetadata: value }), {})
   }
   assert.deepEqual(getters.getPinnedChannelMetadata({
-    pinnedChannelMetadata: { a: null, b: { name: 42, thumbnail: 42 }, c: { thumbnail: null } },
+    pinnedChannelMetadata: { a: null, b: { name: 42, thumbnail: 42 }, c: { thumbnail: null }, d: { name: ' ' } },
   }), { c: { thumbnail: null } })
 
   for (const [getter, setting] of [

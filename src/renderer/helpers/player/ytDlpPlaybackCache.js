@@ -40,20 +40,23 @@ export function getEarliestYtDlpFormatExpiry(formats) {
 function getYtDlpUrlExpiry(value) {
   const url = URL.parse(value)
   if (!url) return NaN
+  // Past the largest Date the result would be an Invalid Date, which every
+  // expiry comparison reads as "not expired"
+  const valid = expiry => Number.isFinite(expiry) && Math.abs(expiry) <= 8_640_000_000_000
   const queryExpiry = parseInt(url.searchParams.get('expire'))
-  if (Number.isFinite(queryExpiry)) return queryExpiry
+  if (valid(queryExpiry)) return queryExpiry
   const pathExpiry = parseInt(url.pathname.match(/\/expire\/(\d+)(?:\/|$)/)?.[1])
-  if (Number.isFinite(pathExpiry)) return pathExpiry
+  if (valid(pathExpiry)) return pathExpiry
   // Signed CloudFront links, such as Acast's podcast episodes, and Megaphone's `<expiry>_<signature>`
   const signedExpiry = parseInt(url.searchParams.get('Expires') ?? url.searchParams.get('timetoken')?.match(/^(\d+)_/)?.[1])
-  if (Number.isFinite(signedExpiry)) return signedExpiry
+  if (valid(signedExpiry)) return signedExpiry
 
   // Twitch's playlists carry a JSON access token
   const token = url.searchParams.get('token') ?? url.searchParams.get('nauth')
   if (token === null) return NaN
   try {
     const expires = JSON.parse(token)?.expires
-    return typeof expires === 'number' ? expires : NaN
+    return typeof expires === 'number' && valid(expires) ? expires : NaN
   } catch {
     return NaN
   }

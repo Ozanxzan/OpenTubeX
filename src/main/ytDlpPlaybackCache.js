@@ -21,6 +21,8 @@ const CACHE_DIRECTORY = 'yt-dlp-playback-cache'
 const INDEX_FILENAME = 'index.json'
 const LEGACY_CACHE_FILENAME = 'yt-dlp-playback-cache.json'
 const EXPIRY_MARGIN_MS = 2 * 60 * 1000
+// Past the largest Date an expiry reads as never expiring in the renderer
+const MAX_EXPIRY_TIME = 8.64e15
 const BYTES_PER_MEGABYTE = 1_000_000
 // Stream URLs expire within hours, which bounds the number of entries, so the
 // cache keeps every source a large playlist preload stores until this limit.
@@ -121,7 +123,7 @@ function isValidExternalEntry(entry, size) {
   const info = entry.source
   return EXTERNAL_MEDIA_ID_REGEX.test(entry.videoId) &&
     CACHE_KEY_HASH_REGEX.test(entry.cacheKeyHash) &&
-    Number.isFinite(entry.expiryTime) &&
+    Number.isFinite(entry.expiryTime) && entry.expiryTime <= MAX_EXPIRY_TIME &&
     info !== null &&
     typeof info === 'object' &&
     typeof info.isLive === 'boolean' &&
@@ -168,7 +170,7 @@ function isValidEntry(entry, size) {
 
   return isVideoId(entry.videoId) &&
     CACHE_KEY_HASH_REGEX.test(entry.cacheKeyHash) &&
-    Number.isFinite(entry.expiryTime) &&
+    Number.isFinite(entry.expiryTime) && entry.expiryTime <= MAX_EXPIRY_TIME &&
     source !== null &&
     typeof source === 'object' &&
     source.isLive === false &&
@@ -197,7 +199,7 @@ function isValidRecord(record) {
     typeof record === 'object' &&
     isValidEntryId(record.videoId) &&
     CACHE_KEY_HASH_REGEX.test(record.cacheKeyHash) &&
-    Number.isFinite(record.expiryTime) &&
+    Number.isFinite(record.expiryTime) && record.expiryTime <= MAX_EXPIRY_TIME &&
     (record.subtitlesIncluded === undefined || typeof record.subtitlesIncluded === 'boolean') &&
     Number.isInteger(record.size) &&
     record.size > 0

@@ -8,6 +8,8 @@ test('a saved source is usable until its streams expire, and only with streams',
   assert.equal(isSourceUsable(source, now), true)
   assert.equal(isSourceUsable({ ...source, streamingDataExpiryDate: new Date(999_999) }, now), false)
   assert.equal(isSourceUsable({ ...source, legacyFormats: [] }, now), false)
+  // An expiry that failed to parse must not read as "never expires"
+  assert.equal(isSourceUsable({ ...source, streamingDataExpiryDate: new Date(NaN) }, now), false)
   assert.equal(isSourceUsable(null, now), false)
 })
 

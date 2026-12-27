@@ -35,7 +35,9 @@ async function recoverForbiddenStream(view, error) {
   // Reload once before escalating — to the IP block recovery script, or to
   // the session-expired error — so the genuine failure paths are unchanged
   // apart from the extra reload before them.
-  const sessionExpired = new Date() > view.streamingDataExpiryDate
+  // An expiry that failed to parse (an Invalid Date from an absurd
+  // expiresInSeconds) is expired, not a session that never ends
+  const sessionExpired = !(view.streamingDataExpiryDate > new Date())
   const specificError = sessionExpired
     ? '[BAD_HTTP_STATUS: 403] YouTube watch session expired. Please reopen this video.'
     : view.isMusicVideo
@@ -208,7 +210,7 @@ const PLAYER_ERROR_STRATEGIES = [
   {
     applies: (view, error, { Code }) => error.code === Code.VIDEO_ERROR &&
       view.activeFormat === 'legacy' &&
-      new Date() > view.streamingDataExpiryDate,
+      !(view.streamingDataExpiryDate > new Date()),
     recover: async (view, error) => {
       view.handleWatchProgressAutoSaveWhenProgressEnabled()
 
@@ -332,7 +334,7 @@ export const playerErrorRecoveryMethods = {
     // the user picks meanwhile, such as Legacy, which loads without changing the source yet, wins
     const load = this.captureLoad({ player: true, source: true, format: true })
     const isCurrent = () => load.isCurrent() && !this.isLoading && this.activeFormat !== 'legacy'
-    const expired = new Date() > this.streamingDataExpiryDate
+    const expired = !(this.streamingDataExpiryDate > new Date())
     this.visionOsStreamsRefreshPending = true
     try {
       const videoInfo = await refresh()

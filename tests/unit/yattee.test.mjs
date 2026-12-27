@@ -91,6 +91,15 @@ test('relay URLs expose the YouTube stream details and the earlier expiry', () =
     new Date(1800000000 * 1000)
   )
   assert.equal(getYatteeStreamExpiry('https://example.com/video.mp4'), null)
+  // A timestamp past the largest Date must not become an Invalid Date,
+  // which every expiry comparison reads as "not expired"
+  assert.equal(getYatteeStreamExpiry('https://example.com/videoplayback?expire=99999999999999999'), null)
+  assert.deepEqual(getYatteeStreamExpiry(relayUrl(server, '99999999999999999')), new Date(2000000000 * 1000))
+  // A corrupt query expiry must not hide the usable one in the path
+  assert.deepEqual(
+    getYatteeStreamExpiry('https://manifest.googlevideo.com/api/manifest/hls_variant/expire/1800000000/id/abc/file/index.m3u8?expire=99999999999999999'),
+    new Date(1800000000 * 1000)
+  )
 })
 
 const video = {

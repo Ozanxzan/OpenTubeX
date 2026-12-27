@@ -1136,7 +1136,7 @@ function normalizePinnedChannels(value) {
         typeof entry.channelId !== 'string' || entry.channelId === '')) continue
     const channel = {
       ...entry,
-      name: typeof entry.name === 'string' ? entry.name : entry.id,
+      name: typeof entry.name === 'string' && entry.name.trim() !== '' ? entry.name : entry.id,
       thumbnail: typeof entry.thumbnail === 'string' ? entry.thumbnail : null,
     }
     if (typeof channel.url !== 'string') delete channel.url
@@ -1156,7 +1156,7 @@ function normalizePinnedChannelMetadata(value) {
   return Object.fromEntries(Object.entries(value).flatMap(([id, entry]) => {
     if (!isPlainObject(entry)) return []
     const metadata = {}
-    if (typeof entry.name === 'string') metadata.name = entry.name
+    if (typeof entry.name === 'string' && entry.name.trim() !== '') metadata.name = entry.name
     if (typeof entry.thumbnail === 'string' || entry.thumbnail === null) metadata.thumbnail = entry.thumbnail
     return Object.keys(metadata).length > 0 ? [[id, metadata]] : []
   }))

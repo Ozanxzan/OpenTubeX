@@ -3160,9 +3160,10 @@ export default defineComponent({
     },
 
     extractExpiryDateFromStreamingUrl: function (url) {
-      const expireString = new URL(url).searchParams.get('expire')
-
-      return new Date(parseInt(expireString) * 1000)
+      // Null when the URL carries no usable expiry, instead of an Invalid
+      // Date that reads as never expiring; manifest URLs also carry the
+      // expiry in their path, which this reads as well
+      return getYatteeStreamExpiry(url)
     },
 
     getUnavailableVideoThumbnail: function () {

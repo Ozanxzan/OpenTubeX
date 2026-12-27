@@ -301,11 +301,15 @@ const activeSubscriptions = computed(() => {
   // Subscription changes replace the array, so copy the displayed fields from
   // the raw entries instead of tracking every channel through a proxy.
   const subscriptions = toRaw(activeProfile.value.subscriptions).map(({ id, name, thumbnail }) => {
+    // A restored backup only has to name each channel by a string ID, so a
+    // corrupt one can leave a non-string name or thumbnail behind. Only a
+    // string thumbnail can be resized or shown; the rest falls back like a
+    // pinned channel's does, instead of throwing while the navigation renders.
     // Change thumbnail size to 35x35, as that's the size we display it
     // so we don't need to download a bigger image (the default is 176x176)
-    thumbnail = thumbnail?.replace(/=s\d+/, '=s35')
+    thumbnail = typeof thumbnail === 'string' && thumbnail.trim() !== '' ? thumbnail.replace(/=s\d+/, '=s35') : null
     if (instanceUrl !== null) thumbnail = youtubeImageUrlToInvidious(thumbnail, instanceUrl)
-    return { id, name, thumbnail }
+    return { id, name: typeof name === 'string' && name.trim() !== '' ? name : id, thumbnail }
   })
 
   // Follow the order of the Channels page, so it can be arranged there.
@@ -458,7 +462,9 @@ const pinnedItems = computed(() => [
     group: 'playlist',
     path: playlist.route.path,
     query: playlist.route.query,
-    label: playlist.playlistName,
+    // A restored playlist only has to carry a string name, so it can be
+    // blank; a synced one can be no string at all
+    label: typeof playlist.playlistName === 'string' && playlist.playlistName.trim() !== '' ? playlist.playlistName : playlist._id,
     thumbnail: pinnedPlaylistThumbnail(playlist),
     icon: ['fas', 'list'],
     playlist: true,

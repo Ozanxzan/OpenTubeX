@@ -55,7 +55,10 @@ export function applySource(vm, source) {
  * @param {Date} [now]
  */
 export function isSourceUsable(source, now = new Date()) {
+  const expiry = source?.streamingDataExpiryDate
   return source !== null &&
     (source.manifestSrc !== null || source.legacyFormats.length > 0) &&
-    !(source.streamingDataExpiryDate !== null && now > source.streamingDataExpiryDate)
+    // An Invalid Date compares as not expired, so it must not keep a
+    // source whose expiry failed to parse usable forever
+    (expiry === null || (expiry instanceof Date && Number.isFinite(expiry.getTime()) && now <= expiry))
 }

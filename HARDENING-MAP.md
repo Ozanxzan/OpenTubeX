@@ -2345,3 +2345,16 @@ tanpa href tetap seek; hoist props FtInput.
 Lint, typecheck, unit penuh 6.977 lulus.
 Sisa rankedServices lowercase, deep watch,
 browser/HP/Electron sungguhan.
+
+### 2026-12-27 ronde 173, commit ronde ini
+
+Pekerja 1: expiry stream hilang/absurd
+tidak lagi Invalid Date yang abadi.
+Pekerja 2: thumbnail/nama langganan korup
+tidak lagi crash SideNav.
+Peninjau: expiry path sah tak tertutup
+query korup; Invalid Date pemulihan 403,
+cache main, label pinned ikut dijaga.
+Lint, typecheck, unit penuh 6.980 lulus.
+Sisa NavigationPreview thumbnail, label
+Download, box SIDX/Cues, live playback.

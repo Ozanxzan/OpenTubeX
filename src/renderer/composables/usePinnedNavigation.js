@@ -72,7 +72,7 @@ export function usePinnedNavigation() {
   function pinnedPlaylistThumbnail(playlist) {
     const thumbnailPreference = store.getters.getThumbnailPreference
     if (thumbnailPreference === 'hidden') return null
-    if (playlist.customThumbnail) return playlist.customThumbnail
+    if (typeof playlist.customThumbnail === 'string' && playlist.customThumbnail.trim() !== '') return playlist.customThumbnail
     // Saved playlists load their thumbnail through Invidious only when it is the backend, like on the Playlists page.
     if (playlist.bookmarkThumbnail !== undefined) {
       // Invidious serves video thumbnails at the same path as YouTube.

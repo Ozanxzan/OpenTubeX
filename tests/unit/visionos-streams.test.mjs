@@ -68,7 +68,7 @@ const { methods: { captureLoad, refreshVisionOsPlaybackStreams } } = await loadW
 )
 
 function createRefreshView(refreshedCaptionTracks) {
-  const player = {}
+  const player = { prepareRecoverySourceSwitch () {} }
   let finishRefresh
   const view = {
     videoId: 'testVideo01',
@@ -117,6 +117,20 @@ test('a refresh that finishes while a picked format loads leaves the source to t
   finish()
   assert.equal(await refresh, true)
   assert.deepEqual({ manifestSrc: view.manifestSrc, playbackSourceKey: view.playbackSourceKey }, { manifestSrc: 'expired-manifest', playbackSourceKey: 0 })
+})
+
+test('a refresh replaces an expiry that failed to parse, and its legacy formats', async () => {
+  const { view, finish } = createRefreshView([{ vss_id: '.en', base_url: 'https://www.youtube.com/api/timedtext?lang=en&expire=2' }])
+  // An absurd expiresInSeconds parses to an Invalid Date, which must read
+  // as expired rather than as a session that never ends
+  view.streamingDataExpiryDate = new Date(NaN)
+  view.legacyFormats = [{ url: 'https://media.test/legacy.mp4' }]
+  view.loadWebLegacyFormats = () => {}
+  const refresh = refreshVisionOsPlaybackStreams.call(view, 'expired')
+  finish()
+  assert.equal(await refresh, true)
+  assert.ok(view.streamingDataExpiryDate > new Date())
+  assert.deepEqual(view.legacyFormats, [])
 })
 
 test('a refresh without fresh URLs for every caption falls back to the page reload', async () => {

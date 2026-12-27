@@ -74,13 +74,19 @@ export function getYatteeStreamExpiry(url) {
   const upstreamUrl = URL.parse(getYatteeUpstreamUrl(url))
   if (!relayUrl || !upstreamUrl) return null
 
-  // Manifest URLs carry their parameters in the path
-  const timestamps = [Number(upstreamUrl.searchParams.get('expire') ?? /\/expire\/(\d+)/.exec(upstreamUrl.pathname)?.[1])]
+  // Manifest URLs carry their parameters in the path. Both places count, so
+  // a corrupt query value cannot hide a usable path expiry (or the reverse).
+  const timestamps = [
+    Number(upstreamUrl.searchParams.get('expire')),
+    Number(/\/expire\/(\d+)/.exec(upstreamUrl.pathname)?.[1]),
+  ]
   if (relayUrl.pathname.endsWith('/proxy/relay')) {
     timestamps.push(Number(relayUrl.searchParams.get('exp')))
   }
 
-  const valid = timestamps.filter(timestamp => Number.isFinite(timestamp) && timestamp > 0)
+  // Past the largest Date the result would be an Invalid Date, which every
+  // expiry comparison reads as "not expired"
+  const valid = timestamps.filter(timestamp => Number.isFinite(timestamp) && timestamp > 0 && timestamp <= 8_640_000_000_000)
   return valid.length > 0 ? new Date(Math.min(...valid) * 1000) : null
 }
 
