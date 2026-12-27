@@ -292,6 +292,18 @@ function nextCursor(connection, pageSize) {
 }
 
 /**
+ * Whether a continuation is one `nextCursor` or search could have handed
+ * out, or null for the first page. One this module didn't make must not be
+ * sent on.
+ * @param {string | null} continuation
+ * @returns {boolean}
+ */
+function isCursor(continuation) {
+  return continuation === null ||
+    (typeof continuation === 'string' && CURSOR_PATTERN.test(continuation))
+}
+
+/**
  * Selects a user by ID, or by login for `@login` and logins with letters.
  * @param {string} id
  * @returns {{ id: string } | { login: string } | null}
@@ -403,7 +415,7 @@ const twitch = {
   },
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
-    if (!TWITCH_ID_PATTERN.test(channel.id)) return emptyPage()
+    if (!TWITCH_ID_PATTERN.test(channel.id) || !isCursor(continuation)) return emptyPage()
     return (await requestUserWithTab(fetch, { id: channel.id }, tab, continuation, signal)).page
   },
 
@@ -432,7 +444,7 @@ const twitch = {
 
   async search(fetch, query, type, continuation, signal) {
     if (typeof query !== 'string' || !query.trim() || query.length > 200 ||
-      (continuation !== null && !CURSOR_PATTERN.test(continuation))) return emptyPage()
+      !isCursor(continuation)) return emptyPage()
     const searchTypes = {
       channels: { index: 'CHANNEL', section: 'channels', fields: CHANNEL_FIELDS },
       categories: { index: 'GAME', section: 'games', fields: CATEGORY_FIELDS }
@@ -475,7 +487,7 @@ const twitch = {
 
   async getCategory(fetch, id, tab, filters = {}, continuation = null, signal) {
     if (!Object.hasOwn(CATEGORY_TABS, tab)) throw new Error(`Twitch categories have no ${tab} tab`)
-    if (!TWITCH_CATEGORY_PATTERN.test(id)) return null
+    if (!TWITCH_CATEGORY_PATTERN.test(id) || !isCursor(continuation)) return null
     const list = categoryList(tab, filters)
     // Failed requests throw, for the page's Retry button
     for (let attempt = 1; ; attempt++) {
@@ -542,6 +554,7 @@ const twitch = {
   },
 
   async getLiveStreams(fetch, filters = {}, continuation = null, signal) {
+    if (!isCursor(continuation)) return { items: [], continuation: null }
     const data = await twitchGqlData({
       fetcher: fetch,
       clientId: TWITCH_TV_CLIENT_ID,

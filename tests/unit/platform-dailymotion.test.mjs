@@ -230,3 +230,14 @@ test('keeps only the page of videos that was asked for', async () => {
     many.slice(0, 20).map(({ id }) => id))
   assert.equal(page.continuation, '2')
 })
+
+test('does not send continuations it did not make', async () => {
+  const { fetch, requests } = fakeFetch(() => Response.json({ list: [video(1)], has_more: true }))
+  for (const continuation of ['NaN', '2.5', '-1', '0', '1e3', ' 2', '1000000']) {
+    assert.deepEqual(await dailymotion.search(fetch, 'news', 'videos', continuation),
+      { results: [], continuation: null }, continuation)
+    assert.deepEqual(await dailymotion.getPlaylist(fetch, 'xlist1', continuation),
+      { playlist: null, page: { results: [], continuation: null } }, continuation)
+  }
+  assert.equal(requests.length, 0)
+})

@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, channelResults, count, decodeEntities, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, playlistResults, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
+import { boundedText, channelResults, continuationPage, count, decodeEntities, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, playlistResults, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -184,7 +184,8 @@ async function request(fetch, path, params, signal) {
  * @returns {Promise<PlatformPage>}
  */
 async function listPage(fetch, path, params, continuation, toResults, signal) {
-  const page = Number(continuation ?? 1)
+  const page = continuationPage(continuation)
+  if (page === null) return emptyPage()
   const data = await request(fetch, path, { ...params, limit: PAGE_SIZE, page }, signal)
   const entries = Array.isArray(data?.list) ? data.list : []
   return {
@@ -316,7 +317,7 @@ const dailymotion = {
   },
 
   async getPlaylist(fetch, id, continuation, signal) {
-    if (!isXid(id)) return { playlist: null, page: emptyPage() }
+    if (!isXid(id) || continuationPage(continuation) === null) return { playlist: null, page: emptyPage() }
     const path = `/playlist/${encodeURIComponent(id)}`
     const [data, page] = await Promise.all([
       request(fetch, path, { fields: PLAYLIST_FIELDS }, signal),

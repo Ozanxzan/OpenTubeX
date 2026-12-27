@@ -3,7 +3,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
+import { boundedText, continuationPage, count, decodeEntities, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
@@ -387,7 +387,8 @@ function playlistResult(meta, type, channel, cover) {
  * @returns {Promise<PlatformPage>}
  */
 async function loadPlaylists(fetch, channel, continuation, signal) {
-  const page = Number(continuation ?? 1)
+  const page = continuationPage(continuation)
+  if (page === null) return emptyPage()
   const data = await request(fetch, apiUrl(WEB_API_URL, '/x/polymer/web-space/seasons_series_list', {
     mid: channel.id, page_num: String(page), page_size: String(PAGE_SIZE)
   }), signal)
@@ -458,7 +459,8 @@ async function loadSpace(fetch, id, signal) {
  * @returns {Promise<PlatformPage>}
  */
 async function searchPage(fetch, query, type, continuation, signal, options) {
-  const page = Number(continuation ?? 1)
+  const page = continuationPage(continuation)
+  if (page === null) return emptyPage()
   const params = { ...APP_PARAMS, keyword: query, pn: String(page), ps: String(PAGE_SIZE) }
   if (type === 'channels') {
     const data = await request(fetch, appUrl('/x/v2/search/type', { ...params, type: '2' }), signal)
@@ -688,7 +690,9 @@ const bilibili = {
     if (!isMid(channel.id)) return emptyPage()
     if (tab === 'playlists') return loadPlaylists(fetch, channel, continuation, signal)
     if (tab !== 'videos') return emptyPage()
-    if (continuation !== null) return loadUploads(fetch, channel, continuation, signal)
+    if (continuation !== null) {
+      return AID_PATTERN.test(continuation) ? loadUploads(fetch, channel, continuation, signal) : emptyPage()
+    }
     const [live, uploads] = await Promise.all([channelLive(fetch, channel.id, signal), loadUploads(fetch, channel, null, signal)])
     return withLive(uploads, live)
   },
@@ -758,7 +762,8 @@ const bilibili = {
     const match = PLAYLIST_ID_PATTERN.exec(typeof id === 'string' ? id : '')
     if (!match) return { playlist: null, page: emptyPage() }
     const [, type, playlistId] = match
-    const page = Number(continuation ?? 1)
+    const page = continuationPage(continuation)
+    if (page === null) return { playlist: null, page: emptyPage() }
     if (type === 'series') return await loadSeries(fetch, playlistId, page, signal) ?? { playlist: null, page: emptyPage() }
     const season = await seasonForPage(fetch, playlistId, page, signal)
     if (!season) return { playlist: null, page: emptyPage() }

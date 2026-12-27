@@ -279,3 +279,17 @@ test('keeps only the page of claims that was asked for', async () => {
   assert.equal(search.continuation, '20')
   assert.deepEqual(searchFetch.requests[1].body.params.claim_ids, many.slice(0, 20))
 })
+
+test('does not send continuations it did not make', async () => {
+  const { fetch, requests } = fakeFetch(() => ({ result: { items: [], total_pages: 3 } }))
+  const channel = { platform: 'odysee', id: CHANNEL_ID, name: 'The Creator', url: 'https://odysee.com/@Creator:a' }
+  for (const continuation of ['NaN', '2.5', '-1', '1e3', ' 2', '1000000']) {
+    assert.deepEqual(await odysee.getChannelPage(fetch, channel, 'videos', continuation), { results: [], continuation: null }, continuation)
+    assert.deepEqual(await odysee.search(fetch, 'linux', 'videos', continuation), { results: [], continuation: null }, continuation)
+    assert.deepEqual(await odysee.getPlaylist(fetch, PLAYLIST_ID, continuation),
+      { playlist: null, page: { results: [], continuation: null } }, continuation)
+  }
+  // Page numbers start at 1, unlike the offsets of search and playlists
+  assert.deepEqual(await odysee.getChannelPage(fetch, channel, 'videos', '0'), { results: [], continuation: null })
+  assert.equal(requests.length, 0)
+})

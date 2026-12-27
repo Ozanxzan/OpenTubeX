@@ -262,6 +262,9 @@ const SUBPAGE_TABS = {
  * @returns {{ category: string, tab: string | null }}
  */
 export function resolveSettingsSection(section, subpage) {
-  const [category = section, tab = null] = SECTION_LOCATIONS[section] ?? []
-  return { category, tab: tab ?? (subpage ? SUBPAGE_TABS[subpage] : undefined) ?? null }
+  const [category = section, tab = null] = Object.hasOwn(SECTION_LOCATIONS, section)
+    ? SECTION_LOCATIONS[section]
+    : []
+  const subpageTab = subpage && Object.hasOwn(SUBPAGE_TABS, subpage) ? SUBPAGE_TABS[subpage] : undefined
+  return { category, tab: tab ?? subpageTab ?? null }
 }

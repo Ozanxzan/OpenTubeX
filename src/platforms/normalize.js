@@ -121,6 +121,21 @@ export function emptyPage() {
 }
 
 /**
+ * The page or offset a continuation names. A continuation the platform
+ * didn't make, such as `NaN` or a fraction, must not be sent on or restart
+ * the list, which would show its first page again as a later one. Six
+ * digits of pages or offsets are far more than a list holds.
+ * @param {string | null} continuation
+ * @param {number} [first] the first page, or 0 for offsets
+ * @returns {number | null} null for continuations the platform didn't make
+ */
+export function continuationPage(continuation, first = 1) {
+  if (continuation === null) return first
+  const pattern = first === 0 ? /^\d{1,6}$/ : /^[1-9]\d{0,5}$/
+  return typeof continuation === 'string' && pattern.test(continuation) ? Number(continuation) : null
+}
+
+/**
  * The longest address a platform response may name, as for the thumbnail
  * and avatar of a sub-only Twitch VOD. A real image or page address is far
  * shorter; an absurd one within the response limit would otherwise be

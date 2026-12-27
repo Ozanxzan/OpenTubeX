@@ -463,3 +463,16 @@ test('keeps only the page of search results, channel videos, category and live s
   assert.deepEqual(crowdedPage.channels.map(({ id }) => id), ['1001'])
   assert.equal(crowdedPage.items.length, 10)
 })
+
+test('does not send cursors it did not make', async () => {
+  const { fetcher, requests } = answer(() => ({ data: {} }))
+  const channel = { platform: 'twitch', id: '1001', name: 'Streamer' }
+  for (const cursor of ['', 'not a cursor!', 'x'.repeat(301)]) {
+    assert.deepEqual(await twitch.getChannelPage(fetcher, channel, 'videos', cursor),
+      { results: [], continuation: null }, cursor)
+    assert.equal(await twitch.getCategory(fetcher, 'chess', 'live', {}, cursor), null, cursor)
+    assert.deepEqual(await twitch.getLiveStreams(fetcher, {}, cursor),
+      { items: [], continuation: null }, cursor)
+  }
+  assert.equal(requests.length, 0)
+})

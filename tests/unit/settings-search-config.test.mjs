@@ -11,7 +11,7 @@ import {
   SETTINGS_SEARCH_SUBPAGE_TITLES,
 } from '../../src/renderer/helpers/settings-search-config.js'
 import { RELATED_SETTINGS } from '../../src/renderer/helpers/relatedSettings.js'
-import { getSettingsCategories } from '../../src/renderer/helpers/settingsCategories.js'
+import { getSettingsCategories, resolveSettingsSection } from '../../src/renderer/helpers/settingsCategories.js'
 import {
   createSettingsSearchIndex,
   findSettingsSearchTarget,
@@ -365,4 +365,15 @@ test('settings search cache follows keywords edited in place', () => {
   assert.deepEqual(search('video'), [])
   match.keywords.push('podcast')
   assert.deepEqual(search('podcast'), ['Downloads'])
+})
+
+test('a stored section or subpage named after an Object member opens as unknown', () => {
+  // Notification history keeps the section and subpage it was recorded with,
+  // so a damaged entry can name one of these instead of a settings section.
+  for (const section of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    assert.deepEqual(resolveSettingsSection(section), { category: section, tab: null })
+  }
+  assert.deepEqual(resolveSettingsSection('general', 'constructor'), { category: 'general', tab: null })
+  assert.deepEqual(resolveSettingsSection('theme'), { category: 'appearance', tab: 'theme' })
+  assert.deepEqual(resolveSettingsSection('subscriptions', 'rss-feeds'), { category: 'subscriptions', tab: 'feeds' })
 })

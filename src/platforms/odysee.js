@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, channelResults, count, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, playlistResults, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, channelResults, continuationPage, count, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, playlistResults, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes } from './searchFilters.js'
@@ -313,8 +313,9 @@ async function getChannelClaims(fetch, channelId, claimType, pageNumber, signal)
  * @returns {Promise<PlatformPage>}
  */
 async function getChannelTab(fetch, channelId, tab, continuation, signal) {
-  if (!isClaimId(channelId) || (tab !== 'videos' && tab !== 'playlists')) return emptyPage()
-  return getChannelClaims(fetch, channelId, tab === 'videos' ? 'stream' : 'collection', Number(continuation ?? 1), signal)
+  const pageNumber = continuationPage(continuation)
+  if (!isClaimId(channelId) || (tab !== 'videos' && tab !== 'playlists') || pageNumber === null) return emptyPage()
+  return getChannelClaims(fetch, channelId, tab === 'videos' ? 'stream' : 'collection', pageNumber, signal)
 }
 
 /** @type {Record<string, string | undefined>} */
@@ -398,9 +399,9 @@ const odysee = {
   },
 
   async search(fetch, query, type, continuation, signal, options) {
-    const from = Number(continuation ?? 0)
+    const from = continuationPage(continuation, 0)
     const terms = query.trim()
-    if (!terms || (type !== 'videos' && type !== 'channels')) return emptyPage()
+    if (from === null || !terms || (type !== 'videos' && type !== 'channels')) return emptyPage()
 
     const params = new URLSearchParams({
       s: terms,
@@ -422,8 +423,8 @@ const odysee = {
   },
 
   async getPlaylist(fetch, id, continuation, signal) {
-    const offset = Number(continuation ?? 0)
-    if (!isClaimId(id)) return { playlist: null, page: emptyPage() }
+    const offset = continuationPage(continuation, 0)
+    if (!isClaimId(id) || offset === null) return { playlist: null, page: emptyPage() }
     const [claim] = await claimsById(fetch, [id], { claim_type: ['collection'] }, signal)
     const playlist = parsePlaylist(claim)
     if (!playlist) return { playlist: null, page: emptyPage() }

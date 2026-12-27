@@ -459,3 +459,19 @@ test('keeps only the first 10000 videos of a collection it caches', async () => 
   assert.deepEqual(tail.page.results.map(result => result.item.id), [videoId(10_000)])
   assert.equal(tail.page.continuation, null)
 })
+
+test('does not send continuations it did not make', async () => {
+  const { fetch, requests } = fakeFetch(() => ok({ item: [upload(1)] }))
+  for (const continuation of ['NaN', '2.5', '-1', '0', '1e3', ' 2', '1000000']) {
+    assert.deepEqual(await bilibili.search(fetch, 'news', 'videos', continuation),
+      { results: [], continuation: null }, continuation)
+    assert.deepEqual(await bilibili.getChannelPage(fetch, CHANNEL, 'playlists', continuation),
+      { results: [], continuation: null }, continuation)
+    assert.deepEqual(await bilibili.getPlaylist(fetch, 'season:99', continuation),
+      { playlist: null, page: { results: [], continuation: null } }, continuation)
+  }
+  // The uploads continuation is the last upload's ID, not any text
+  assert.deepEqual(await bilibili.getChannelPage(fetch, CHANNEL, 'videos', 'not-an-id'),
+    { results: [], continuation: null })
+  assert.equal(requests.length, 0)
+})
