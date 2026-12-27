@@ -61,6 +61,12 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 // `content-security-policy-report-only` is dropped for the reporting reason;
 // the enforcing policy is replaced below, since an upstream
 // `frame-ancestors *` would override this site's X-Frame-Options.
+// `refresh` would navigate a document opened on this origin, such as a
+// download or thumbnail link, to a URL the upstream or a redirect target
+// picks, and the authenticate challenges would make the browser prompt for
+// credentials in this site's name. The app sends its own Authorization
+// header, so it never needs the upstream's challenge, and the answer to a
+// proxy challenge is stripped on the way up anyway.
 const STRIPPED_RESPONSE_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -76,6 +82,9 @@ const STRIPPED_RESPONSE_HEADERS = new Set([
   'nel',
   'alt-svc',
   'content-security-policy-report-only',
+  'refresh',
+  'www-authenticate',
+  'proxy-authenticate',
 ])
 
 /**

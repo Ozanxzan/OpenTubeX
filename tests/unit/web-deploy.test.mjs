@@ -364,6 +364,15 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
       NEL: '{"report_to":"default","max_age":31536000}',
       'Alt-Svc': 'h3=":443"; ma=86400',
       'Set-Cookie': 'session=upstream',
+      // Refresh navigates a document opened on this origin (a download or
+      // thumbnail link) to a URL the upstream or a redirect target picks,
+      // and the authenticate challenges make the browser prompt for
+      // credentials in this site's name. The app sends its own
+      // Authorization header, so it never needs the upstream's challenge,
+      // and Proxy-Authorization is stripped on the way up anyway.
+      Refresh: '0; url=https://upstream.example/elsewhere',
+      'WWW-Authenticate': 'Basic realm="upstream"',
+      'Proxy-Authenticate': 'Basic realm="upstream"',
       // The document headers public/_headers sets on static assets do not
       // reach function responses, so the proxy sets its own instead of
       // passing the upstream's: without nosniff an avatar or thumbnail
@@ -396,6 +405,9 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
     assert.equal(response.headers.get('NEL'), null)
     assert.equal(response.headers.get('Alt-Svc'), null)
     assert.equal(response.headers.get('Set-Cookie'), null)
+    assert.equal(response.headers.get('Refresh'), null)
+    assert.equal(response.headers.get('WWW-Authenticate'), null)
+    assert.equal(response.headers.get('Proxy-Authenticate'), null)
     assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff')
     assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer')
     assert.equal(response.headers.get('X-Frame-Options'), 'DENY')
@@ -420,6 +432,9 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
   // Cloudflare proxy drops Set-Cookie, so the Docker proxies do too, or
   // an Invidious or Google response sets cookies on the app's origin.
   assert.equal(caddyfile.match(/header_down -Set-Cookie/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Refresh/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Www-Authenticate/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Proxy-Authenticate/g)?.length, 3)
   // The Docker proxies set the same document headers the Cloudflare proxy
   // does, and the generated self-hosted.js carries them like a static file.
   assert.equal(caddyfile.match(/header_down X-Content-Type-Options nosniff/g)?.length, 3)

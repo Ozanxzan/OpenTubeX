@@ -3,6 +3,11 @@ import activeLocales from '../static/locales/activeLocales.json'
 // CLDR treats Norwegian `no` as its own language, but its written default is Bokmål.
 const LANGUAGE_ALIASES = { no: 'nb' }
 
+// Intl.Locale rejects the grandfathered Norwegian tags, whose preferred
+// values name the two written standards; without this, `no-nyn` would take
+// the bare `no` default above and show Bokmål to a Nynorsk reader.
+const GRANDFATHERED_LOCALES = { 'no-bok': 'nb', 'no-nyn': 'nn' }
+
 // The bare `es` and `pt` catalogs are Spain and Brazil. Regions that follow
 // the other written norm get that norm's catalog instead of the bare one:
 // Latin American and US Spanish, and European-norm Portuguese.
@@ -17,6 +22,9 @@ const REGIONAL_CATALOGS = [
  * @param {string} localeName
  */
 function localeParts(localeName) {
+  const grandfathered = GRANDFATHERED_LOCALES[localeName.toLowerCase()]
+  if (typeof grandfathered === 'string') return localeParts(grandfathered)
+
   try {
     const locale = new Intl.Locale(localeName)
     const language = LANGUAGE_ALIASES[locale.language] ?? locale.language

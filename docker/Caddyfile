@@ -74,6 +74,9 @@
 			# The upstream's session cookies are not this origin's, as in
 			# functions/_shared/upstream.js
 			header_down -Set-Cookie
+			header_down -Refresh
+			header_down -Www-Authenticate
+			header_down -Proxy-Authenticate
 			# The document headers static files carry, as in functions/_shared/upstream.js:
 			# without nosniff an image whose bytes look like HTML can be sniffed into a page here
 			header_down X-Content-Type-Options nosniff
@@ -100,6 +103,9 @@
 			header_down -NEL
 			header_down -Alt-Svc
 			header_down -Set-Cookie
+			header_down -Refresh
+			header_down -Www-Authenticate
+			header_down -Proxy-Authenticate
 			# The document headers static files carry, as in functions/_shared/upstream.js:
 			# without nosniff an image whose bytes look like HTML can be sniffed into a page here
 			header_down X-Content-Type-Options nosniff
@@ -124,6 +130,9 @@
 			header_down -NEL
 			header_down -Alt-Svc
 			header_down -Set-Cookie
+			header_down -Refresh
+			header_down -Www-Authenticate
+			header_down -Proxy-Authenticate
 			# The document headers static files carry, as in functions/_shared/upstream.js:
 			# without nosniff an image whose bytes look like HTML can be sniffed into a page here
 			header_down X-Content-Type-Options nosniff

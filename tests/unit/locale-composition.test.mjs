@@ -222,7 +222,7 @@ test('a stored locale resolves to a supported one or nothing', () => {
   assert.equal(resolveSupportedLocale(undefined, activeLocales, resolveFallback), null)
 })
 
-test('a system locale picks the catalog of its own Spanish or Portuguese norm', async () => {
+test('a system locale picks the catalog of its own written norm', async () => {
   // The module imports the locale list as JSON, which Node cannot load
   // without an import attribute, so run it with the list handed in.
   const code = await readFile(new URL('../../src/systemLocale.js', import.meta.url), 'utf8')
@@ -248,6 +248,16 @@ test('a system locale picks the catalog of its own Spanish or Portuguese norm', 
   assert.equal(resolveSystemLocale('pt'), 'pt-BR')
   assert.equal(resolveSystemLocale('pt-BR'), 'pt-BR')
   assert.equal(resolveSystemLocale('pt-PT'), 'pt-PT')
+  // The grandfathered Norwegian tags name Bokmål and Nynorsk, which are
+  // different written standards with a catalog each; Intl.Locale rejects
+  // both tags, so neither may fall back to the bare `no` default.
+  assert.equal(resolveSystemLocale('no-bok'), 'nb-NO')
+  assert.equal(resolveSystemLocale('no-nyn'), 'nn')
+  assert.equal(resolveSystemLocale('no'), 'nb-NO')
+  assert.equal(resolveSystemLocale('nn-NO'), 'nn')
+  // A stored setting is arbitrary text: `constructor` must resolve to
+  // nothing, not to the inherited Object constructor in the map above.
+  assert.equal(resolveSystemLocale('constructor'), null)
 })
 
 test('a locale key with no YAML value falls back instead of crashing the build', async () => {
