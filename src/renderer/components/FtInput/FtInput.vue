@@ -240,7 +240,7 @@
           :aria-selected="hasComboboxSemantics() ? searchState.selectedOption === index : undefined"
           :aria-setsize="hasComboboxSemantics() ? visibleDataList.length : undefined"
           :aria-posinset="hasComboboxSemantics() ? index + 1 : undefined"
-          @mouseenter="searchState.selectedOption = index"
+          @mouseenter="handleOptionHover(index)"
           @mouseleave="resetSelectedOption"
         >
           <component
@@ -961,10 +961,13 @@ async function handleActionIconChange() {
  * @param {MouseEvent | KeyboardEvent} [event]
  */
 function handleOptionClick(index, event) {
-  if (removeButtonSelectedIndex.value !== -1) {
+  // Only the row whose Remove control is armed removes; clicking any other
+  // row, or a row without a Remove control, picks that row
+  if (removeButtonSelectedIndex.value === index && getDataListProperty(index)?.isRemoveable) {
     handleRemoveClick(index)
     return
   }
+  removeButtonSelectedIndex.value = -1
 
   const selectedValue = visibleDataList.value[index]
   if (selectedValue == null) {
@@ -1041,6 +1044,18 @@ function resetSelectedOption() {
 /**
  * @param {number} index
  */
+function handleOptionHover(index) {
+  searchState.selectedOption = index
+  // Highlighting another row disarms Remove on the previous one, so Enter
+  // and click act on the highlighted row
+  if (removeButtonSelectedIndex.value !== index) {
+    removeButtonSelectedIndex.value = -1
+  }
+}
+
+/**
+ * @param {number} index
+ */
 function handleAcceptSuggestion(index) {
   const selectedValue = visibleDataList.value[index]
   if (selectedValue == null) return
@@ -1107,7 +1122,10 @@ function handleKeyDown(event) {
   if (!props.multiline && event.key === 'Enter' && !isComposingKey(event)) {
     const modifiedEnter = event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
     if (modifiedEnter && (!props.modifiedEnterSubmits || event.altKey)) return
-    if (removeButtonSelectedIndex.value !== -1 && !modifiedEnter) {
+    // The arrow toward Remove arms it on any highlighted row, but plain
+    // suggestions have no Remove control, so Enter picks those instead.
+    if (removeButtonSelectedIndex.value !== -1 && !modifiedEnter &&
+      getDataListProperty(removeButtonSelectedIndex.value)?.isRemoveable) {
       handleRemoveClick(removeButtonSelectedIndex.value)
     } else if (searchState.selectedOption !== -1) {
       removeButtonSelectedIndex.value = -1
@@ -1141,11 +1159,13 @@ function handleKeyDown(event) {
   // never pick the highlighted one.
   if (television.value && event.key.startsWith('Arrow')) return
 
-  // "select" the Remove button through right arrow navigation, and unselect it with the left arrow
-  if (event.key === 'ArrowRight') {
-    removeButtonSelectedIndex.value = searchState.selectedOption
-  } else if (event.key === 'ArrowLeft') {
-    removeButtonSelectedIndex.value = -1
+  // "select" the Remove button with the arrow toward it, and unselect it
+  // with the opposite arrow. Remove sits at the inline end, on the left in
+  // RTL layouts, so the arrows swap there.
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    const directionElement = optionsList.value ?? inputRef.value
+    const rtl = directionElement !== null && getComputedStyle(directionElement).direction === 'rtl'
+    removeButtonSelectedIndex.value = (event.key === 'ArrowRight') !== rtl ? searchState.selectedOption : -1
   } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
     event.preventDefault()
     const newIndex = searchState.selectedOption + (event.key === 'ArrowDown' ? 1 : -1)

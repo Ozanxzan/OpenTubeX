@@ -2290,3 +2290,14 @@ Pekerja 2: impor grup Set per grup,
 Peninjau: Shift+Home/End lolos.
 Lint, typecheck, unit penuh 6.958 lulus.
 Sisa screen reader, fokus ganti posisi.
+
+### 2026-12-27 ronde 168, commit ronde ini
+
+Pekerja 1: tidak ada chapter current
+sebelum chapter pertama mulai.
+Pekerja 2: Enter saran tanpa Remove
+memilih saran, tidak mati.
+Peninjau: chapter durasi tak diketahui,
+klik/hover Remove, arah panah RTL.
+Lint, typecheck, unit penuh 6.963 lulus.
+Sisa browser/HP, playback live.

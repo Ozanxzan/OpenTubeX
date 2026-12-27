@@ -26,6 +26,12 @@ export const playbackEventsMethods = {
       return
     }
 
+    // Chapters need not start at 0:00; before the first one, none is current.
+    if (currentSeconds < chapters[0].startSeconds) {
+      this.videoCurrentChapterIndex = -1
+      return
+    }
+
     // The chapters can be replaced with a shorter list, which leaves the
     // index past their end, so search those from the start.
     const currentChapterStart = chapters[this.videoCurrentChapterIndex]?.startSeconds ?? Infinity
@@ -40,7 +46,9 @@ export const playbackEventsMethods = {
         }
       }
 
-      this.videoCurrentChapterIndex = Math.min(this.videoCurrentChapterIndex, chapters.length - 1)
+      // Past every end (or a last chapter with no known end) the last
+      // chapter is current, including coming back from before the first
+      this.videoCurrentChapterIndex = Math.max(0, Math.min(this.videoCurrentChapterIndex, chapters.length - 1))
     }
   },
 

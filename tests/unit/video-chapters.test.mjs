@@ -139,3 +139,33 @@ test('keeps at most 500 chapters from the description, the markers and SponsorBl
   assert.equal(replaced.length, 500)
   assert.deepEqual(replaced.at(-1), { title: 'Replacement chapter', startSeconds: 499, endSeconds: 0 })
 })
+
+test('no chapter is current before the first one starts', () => {
+  // Description and SponsorBlock chapters need not start at 0:00, so the
+  // first chapter must not be labeled current during the intro before it
+  const view = {
+    hideChapters: false,
+    videoChapters: [
+      { title: 'First', startSeconds: 60, endSeconds: 120 },
+      { title: 'Second', startSeconds: 120, endSeconds: 180 }
+    ],
+    videoCurrentChapterIndex: 0
+  }
+  methods.syncCurrentChapterIndex.call(view, 10)
+  assert.equal(view.videoCurrentChapterIndex, -1)
+  methods.syncCurrentChapterIndex.call(view, 60)
+  assert.equal(view.videoCurrentChapterIndex, 0)
+  methods.syncCurrentChapterIndex.call(view, 119)
+  assert.equal(view.videoCurrentChapterIndex, 0)
+  methods.syncCurrentChapterIndex.call(view, 150)
+  assert.equal(view.videoCurrentChapterIndex, 1)
+  // Seeking back before the first chapter clears it again
+  methods.syncCurrentChapterIndex.call(view, 0)
+  assert.equal(view.videoCurrentChapterIndex, -1)
+
+  // An unknown duration leaves the last chapter without an end; coming back
+  // from before it must still mark it current, not stay at none
+  view.videoChapters = [{ title: 'Only', startSeconds: 60, endSeconds: Number.NaN }]
+  methods.syncCurrentChapterIndex.call(view, 70)
+  assert.equal(view.videoCurrentChapterIndex, 0)
+})

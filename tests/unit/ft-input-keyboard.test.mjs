@@ -5,35 +5,53 @@ import vm from 'node:vm'
 import { ref } from 'vue'
 
 const source = readFileSync(new URL('../../src/renderer/components/FtInput/FtInput.vue', import.meta.url), 'utf8')
-const code = source.slice(source.indexOf('function handleKeyDown'), source.indexOf('function handleOutsideTouch'))
+const code = source.slice(source.indexOf('function handleOptionClick'), source.indexOf('function handleOutsideTouch'))
 
-function field(props = {}) {
+function field({ removeable = true, rtl = false, ...props } = {}) {
   const calls = []
   const emitted = []
+  const values = ['suggestion', 'other']
   const searchState = { showOptions: false, selectedOption: 0, isPointerInList: false, keyboardSelectedOptionIndex: 0 }
   const removeButtonSelectedIndex = ref(-1)
-  const api = vm.runInNewContext(`${code}\n;({ handleKeyDown })`, {
-    props: { multiline: false, ...props },
-    emit: (name, event) => emitted.push([name, event.key]),
-    removeButtonSelectedIndex,
-    searchState,
-    visibleDataList: ref(['suggestion', 'other']),
-    television: ref(false),
-    renderedRowCount: ref(40),
-    searchStateKeyboardSelectedOptionValue: {
-      get value() { return ['suggestion', 'other'][searchState.keyboardSelectedOptionIndex] ?? null }
-    },
-    isComposingKey: event => event.isComposing === true,
-    isNullOrEmpty: value => value == null || value === '',
-    isKeyboardEventKeyPrintableChar: key => key.length === 1,
-    handleRemoveClick: index => calls.push(['remove', index]),
-    handleOptionClick: (index, event) => calls.push(['option', index, event?.ctrlKey === true, event?.shiftKey === true]),
-    handleClick: () => calls.push(['click']),
-    handleInput: value => calls.push(['input', value]),
-  })
+  const api = vm.runInNewContext(
+    `${code}\n;({ handleKeyDown, handleOptionClick, handleOptionHover: typeof handleOptionHover === 'function' ? handleOptionHover : null })`,
+    {
+      props: {
+        multiline: false,
+        dataListProperties: values.map((_, index) => ({
+          isRemoveable: Array.isArray(removeable) ? removeable[index] : removeable
+        })),
+        ...props
+      },
+      emit: (name, event) => {
+        if (name === 'remove') calls.push(['remove', values.indexOf(event)])
+        else if (name === 'keydown') emitted.push([name, event?.key])
+      },
+      removeButtonSelectedIndex,
+      removalMade: ref(false),
+      searchState,
+      inputData: ref(''),
+      inputRef: ref({ focus() {} }),
+      optionsList: ref(null),
+      visibleDataList: ref(values),
+      visibleDataListIndexes: ref([0, 1]),
+      television: ref(false),
+      renderedRowCount: ref(40),
+      searchStateKeyboardSelectedOptionValue: {
+        get value() { return values[searchState.keyboardSelectedOptionIndex] ?? null }
+      },
+      isComposingKey: event => event.isComposing === true,
+      isNullOrEmpty: value => value == null || value === '',
+      isKeyboardEventKeyPrintableChar: key => key.length === 1,
+      getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
+      handleClick: (event, index) => calls.push(['option', index, event?.ctrlKey === true, event?.shiftKey === true]),
+      handleInput: value => calls.push(['input', value]),
+    }
+  )
   const press = (key, modifiers = {}) => {
     const event = {
       key,
+      currentTarget: {},
       defaultPrevented: false,
       preventDefault() { this.defaultPrevented = true },
       ...modifiers,
@@ -41,7 +59,9 @@ function field(props = {}) {
     api.handleKeyDown(event)
     return event
   }
-  return { calls, emitted, press, searchState, removeButtonSelectedIndex }
+  // Before the hover handler existed the template only moved the highlight
+  const hover = index => api.handleOptionHover ? api.handleOptionHover(index) : (searchState.selectedOption = index)
+  return { calls, emitted, press, hover, click: api.handleOptionClick, searchState, removeButtonSelectedIndex }
 }
 
 test('shortcuts, IME keys and lone modifiers do not hijack the suggestion list', () => {
@@ -146,4 +166,49 @@ test('the search bar still submits Ctrl/Cmd and Shift Enter, never Alt or Remove
   f.removeButtonSelectedIndex.value = 0
   f.press('Enter')
   assert.deepEqual(f.calls.at(-1), ['remove', 0])
+})
+
+test('Enter still picks a suggestion that has no Remove control', () => {
+  // ArrowRight arms Remove on the highlighted row, but a plain search
+  // suggestion has no Remove button: Enter must open it, not do nothing.
+  const f = field({ removeable: false })
+  f.press('ArrowRight')
+  f.press('Enter')
+  assert.deepEqual(f.calls, [['option', 0, false, false]])
+})
+
+test('clicking a suggestion with no Remove control still picks it', () => {
+  // The same armed state reached by mouse: ArrowRight on a plain suggestion,
+  // then clicking that row must open it, not swallow the click.
+  const f = field({ removeable: false })
+  f.press('ArrowRight')
+  f.click(0, {})
+  assert.deepEqual(f.calls, [['option', 0, false, false]])
+})
+
+test('hovering another row disarms Remove armed on the previous row', () => {
+  // Remove is armed on the first row, then the pointer highlights the
+  // second: Enter and click must act on the highlighted row, never remove
+  // the first entry or the second one by surprise.
+  const f = field()
+  f.press('ArrowRight')
+  f.hover(1)
+  f.press('Enter')
+  assert.deepEqual(f.calls, [['option', 1, false, false]])
+
+  const g = field()
+  g.press('ArrowRight')
+  g.hover(1)
+  g.click(1, {})
+  assert.deepEqual(g.calls, [['option', 1, false, false]])
+})
+
+test('the arrow toward Remove follows the layout direction', () => {
+  // Remove sits at the inline end: on the left in RTL, so ArrowLeft arms
+  // it there and ArrowRight disarms it, the reverse of LTR.
+  const f = field({ rtl: true })
+  f.press('ArrowLeft')
+  assert.equal(f.removeButtonSelectedIndex.value, 0)
+  f.press('ArrowRight')
+  assert.equal(f.removeButtonSelectedIndex.value, -1)
 })
