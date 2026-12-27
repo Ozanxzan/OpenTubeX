@@ -2323,3 +2323,13 @@ Peninjau: post-comments ikut ter-bound;
 decrypt rusak tidak menghapus secret.
 Lint, typecheck, unit penuh 6.972 lulus.
 Sisa RSS pengguna, paragraphs, live.
+
+### 2026-12-27 ronde 171, commit ronde ini
+
+Pekerja 1: model terjemahan kode bahasa
+korup tetap terdaftar dan bisa dihapus.
+Pekerja 2: proxy hanya mengikuti redirect
+http/https tanpa downgrade https ke http.
+Peninjau: pesan 502 tidak menyesatkan.
+Lint, typecheck, unit penuh 6.974 lulus.
+Sisa browser/HP, redirect live.

@@ -255,6 +255,15 @@ export async function forwardToUpstream(request, env, options = {}) {
         break
       }
       const nextTarget = new URL(location, target)
+      // The target is upstream-chosen and its answer is re-emitted on this
+      // origin, so only web URLs are followed: a data: redirect would be
+      // served as a page here, and an https hop down to http would replay
+      // the request body in clear text. The location itself stays out of
+      // the error, as it can carry signed parameters.
+      if ((nextTarget.protocol !== 'https:' && nextTarget.protocol !== 'http:') ||
+        (target.startsWith('https:') && nextTarget.protocol === 'http:')) {
+        return errorResponse('Invidious upstream redirected to an unsupported URL', 502, request)
+      }
       // Like a browser, never carry credentials to a different origin, such
       // as the instance's companion host; they return with the upstream origin
       for (const [name, value] of credentials) {

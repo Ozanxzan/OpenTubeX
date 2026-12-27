@@ -307,6 +307,53 @@ test('the Invidious proxy restores credentials when a redirect returns to the up
   assert.equal(calls[2].headers.get('Cookie'), 'session=secret')
 })
 
+test('the Invidious proxy does not follow redirects to other schemes or plain http', async () => {
+  // A redirect target is upstream-chosen, and this proxy re-emits what it
+  // fetches on the app's own origin: following one to a data: URL would
+  // serve attacker HTML as a page here, and following an https upstream
+  // down to http would replay the request body in clear text.
+  const { forwardToUpstream } = await loadUpstream()
+  const originalFetch = globalThis.fetch
+  const calls = []
+  try {
+    for (const location of ['data:text/html,<script>alert(1)</script>', 'http://companion.example/stream']) {
+      calls.length = 0
+      globalThis.fetch = async url => {
+        calls.push(url)
+        return calls.length === 1
+          ? new Response(null, { status: 302, headers: { Location: location } })
+          : new Response('<script>alert(1)</script>', { status: 200, headers: { 'Content-Type': 'text/html' } })
+      }
+      const response = await forwardToUpstream(
+        new Request('https://example.test/ggpht/ytc/abc'),
+        { INVIDIOUS_UPSTREAM: 'https://upstream.example' },
+        { followRedirects: true }
+      )
+      assert.equal(response.status, 502, location)
+      assert.deepEqual(calls, ['https://upstream.example/ggpht/ytc/abc'], location)
+      assert.ok(!(await response.text()).includes('<script>'), location)
+    }
+
+    // An http upstream (a local instance) may still redirect up to https.
+    calls.length = 0
+    globalThis.fetch = async url => {
+      calls.push(url)
+      return calls.length === 1
+        ? new Response(null, { status: 302, headers: { Location: 'https://companion.example/stream' } })
+        : new Response('ok', { status: 200 })
+    }
+    const upgraded = await forwardToUpstream(
+      new Request('https://example.test/ggpht/ytc/abc'),
+      { INVIDIOUS_UPSTREAM: 'http://upstream.example' },
+      { followRedirects: true }
+    )
+    assert.equal(upgraded.status, 200)
+    assert.deepEqual(calls, ['http://upstream.example/ggpht/ytc/abc', 'https://companion.example/stream'])
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('the Invidious proxy keeps the upstream Vary alongside Origin', async () => {
   const { forwardToUpstream } = await loadUpstream()
   const originalFetch = globalThis.fetch

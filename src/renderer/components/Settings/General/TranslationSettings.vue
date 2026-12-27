@@ -281,7 +281,14 @@ const ignoredLanguages = computed(() => {
 const ignoredLanguageSet = computed(() => new Set(ignoredLanguages.value))
 
 function getLanguageName(code) {
-  return displayNames.value.of(code)
+  try {
+    return displayNames.value.of(code) ?? code
+  } catch {
+    // A stored model's language code is only checked to be a string, and
+    // Intl.DisplayNames throws on one that is not a valid language tag.
+    // The code itself still names the model, so it stays listed and deletable.
+    return code
+  }
 }
 
 const availableLanguages = computed(() => COMMENT_TRANSLATION_LANGUAGE_CODES
