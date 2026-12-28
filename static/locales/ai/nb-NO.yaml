@@ -221,8 +221,6 @@ Home Page:
   Section moved: "{section} flyttet til posisjon {position} av {total}."
   Nothing here yet: Ingenting her ennå
   Empty description: Videoer du starter, spillelister du bruker, nedlastinger og påminnelser vises her.
-  All sections hidden: Alle deler er skjult
-  All sections hidden description: Tilpass startsiden for å vise en del igjen.
   Hide subscribed channels: Skjul abonnerte kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler du abonnerer på, så nye kanaler får mer plass.
 Subscriptions:
@@ -1407,6 +1405,8 @@ Settings:
     Update Managed Tools: Oppdater
     Managed Tools Download Error Template: 'Kunne ikke laste ned de administrerte verktøyene: {errors}'
     Download Folder: Nedlastingsmappe
+    Download Only on Unmetered Networks: Last ned bare på nettverk uten datamåling
+    Download Only on Unmetered Networks Description: Nedlastinger venter på Wi-Fi eller et annet nettverk uten datamåling.
     Global Additional yt-dlp Arguments: Ekstra yt-dlp-argumenter
     Concurrent Downloads: Samtidige nedlastinger
     Bandwidth Limit: Båndbreddegrense (KiB/s)
@@ -1937,8 +1937,6 @@ Settings:
     Open On Device: "Åpne på en annen enhet"
     Video Sent: "Video sendt. Frakoblede enheter mottar den når de kobler til igjen innen 24 timer."
     Video Received: "Mottatt video: {title}"
-    Previous Auto Sync Notice: "Automatisk synkronisering er slått av. En tidligere versjon kan ha slått den av for å hindre tap av data."
-    Enable Automatic Sync: "Slå på automatisk synkronisering"
     Destructive Sync Blocked: "Synkroniseringen er stoppet for å forhindre tap av data. Automatisk synkronisering er slått av. Åpne synkroniseringsinnstillingene for å se gjennom slettingene."
     Devices: "Enheter"
     Devices Hint: "Se gjennom enhetene som har tilgang til denne synkroniseringskontoen."
@@ -2186,6 +2184,16 @@ Settings:
     Customize: "Tilpass abonnementsfaner"
     Hint: "Endre rekkefølgen på fanene på Abonnementer-siden. Skjulte faner beholder plassen sin til du viser dem igjen."
     Hidden: "(skjult)"
+  Watch Page Layout:
+    Title: "Oppsett for avspillingssiden"
+    Customize: "Tilpass avspillingssiden"
+    Hint: "Dra panelene til hvilken som helst side av videoen. Smalere vinduer samler begge sidene i én kolonne, og små vinduer bruker standardoppsettet."
+    Tablet Hint: "Dra panelene til hvilken som helst side av videoen. Oppsettet gjelder i liggende format, og mindre nettbrett samler begge sidene i én kolonne."
+    Left of the Video: "Til venstre for videoen"
+    Below the Video: "Under videoen"
+    Right of the Video: "Til høyre for videoen"
+    Empty: "Ingen paneler"
+    Comments Last: "Alltid sist her, siden flere kommentarer lastes inn mens du ruller"
   Profile Setting: "Brukes bare av {profile}. Velg for å bruke den delte verdien i stedet."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-konto
@@ -2269,6 +2277,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensur, proxy, mellomtjener"
     Download Settings:
       Enable Downloads: "frakoblet, offline, lagre videoer, last ned"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, trådløst nett, mobildata
     Password Settings:
       Set Password: "lås, PIN-kode, beskytt innstillinger"
     Distraction Free Settings:
@@ -2436,7 +2445,7 @@ Video:
   External DRM Protected: "DRM-beskyttede videoer kan ikke bli avspilt i OpenTubeX, ettersom de krever proprietære komponenter med lukket kildekode."
   Invalid Media URL: "Ugyldig medie-URL"
   Mark As Fully Watched: Merk som ferdig sett
-  AI-generated video summary: "KI-generert videosammendrag"
+  AI-generated video summary: "KI-sammendrag fra YouTube"
   Quality and accuracy may vary: "Kvalitet og nøyaktighet kan variere"
   Show AI Summary: "Vis KI-sammendrag"
   No AI summary: "YouTube har ikke noe KI-sammendrag for denne videoen"
@@ -2895,6 +2904,7 @@ Context Menu:
   Opened in a Background Tab: "Åpnet i en bakgrunnsfane"
   Open in a Background Tab: "Åpne i en fane i bakgrunnen"
   Select Tab: Velg fane
+  Select Tabs: Velg faner
   Close Tabs Before: Lukk foregående faner
   Close Tabs After: Lukk etterfølgende faner
   Close Other Tabs: Lukk andre faner
@@ -3022,8 +3032,6 @@ Tab Organizer:
   Load: Last inn
   Unload: Last ut
   Reload: Last på nytt
-  Reopen: Åpne igjen
-  Incognito: Inkognito
   Unload All: Fjern alle fra minnet
   Close All: Lukk alle
   Ungroup: Fjern fra gruppe
@@ -3187,7 +3195,7 @@ Tooltips:
     Use YouTube-style Shorts: Viser Shorts i et stående rutenett på abonnements- og kanalsider og bruker Shorts-spilleren i YouTube-stil.
     Loop Shorts: Når dette er slått på, starter Shorts automatisk på nytt. Når det er slått av, stopper Shorts på slutten og viser en knapp for å spille av på nytt.
     Autoplay Next Short: Når dette er på, spilles neste Short i feeden av når en slutter. Den siste Shorten, og en Short med kommentarer eller et annet panel åpent, følger i stedet Gjenta Shorts.
-    Enable Video Zoom: Viser zoomkontrollen i innstillingsmenyen til spilleren og lar deg zoome ved å knipe eller med hurtigtaster, og deretter panorere den zoomede videoen.
+    Enable Video Zoom: Zoom fra spillermenyen, ved å knipe eller med hurtigtaster. Dra med musen eller to fingre for å panorere.
     Enable Seek History: Husker hvor du hoppet fra i hver video til appen lukkes. Viser hopphistorikklisten i avspillerens innstillingsmeny og slår på hurtigtastene for den.
     Voice-over Translation: "Sender video-ID-en, varigheten og valgt språk til Yandex' uoffisielle tjeneste for taleoversettelse når du ber om en oversettelse."
     Hold to Speed Up: Trykk og hold på spilleren, eller hold inne mellomromstasten, for å gange avspillingshastigheten midlertidig med den valgte verdien.
@@ -3212,6 +3220,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoer lagres i denne mappen. La feltet stå tomt for å bruke systemets nedlastingsmappe.
     Download Folder iOS: Videoer lagres i denne mappen. La feltet stå tomt for å bruke appens mappe i Filer, som slettes sammen med appen.
+    Download Only on Unmetered Networks: Når nettverket får datamåling, for eksempel med mobildata, stopper pågående nedlastinger og fortsetter senere. På Android avsluttes og lagres direkteopptak.
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargumenter som sendes til yt-dlp for hver nedlasting, for eksempel --cookies-from-browser firefox.
     Concurrent Downloads: Det høyeste antallet yt-dlp-jobber som kan kjøre samtidig.
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
@@ -3242,6 +3251,7 @@ Tooltips:
     Take a Break Reminder: "Setter videoen på pause etter så lang seertid. En pause på 10 minutter eller mer starter tellingen på nytt."
     Bedtime Reminder: "Setter videoen på pause og minner deg på å slutte å se mellom start- og sluttidspunktet."
     Shorten View Counts: "Viser tall som YouTube allerede har avrundet, i kortform, for eksempel 14k i stedet for 14 000. Nøyaktige tall vises i sin helhet."
+    AI Video Summaries: "YouTube leverer disse sammendragene, men ikke for alle videoer."
     Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. I begge tilfeller sender de ingen varsler. Vis ignorerer listene.
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
@@ -3405,6 +3415,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Dette yt-dlp-valget er ikke tillatt: {option}'
   Customize Download: 'Tilpass…'
   Download Started: 'Begynte å laste ned «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» venter på et nettverk uten datamåling'
   Already Downloading: '«{title}» lastes allerede ned'
   Stop Recording: "Stopp opptak"
   Recording: "Tar opp"
@@ -3473,7 +3484,11 @@ Downloads:
   Time Range and Chapters: Tidsområde og kapitler
   Start Time: Starttid
   End Time: Sluttid
+  Time Range Invalid: 'Bruk tider som 1:30 eller 1:02:30, med slutten etter starten.'
   Split by Chapters: Del i separate filer etter kapittel
+  Precise Cuts: 'Nøyaktige klipp'
+  Precise Cuts Help: 'Koder videoen på nytt for å klippe den nøyaktig på de valgte tidspunktene, noe som kan ta lang tid. Ellers lastes den ned i full fart, men kan begynne noen sekunder for tidlig.'
+  Selected Chapters Only: 'Bare de valgte kapitlene lastes ned, hvert som sin egen fil.'
   Remove Segments: Fjern segmenter
   Subtitles and Metadata: Undertekster og metadata
   Include Subtitles: Ta med undertekster
@@ -3796,6 +3811,7 @@ Subscription Groups:
   Delete Group: Slett gruppe
   Delete Prompt: Slette gruppen «{groupName}»? Du fortsetter å abonnere på kanalene i den.
   Empty Group: Denne gruppen har ingen kanaler fra den gjeldende profilen.
+  No Channels Here: Det er ingen kanaler fra denne gruppen her.
   Save Failed: Kunne ikke lagre gruppen.
   Delete Failed: Kunne ikke slette gruppen.
   Group Icon: Gruppeikon
@@ -3803,6 +3819,7 @@ Subscription Groups:
   Show Channels in All: Vis kanaler i Alle
   Show Channels in All Description: Når dette er deaktivert, skjules kanaler som bare tilhører denne gruppen fra abonnementsstrømmen Alle.
   All Hidden From All: Alle kanaler i den gjeldende profilen er skjult fra strømmen Alle.
+  Hidden From All Here: Alle kanaler her er skjult fra strømmen Alle.
   Ungrouped: Uten gruppe
   No Ungrouped Channels: Alle kanaler i den gjeldende profilen er i en gruppe.
 Yattee Server:

@@ -167,8 +167,6 @@ Home Page:
   Section moved: 'تم نقل {section} إلى الموضع {position} من {total}.'
   Nothing here yet: لا يوجد شيء هنا بعد
   Empty description: ستظهر هنا مقاطع الفيديو التي تبدأ مشاهدتها وقوائم التشغيل التي تستخدمها والتنزيلات والتذكيرات.
-  All sections hidden: جميع الأقسام مخفية
-  All sections hidden description: خصّص الصفحة الرئيسية لإظهار قسم من جديد.
   Hide subscribed channels: إخفاء القنوات المشترك فيها
   Hide subscribed channels description: يخفي الفيديوهات من القنوات التي اشتركت فيها، لتحصل القنوات الجديدة على مساحة أكبر.
 Subscriptions:
@@ -1364,6 +1362,8 @@ Settings:
     Update Managed Tools: تحديث
     Managed Tools Download Error Template: 'تعذر تنزيل الأدوات المُدارة: {errors}'
     Download Folder: مجلد التنزيل
+    Download Only on Unmetered Networks: التنزيل على الشبكات غير المحدودة فقط
+    Download Only on Unmetered Networks Description: تنتظر التنزيلات شبكة Wi-Fi أو شبكة أخرى غير محدودة.
     Global Additional yt-dlp Arguments: وسيطات yt-dlp الإضافية
     Concurrent Downloads: التنزيلات المتزامنة
     Bandwidth Limit: حد النطاق الترددي (KiB/s)
@@ -1907,8 +1907,6 @@ Settings:
     Open On Device: "فتح على جهاز آخر"
     Video Sent: "تم إرسال الفيديو. تستلمه الأجهزة غير المتصلة عند إعادة الاتصال خلال 24 ساعة."
     Video Received: "فيديو مستلم: {title}"
-    Previous Auto Sync Notice: "المزامنة التلقائية متوقفة. ربما عطّلها إصدار سابق لمنع فقدان البيانات."
-    Enable Automatic Sync: "تفعيل المزامنة التلقائية"
     Destructive Sync Blocked: "توقفت المزامنة لمنع فقدان البيانات. المزامنة التلقائية معطلة. افتح إعدادات المزامنة لمراجعة عمليات الحذف."
     Devices: "الأجهزة"
     Devices Hint: "راجع الأجهزة التي يمكنها الوصول إلى حساب المزامنة هذا."
@@ -2164,6 +2162,16 @@ Settings:
     Customize: "تخصيص تبويبات الاشتراكات"
     Hint: "غيّر ترتيب التبويبات في صفحة الاشتراكات. تحتفظ التبويبات المخفية بمكانها لحين إظهارها مجددًا."
     Hidden: "(مخفي)"
+  Watch Page Layout:
+    Title: "تخطيط صفحة المشاهدة"
+    Customize: "تخصيص صفحة المشاهدة"
+    Hint: "اسحب اللوحات إلى أي جانب من الفيديو. تجمع النوافذ الأضيق الجانبين في عمود واحد، وتستخدم النوافذ الصغيرة التخطيط الافتراضي."
+    Tablet Hint: "اسحب اللوحات إلى أي جانب من الفيديو. يُطبَّق التخطيط في الوضع الأفقي، وتجمع الأجهزة اللوحية الأصغر الجانبين في عمود واحد."
+    Left of the Video: "على يسار الفيديو"
+    Below the Video: "أسفل الفيديو"
+    Right of the Video: "على يمين الفيديو"
+    Empty: "لا توجد لوحات"
+    Comments Last: "الأخيرة هنا دائمًا، لأن المزيد من التعليقات يُحمّل أثناء التمرير"
   Profile Setting: "يستخدمها {profile} فقط. اختر لاستخدام القيمة المشتركة بدلًا منها."
   Twitch Account Settings:
     Twitch Account Settings: حساب Twitch
@@ -2247,6 +2255,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, بروكسي, وكيل, حجب, رقابة"
     Download Settings:
       Enable Downloads: "بدون إنترنت, أوفلاين, تنزيل, حفظ الفيديوهات"
+      Download Only on Unmetered Networks: واي فاي, Wi-Fi, wifi, بيانات الجوال, بيانات الهاتف
     Password Settings:
       Set Password: "قفل, PIN, كلمة مرور, حماية الإعدادات"
     Distraction Free Settings:
@@ -2422,7 +2431,7 @@ Video:
   External DRM Protected: "لا يمكن تشغيل مقاطع الفيديو المحمية بنظام إدارة الحقوق الرقمية في OpenTubeX، لأنها تتطلب مكونات خاصة ومغلقة المصدر."
   Invalid Media URL: "رابط الوسائط غير صالح"
   Mark As Fully Watched: وضع علامة على أنه تمت مشاهدته بالكامل
-  AI-generated video summary: "ملخص فيديو تم إنشاؤه بالذكاء الاصطناعي"
+  AI-generated video summary: "ملخص YouTube بالذكاء الاصطناعي"
   Quality and accuracy may vary: "قد تختلف الجودة والدقة"
   Show AI Summary: "عرض ملخص الذكاء الاصطناعي"
   No AI summary: "لا يتوفر ملخص بالذكاء الاصطناعي لهذا الفيديو على YouTube"
@@ -2887,6 +2896,7 @@ Context Menu:
   Opened in a Background Tab: "تم الفتح في علامة تبويب في الخلفية"
   Open in a Background Tab: "فتح في علامة تبويب في الخلفية"
   Select Tab: تحديد علامة التبويب
+  Select Tabs: تحديد علامات التبويب
   Close Tabs Before: إغلاق علامات التبويب السابقة
   Close Tabs After: إغلاق علامات التبويب التالية
   Close Other Tabs: إغلاق علامات التبويب الأخرى
@@ -3014,8 +3024,6 @@ Tab Organizer:
   Load: تحميل
   Unload: تفريغ
   Reload: إعادة تحميل
-  Reopen: إعادة فتح
-  Incognito: تخفٍ
   Unload All: تفريغ الكل
   Close All: إغلاق الكل
   Ungroup: فك التجميع
@@ -3186,7 +3194,7 @@ Tooltips:
     Use YouTube-style Shorts: يعرض فيديوهات Shorts في شبكة عمودية على صفحات الاشتراك والقناة ويستخدم مشغّل Shorts على غرار YouTube.
     Loop Shorts: عند التفعيل، تتم إعادة تشغيل Shorts تلقائيًا. عند إيقاف ميزة Shorts، تتوقف عند النهاية وتعرض زر إعادة التشغيل.
     Autoplay Next Short: عند التفعيل، يُشغَّل الفيديو القصير التالي في الخلاصة عند انتهاء الحالي. أما الفيديو القصير الأخير، والفيديو القصير المفتوح معه قسم التعليقات أو لوحة أخرى، فيتبعان إعداد تكرار الفيديوهات القصيرة بدلًا من ذلك.
-    Enable Video Zoom: يعرض عنصر التحكم في التكبير/التصغير في قائمة إعدادات المشغل ويتيح لك التكبير بضمّ الإصبعين أو باختصارات لوحة المفاتيح، ثم تحريك الفيديو المكبَّر.
+    Enable Video Zoom: كبِّر من قائمة المشغل أو بضمّ الإصبعين أو بالاختصارات. اسحب بالماوس أو بإصبعين لتحريك الصورة.
     Enable Seek History: يتذكر المواضع التي انتقلت منها في كل فيديو حتى إغلاق التطبيق. يعرض قائمة سجل التنقل في قائمة إعدادات المشغل ويفعّل اختصارات لوحة المفاتيح الخاصة بها.
     Voice-over Translation: "يرسل معرف الفيديو ومدته واللغة المحددة إلى خدمة الترجمة الصوتية غير الرسمية لـ Yandex عندما تطلب ترجمة."
     Hold to Speed Up: اضغط مطولًا على المشغل، أو اضغط باستمرار على مفتاح المسافة، لضرب سرعة التشغيل الحالية مؤقتًا في القيمة المحددة.
@@ -3213,6 +3221,7 @@ Tooltips:
   Download Settings:
     Download Folder: يتم حفظ مقاطع الفيديو في هذا المجلد. اتركه فارغًا لاستخدام مجلد التنزيلات الخاص بنظامك.
     Download Folder iOS: تُحفظ الفيديوهات في هذا المجلد. اتركه فارغًا لاستخدام مجلد التطبيق في «الملفات»، الذي يُحذف مع التطبيق.
+    Download Only on Unmetered Networks: عندما تصبح الشبكة محدودة، كما في بيانات الجوال، تتوقف التنزيلات الجارية وتُستأنف لاحقًا. على Android، تنتهي تسجيلات البث المباشر ويتم حفظها.
     Global Additional yt-dlp Arguments: يتم تمرير وسيطات سطر الأوامر الإضافية إلى yt-dlp لكل عملية تنزيل، على سبيل المثال --cookies-from-browser Firefox.
     Concurrent Downloads: الحد الأقصى لعدد مهام yt-dlp التي يمكن تشغيلها مرة واحدة.
     Bandwidth Limit: يحدد معدل النقل المدمج لقائمة الانتظار عن طريق تقسيم هذا الحد بين المهام المتزامنة. أدخل 0 بلا حدود.
@@ -3243,6 +3252,7 @@ Tooltips:
     Take a Break Reminder: "يوقف الفيديو مؤقتًا بعد هذه المدة من المشاهدة. تؤدي استراحة مدتها 10 دقائق أو أكثر إلى بدء العد من جديد."
     Bedtime Reminder: "يوقف الفيديو مؤقتًا ويذكّرك بالتوقف عن المشاهدة بين وقت البداية ووقت النهاية."
     Shorten View Counts: "يعرض الأعداد التي قرّبها YouTube بالفعل بشكل مختصر، مثل 14 ألف بدلًا من 14,000. تبقى الأعداد الدقيقة كاملة."
+    AI Video Summaries: "يوفر YouTube هذه الملخصات، ولكن ليس لكل فيديو."
     Blocked Items: يزيل الإخفاء الفيديوهات وقوائم التشغيل والقنوات المطابقة للقوائم أدناه. يعرضها التمويه مموّهة حتى تكشفها. وفي الحالتين لا تصدر عنها أي إشعارات. يتجاهل الإظهار القوائم.
     Show Watch Dates: يعرض أسفل الفيديوهات المُشاهدة في قوائم الفيديو آخر مرة شاهدتها فيها.
     Minimum Views in Search Results: "يخفي الفيديوهات ذات المشاهدات الأقل من نتائج البحث. يبقى البث المباشر والعروض الأولى القادمة والفيديوهات التي لا يُعرف عدد مشاهداتها ظاهرة."
@@ -3408,6 +3418,7 @@ Downloads:
   Unsupported yt-dlp Option: 'خيار yt-dlp هذا غير مسموح به: {option}'
   Customize Download: 'تخصيص…'
   Download Started: 'بدأ تنزيل "{title}"'
+  Download Waiting for Unmetered Network: 'سيتم تنزيل "{title}" على شبكة غير محدودة'
   Already Downloading: 'يجري تنزيل "{title}" بالفعل'
   Stop Recording: "إيقاف التسجيل"
   Recording: "جارٍ التسجيل"
@@ -3476,7 +3487,11 @@ Downloads:
   Time Range and Chapters: النطاق الزمني والفصول
   Start Time: وقت البدء
   End Time: وقت الانتهاء
+  Time Range Invalid: 'استخدم أوقاتًا مثل 1:30 أو 1:02:30، على أن تكون النهاية بعد البداية.'
   Split by Chapters: تقسيم إلى ملفات منفصلة حسب الفصل
+  Precise Cuts: 'قص دقيق'
+  Precise Cuts Help: 'يعيد ترميز الفيديو لقصه عند الأوقات المحددة تمامًا، وقد يستغرق ذلك وقتًا طويلًا. وإلا فسيُنزَّل بالسرعة الكاملة، لكنه قد يبدأ قبل الوقت المحدد ببضع ثوانٍ.'
+  Selected Chapters Only: 'تُنزَّل الفصول المحددة فقط، كل منها في ملف مستقل.'
   Remove Segments: إزالة القطاعات
   Subtitles and Metadata: الترجمة والبيانات الوصفية
   Include Subtitles: تضمين ترجمات
@@ -3795,6 +3810,7 @@ Subscription Groups:
   Delete Group: حذف المجموعة
   Delete Prompt: هل تريد حذف المجموعة "{groupName}"؟ سيبقى اشتراكك في قنواتها.
   Empty Group: لا تحتوي هذه المجموعة على أي قنوات من الملف الشخصي الحالي.
+  No Channels Here: لا توجد هنا قنوات من هذه المجموعة.
   Save Failed: تعذّر حفظ المجموعة.
   Delete Failed: تعذّر حذف المجموعة.
   Group Icon: أيقونة المجموعة
@@ -3802,6 +3818,7 @@ Subscription Groups:
   Show Channels in All: إظهار القنوات في الكل
   Show Channels in All Description: عند تعطيله، تُخفى القنوات الموجودة في هذه المجموعة فقط من خلاصة الاشتراكات «الكل».
   All Hidden From All: جميع القنوات في الملف الشخصي الحالي مخفية من خلاصة «الكل».
+  Hidden From All Here: جميع القنوات هنا مخفية من خلاصة «الكل».
   Ungrouped: بلا مجموعة
   No Ungrouped Channels: كل قناة في الملف الشخصي الحالي ضمن مجموعة.
 Yattee Server:

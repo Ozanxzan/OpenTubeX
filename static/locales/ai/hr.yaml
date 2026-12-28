@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} je premješten na položaj {position} od {total}.'
   Nothing here yet: Ovdje još nema ničega
   Empty description: Videozapisi koje pokrenete, popisi za reprodukciju koje koristite, preuzimanja i podsjetnici pojavit će se ovdje.
-  All sections hidden: Svi su odjeljci skriveni
-  All sections hidden description: Prilagodite početnu stranicu kako biste ponovno prikazali odjeljak.
   Hide subscribed channels: Sakrij pretplaćene kanale
   Hide subscribed channels description: Skriva videozapise s kanala na koje ste pretplaćeni kako bi novi kanali dobili više prostora.
 Subscriptions:
@@ -1409,6 +1407,8 @@ Settings:
     Update Managed Tools: Ažuriraj
     Managed Tools Download Error Template: 'Nije moguće preuzeti alate kojima upravlja aplikacija: {errors}'
     Download Folder: Mapa za preuzimanja
+    Download Only on Unmetered Networks: Preuzimaj samo na mrežama bez ograničenja podataka
+    Download Only on Unmetered Networks Description: Preuzimanja čekaju Wi-Fi ili drugu mrežu bez ograničenja podataka.
     Global Additional yt-dlp Arguments: Dodatni argumenti yt-dlp
     Concurrent Downloads: Istodobna preuzimanja
     Bandwidth Limit: Ograničenje propusnosti (KiB/s)
@@ -1943,8 +1943,6 @@ Settings:
     Open On Device: "Otvori na drugom uređaju"
     Video Sent: "Videozapis je poslan. Izvanmrežni uređaji primit će ga pri ponovnom povezivanju unutar 24 sata."
     Video Received: "Primljen videozapis: {title}"
-    Previous Auto Sync Notice: "Automatska sinkronizacija je isključena. Ranija verzija možda ju je isključila kako bi spriječila gubitak podataka."
-    Enable Automatic Sync: "Uključi automatsku sinkronizaciju"
     Destructive Sync Blocked: "Sinkronizacija je zaustavljena kako bi se spriječio gubitak podataka. Automatska sinkronizacija je isključena. Otvorite postavke sinkronizacije da biste pregledali brisanja."
     Devices: "Uređaji"
     Devices Hint: "Pregledajte uređaje koji mogu pristupiti ovom računu za sinkronizaciju."
@@ -2197,6 +2195,16 @@ Settings:
     Customize: "Prilagodi kartice pretplata"
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
+  Watch Page Layout:
+    Title: "Raspored stranice gledanja"
+    Customize: "Prilagodi stranicu gledanja"
+    Hint: "Povuci ploče na bilo koju stranu videa. Uži prozori spajaju obje strane u jedan stupac, a mali prozori koriste zadani raspored."
+    Tablet Hint: "Povuci ploče na bilo koju stranu videa. Raspored vrijedi u vodoravnom položaju, a manji tableti spajaju obje strane u jedan stupac."
+    Left of the Video: "Lijevo od videa"
+    Below the Video: "Ispod videa"
+    Right of the Video: "Desno od videa"
+    Empty: "Nema ploča"
+    Comments Last: "Ovdje uvijek zadnje jer se tijekom pomicanja učitava još komentara"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."
   Twitch Account Settings:
     Twitch Account Settings: Twitch račun
@@ -2280,6 +2288,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzura, proxy"
     Download Settings:
       Enable Downloads: "izvanmrežno, offline, spremanje videa, preuzimanje"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilni podaci, mobilni internet
     Password Settings:
       Set Password: "zaključavanje, PIN, zaštita postavki, lozinka"
     Distraction Free Settings:
@@ -2454,7 +2463,7 @@ Video:
   External DRM Protected: "DRM-om zaštićena videa ne mogu se reproducirati u OpenTubeXu jer zahtijevaju vlasničke komponente zatvorenog koda."
   Invalid Media URL: "Nevažeći URL medija"
   Mark As Fully Watched: Označi kao pogledano do kraja
-  AI-generated video summary: "Sažetak videozapisa generiran umjetnom inteligencijom"
+  AI-generated video summary: "YouTubeov AI sažetak"
   Quality and accuracy may vary: "Kvaliteta i točnost mogu varirati"
   Show AI Summary: "Prikaži AI sažetak"
   No AI summary: "YouTube nema AI sažetak za ovaj videozapis"
@@ -2922,6 +2931,7 @@ Context Menu:
   Opened in a Background Tab: "Otvoreno u pozadinskoj kartici"
   Open in a Background Tab: "Otvori u kartici u pozadini"
   Select Tab: Odaberi karticu
+  Select Tabs: Odaberi kartice
   Close Tabs Before: Zatvori prethodne kartice
   Close Tabs After: Zatvori sljedeće kartice
   Close Other Tabs: Zatvori ostale kartice
@@ -3049,8 +3059,6 @@ Tab Organizer:
   Load: Učitaj
   Unload: Ukloni iz memorije
   Reload: Ponovno učitaj
-  Reopen: Ponovno otvori
-  Incognito: Anonimno
   Unload All: Ukloni sve iz memorije
   Close All: Zatvori sve
   Ungroup: Ukloni iz grupe
@@ -3215,7 +3223,7 @@ Tooltips:
     Use YouTube-style Shorts: Prikazuje Shorts videozapise u okomitoj mreži na stranicama pretplata i kanala te upotrebljava reproduktor za Shorts videozapise u stilu YouTubea.
     Loop Shorts: Kada je omogućeno, Shorts videozapisi automatski se ponovno pokreću. Kada je isključeno, zaustavljaju se na kraju i prikazuju gumb za ponovnu reprodukciju.
     Autoplay Next Short: Kad je uključeno, nakon završetka jednog Shorta reproducira se sljedeći Short u feedu. Posljednji Short i Short s otvorenim komentarima ili drugom pločom umjesto toga prate postavku Ponavljaj Shorts.
-    Enable Video Zoom: Prikazuje kontrolu Zumiranje u izborniku postavki reproduktora i omogućuje zumiranje štipanjem ili tipkovnim prečacima te pomicanje zumiranog videozapisa.
+    Enable Video Zoom: Zumirajte iz izbornika reproduktora, štipanjem ili prečacima. Povucite mišem ili s dva prsta za pomicanje slike.
     Enable Seek History: Pamti odakle ste premotali u svakom videozapisu dok se aplikacija ne zatvori. Prikazuje popis povijesti premotavanja u izborniku postavki reproduktora i omogućuje njegove tipkovničke prečace.
     Voice-over Translation: "Pri zahtjevu za prijevod šalje ID videozapisa, trajanje i odabrani jezik neslužbenoj Yandexovoj usluzi glasovnog prijevoda."
     Hold to Speed Up: Pritisnite i zadržite reproduktor ili držite razmaknicu kako biste privremeno pomnožili trenutačnu brzinu reprodukcije odabranom vrijednošću.
@@ -3240,6 +3248,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videozapisi se spremaju u ovu mapu. Ostavite prazno za upotrebu sustavske mape Preuzimanja.
     Download Folder iOS: Videozapisi se spremaju u ovu mapu. Ostavite prazno za korištenje mape aplikacije u Datotekama, koja se briše zajedno s aplikacijom.
+    Download Only on Unmetered Networks: Kada mreža postane ograničena, primjerice na mobilnim podacima, preuzimanja u tijeku zaustavljaju se i nastavljaju kasnije. Na Androidu snimke uživo završavaju i spremaju se.
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
@@ -3270,6 +3279,7 @@ Tooltips:
     Take a Break Reminder: "Pauzira videozapis nakon ovoliko gledanja. Stanka od 10 ili više minuta ponovno pokreće brojanje."
     Bedtime Reminder: "Pauzira videozapis i podsjeća vas da prestanete gledati između vremena početka i završetka."
     Shorten View Counts: "Prikazuje skraćeno brojeve koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi prikazuju se u cijelosti."
+    AI Video Summaries: "YouTube pruža ove sažetke, ali ne za svaki videozapis."
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. U oba slučaja ne šalju obavijesti. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
@@ -3435,6 +3445,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ova yt-dlp opcija nije dopuštena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Započelo je preuzimanje „{title}”'
+  Download Waiting for Unmetered Network: '„{title}” će se preuzeti na mreži bez ograničenja podataka'
   Already Downloading: '„{title}” se već preuzima'
   Stop Recording: "Zaustavi snimanje"
   Recording: "Snimanje"
@@ -3503,7 +3514,11 @@ Downloads:
   Time Range and Chapters: Vremenski raspon i poglavlja
   Start Time: Vrijeme početka
   End Time: Vrijeme završetka
+  Time Range Invalid: 'Koristi vremena poput 1:30 ili 1:02:30, a kraj mora biti nakon početka.'
   Split by Chapters: Podijeli u zasebne datoteke po poglavljima
+  Precise Cuts: 'Precizno rezanje'
+  Precise Cuts Help: 'Ponovno kodira videozapis kako bi ga izrezao točno u odabranim vremenima, što može dugo trajati. Inače se preuzima punom brzinom, ali može početi nekoliko sekundi ranije.'
+  Selected Chapters Only: 'Preuzimaju se samo odabrana poglavlja, svako kao zasebna datoteka.'
   Remove Segments: Ukloni segmente
   Subtitles and Metadata: Titlovi i metapodaci
   Include Subtitles: Uključi titlove
@@ -3826,6 +3841,7 @@ Subscription Groups:
   Delete Group: Izbriši grupu
   Delete Prompt: Izbrisati grupu „{groupName}”? Pretplate na njezine kanale ostaju.
   Empty Group: Ova grupa nema kanala iz trenutačnog profila.
+  No Channels Here: Ovdje nema kanala iz ove grupe.
   Save Failed: Nije moguće spremiti grupu.
   Delete Failed: Nije moguće izbrisati grupu.
   Group Icon: Ikona grupe
@@ -3833,6 +3849,7 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale u Sve
   Show Channels in All Description: Kada je isključeno, kanali koji pripadaju samo ovoj grupi sakriveni su iz sažetka pretplata Sve.
   All Hidden From All: Svi kanali u trenutnom profilu sakriveni su iz sažetka Sve.
+  Hidden From All Here: Svi kanali ovdje sakriveni su iz sažetka Sve.
   Ungrouped: Bez grupe
   No Ungrouped Channels: Svaki kanal u trenutnom profilu nalazi se u grupi.
 Yattee Server:

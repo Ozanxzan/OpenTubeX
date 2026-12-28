@@ -152,9 +152,10 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import store from '../../store'
-import { findPlatformMetadata, getPlatformChannelRoute, parsePlatformChannelKey } from '../../../platforms/routes'
+import { findPlatformMetadata, getPlatformChannelKey, getPlatformChannelRoute, parsePlatformChannelKey } from '../../../platforms/routes'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { fetchChannelInfo, getCachedChannelInfo } from '../../helpers/channel-preferences'
+import { getPlatformChannelPreferenceKey } from '../../helpers/platformChannelPreferenceKey'
 import { findFollowedChannel } from '../../helpers/platformFeed'
 import { getGroupIconProp } from '../../helpers/groups'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
@@ -198,7 +199,10 @@ const showAvatars = computed(() => !store.getters.getHideChannelAvatars)
 const channelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 const channelSummaries = computed(() => summarizeChannelWatchTime(props.channelsByDate))
-const groupSummaries = computed(() => summarizeGroupWatchTime(channelSummaries.value, store.getters.getSubscriptionGroupList))
+// Watch time counts toward the ID in a channel's address, which can differ from the one it is followed by.
+// It stays when a platform is turned off, so this includes the channels of those too.
+const followedKeys = computed(() => new Map(store.getters.getFollowedChannels.map(channel => [getPlatformChannelPreferenceKey(channel), getPlatformChannelKey(channel)])))
+const groupSummaries = computed(() => summarizeGroupWatchTime(channelSummaries.value, store.getters.getSubscriptionGroupList, followedKeys.value))
 // Without groups that have watch time, the channels are all there is to show.
 const shownView = computed(() => groupSummaries.value.length > 0 ? selectedView.value : 'channels')
 const unattributedSeconds = computed(() => Math.max(0,
@@ -359,9 +363,9 @@ async function selectView(view, focus = false) {
   document.getElementById(`${panelId}-${view}`)?.focus()
 }
 
+// Like pinned groups, which also open a feed that has the group's channels
 function openGroup(groupId) {
-  store.dispatch('selectSubscriptionGroup', groupId)
-  router.push('/subscriptions')
+  router.push({ path: '/subscriptions', query: { group: groupId } })
 }
 </script>
 

@@ -125,27 +125,8 @@
   padding-block-start: 0;
 }
 
-/* The list stays short, so the other options remain within reach */
-.videoSelectionScroller {
-  /* Room for the checkboxes' state layer, which extends 11px before them */
-  margin-inline: -11px;
-  max-block-size: min(40vb, 360px);
-  overflow-y: auto;
-  padding-inline: 11px;
-  position: relative;
-}
-
-.videoSelectionContent {
-  /* Keeps the list's margins inside the measured content */
-  display: flow-root;
-}
-
-.videoSelectionList {
-  margin-block-start: 0;
-}
-
-.videoSelectionList :deep(.checkboxLabelText) {
-  overflow-wrap: anywhere;
+.chapterSelection {
+  margin-block-start: 16px;
 }
 
 .videoSelectionLoadMore {
@@ -154,13 +135,13 @@
   padding-block: 8px;
 }
 
-.videoSelectionNote {
+.selectionNote {
   color: var(--secondary-text-color);
   font-size: 0.9rem;
   margin-block: 8px 0;
 }
 
-.videoSelectionNote.invalidSelection {
+.selectionNote.invalidSelection {
   color: var(--red-500);
 }
 

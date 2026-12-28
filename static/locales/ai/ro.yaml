@@ -221,8 +221,6 @@ Home Page:
   Section moved: "{section} a fost mutată pe poziția {position} din {total}."
   Nothing here yet: Nimic aici deocamdată
   Empty description: Videoclipurile pe care le începi, listele de redare pe care le folosești, descărcările și mementourile vor apărea aici.
-  All sections hidden: Toate secțiunile sunt ascunse
-  All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
   Hide subscribed channels: Ascunde canalele la care ești abonat
   Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
@@ -1406,6 +1404,8 @@ Settings:
     Update Managed Tools: Actualizează
     Managed Tools Download Error Template: 'Instrumentele gestionate nu au putut fi descărcate: {errors}'
     Download Folder: Folder pentru descărcări
+    Download Only on Unmetered Networks: Descarcă doar în rețele necontorizate
+    Download Only on Unmetered Networks Description: Descărcările așteaptă Wi-Fi sau altă rețea necontorizată.
     Global Additional yt-dlp Arguments: Argumente suplimentare yt-dlp
     Concurrent Downloads: Descărcări simultane
     Bandwidth Limit: Limită de lățime de bandă (KiB/s)
@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "Deschide pe alt dispozitiv"
     Video Sent: "Videoclip trimis. Dispozitivele offline îl vor primi la reconectare în termen de 24 de ore."
     Video Received: "Videoclip primit: {title}"
-    Previous Auto Sync Notice: "Sincronizarea automată este dezactivată. Este posibil ca o versiune anterioară să o fi dezactivat pentru a preveni pierderea datelor."
-    Enable Automatic Sync: "Activează sincronizarea automată"
     Destructive Sync Blocked: "Sincronizarea a fost oprită pentru a preveni pierderea datelor. Sincronizarea automată este dezactivată. Deschideți setările de sincronizare pentru a verifica ștergerile."
     Devices: "Dispozitive"
     Devices Hint: "Verificați dispozitivele care pot accesa acest cont de sincronizare."
@@ -2187,6 +2185,16 @@ Settings:
     Customize: "Personalizează filele abonamentelor"
     Hint: "Schimbați ordinea filelor de pe pagina Abonamente. Filele ascunse își păstrează locul pentru când le afișați din nou."
     Hidden: "(ascunsă)"
+  Watch Page Layout:
+    Title: "Aspectul paginii de vizionare"
+    Customize: "Personalizează pagina de vizionare"
+    Hint: "Trage panourile pe orice parte a videoclipului. Ferestrele mai înguste reunesc ambele părți într-o coloană, iar cele mici folosesc aspectul implicit."
+    Tablet Hint: "Trage panourile pe orice parte a videoclipului. Aspectul se aplică în modul peisaj, iar tabletele mai mici reunesc ambele părți într-o coloană."
+    Left of the Video: "În stânga videoclipului"
+    Below the Video: "Sub videoclip"
+    Right of the Video: "În dreapta videoclipului"
+    Empty: "Niciun panou"
+    Comments Last: "Aici este mereu ultimul, deoarece se încarcă mai multe comentarii pe măsură ce derulezi"
   Profile Setting: "Folosit doar de {profile}. Selectează pentru a folosi valoarea comună."
   Twitch Account Settings:
     Twitch Account Settings: Cont Twitch
@@ -2270,6 +2278,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzură, proxy"
     Download Settings:
       Enable Downloads: "offline, salvare videoclipuri, descărcare"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, date mobile
     Password Settings:
       Set Password: "blocare, PIN, protejare setări, parolă"
     Distraction Free Settings:
@@ -2439,7 +2448,7 @@ Video:
   External DRM Protected: "Videoclipurile protejate DRM nu pot fi redate în OpenTubeX, deoarece necesită componente proprietare, cu sursă închisă."
   Invalid Media URL: "Adresă URL media nevalidă"
   Mark As Fully Watched: Marchează ca vizionat integral
-  AI-generated video summary: "Rezumat video generat de IA"
+  AI-generated video summary: "Rezumat IA de la YouTube"
   Quality and accuracy may vary: "Calitatea și precizia pot varia"
   Show AI Summary: "Afișează rezumatul IA"
   No AI summary: "YouTube nu are un rezumat IA pentru acest videoclip"
@@ -2894,6 +2903,7 @@ Context Menu:
   Opened in a Background Tab: "Deschis într-o filă în fundal"
   Open in a Background Tab: "Deschide într-o filă în fundal"
   Select Tab: Selectează fila
+  Select Tabs: Selectează file
   Close Tabs Before: Închide filele anterioare
   Close Tabs After: Închide filele următoare
   Close Other Tabs: Închide celelalte file
@@ -3021,8 +3031,6 @@ Tab Organizer:
   Load: Încarcă
   Unload: Eliberează
   Reload: Reîncarcă
-  Reopen: Redeschide
-  Incognito: Incognito
   Unload All: Descarcă totul din memorie
   Close All: Închide tot
   Ungroup: Degrupează
@@ -3187,7 +3195,7 @@ Tooltips:
     Use YouTube-style Shorts: Afișează videoclipurile Shorts într-o grilă portret pe paginile de abonamente și canale și folosește playerul Shorts în stil YouTube.
     Loop Shorts: Când opțiunea este activată, videoclipurile Shorts repornesc automat. Când este dezactivată, acestea se opresc la sfârșit și afișează un buton de reluare.
     Autoplay Next Short: Când este activat, următorul videoclip Shorts din flux este redat când se termină unul. Ultimul videoclip Shorts, precum și un videoclip Shorts cu comentariile sau alt panou deschis, urmează în schimb opțiunea Redă videoclipurile Shorts în buclă.
-    Enable Video Zoom: Afișează comanda Zoom în meniul de setări al playerului și permite mărirea prin ciupire sau cu comenzile rapide de la tastatură, apoi deplasarea videoclipului mărit.
+    Enable Video Zoom: Măriți din meniul playerului, prin ciupire sau cu comenzi rapide. Trageți cu mouse-ul sau cu două degete pentru a deplasa imaginea.
     Enable Seek History: Reține de unde ai sărit în fiecare videoclip până la închiderea aplicației. Afișează lista istoricului salturilor în meniul de setări al playerului și activează comenzile rapide de la tastatură ale acestuia.
     Voice-over Translation: "Trimite ID-ul videoclipului, durata și limba aleasă serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere."
     Hold to Speed Up: Țineți apăsat playerul sau țineți apăsată bara de spațiu pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
@@ -3212,6 +3220,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Download Folder iOS: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul aplicației din Fișiere, care este șters odată cu aplicația.
+    Download Only on Unmetered Networks: Când rețeaua devine contorizată, de exemplu pe date mobile, descărcările în curs se opresc și continuă mai târziu. Pe Android, înregistrările în direct se încheie și sunt salvate.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
@@ -3242,6 +3251,7 @@ Tooltips:
     Take a Break Reminder: "Întrerupe videoclipul după acest timp de vizionare. O pauză de 10 minute sau mai mult reîncepe numărătoarea."
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
     Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."
+    AI Video Summaries: "YouTube oferă aceste rezumate, dar nu pentru fiecare videoclip."
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. În ambele cazuri, nu trimit notificări. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
@@ -3405,6 +3415,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Această opțiune yt-dlp nu este permisă: {option}'
   Customize Download: 'Personalizează…'
   Download Started: 'A început descărcarea „{title}”'
+  Download Waiting for Unmetered Network: '„{title}” se va descărca într-o rețea necontorizată'
   Already Downloading: '„{title}” se descarcă deja'
   Stop Recording: "Oprește înregistrarea"
   Recording: "Se înregistrează"
@@ -3473,7 +3484,11 @@ Downloads:
   Time Range and Chapters: Interval de timp și capitole
   Start Time: Ora de început
   End Time: Ora de sfârșit
+  Time Range Invalid: 'Folosește timpi precum 1:30 sau 1:02:30, cu sfârșitul după început.'
   Split by Chapters: Împarte în fișiere separate după capitole
+  Precise Cuts: 'Tăieri precise'
+  Precise Cuts Help: 'Recodează videoclipul pentru a-l tăia exact la momentele alese, ceea ce poate dura mult. Altfel, se descarcă la viteză maximă, dar poate începe cu câteva secunde mai devreme.'
+  Selected Chapters Only: 'Se descarcă doar capitolele selectate, fiecare ca fișier propriu.'
   Remove Segments: Elimină segmentele
   Subtitles and Metadata: Subtitrări și metadate
   Include Subtitles: Include subtitrările
@@ -3796,6 +3811,7 @@ Subscription Groups:
   Delete Group: Ștergeți grupul
   Delete Prompt: Ștergeți grupul "{groupName}"? Abonamentele la canalele sale vor fi păstrate.
   Empty Group: Acest grup nu conține canale din profilul curent.
+  No Channels Here: Aici nu există canale din acest grup.
   Save Failed: Grupul nu a putut fi salvat.
   Delete Failed: Grupul nu a putut fi șters.
   Group Icon: Pictograma grupului
@@ -3803,6 +3819,7 @@ Subscription Groups:
   Show Channels in All: Afișează canalele în Toate
   Show Channels in All Description: Când este dezactivată, canalele care aparțin doar acestui grup sunt ascunse din fluxul de abonamente Toate.
   All Hidden From All: Toate canalele din profilul curent sunt ascunse din fluxul Toate.
+  Hidden From All Here: Toate canalele de aici sunt ascunse din fluxul Toate.
   Ungrouped: Fără grup
   No Ungrouped Channels: Fiecare canal din profilul curent face parte dintr-un grup.
 Yattee Server:

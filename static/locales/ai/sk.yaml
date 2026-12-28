@@ -221,8 +221,6 @@ Home Page:
   Section moved: Sekcia {section} bola presunutá na pozíciu {position} z {total}.
   Nothing here yet: Zatiaľ tu nič nie je
   Empty description: Tu sa zobrazia videá, ktoré začnete sledovať, používané zoznamy videí, stiahnuté súbory a pripomienky.
-  All sections hidden: Všetky sekcie sú skryté
-  All sections hidden description: Prispôsobte domovskú stránku a znova zobrazte sekciu.
   Hide subscribed channels: Skryť odoberané kanály
   Hide subscribed channels description: Skryje videá z kanálov, ktoré odoberáte, aby nové kanály dostali viac priestoru.
 Subscriptions:
@@ -1406,6 +1404,8 @@ Settings:
     Update Managed Tools: Aktualizovať
     Managed Tools Download Error Template: 'Spravované nástroje sa nepodarilo stiahnuť: {errors}'
     Download Folder: Priečinok sťahovania
+    Download Only on Unmetered Networks: Sťahovať iba v nemeraných sieťach
+    Download Only on Unmetered Networks Description: Sťahovania čakajú na Wi-Fi alebo inú nemeranú sieť.
     Global Additional yt-dlp Arguments: Ďalšie argumenty yt-dlp
     Concurrent Downloads: Súbežné sťahovania
     Bandwidth Limit: Limit šírky pásma (KiB/s)
@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "Otvoriť na inom zariadení"
     Video Sent: "Video odoslané. Offline zariadenia ho dostanú po pripojení do 24 hodín."
     Video Received: "Prijaté video: {title}"
-    Previous Auto Sync Notice: "Automatická synchronizácia je vypnutá. Staršia verzia ju mohla vypnúť, aby zabránila strate údajov."
-    Enable Automatic Sync: "Zapnúť automatickú synchronizáciu"
     Destructive Sync Blocked: "Synchronizácia bola zastavená, aby sa zabránilo strate údajov. Automatická synchronizácia je vypnutá. Otvorte nastavenia synchronizácie a skontrolujte vymazávania."
     Devices: "Zariadenia"
     Devices Hint: "Skontrolujte zariadenia, ktoré majú prístup k tomuto synchronizačnému účtu."
@@ -2185,6 +2183,16 @@ Settings:
     Customize: "Prispôsobiť karty odberov"
     Hint: "Zmeňte poradie kariet na stránke Odbery. Skryté karty si ponechajú svoje miesto pre prípad, že ich znova zobrazíte."
     Hidden: "(skryté)"
+  Watch Page Layout:
+    Title: "Rozloženie stránky pozerania"
+    Customize: "Prispôsobiť stránku pozerania"
+    Hint: "Presuňte panely na ľubovoľnú stranu videa. Užšie okná spoja obe strany do jedného stĺpca a malé okná používajú predvolené rozloženie."
+    Tablet Hint: "Presuňte panely na ľubovoľnú stranu videa. Rozloženie platí v orientácii na šírku a menšie tablety spoja obe strany do jedného stĺpca."
+    Left of the Video: "Vľavo od videa"
+    Below the Video: "Pod videom"
+    Right of the Video: "Vpravo od videa"
+    Empty: "Žiadne panely"
+    Comments Last: "Tu vždy posledné, pretože sa pri posúvaní načítavajú ďalšie komentáre"
   Profile Setting: "Používa len {profile}. Vyberte na použitie zdieľanej hodnoty."
   Twitch Account Settings:
     Twitch Account Settings: Účet Twitch
@@ -2268,6 +2276,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzúra, proxy"
     Download Settings:
       Enable Downloads: "offline, uložiť videá, sťahovanie"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilné dáta
     Password Settings:
       Set Password: "zámok, PIN, ochrana nastavení, heslo"
     Distraction Free Settings:
@@ -2435,7 +2444,7 @@ Video:
   External DRM Protected: "Videá chránené DRM nemôžu byť prehrávané v OpenTubeX, pretože vyžadujú proprietárne, uzavreté zdrojové komponenty."
   Invalid Media URL: "Neplatná adresa URL média"
   Mark As Fully Watched: Označiť ako úplne pozreté
-  AI-generated video summary: "Zhrnutie videa vytvorené AI"
+  AI-generated video summary: "Zhrnutie od AI z YouTube"
   Quality and accuracy may vary: "Kvalita a presnosť sa môžu líšiť"
   Show AI Summary: "Zobraziť zhrnutie od AI"
   No AI summary: "YouTube pre toto video nemá zhrnutie od AI"
@@ -2889,6 +2898,7 @@ Context Menu:
   Opened in a Background Tab: "Otvorené na karte na pozadí"
   Open in a Background Tab: "Otvoriť na karte na pozadí"
   Select Tab: Vybrať kartu
+  Select Tabs: Vybrať karty
   Close Tabs Before: Zavrieť predchádzajúce karty
   Close Tabs After: Zavrieť nasledujúce karty
   Close Other Tabs: Zavrieť ostatné karty
@@ -3016,8 +3026,6 @@ Tab Organizer:
   Load: Načítať
   Unload: Uvoľniť
   Reload: Znova načítať
-  Reopen: Znova otvoriť
-  Incognito: Inkognito
   Unload All: Uvoľniť všetko
   Close All: Zavrieť všetko
   Ungroup: Zrušiť zoskupenie
@@ -3181,7 +3189,7 @@ Tooltips:
     Use YouTube-style Shorts: Na stránkach odberov a kanálov zobrazí krátke videá v mriežke na výšku a použije prehrávač v štýle YouTube Shorts.
     Loop Shorts: Po zapnutí sa krátke videá automaticky spustia odznova. Po vypnutí sa na konci zastavia a zobrazia tlačidlo opätovného prehrania.
     Autoplay Next Short: Keď je zapnuté, po skončení krátkeho videa sa prehrá ďalšie krátke video v kanáli. Posledné krátke video a krátke video s otvorenými komentármi alebo iným panelom sa namiesto toho riadia nastavením Opakovať krátke videá.
-    Enable Video Zoom: V ponuke nastavení prehrávača zobrazí ovládací prvok Priblíženie a umožní približovať roztiahnutím prstov alebo klávesovými skratkami a potom posúvať priblížené video.
+    Enable Video Zoom: Približujte z ponuky prehrávača, roztiahnutím prstov alebo skratkami. Ťahaním myšou alebo dvoma prstami obraz posuniete.
     Enable Seek History: Pamätá si, odkiaľ ste v každom videu preskočili, kým sa aplikácia nezavrie. Zobrazí zoznam histórie posunov v ponuke nastavení prehrávača a zapne jej klávesové skratky.
     Voice-over Translation: "Po vyžiadaní prekladu odošle ID videa, jeho trvanie a vybraný jazyk neoficiálnej službe Yandex na preklad hlasového komentára."
     Hold to Speed Up: Stlačením a podržaním prehrávača alebo podržaním medzerníka dočasne vynásobíte aktuálnu rýchlosť prehrávania zvolenou hodnotou.
@@ -3206,6 +3214,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videá sa ukladajú do tohto priečinka. Ak chcete použiť systémový priečinok Stiahnuté súbory, ponechajte pole prázdne.
     Download Folder iOS: Videá sa ukladajú do tohto priečinka. Nechajte prázdne, ak chcete použiť priečinok aplikácie v Súboroch, ktorý sa vymaže spolu s aplikáciou.
+    Download Only on Unmetered Networks: Keď sa sieť zmení na meranú, napríklad pri mobilných dátach, prebiehajúce sťahovania sa zastavia a budú pokračovať neskôr. V Androide sa živé nahrávky ukončia a uložia.
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.
     Concurrent Downloads: Maximálny počet úloh yt-dlp, ktoré môžu bežať naraz.
     Bandwidth Limit: Obmedzí spoločnú prenosovú rýchlosť poradia rozdelením limitu medzi súbežné úlohy. Hodnota 0 znamená bez obmedzenia.
@@ -3236,6 +3245,7 @@ Tooltips:
     Take a Break Reminder: "Po takomto čase sledovania pozastaví video. Prestávka 10 minút alebo dlhšia spustí počítanie odznova."
     Bedtime Reminder: "Medzi časom začiatku a konca pozastaví video a pripomenie vám, aby ste prestali sledovať."
     Shorten View Counts: "Počty, ktoré už YouTube zaokrúhlil, zobrazí v skrátenej podobe, napríklad 14 tis. namiesto 14 000. Presné počty zostanú celé."
+    AI Video Summaries: "Tieto zhrnutia poskytuje YouTube, ale nie pre každé video."
     Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. V oboch prípadoch neposielajú upozornenia. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
@@ -3399,6 +3409,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Táto možnosť yt-dlp nie je povolená: {option}'
   Customize Download: 'Prispôsobiť…'
   Download Started: 'Začalo sa sťahovanie „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ sa stiahne v nemeranej sieti'
   Already Downloading: '„{title}“ sa už sťahuje'
   Stop Recording: "Zastaviť nahrávanie"
   Recording: "Nahráva sa"
@@ -3467,7 +3478,11 @@ Downloads:
   Time Range and Chapters: Časový rozsah a kapitoly
   Start Time: Čas začiatku
   End Time: Čas konca
+  Time Range Invalid: 'Zadajte časy ako 1:30 alebo 1:02:30, koniec musí byť po začiatku.'
   Split by Chapters: Rozdeliť kapitoly do samostatných súborov
+  Precise Cuts: 'Presný strih'
+  Precise Cuts Help: 'Prekóduje video, aby ho zostrihal presne vo zvolených časoch, čo môže trvať dlho. Inak sa stiahne plnou rýchlosťou, ale môže začínať o niekoľko sekúnd skôr.'
+  Selected Chapters Only: 'Stiahnu sa iba vybrané kapitoly, každá ako samostatný súbor.'
   Remove Segments: Odstrániť segmenty
   Subtitles and Metadata: Titulky a metaúdaje
   Include Subtitles: Zahrnúť titulky
@@ -3791,6 +3806,7 @@ Subscription Groups:
   Delete Group: Vymazať skupinu
   Delete Prompt: Vymazať skupinu "{groupName}"? Odbery jej kanálov zostanú zachované.
   Empty Group: Táto skupina neobsahuje žiadne kanály z aktuálneho profilu.
+  No Channels Here: Nie sú tu žiadne kanály z tejto skupiny.
   Save Failed: Skupinu sa nepodarilo uložiť.
   Delete Failed: Skupinu sa nepodarilo vymazať.
   Group Icon: Ikona skupiny
@@ -3798,6 +3814,7 @@ Subscription Groups:
   Show Channels in All: Zobrazovať kanály vo Všetko
   Show Channels in All Description: Ak je vypnuté, kanály zaradené iba v tejto skupine sa skryjú z informačného kanála odberov Všetko.
   All Hidden From All: Všetky kanály v aktuálnom profile sú skryté z informačného kanála Všetko.
+  Hidden From All Here: Všetky kanály tu sú skryté z informačného kanála Všetko.
   Ungrouped: Bez skupiny
   No Ungrouped Channels: Každý kanál v aktuálnom profile je v skupine.
 Yattee Server:

@@ -118,8 +118,8 @@ test('find bar leaves IME composition keys to the input method', () => {
 })
 
 // The phone tab switcher search field is a raw input whose Escape bubbles
-// to the dialog handler, which closed the search (clearing the query) or
-// the switcher and prevented the IME from cancelling its composition.
+// to the dialog handler, which cleared the query or closed the switcher
+// and prevented the IME from cancelling its composition.
 test('phone tab switcher leaves IME composition Escape to the input method', () => {
   const source = read('src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue')
   const code = source.slice(
@@ -127,15 +127,15 @@ test('phone tab switcher leaves IME composition Escape to the input method', () 
     source.indexOf('watch(open,')
   )
   const calls = []
-  const searchOpen = { value: true }
+  const searching = { value: true }
   const api = vm.runInNewContext(`${code}\n;({ handleDialogKeydown })`, {
     isComposingKey: event => event.isComposing === true,
     activeView: { value: 'open' },
     selecting: { value: false },
-    searchOpen,
+    searching,
     selectView: () => calls.push('view'),
     cancelSelection: () => calls.push('cancel'),
-    closeSearch: () => calls.push('search'),
+    clearSearch: () => calls.push('search'),
     closeSwitcher: () => calls.push('close'),
     trapTabKey: event => calls.push(`trap:${event.key}`),
     dialogRef: { value: null },
@@ -158,7 +158,7 @@ test('phone tab switcher leaves IME composition Escape to the input method', () 
   assert.equal(escape.stopped, true)
   assert.deepEqual(calls, ['trap:Tab', 'search'])
 
-  searchOpen.value = false
+  searching.value = false
   api.handleDialogKeydown(keyEvent('Escape', { isComposing: true }))
   assert.deepEqual(calls, ['trap:Tab', 'search'])
   api.handleDialogKeydown(keyEvent('Escape'))

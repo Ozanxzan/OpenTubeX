@@ -19,6 +19,11 @@
         @click="openRssFeedManager"
       />
     </FtStatusMessage>
+    <FtStatusMessage
+      v-else-if="shownFeeds.length === 0"
+      tone="neutral"
+      v-bind="getEmptyGroupState(t)"
+    />
     <FtSkeletonGrid v-else-if="isLoading && items.length === 0" />
     <FtStatusMessage
       v-else-if="!isLoading && items.length === 0 && (!shownFeedsFailed || rssFeedErrorsDismissed)"
@@ -92,6 +97,7 @@ import {
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing
 } from '../../helpers/rssFeeds'
+import { getEmptyGroupState } from '../../helpers/emptyGroup'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../../helpers/blockedItems'
@@ -102,7 +108,7 @@ import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safe
 const { t } = useI18n()
 useKeepAliveEffectScope()
 
-const { feeds, feedUrls, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
+const { feeds, shownFeeds, feedUrls, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
 // The items of the feed that the header's filter picks
 const items = computed(() => filterFollowedFeedItems(activeRssFeedFilter.value === 'all'
   ? followedItems.value
@@ -126,7 +132,7 @@ function loadMore() {
 const errorFeedUrls = computed(() => rssFeedErrors.value.filter(url => feedUrls.value.has(url)))
 // The error banner already explains why failed feeds show no items
 const shownFeedsFailed = computed(() => activeRssFeedFilter.value === 'all'
-  ? errorFeedUrls.value.length === feeds.value.length
+  ? errorFeedUrls.value.length === shownFeeds.value.length
   : errorFeedUrls.value.includes(activeRssFeedFilter.value))
 // The feeds that the cache lacks start loading once it loaded, so it doesn't show them empty before
 const isLoading = computed(() => rssFeedsRefreshing.value || cacheLoading.value)
@@ -149,7 +155,7 @@ function refresh() {
   return refreshFeedTogether('feeds', () => refreshRssFeeds(feeds.value))
 }
 
-useFeedRefreshShortcut(() => feeds.value.length > 0 && !isLoading.value, refresh)
+useFeedRefreshShortcut(() => shownFeeds.value.length > 0 && !isLoading.value, refresh)
 
 defineExpose({
   refresh,

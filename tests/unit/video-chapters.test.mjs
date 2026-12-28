@@ -95,7 +95,7 @@ test('does not read ratios, scores or impossible seconds as chapters', () => {
 
 test('caps SponsorBlock community chapter titles the same way', async () => {
   const chapters = await methods.getSponsorBlockCommunityChapters.call(
-    { useSponsorBlock: true, isLive: false, isPostLiveDvr: false, videoId: 'video' },
+    { useSponsorBlock: true, isLive: false, isPostLiveDvr: false, videoId: 'video', videoExtrasController: new AbortController() },
     120
   )
   assert.deepEqual(chapters.map(chapter => [chapter.title, chapter.startSeconds, chapter.endSeconds]), [
@@ -125,7 +125,7 @@ test('keeps at most 500 chapters from the description, the markers and SponsorBl
   assert.deepEqual(markers.at(-1), { title: 'Chapter 499', startSeconds: 499, endSeconds: 600 })
 
   const community = await methods.getSponsorBlockCommunityChapters.call(
-    { useSponsorBlock: true, isLive: false, isPostLiveDvr: false, videoId: 'video' },
+    { useSponsorBlock: true, isLive: false, isPostLiveDvr: false, videoId: 'video', videoExtrasController: new AbortController() },
     100_000
   )
   assert.equal(community.length, 500)

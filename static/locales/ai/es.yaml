@@ -162,8 +162,6 @@ Home Page:
   Section moved: '{section} se ha movido a la posición {position} de {total}.'
   Nothing here yet: Aún no hay nada aquí
   Empty description: Aquí aparecerán los vídeos que empieces a ver, las listas de reproducción que uses, las descargas y los recordatorios.
-  All sections hidden: Todas las secciones están ocultas
-  All sections hidden description: Personaliza Inicio para volver a mostrar una sección.
   Hide subscribed channels: Ocultar canales suscritos
   Hide subscribed channels description: Oculta los vídeos de los canales a los que estás suscrito para que los canales nuevos tengan más espacio.
 Subscriptions:
@@ -1351,6 +1349,8 @@ Settings:
     Update Managed Tools: Actualizar
     Managed Tools Download Error Template: 'No se pudieron descargar las herramientas gestionadas: {errors}'
     Download Folder: Carpeta de descargas
+    Download Only on Unmetered Networks: Descargar solo en redes sin medición
+    Download Only on Unmetered Networks Description: Las descargas esperan una red Wi-Fi u otra red sin medición.
     Global Additional yt-dlp Arguments: Argumentos adicionales de yt-dlp
     Concurrent Downloads: Descargas simultáneas
     Bandwidth Limit: Límite de ancho de banda (KiB/s)
@@ -1885,8 +1885,6 @@ Settings:
     Open On Device: "Abrir en otro dispositivo"
     Video Sent: "Vídeo enviado. Los dispositivos sin conexión lo recibirán al reconectarse en un plazo de 24 horas."
     Video Received: "Vídeo recibido: {title}"
-    Previous Auto Sync Notice: "La sincronización automática está desactivada. Una versión anterior puede haberla desactivado para evitar la pérdida de datos."
-    Enable Automatic Sync: "Activar sincronización automática"
     Destructive Sync Blocked: "La sincronización se detuvo para evitar la pérdida de datos. La sincronización automática está desactivada. Abre los ajustes de sincronización para revisar las eliminaciones."
     Devices: "Dispositivos"
     Devices Hint: "Revisa los dispositivos que pueden acceder a esta cuenta de sincronización."
@@ -2135,6 +2133,16 @@ Settings:
     Customize: "Personalizar pestañas de suscripciones"
     Hint: "Cambia el orden de las pestañas de la página Suscripciones. Las pestañas ocultas conservan su lugar para cuando vuelvas a mostrarlas."
     Hidden: "(oculta)"
+  Watch Page Layout:
+    Title: "Diseño de la página de reproducción"
+    Customize: "Personalizar página de reproducción"
+    Hint: "Arrastra los paneles a cualquier lado del vídeo. Las ventanas más estrechas reúnen ambos lados en una columna y las pequeñas usan el diseño predeterminado."
+    Tablet Hint: "Arrastra los paneles a cualquier lado del vídeo. El diseño se aplica en horizontal y las tabletas más pequeñas reúnen ambos lados en una columna."
+    Left of the Video: "A la izquierda del vídeo"
+    Below the Video: "Debajo del vídeo"
+    Right of the Video: "A la derecha del vídeo"
+    Empty: "Ningún panel"
+    Comments Last: "Aquí siempre va al final, porque se cargan más comentarios al desplazarte"
   Profile Setting: "Solo la usa {profile}. Selecciona para usar el valor compartido."
   Twitch Account Settings:
     Twitch Account Settings: Cuenta de Twitch
@@ -2218,6 +2226,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censura, proxy"
     Download Settings:
       Enable Downloads: "sin conexión, offline, guardar vídeos, descargar"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, datos móviles
     Password Settings:
       Set Password: "bloqueo, PIN, contraseña, proteger ajustes"
     Distraction Free Settings:
@@ -2392,7 +2401,7 @@ Video:
   External DRM Protected: "Los vídeos restringidos con DRM no pueden reproducirse en OpenTubeX, dado que requieren componentes propietarios de fuente cerrada."
   Invalid Media URL: "URL de contenido multimedia no válida"
   Mark As Fully Watched: Marcar como visto por completo
-  AI-generated video summary: "Resumen del vídeo generado por IA"
+  AI-generated video summary: "Resumen con IA de YouTube"
   Quality and accuracy may vary: "La calidad y la precisión pueden variar"
   Show AI Summary: "Mostrar resumen con IA"
   No AI summary: "YouTube no tiene un resumen con IA para este vídeo"
@@ -2849,6 +2858,7 @@ Context Menu:
   Opened in a Background Tab: "Abierto en una pestaña en segundo plano"
   Open in a Background Tab: "Abrir en una pestaña en segundo plano"
   Select Tab: Seleccionar pestaña
+  Select Tabs: Seleccionar pestañas
   Close Tabs Before: Cerrar pestañas anteriores
   Close Tabs After: Cerrar pestañas posteriores
   Close Other Tabs: Cerrar otras pestañas
@@ -2976,8 +2986,6 @@ Tab Organizer:
   Load: Cargar
   Unload: Liberar
   Reload: Recargar
-  Reopen: Reabrir
-  Incognito: Incógnito
   Unload All: Descargar todas de la memoria
   Close All: Cerrar todas
   Ungroup: Desagrupar
@@ -3141,7 +3149,7 @@ Tooltips:
     Use YouTube-style Shorts: Muestra los Shorts en una cuadrícula vertical en las páginas de suscripciones y canales y usa el reproductor de Shorts al estilo de YouTube.
     Loop Shorts: Al activarlo, los Shorts se reinician automáticamente. Si se desactiva, se detienen al final y muestran un botón para volver a reproducirlos.
     Autoplay Next Short: Si se activa, el siguiente Short del feed se reproduce cuando termina uno. El último Short, y un Short con los comentarios u otro panel abierto, siguen en su lugar la opción Repetir Shorts.
-    Enable Video Zoom: Muestra el control Zoom en el menú de ajustes del reproductor y te permite hacer zoom pellizcando o con atajos de teclado, y luego desplazar el vídeo ampliado.
+    Enable Video Zoom: Haz zoom desde el menú del reproductor, pellizcando o con atajos. Arrastra con el ratón o con dos dedos para desplazar la imagen.
     Enable Seek History: Recuerda desde dónde has saltado en cada vídeo hasta que se cierre la aplicación. Muestra la lista del historial de saltos en el menú de ajustes del reproductor y activa sus atajos de teclado.
     Voice-over Translation: "Envía el ID, la duración y el idioma elegido del vídeo al servicio no oficial de traducción por voz superpuesta de Yandex cuando solicitas una traducción."
     Hold to Speed Up: Mantén pulsado el reproductor, o mantén pulsada la barra espaciadora, para multiplicar temporalmente la velocidad de reproducción actual por el valor seleccionado.
@@ -3166,6 +3174,7 @@ Tooltips:
   Download Settings:
     Download Folder: Los vídeos se guardan en esta carpeta. Déjala en blanco para usar la carpeta Descargas del sistema.
     Download Folder iOS: Los vídeos se guardan en esta carpeta. Déjalo en blanco para usar la carpeta de la aplicación en Archivos, que se elimina junto con la aplicación.
+    Download Only on Unmetered Networks: Cuando la red pasa a ser con medición, como con los datos móviles, las descargas en curso se detienen y continúan más tarde. En Android, las grabaciones en directo terminan y se guardan.
     Global Additional yt-dlp Arguments: Argumentos de línea de comandos adicionales que se pasan a yt-dlp en todas las descargas, por ejemplo, --cookies-from-browser firefox.
     Concurrent Downloads: Número máximo de tareas de yt-dlp que pueden ejecutarse a la vez.
     Bandwidth Limit: Limita la velocidad de transferencia combinada de la cola al dividir el límite entre las tareas simultáneas. Introduce 0 para no establecer ningún límite.
@@ -3196,6 +3205,7 @@ Tooltips:
     Take a Break Reminder: "Pausa el vídeo tras este tiempo de visualización. Una pausa de 10 minutos o más reinicia el recuento."
     Bedtime Reminder: "Pausa el vídeo y te recuerda que dejes de verlo entre la hora de inicio y la de fin."
     Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya ha redondeado, p. ej., 14 mil en lugar de 14.000. Los recuentos exactos se muestran completos."
+    AI Video Summaries: "YouTube ofrece estos resúmenes, pero no para todos los vídeos."
     Blocked Items: Ocultar quita los vídeos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los reveles. En ambos casos, no envían notificaciones. Mostrar ignora las listas.
     Show Watch Dates: Muestra debajo de los vídeos vistos en las listas de vídeos cuándo los viste por última vez.
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
@@ -3359,6 +3369,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Esta opción de yt-dlp no está permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Se ha empezado a descargar «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» se descargará en una red sin medición'
   Already Downloading: '«{title}» ya se está descargando'
   Stop Recording: "Detener grabación"
   Recording: "Grabando"
@@ -3427,7 +3438,11 @@ Downloads:
   Time Range and Chapters: Intervalo de tiempo y capítulos
   Start Time: Hora de inicio
   End Time: Hora de fin
+  Time Range Invalid: 'Usa tiempos como 1:30 o 1:02:30, con el final después del inicio.'
   Split by Chapters: Dividir en archivos separados por capítulo
+  Precise Cuts: 'Cortes precisos'
+  Precise Cuts Help: 'Vuelve a codificar el vídeo para cortarlo exactamente en los tiempos elegidos, lo que puede tardar mucho. Si no, se descarga a máxima velocidad, pero puede empezar unos segundos antes.'
+  Selected Chapters Only: 'Solo se descargan los capítulos seleccionados, cada uno en su propio archivo.'
   Remove Segments: Eliminar segmentos
   Subtitles and Metadata: Subtítulos y metadatos
   Include Subtitles: Incluir subtítulos
@@ -3743,6 +3758,7 @@ Subscription Groups:
   Delete Group: Eliminar grupo
   Delete Prompt: ¿Eliminar el grupo «{groupName}»? Las suscripciones a sus canales se mantienen.
   Empty Group: Este grupo no tiene canales del perfil actual.
+  No Channels Here: Aquí no hay canales de este grupo.
   Save Failed: No se pudo guardar el grupo.
   Delete Failed: No se pudo eliminar el grupo.
   Group Icon: Icono del grupo
@@ -3750,6 +3766,7 @@ Subscription Groups:
   Show Channels in All: Mostrar canales en Todos
   Show Channels in All Description: Cuando está desactivado, los canales que solo están en este grupo se ocultan del feed de suscripciones Todos.
   All Hidden From All: Todos los canales del perfil actual están ocultos del feed Todos.
+  Hidden From All Here: Todos los canales de aquí están ocultos del feed Todos.
   Ungrouped: Sin grupo
   No Ungrouped Channels: Todos los canales del perfil actual están en un grupo.
 Yattee Server:

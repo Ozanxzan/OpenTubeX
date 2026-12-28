@@ -11,7 +11,8 @@ function fakeTrigger(attributes = {}) {
   return {
     matches: selector => selector.split(', ').some(part => values.has(part.slice(1, -1))),
     setAttribute: (name, value) => values.set(name, value),
-    getAttribute: name => values.get(name) ?? null
+    getAttribute: name => values.get(name) ?? null,
+    removeAttribute: name => values.delete(name)
   }
 }
 
@@ -54,14 +55,31 @@ test('FtContextMenu reports its trigger expanded while open and collapsed on clo
   const showStart = source.indexOf('async function showMenu')
   const showHead = source.slice(showStart, source.indexOf('await nextTick()', showStart))
   const closeFn = source.slice(source.indexOf('function close(event)'), source.indexOf('\nasync function positionSubmenu'))
+  // showMenu and close now also go through setOpenTrigger, which reports
+  // the same state with the button-menu helper; run both for real too.
+  // The helper module cannot be imported here (extensionless imports),
+  // so its function is extracted like the component's.
+  const setOpenTriggerFn = source.slice(
+    source.indexOf('function setOpenTrigger'), source.indexOf('function close(event)'))
+  const buttonMenu = readFileSync(
+    new URL('../../src/renderer/helpers/buttonMenu.js', import.meta.url), 'utf8')
+  const setMenuButtonExpandedFn = buttonMenu
+    .slice(buttonMenu.indexOf('export function setMenuButtonExpanded'),
+      buttonMenu.indexOf('\n/**', buttonMenu.indexOf('export function setMenuButtonExpanded')))
+    .replace('export ', '')
   const ref = value => ({ value })
   const api = vm.runInNewContext(`
     let expandedTrigger = null
+    let openTrigger = null
+    let dismissedTrigger = null
+    let pointerPressedLast = false
     let previousFocus = null
     let previousFocusContainer = null
     let hoverPointerType = null
     let stopFollowingTrigger = null
     let openRequest = 0
+    ${setMenuButtonExpandedFn}
+    ${setOpenTriggerFn}
     ${showHead}}
     ${closeFn}
     ;({ showMenu, close })
@@ -100,14 +118,18 @@ test('FtContextMenu reports its trigger expanded while open and collapsed on clo
 
   await api.showMenu([], null, 0, 0, 1, false, first)
   assert.equal(first.getAttribute('aria-expanded'), 'true')
+  assert.equal(first.getAttribute('data-app-menu-open'), '')
 
   // Replacing the menu collapses the previous trigger.
   await api.showMenu([], null, 0, 0, 2, false, second)
   assert.equal(first.getAttribute('aria-expanded'), 'false')
+  assert.equal(first.getAttribute('data-app-menu-open'), null)
   assert.equal(second.getAttribute('aria-expanded'), 'true')
+  assert.equal(second.getAttribute('data-app-menu-open'), '')
 
   api.close()
   assert.equal(second.getAttribute('aria-expanded'), 'false')
+  assert.equal(second.getAttribute('data-app-menu-open'), null)
 
   await api.showMenu([], null, 0, 0, 3, false, plain)
   assert.equal(plain.getAttribute('aria-expanded'), null)
@@ -334,7 +356,7 @@ test('the Shorts More button reports its Shaka menu expanded and collapsed', () 
       this.classes = new Set(classes)
       this.children = []
       this.attributes = new Map()
-      this.ownerDocument = { addEventListener() {}, removeEventListener() {} }
+      this.ownerDocument = { documentElement: {}, addEventListener() {}, removeEventListener() {} }
     }
 
     append(...children) {
@@ -401,16 +423,21 @@ test('the Shorts More button reports its Shaka menu expanded and collapsed', () 
   shortsButton.setAttribute('aria-expanded', 'false')
   const player = new FakeElement(['ftVideoPlayer']).append(shortsButton, controls)
 
-  let menuObserverCallback
+  // mirrorControlStates also observes the document element for input-mode
+  // changes; the menu observer is the one watching the controls container.
+  const observers = []
   const globals = ['Element', 'MutationObserver', 'requestAnimationFrame', 'cancelAnimationFrame']
   const saved = globals.map(name => [name, globalThis[name]])
   globalThis.Element = FakeElement
   globalThis.MutationObserver = class {
     constructor(callback) {
-      menuObserverCallback = callback
+      this.callback = callback
+      observers.push(this)
     }
 
-    observe() {}
+    observe(target) {
+      this.target = target
+    }
 
     disconnect() {}
   }
@@ -418,7 +445,9 @@ test('the Shorts More button reports its Shaka menu expanded and collapsed', () 
   globalThis.cancelAnimationFrame = () => {}
   try {
     const cleanup = mirrorControlStates(player, controls)
-    const menuClassChanged = menu => menuObserverCallback([{ target: menu }])
+    const menuObserver = observers.find(observer => observer.target === controls)
+    assert.ok(menuObserver, 'the controls container is observed for menu changes')
+    const menuClassChanged = menu => menuObserver.callback([{ target: menu }])
     assert.equal(shortsButton.getAttribute('aria-expanded'), 'false')
 
     overflowButton.setAttribute('aria-expanded', 'true')

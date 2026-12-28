@@ -274,8 +274,6 @@ Home Page:
   Section moved: 'S''ha mogut {section} a la posició {position} de {total}.'
   Nothing here yet: Encara no hi ha res
   Empty description: Aquí apareixeran els vídeos que comenceu, les llistes de reproducció que utilitzeu, les baixades i els recordatoris.
-  All sections hidden: Totes les seccions estan ocultes
-  All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
@@ -1691,6 +1689,8 @@ Settings:
     Update Managed Tools: Actualitza
     Managed Tools Download Error Template: 'No s''han pogut baixar les eines gestionades: {errors}'
     Download Folder: Carpeta de baixades
+    Download Only on Unmetered Networks: Baixa només en xarxes sense límit de dades
+    Download Only on Unmetered Networks Description: Les baixades esperen una xarxa Wi-Fi o una altra sense límit de dades.
     Global Additional yt-dlp Arguments: Arguments addicionals de yt-dlp
     Concurrent Downloads: Baixades simultànies
     Bandwidth Limit: Límit d'amplada de banda (KiB/s)
@@ -2289,8 +2289,6 @@ Settings:
     Open On Device: "Obre en un altre dispositiu"
     Video Sent: "Vídeo enviat. Els dispositius sense connexió el rebran quan es tornin a connectar, durant les properes 24 hores."
     Video Received: "Vídeo rebut: {title}"
-    Previous Auto Sync Notice: "La sincronització automàtica està desactivada. Una versió anterior pot haver-la desactivat per evitar la pèrdua de dades."
-    Enable Automatic Sync: "Activa la sincronització automàtica"
     Destructive Sync Blocked: "La sincronització s'ha aturat per evitar la pèrdua de dades. La sincronització automàtica està desactivada. Obriu la configuració de sincronització per revisar les supressions."
     Devices: "Dispositius"
     Devices Hint: "Revisa els dispositius que poden accedir a aquest compte de sincronització."
@@ -2577,6 +2575,16 @@ Settings:
     Customize: "Personalitza les pestanyes de subscripcions"
     Hint: "Canvieu l'ordre de les pestanyes de la pàgina Subscripcions. Les pestanyes amagades conserven el seu lloc per quan les torneu a mostrar."
     Hidden: "(amagada)"
+  Watch Page Layout:
+    Title: "Disposició de la pàgina de reproducció"
+    Customize: "Personalitza la pàgina de reproducció"
+    Hint: "Arrossega els panells a qualsevol costat del vídeo. Les finestres més estretes ajunten els dos costats en una columna i les petites fan servir la disposició predeterminada."
+    Tablet Hint: "Arrossega els panells a qualsevol costat del vídeo. La disposició s’aplica en horitzontal, i les tauletes més petites ajunten els dos costats en una columna."
+    Left of the Video: "A l’esquerra del vídeo"
+    Below the Video: "A sota del vídeo"
+    Right of the Video: "A la dreta del vídeo"
+    Empty: "Cap panell"
+    Comments Last: "Aquí sempre és l’últim, perquè es carreguen més comentaris mentre et desplaces"
   Profile Setting: "Només l'utilitza {profile}. Selecciona per utilitzar el valor compartit."
   Twitch Account Settings:
     Twitch Account Settings: Compte de Twitch
@@ -2660,6 +2668,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, servidor intermediari, proxy, censura"
     Download Settings:
       Enable Downloads: "fora de línia, offline, baixar, desar vídeos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dades mòbils
     Password Settings:
       Set Password: "bloqueig, PIN, contrasenya, protegir la configuració"
     Distraction Free Settings:
@@ -2872,7 +2881,7 @@ Video:
   External DRM Protected: "Els vídeos protegits amb DRM no es poden reproduir a l'OpenTubeX perquè requereixen components propietaris de codi tancat."
   Invalid Media URL: "URL de contingut multimèdia no vàlida"
   Mark As Fully Watched: Marca com a vist completament
-  AI-generated video summary: "Resum del vídeo generat per IA"
+  AI-generated video summary: "Resum amb IA de YouTube"
   Quality and accuracy may vary: "La qualitat i la precisió poden variar"
   Show AI Summary: "Mostra el resum amb IA"
   No AI summary: "YouTube no té cap resum amb IA per a aquest vídeo"
@@ -3423,6 +3432,7 @@ Context Menu:
   Opened in a Background Tab: "Obert en una pestanya en segon pla"
   Open in a Background Tab: "Obre en una pestanya en segon pla"
   Select Tab: Selecciona la pestanya
+  Select Tabs: Selecciona pestanyes
   Close Tabs Before: Tanca les pestanyes anteriors
   Close Tabs After: Tanca les pestanyes posteriors
   Close Other Tabs: Tanca les altres pestanyes
@@ -3550,8 +3560,6 @@ Tab Organizer:
   Load: Carrega
   Unload: Allibera
   Reload: Recarrega
-  Reopen: Torna a obrir
-  Incognito: Incògnit
   Unload All: Descarrega-ho tot
   Close All: Tanca-ho tot
   Ungroup: Desagrupa
@@ -3751,7 +3759,7 @@ Tooltips:
     Use YouTube-style Shorts: Mostra els vídeos curts en una quadrícula vertical a les pàgines de subscripcions i canals i utilitza el reproductor de vídeos curts a l'estil de YouTube.
     Loop Shorts: Si s'activa, els vídeos curts es reinicien automàticament. Si es desactiva, s'aturen al final i mostren un botó per tornar-los a reproduir.
     Autoplay Next Short: Quan està activat, el següent vídeo curt del feed es reprodueix quan n'acaba un. L'últim vídeo curt, i un vídeo curt amb els comentaris o un altre panell obert, segueixen l'opció Reprodueix els vídeos curts en bucle.
-    Enable Video Zoom: Mostra el control de zoom al menú de configuració del reproductor i us permet fer zoom pessigant o amb dreceres de teclat i després desplaçar el vídeo ampliat.
+    Enable Video Zoom: Feu zoom des del menú del reproductor, pessigant o amb dreceres. Arrossegueu amb el ratolí o amb dos dits per desplaçar la imatge.
     Enable Seek History: Recorda des d'on has saltat en cada vídeo fins que es tanca l'aplicació. Mostra la llista de l'historial de salts al menú de configuració del reproductor i activa les seves dreceres de teclat.
     Voice-over Translation: "Envia l'ID, la durada i la llengua seleccionada del vídeo al servei no oficial de veu en off de Yandex quan sol·liciteu una traducció."
     Hold to Speed Up: Manteniu premut el reproductor, o manteniu premuda la barra espaiadora, per multiplicar temporalment la velocitat de reproducció actual pel valor seleccionat.
@@ -3783,6 +3791,7 @@ Tooltips:
   Download Settings:
     Download Folder: Els vídeos es desen en aquesta carpeta. Deixeu-ho en blanc per utilitzar la carpeta Baixades del sistema.
     Download Folder iOS: Els vídeos es desen en aquesta carpeta. Deixeu-ho en blanc per utilitzar la carpeta de l’aplicació a Fitxers, que se suprimeix juntament amb l’aplicació.
+    Download Only on Unmetered Networks: Quan la xarxa passa a tenir límit de dades, com ara amb les dades mòbils, les baixades en curs s’aturen i continuen més tard. A l’Android, els enregistraments en directe s’acaben i es desen.
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
@@ -3813,6 +3822,7 @@ Tooltips:
     Take a Break Reminder: "Posa en pausa el vídeo després d'aquest temps de visualització. Una pausa de 10 minuts o més reinicia el recompte."
     Bedtime Reminder: "Posa en pausa el vídeo i us recorda que deixeu de mirar vídeos entre l'hora d'inici i la de final."
     Shorten View Counts: "Mostra en format abreujat els recomptes que YouTube ja ha arrodonit, com 14 k en lloc de 14.000. Els recomptes exactes es mostren sencers."
+    AI Video Summaries: "YouTube proporciona aquests resums, però no per a tots els vídeos."
     Blocked Items: Amaga elimina els vídeos, les llistes de reproducció i els canals que coincideixen amb les llistes de sota. Difumina els mostra difuminats fins que els revelis. En tots dos casos, no envien notificacions. Mostra ignora les llistes.
     Hide Channels: "Introduïu un ID de canal de YouTube o l'adreça d'un canal d'un altre lloc per ocultar tots els seus vídeos i llistes de reproducció, així com el canal mateix, de la cerca, les tendències, els més populars, les recomanacions i les llistes d'altres llocs. Els ID de canal han de coincidir completament i distingeixen entre majúscules i minúscules."
     Hide Subscriptions Live: L'opció general "{appWideSetting}", de la secció "{subsection}" de "{settingsSection}", substitueix aquesta opció
@@ -4080,6 +4090,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Aquesta opció de yt-dlp no està permesa: {option}'
   Customize Download: 'Personalitza…'
   Download Started: 'S’ha començat a baixar «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» es baixarà en una xarxa sense límit de dades'
   Already Downloading: '«{title}» ja s’està baixant'
   Stop Recording: "Atura l’enregistrament"
   Recording: "S’està enregistrant"
@@ -4148,7 +4159,11 @@ Downloads:
   Time Range and Chapters: Interval de temps i capítols
   Start Time: Hora inicial
   End Time: Hora final
+  Time Range Invalid: 'Feu servir temps com ara 1:30 o 1:02:30, amb el final després de l’inici.'
   Split by Chapters: Divideix en fitxers separats per capítol
+  Precise Cuts: 'Talls precisos'
+  Precise Cuts Help: 'Torna a codificar el vídeo per tallar-lo exactament als temps triats, cosa que pot trigar molt. Si no, es baixa a tota velocitat, però pot començar uns segons abans.'
+  Selected Chapters Only: 'Només es baixen els capítols seleccionats, cadascun en un fitxer propi.'
   Remove Segments: Suprimeix segments
   Subtitles and Metadata: Subtítols i metadades
   Include Subtitles: Inclou els subtítols
@@ -4420,6 +4435,7 @@ Subscription Groups:
   Delete Group: Suprimeix el grup
   Delete Prompt: Voleu suprimir el grup "{groupName}"? Les subscripcions als seus canals es mantindran.
   Empty Group: Aquest grup no té cap canal del perfil actual.
+  No Channels Here: Aquí no hi ha cap canal d'aquest grup.
   Save Failed: No s'ha pogut desar el grup.
   Delete Failed: No s'ha pogut suprimir el grup.
   Group Icon: Icona del grup
@@ -4427,6 +4443,7 @@ Subscription Groups:
   Show Channels in All: Mostra els canals a Tots
   Show Channels in All Description: Si està desactivat, els canals que només són en aquest grup s'oculten del canal de subscripcions Tots.
   All Hidden From All: Tots els canals del perfil actual estan ocults del canal Tots.
+  Hidden From All Here: Tots els canals d'aquí estan ocults del canal Tots.
   Ungrouped: Sense grup
   No Ungrouped Channels: Tots els canals del perfil actual són en un grup.
 Yattee Server:

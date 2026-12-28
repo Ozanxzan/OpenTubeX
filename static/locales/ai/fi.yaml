@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} siirrettiin sijalle {position}/{total}.'
   Nothing here yet: Täällä ei ole vielä mitään
   Empty description: Aloittamasi videot, käyttämäsi soittolistat, lataukset ja muistutukset näkyvät täällä.
-  All sections hidden: Kaikki osiot on piilotettu
-  All sections hidden description: Mukauta etusivua, jotta voit näyttää osion uudelleen.
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
@@ -1407,6 +1405,8 @@ Settings:
     Update Managed Tools: Päivitä
     Managed Tools Download Error Template: 'Hallittuja työkaluja ei voitu ladata: {errors}'
     Download Folder: Latauskansio
+    Download Only on Unmetered Networks: Lataa vain rajoittamattomissa verkoissa
+    Download Only on Unmetered Networks Description: Lataukset odottavat Wi-Fiä tai muuta rajoittamatonta verkkoa.
     Global Additional yt-dlp Arguments: Ylimääräiset yt-dlp-argumentit
     Concurrent Downloads: Samanaikaiset lataukset
     Bandwidth Limit: Kaistanleveysrajoitus (KiB/s)
@@ -1939,8 +1939,6 @@ Settings:
     Open On Device: "Avaa toisella laitteella"
     Video Sent: "Video lähetetty. Yhteydettömät laitteet saavat sen muodostaessaan yhteyden 24 tunnin kuluessa."
     Video Received: "Vastaanotettu video: {title}"
-    Previous Auto Sync Notice: "Automaattinen synkronointi on pois käytöstä. Aiempi versio on saattanut poistaa sen käytöstä tietojen menetyksen estämiseksi."
-    Enable Automatic Sync: "Ota automaattinen synkronointi käyttöön"
     Destructive Sync Blocked: "Synkronointi pysäytettiin tietojen menetyksen estämiseksi. Automaattinen synkronointi on pois käytöstä. Tarkista poistot avaamalla synkronointiasetukset."
     Devices: "Laitteet"
     Devices Hint: "Tarkista laitteet, joilla on tämän synkronointitilin käyttöoikeus."
@@ -2189,6 +2187,16 @@ Settings:
     Customize: "Mukauta tilausten välilehtiä"
     Hint: "Muuta Tilaukset-sivun välilehtien järjestystä. Piilotetut välilehdet säilyttävät paikkansa, kun näytät ne uudelleen."
     Hidden: "(piilotettu)"
+  Watch Page Layout:
+    Title: "Katselusivun asettelu"
+    Customize: "Mukauta katselusivua"
+    Hint: "Vedä paneelit mille tahansa videon puolelle. Kapeammat ikkunat yhdistävät molemmat puolet yhdeksi sarakkeeksi, ja pienet ikkunat käyttävät oletusasettelua."
+    Tablet Hint: "Vedä paneelit mille tahansa videon puolelle. Asettelu on käytössä vaakasuunnassa, ja pienemmät tabletit yhdistävät molemmat puolet yhdeksi sarakkeeksi."
+    Left of the Video: "Videosta vasemmalla"
+    Below the Video: "Videon alla"
+    Right of the Video: "Videosta oikealla"
+    Empty: "Ei paneeleja"
+    Comments Last: "Tässä aina viimeisenä, koska lisää kommentteja latautuu vierittäessä"
   Profile Setting: "Vain {profile} käyttää tätä. Valitse käyttääksesi jaettua arvoa."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-tili
@@ -2272,6 +2280,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensuuri, välityspalvelin"
     Download Settings:
       Enable Downloads: "offline, ilman yhteyttä, tallenna videot, lataa"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, WLAN, mobiilidata, langaton verkko
     Password Settings:
       Set Password: "lukitus, PIN, salasana, suojaa asetukset"
     Distraction Free Settings:
@@ -2442,7 +2451,7 @@ Video:
   External DRM Protected: "DRM-suojattuja videoita ei voida katsoa OpenTubeXissä, koska ne vaativat ei-vapaita, suljetun koodin osia."
   Invalid Media URL: "Virheellinen median URL-osoite"
   Mark As Fully Watched: Merkitse kokonaan katsotuksi
-  AI-generated video summary: "Tekoälyn luoma videoyhteenveto"
+  AI-generated video summary: "YouTuben tekoäly-yhteenveto"
   Quality and accuracy may vary: "Laatu ja tarkkuus voivat vaihdella"
   Show AI Summary: "Näytä tekoälyn yhteenveto"
   No AI summary: "YouTubella ei ole tekoälyn yhteenvetoa tästä videosta"
@@ -2899,6 +2908,7 @@ Context Menu:
   Opened in a Background Tab: "Avattu taustavälilehdelle"
   Open in a Background Tab: "Avaa taustavälilehdessä"
   Select Tab: Valitse välilehti
+  Select Tabs: Valitse välilehtiä
   Close Tabs Before: Sulje edeltävät välilehdet
   Close Tabs After: Sulje seuraavat välilehdet
   Close Other Tabs: Sulje muut välilehdet
@@ -3026,8 +3036,6 @@ Tab Organizer:
   Load: Lataa
   Unload: Poista muistista
   Reload: Lataa uudelleen
-  Reopen: Avaa uudelleen
-  Incognito: Incognito
   Unload All: Poista kaikki muistista
   Close All: Sulje kaikki
   Ungroup: Pura ryhmä
@@ -3191,7 +3199,7 @@ Tooltips:
     Use YouTube-style Shorts: Näyttää Shorts-videot pystysuuntaisessa ruudukossa tilausten ja kanavien sivuilla sekä käyttää YouTube-tyylistä Shorts-soitinta.
     Loop Shorts: Kun asetus on käytössä, Shorts-videot alkavat automaattisesti alusta. Muussa tapauksessa ne pysähtyvät lopussa ja näyttävät uudelleentoistopainikkeen.
     Autoplay Next Short: Kun tämä on käytössä, syötteen seuraava Shorts-video toistetaan, kun edellinen päättyy. Viimeinen Shorts-video sekä Shorts-video, jonka kommentit tai muu paneeli on auki, noudattavat sen sijaan asetusta Toista Shorts-videot jatkuvasti.
-    Enable Video Zoom: Näyttää zoomaussäätimen soittimen asetusvalikossa ja antaa zoomata nipistämällä tai pikanäppäimillä sekä panoroida zoomattua videota.
+    Enable Video Zoom: Zoomaa soittimen valikosta, nipistämällä tai pikanäppäimillä. Panoroi vetämällä hiirellä tai kahdella sormella.
     Enable Seek History: Muistaa, mistä kohdasta siirryit kussakin videossa, kunnes sovellus suljetaan. Näyttää siirtymähistorian luettelon soittimen asetusvalikossa ja ottaa sen pikanäppäimet käyttöön.
     Voice-over Translation: "Lähettää videon tunnuksen, keston ja valitun kielen epäviralliseen Yandexin selostuskäännöspalveluun, kun pyydät käännöstä."
     Hold to Speed Up: Voit kertoa nykyisen toistonopeuden tilapäisesti valitulla arvolla painamalla soitinta pitkään tai pitämällä välilyöntiä painettuna.
@@ -3216,6 +3224,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
     Download Folder iOS: Videot tallennetaan tähän kansioon. Jätä tyhjäksi, jos haluat käyttää sovelluksen kansiota Tiedostot-apissa. Se poistetaan sovelluksen mukana.
+    Download Only on Unmetered Networks: Kun verkko muuttuu rajoitetuksi, esimerkiksi mobiilidataa käytettäessä, käynnissä olevat lataukset pysähtyvät ja jatkuvat myöhemmin. Androidissa livetallennukset päättyvät ja tallennetaan.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
@@ -3246,6 +3255,7 @@ Tooltips:
     Take a Break Reminder: "Keskeyttää videon, kun olet katsonut näin kauan. Vähintään 10 minuutin tauko aloittaa laskennan alusta."
     Bedtime Reminder: "Keskeyttää videon ja muistuttaa sinua lopettamaan katselun alku- ja loppuajan välillä."
     Shorten View Counts: "Näyttää YouTuben valmiiksi pyöristämät määrät lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään kokonaisina."
+    AI Video Summaries: "YouTube tarjoaa nämä yhteenvedot, mutta ei jokaisesta videosta."
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Kummassakaan tapauksessa niistä ei lähetetä ilmoituksia. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
@@ -3409,6 +3419,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tämä yt-dlp-valinta ei ole sallittu: {option}'
   Customize Download: 'Mukauta…'
   Download Started: 'Kohteen ”{title}” lataus aloitettiin'
+  Download Waiting for Unmetered Network: '”{title}” odottaa rajoittamatonta verkkoa'
   Already Downloading: 'Kohdetta ”{title}” ladataan jo'
   Stop Recording: "Lopeta tallennus"
   Recording: "Tallennetaan"
@@ -3477,7 +3488,11 @@ Downloads:
   Time Range and Chapters: Aikaväli ja luvut
   Start Time: Aloitusaika
   End Time: Lopetusaika
+  Time Range Invalid: 'Käytä aikoja kuten 1:30 tai 1:02:30; lopun on oltava alun jälkeen.'
   Split by Chapters: Jaa luvut erillisiksi tiedostoiksi
+  Precise Cuts: 'Tarkat leikkaukset'
+  Precise Cuts Help: 'Koodaa videon uudelleen, jotta se leikataan tarkasti valituista kohdista, mikä voi kestää kauan. Muuten se ladataan täydellä nopeudella, mutta voi alkaa muutaman sekunnin liian aikaisin.'
+  Selected Chapters Only: 'Vain valitut luvut ladataan, kukin omana tiedostonaan.'
   Remove Segments: Poista segmenttejä
   Subtitles and Metadata: Tekstitykset ja metatiedot
   Include Subtitles: Sisällytä tekstitykset
@@ -3801,6 +3816,7 @@ Subscription Groups:
   Delete Group: Poista ryhmä
   Delete Prompt: Poistetaanko ryhmä ”{groupName}”? Sen kanavien tilaukset säilyvät.
   Empty Group: Tässä ryhmässä ei ole nykyisen profiilin kanavia.
+  No Channels Here: Täällä ei ole tämän ryhmän kanavia.
   Save Failed: Ryhmää ei voitu tallentaa.
   Delete Failed: Ryhmää ei voitu poistaa.
   Group Icon: Ryhmän kuvake
@@ -3808,6 +3824,7 @@ Subscription Groups:
   Show Channels in All: Näytä kanavat Kaikki-syötteessä
   Show Channels in All Description: Kun tämä on pois käytöstä, vain tähän ryhmään kuuluvat kanavat piilotetaan Kaikki-tilaussyötteestä.
   All Hidden From All: Kaikki nykyisen profiilin kanavat on piilotettu Kaikki-syötteestä.
+  Hidden From All Here: Kaikki täällä olevat kanavat on piilotettu Kaikki-syötteestä.
   Ungrouped: Ryhmättömät
   No Ungrouped Channels: Jokainen nykyisen profiilin kanava kuuluu ryhmään.
 Yattee Server:

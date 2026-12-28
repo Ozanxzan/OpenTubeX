@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} dipindahkan ke posisi {position} dari {total}.'
   Nothing here yet: Belum ada apa pun di sini
   Empty description: Video yang mulai Anda tonton, daftar putar yang Anda gunakan, unduhan, dan pengingat akan muncul di sini.
-  All sections hidden: Semua bagian disembunyikan
-  All sections hidden description: Sesuaikan Beranda untuk menampilkan kembali bagian.
   Hide subscribed channels: Sembunyikan saluran yang dilanggan
   Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
@@ -1407,6 +1405,8 @@ Settings:
     Update Managed Tools: Perbarui
     Managed Tools Download Error Template: 'Tidak dapat mengunduh alat terkelola: {errors}'
     Download Folder: Folder Unduhan
+    Download Only on Unmetered Networks: Unduh hanya di jaringan tidak terukur
+    Download Only on Unmetered Networks Description: Unduhan menunggu Wi-Fi atau jaringan tidak terukur lainnya.
     Global Additional yt-dlp Arguments: Argumen tambahan yt-dlp
     Concurrent Downloads: Unduhan serentak
     Bandwidth Limit: Batas lebar pita (KiB/s)
@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "Buka di perangkat lain"
     Video Sent: "Video dikirim. Perangkat luring akan menerimanya saat terhubung kembali dalam 24 jam."
     Video Received: "Video diterima: {title}"
-    Previous Auto Sync Notice: "Sinkronisasi otomatis dinonaktifkan. Versi sebelumnya mungkin menonaktifkannya untuk mencegah kehilangan data."
-    Enable Automatic Sync: "Aktifkan sinkronisasi otomatis"
     Destructive Sync Blocked: "Sinkronisasi dihentikan untuk mencegah kehilangan data. Sinkronisasi otomatis dinonaktifkan. Buka pengaturan sinkronisasi untuk meninjau penghapusan."
     Devices: "Perangkat"
     Devices Hint: "Tinjau perangkat yang dapat mengakses akun sinkronisasi ini."
@@ -2187,6 +2185,16 @@ Settings:
     Customize: "Sesuaikan tab langganan"
     Hint: "Ubah urutan tab di halaman Langganan. Tab yang disembunyikan tetap di tempatnya untuk saat Anda menampilkannya lagi."
     Hidden: "(disembunyikan)"
+  Watch Page Layout:
+    Title: "Tata letak halaman tontonan"
+    Customize: "Sesuaikan halaman tontonan"
+    Hint: "Seret panel ke sisi mana pun dari video. Jendela yang lebih sempit menggabungkan kedua sisi dalam satu kolom, dan jendela kecil memakai tata letak bawaan."
+    Tablet Hint: "Seret panel ke sisi mana pun dari video. Tata letak ini berlaku dalam mode lanskap, dan tablet yang lebih kecil menggabungkan kedua sisi dalam satu kolom."
+    Left of the Video: "Di kiri video"
+    Below the Video: "Di bawah video"
+    Right of the Video: "Di kanan video"
+    Empty: "Tidak ada panel"
+    Comments Last: "Selalu terakhir di sini, karena lebih banyak komentar dimuat saat Anda menggulir"
   Profile Setting: "Hanya digunakan oleh {profile}. Pilih untuk menggunakan nilai bersama."
   Twitch Account Settings:
     Twitch Account Settings: Akun Twitch
@@ -2270,6 +2278,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensor, proksi"
     Download Settings:
       Enable Downloads: "offline, simpan video, unduh"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, data seluler, paket data, kuota
     Password Settings:
       Set Password: "kunci, PIN, lindungi pengaturan, kata sandi"
     Distraction Free Settings:
@@ -2441,7 +2450,7 @@ Video:
   External DRM Protected: "Video yang dilindungi DRM tidak dapat diputar di OpenTubeX, karena memerlukan komponen sumber tertutup dan berpemilik."
   Invalid Media URL: "URL media tidak valid"
   Mark As Fully Watched: Tandai sebagai sudah ditonton sepenuhnya
-  AI-generated video summary: "Ringkasan video buatan AI"
+  AI-generated video summary: "Ringkasan AI dari YouTube"
   Quality and accuracy may vary: "Kualitas dan akurasi dapat bervariasi"
   Show AI Summary: "Tampilkan Ringkasan AI"
   No AI summary: "YouTube tidak memiliki ringkasan AI untuk video ini"
@@ -2906,6 +2915,7 @@ Context Menu:
   Opened in a Background Tab: "Dibuka di tab latar belakang"
   Open in a Background Tab: "Buka di tab latar belakang"
   Select Tab: Pilih Tab
+  Select Tabs: Pilih Beberapa Tab
   Close Tabs Before: Tutup Tab Sebelumnya
   Close Tabs After: Tutup Tab Sesudahnya
   Close Other Tabs: Tutup Tab Lainnya
@@ -3033,8 +3043,6 @@ Tab Organizer:
   Load: Muat
   Unload: Bongkar dari memori
   Reload: Muat ulang
-  Reopen: Buka kembali
-  Incognito: Penyamaran
   Unload All: Bongkar Semua dari Memori
   Close All: Tutup Semua
   Ungroup: Keluarkan dari grup
@@ -3198,7 +3206,7 @@ Tooltips:
     Use YouTube-style Shorts: Menampilkan Shorts dalam kisi potret pada halaman langganan dan saluran, serta menggunakan pemutar Shorts bergaya YouTube.
     Loop Shorts: Jika diaktifkan, Shorts dimulai ulang secara otomatis. Jika dinonaktifkan, Shorts berhenti di akhir dan menampilkan tombol putar ulang.
     Autoplay Next Short: Jika diaktifkan, Shorts berikutnya di feed diputar saat satu Shorts berakhir. Shorts terakhir, serta Shorts dengan komentar atau panel lain yang terbuka, mengikuti Putar Ulang Shorts sebagai gantinya.
-    Enable Video Zoom: Menampilkan kontrol Zoom dalam menu pengaturan pemutar dan memungkinkan Anda memperbesar dengan mencubit atau dengan pintasan papan ketik, lalu menggeser video yang diperbesar.
+    Enable Video Zoom: Perbesar dari menu pemutar, dengan mencubit, atau dengan pintasan. Seret dengan tetikus atau dua jari untuk menggeser gambar.
     Enable Seek History: Mengingat posisi tempat Anda melompat di setiap video hingga aplikasi ditutup. Menampilkan daftar riwayat lompatan di menu pengaturan pemutar dan mengaktifkan pintasan keyboard-nya.
     Voice-over Translation: "Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan."
     Hold to Speed Up: Tekan dan tahan pemutar, atau tahan tombol Spasi, untuk mengalikan sementara kecepatan pemutaran saat ini dengan nilai yang dipilih.
@@ -3223,6 +3231,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
     Download Folder iOS: Video disimpan ke folder ini. Kosongkan untuk menggunakan folder aplikasi di File, yang ikut dihapus bersama aplikasi.
+    Download Only on Unmetered Networks: Saat jaringan menjadi terukur, misalnya dengan data seluler, unduhan yang berjalan berhenti dan dilanjutkan nanti. Di Android, rekaman siaran langsung diakhiri dan disimpan.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
@@ -3253,6 +3262,7 @@ Tooltips:
     Take a Break Reminder: "Menjeda video setelah ditonton selama ini. Jeda selama 10 menit atau lebih akan memulai hitungan dari awal."
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
     Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."
+    AI Video Summaries: "YouTube menyediakan ringkasan ini, tetapi tidak untuk setiap video."
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Dalam kedua kasus, tidak ada notifikasi yang dikirim. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
@@ -3416,6 +3426,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Opsi yt-dlp ini tidak diizinkan: {option}'
   Customize Download: 'Sesuaikan…'
   Download Started: 'Mulai mengunduh "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" akan diunduh di jaringan tidak terukur'
   Already Downloading: '"{title}" sudah sedang diunduh'
   Stop Recording: "Hentikan perekaman"
   Recording: "Merekam"
@@ -3484,7 +3495,11 @@ Downloads:
   Time Range and Chapters: Rentang Waktu dan Bab
   Start Time: Waktu Mulai
   End Time: Waktu Akhir
+  Time Range Invalid: 'Gunakan waktu seperti 1:30 atau 1:02:30, dengan akhir setelah awal.'
   Split by Chapters: Pisahkan menjadi berkas tersendiri per bab
+  Precise Cuts: 'Potongan presisi'
+  Precise Cuts Help: 'Mengodekan ulang video agar terpotong tepat pada waktu yang dipilih, yang bisa memakan waktu lama. Jika tidak, video diunduh dengan kecepatan penuh, tetapi bisa mulai beberapa detik lebih awal.'
+  Selected Chapters Only: 'Hanya bab yang dipilih yang diunduh, masing-masing sebagai berkas tersendiri.'
   Remove Segments: Hapus segmen
   Subtitles and Metadata: Takarir dan Metadata
   Include Subtitles: Sertakan takarir
@@ -3808,6 +3823,7 @@ Subscription Groups:
   Delete Group: Hapus Grup
   Delete Prompt: Hapus grup "{groupName}"? Anda akan tetap berlangganan kanal di dalamnya.
   Empty Group: Grup ini tidak memiliki kanal dari profil saat ini.
+  No Channels Here: Tidak ada kanal dari grup ini di sini.
   Save Failed: Tidak dapat menyimpan grup.
   Delete Failed: Tidak dapat menghapus grup.
   Group Icon: Ikon grup
@@ -3815,6 +3831,7 @@ Subscription Groups:
   Show Channels in All: Tampilkan saluran di Semua
   Show Channels in All Description: Saat dinonaktifkan, saluran yang hanya ada di grup ini disembunyikan dari umpan langganan Semua.
   All Hidden From All: Semua saluran di profil saat ini disembunyikan dari umpan Semua.
+  Hidden From All Here: Semua kanal di sini disembunyikan dari umpan Semua.
   Ungrouped: Tanpa grup
   No Ungrouped Channels: Setiap kanal di profil saat ini sudah berada dalam grup.
 Yattee Server:

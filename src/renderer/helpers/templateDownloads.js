@@ -9,6 +9,7 @@ import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
   normalizeDownloadOptions,
   parseCustomDownloadTemplates
 } from './downloadTemplates'
@@ -102,12 +103,24 @@ export function claimDownloadStart(target) {
   return () => startingTargets.delete(key)
 }
 
-function openDownloadsButton(t) {
+/** @param {Function} t */
+export function openDownloadsButton(t) {
   return {
     label: t('Downloads.Open Downloads'),
     icon: ['fas', 'download'],
     action: () => store.dispatch('showSettingsWindow', 'downloads')
   }
+}
+
+/**
+ * @param {{ waitingFor?: 'unmetered' | null }} result
+ * @param {string} title
+ * @param {(key: string, values: Record<string, string>) => string} t
+ */
+export function downloadStartedMessage(result, title, t) {
+  return result.waitingFor === 'unmetered'
+    ? t('Downloads.Download Waiting for Unmetered Network', { title })
+    : t('Downloads.Download Started', { title })
 }
 
 /**
@@ -140,7 +153,8 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
  * @param {{ t: Function, locale: string }} i18n
  */
 async function requestTemplateDownload(templateValue, target, { t, locale }) {
-  if (DOWNLOADS_NEED_FOLDER && store.getters.getYtDlpDownloadFolderPath === '') {
+  const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
+  if (DOWNLOADS_NEED_FOLDER && store.getters.getYtDlpDownloadFolderPath === '' && !templateOptions?.folder) {
     let folder = null
     try {
       folder = await folders.choose('ytDlpDownloadFolderPath')
@@ -156,7 +170,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
 
   if (result != null && 'id' in result) {
     showToast({
-      message: t('Downloads.Download Started', { title: target.title }),
+      message: downloadStartedMessage(result, target.title, t),
       icon: ['fas', 'download'],
       buttons: [openDownloadsButton(t)]
     })
@@ -172,7 +186,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
  * @param {string} locale
  * @param {{ remember?: boolean, askNotificationPermission?: boolean }} [options]
  *   `remember` marks the template as the last used one, as picking it from a menu does.
- * @returns {Promise<{ result: { id: number } | { error: string } | null, options: object } | null>}
+ * @returns {Promise<{ result: { id: number, waitingFor?: 'unmetered' | null } | { error: string } | null, options: object } | null>}
  *   null when the template no longer exists
  */
 export async function downloadWithTemplate(templateValue, target, locale, { remember = true, askNotificationPermission = true } = {}) {
@@ -183,6 +197,7 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
   if (remember) store.dispatch('updateYtDlpSelectedTemplate', templateValue)
 
   const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
+  if (Object.values(invalidDownloadTimes(options)).includes(true)) return { result: { error: 'invalid-time-range' }, options }
   let result
   try {
     result = await ytDlp.ytDlpDownload({

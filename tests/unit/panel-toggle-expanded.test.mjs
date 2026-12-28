@@ -9,7 +9,6 @@ const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'ut
 // pinning or casting), and never both for the same state.
 const panelToggles = [
   ['src/renderer/components/ChannelDetails/ChannelDetails.vue', 'searchExpanded'],
-  ['src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue', 'searchOpen'],
   ['src/renderer/components/TopNav/TopNav.vue', 'downloadsWindowOpen'],
   ['src/renderer/components/TopNav/TopNav.vue', 'settingsWindowOpen'],
   ['src/renderer/views/Watch/Watch.vue', 'shortsMetadataOpen'],
@@ -42,10 +41,9 @@ test('toolbar panel actions keep expanded semantics in the toolbar and the More 
     assert.equal((source.match(/panel: true,/g) ?? []).length, panels, `${path} panel flags`)
   }
 
+  // Overflow actions open in the button menu, where a panel action's open
+  // state is a checked checkbox item, not a pressed toggle.
   const toolbar = read('src/renderer/components/WatchVideoToolbar/WatchVideoToolbar.vue')
-  assert.ok(toolbar.includes('panel: action.panel'), 'overflow keeps the panel flag')
-
-  const more = read('src/renderer/components/WatchVideoMoreActions/WatchVideoMoreActions.vue')
-  assert.ok(more.includes(':aria-expanded="action.panel ? action.active ?? null : null"'))
-  assert.ok(more.includes(':aria-pressed="action.panel ? null : action.active ?? null"'))
+  assert.ok(toolbar.includes('openButtonMenu'), 'overflow opens the button menu')
+  assert.ok(toolbar.includes("type: 'checkbox', checked: active"), 'overflow keeps the open state')
 })

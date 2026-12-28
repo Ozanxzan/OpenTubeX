@@ -94,7 +94,7 @@ test('switching to a supported backend loads a trending tab that never loaded', 
   const { unmount } = await mountComponent('src/renderer/views/Trending/Trending.vue', {
     stand: {
       process: { env: { SUPPORTS_LOCAL_API: true } },
-      document: { activeElement: {}, body: {} },
+      document: { activeElement: {}, body: {}, addEventListener() {} },
       store: { getters, commit: (name, payload) => commits.push({ name, payload }) },
       getSessionStorageItem: () => null,
       setSessionStorageItem() {},

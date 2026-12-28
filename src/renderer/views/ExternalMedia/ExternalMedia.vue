@@ -11,7 +11,7 @@
       v-else-if="showsMediaState || info"
       ref="videoLayout"
       class="videoLayout"
-      :class="{ ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode, noSidebar }"
+      :class="[pageLayout.classes, { ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode }]"
       @toggle="handleFullscreenHostToggle"
     >
       <template v-if="showsMediaState">
@@ -77,10 +77,17 @@
           </div>
         </div>
         <div
-          v-if="loading"
+          v-if="loading || pageLayout.active"
           class="infoArea"
         >
-          <WatchVideoInfoSkeleton class="watchVideo" />
+          <WatchVideoInfoSkeleton
+            v-if="loading"
+            class="watchVideo"
+          />
+          <div
+            v-if="pageLayout.active"
+            v-panel-slots="pageLayout.regions.below"
+          />
         </div>
       </template>
       <template v-else>
@@ -120,7 +127,7 @@
                 :chapters="chapters"
                 :current-chapter-index="currentChapterIndex"
                 :auto-open-chapters="autoOpenChapters"
-                :sidebar-chapters-open="showChapters"
+                :sidebar-chapters-open="phonePanelsEnabled ? mobilePanel === 'chapters' : showChapters"
                 :transcript-open="transcriptShown"
                 :transcript-available="transcriptAvailable"
                 :download-available="downloadAvailable"
@@ -171,7 +178,7 @@
                 @seeked="handleSeeked"
                 @dock-panel-change="handleDockPanelChange"
                 @toggle-theatre-mode="toggleTheatreMode"
-                @chapters-overlay-change="showChapters = $event"
+                @chapters-overlay-change="setChaptersOpen"
                 @chapter-thumbnails-change="chapterThumbnails = $event"
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
@@ -545,47 +552,62 @@
             :expanded="mobilePanel === 'playlist'"
             @open="mobilePanel = 'playlist'"
           />
-          <FtPhonePanel
-            :enabled="phonePanelsEnabled"
-            :open="mobilePanel === 'description'"
-            class="phoneDescriptionPanel"
-            :title="t('Description.Title')"
-            :icon="['fas', 'align-left']"
-            @close="mobilePanel = null"
+          <Teleport
+            :to="pageLayout.slotOf('description') || 'body'"
+            :disabled="!pageLayout.slotOf('description')"
           >
-            <WatchVideoDescription
-              v-if="hasDescription"
-              class="watchVideo externalMediaDescription"
-              :description="descriptionHtml"
-              :tags="metadata.tags"
-              :tag-platform="followableCreatorChannel?.platform ?? null"
-              :license="metadata.license"
-              :always-expanded="phonePanelsEnabled"
-              :expanded="descriptionMode === 'expanded'"
-              @timestamp-event="seekTo"
-            />
-          </FtPhonePanel>
+            <FtPhonePanel
+              :enabled="phonePanelsEnabled"
+              :open="mobilePanel === 'description'"
+              class="phoneDescriptionPanel"
+              :title="t('Description.Title')"
+              :icon="['fas', 'align-left']"
+              @close="mobilePanel = null"
+            >
+              <WatchVideoDescription
+                v-if="hasDescription"
+                class="watchVideo externalMediaDescription"
+                :description="descriptionHtml"
+                :tags="metadata.tags"
+                :tag-platform="followableCreatorChannel?.platform ?? null"
+                :license="metadata.license"
+                :always-expanded="phonePanelsEnabled"
+                :expanded="descriptionMode === 'expanded'"
+                @timestamp-event="seekTo"
+              />
+            </FtPhonePanel>
+          </Teleport>
+          <div
+            v-if="pageLayout.active"
+            v-panel-slots="pageLayout.regions.below"
+          />
         </div>
       </template>
       <aside class="sidebarArea">
         <template v-if="showsMediaState">
-          <FtCard
-            v-if="hasSidebar && loading && chatAvailable && chatOpen"
-            class="watchVideoSideBar externalMediaChatSkeleton"
-            :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
-            aria-hidden="true"
+          <Teleport
+            :to="pageLayout.slotOf('liveChat') || 'body'"
+            :disabled="!pageLayout.slotOf('liveChat')"
           >
-            <div class="externalMediaChatSkeletonTitle ft-shimmer" />
-            <LiveChatSkeleton />
-          </FtCard>
+            <FtCard
+              v-if="!phonePanelsEnabled && loading && chatAvailable && chatOpen"
+              class="watchVideoSideBar externalMediaChatSkeleton"
+              :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
+              aria-hidden="true"
+            >
+              <div class="externalMediaChatSkeletonTitle ft-shimmer" />
+              <LiveChatSkeleton />
+            </FtCard>
+          </Teleport>
         </template>
         <template v-else>
           <WatchSidebarPanel
+            :slot-target="pageLayout.slotOf('chapters')"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="chaptersSheetOpen"
             :title="t('Chapters.Chapters')"
             :icon="['fas', 'list-ol']"
-            @close="showChapters = false"
+            @close="reason => closeSidebarPanel(reason, false, () => setChaptersOpen(false))"
           >
             <WatchVideoChaptersPanel
               v-if="chaptersPanelOpen"
@@ -596,7 +618,7 @@
               :current-chapter-index="currentChapterIndex"
               :fallback-thumbnail="thumbnail"
               :looped-chapter-index="loopedChapterIndex"
-              @close="showChapters = false"
+              @close="setChaptersOpen(false)"
               @timestamp-event="seekTo"
               @copy-timestamp="copyChapterTimestamp"
               @loop-chapter="player?.toggleChapterLoop($event)"
@@ -604,6 +626,7 @@
           </WatchSidebarPanel>
           <WatchSidebarPanel
             :dock-target="fullscreenDocks.transcript.target"
+            :slot-target="pageLayout.slotOf('transcript')"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'transcript'"
             :title="t('Video.Transcript.Title')"
@@ -624,6 +647,7 @@
           </WatchSidebarPanel>
           <WatchSidebarPanel
             :dock-target="fullscreenDocks.liveChat.target"
+            :slot-target="pageLayout.slotOf('liveChat')"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'chat'"
             :title="twitchChatTarget?.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
@@ -652,6 +676,7 @@
              skip media that fails to load. -->
         <WatchSidebarPanel
           :dock-target="fullscreenDocks.queue.target"
+          :slot-target="pageLayout.slotOf('queue')"
           :phone-enabled="phonePanelsEnabled"
           :phone-open="mobilePanel === 'queue'"
           :title="t('Video.Queue')"
@@ -669,6 +694,7 @@
         </WatchSidebarPanel>
         <WatchSidebarPanel
           :dock-target="fullscreenDocks.playlist.target"
+          :slot-target="pageLayout.slotOf('playlist')"
           :phone-enabled="phonePanelsEnabled"
           :phone-open="mobilePanel === 'playlist'"
           :title="t('Playlist.Playlist')"
@@ -694,7 +720,16 @@
             @skip-availability-change="availability => playlistSkipAvailability = availability"
           />
         </WatchSidebarPanel>
+        <div
+          v-if="pageLayout.active"
+          v-panel-slots="pageLayout.regions.end"
+        />
       </aside>
+      <div
+        v-if="pageLayout.active"
+        v-panel-slots="pageLayout.regions.start"
+        class="sidebarArea startSidebarArea"
+      />
     </div>
     <FtStreamTogetherPopover
       v-if="streamCollaborators.length > 0"
@@ -766,6 +801,8 @@ import { useRootClass } from '../../helpers/rootClasses'
 import { getPreferredCaption } from '../../../captionLanguages'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { getWatchPageLayoutAction, useWatchPageLayout } from '../../composables/useWatchPageLayout'
+import { vPanelSlots } from '../../directives/vPanelSlots'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -815,6 +852,8 @@ import { parseDownloadTimestamp } from '../../../ytDlpArguments'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useDeviceToolbarAction } from '../../helpers/tab-device-menu'
+import { setWatchTimestamp } from '../../store/modules/tabs'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
@@ -901,6 +940,8 @@ const currentTime = ref(0)
 const startTime = ref(null)
 /** @type {number | null} where a timestamp link starts the media, instead of the saved position */
 let startTimestamp = null
+/** Whether `startTimestamp` is where the media played when the tab reloaded, see `prepareReload` */
+let startsAfterReload = false
 /**
  * Where playback failed, for a retry to continue there, and the timestamp link
  * it followed. A link opened since then replaces the position.
@@ -932,8 +973,6 @@ watch(() => isTabPresented?.value, presented => {
     // Phone sheets open outside this page, so like on the watch page, hiding
     // the page, such as while it plays in the mini player, closes them.
     mobilePanel.value = null
-    // The chapters sheet follows the chapters panel. Desktop keeps it open.
-    if (phonePanelsEnabled.value) showChapters.value = false
   }
 })
 /**
@@ -1164,9 +1203,9 @@ const chatAvailable = computed(() => twitchChatTarget.value && !(twitchChatTarge
   ? store.getters.getHideLiveChatReplay
   : store.getters.getHideLiveChat))
 const chaptersPanelOpen = computed(() => Boolean(source.value && chapters.value.length && showChapters.value))
-// A hidden page keeps its sidebar chapters open, so its sheet must not show
-// over the presented page when the window becomes narrow.
-const chaptersSheetOpen = computed(() => chaptersPanelOpen.value && isTabPresented?.value !== false)
+// Media that loads in a background tab can open its chapters on its own. The
+// sheet must wait until the user opens the tab.
+const chaptersSheetOpen = computed(() => mobilePanel.value === 'chapters' && isTabPresented?.value !== false)
 // The transcript reads WebVTT and SRT, while other sites may only offer TTML.
 const transcriptCaptions = computed(() => source.value?.captions.filter(caption => caption.mimeType !== 'application/ttml+xml') ?? [])
 const transcriptAvailable = computed(() => transcriptCaptions.value.length > 0 && !source.value.isLive)
@@ -1196,12 +1235,33 @@ watch(upcomingRssPreloadUrls, (urls, previousUrls) => {
 }, { immediate: true })
 // Like on the watch page, the playlist the media plays from lists its entries.
 const playlistPanelAvailable = computed(() => mediaPlaylist.playlist.value !== null && historyId.value !== null)
-const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
-  transcriptPanelOpen.value || queueAvailable.value || playlistPanelAvailable.value)
-// Phones show the panels as sheets instead.
-const hasSidebar = computed(() => !phonePanelsEnabled.value && sidebarPanelsOpen.value)
-const theatreTogglePossible = computed(() => theatreLayoutAvailable.value && hasSidebar.value)
-const noSidebar = computed(() => !hasSidebar.value)
+const pageLayout = useWatchPageLayout({
+  layoutElement: videoLayout,
+  isPanelShown,
+  isAllowed: () => !phoneLayout.value,
+  // Media that loads or fails replaces the info area, which can hold the queue and the playlist.
+  movesPanels: [showsMediaState],
+})
+const theatreTogglePossible = computed(() => (theatreLayoutAvailable.value || pageLayout.active) &&
+  (pageLayout.startColumnShown || pageLayout.endColumnShown))
+
+/**
+ * Like on the watch page, whether the page shows a panel, or its skeleton.
+ * @param {string} panel
+ */
+function isPanelShown(panel) {
+  // Phones show the panels as sheets instead.
+  if (phonePanelsEnabled.value) return false
+  switch (panel) {
+    case 'description': return !showsMediaState.value && hasDescription.value
+    case 'chapters': return chaptersPanelOpen.value
+    case 'transcript': return transcriptPanelOpen.value
+    case 'liveChat': return Boolean(chatAvailable.value && chatOpen.value)
+    case 'queue': return queueAvailable.value
+    case 'playlist': return playlistPanelAvailable.value
+    default: return false
+  }
+}
 // Whether the layout shows loaded media, unlike the state that replaces it
 // while media loads or after it failed to load
 let layoutShowsMedia = false
@@ -1209,7 +1269,7 @@ watch(showsMediaState, shows => { layoutShowsMedia = !shows }, { flush: 'post', 
 // This runs before the render that changes the layout, so the animator
 // measures the areas where they were drawn. Media that has just loaded
 // replaces the areas instead of moving them.
-watch(noSidebar, () => {
+watch(() => pageLayout.shownColumns, () => {
   if (layoutShowsMedia && !showsMediaState.value) layoutAnimator.animate(videoLayout.value)
 })
 // Like on the watch page, with theatre as the default, the first panel opened
@@ -1226,6 +1286,13 @@ function toggleTheatreMode() {
   return layoutAnimator.animate(videoLayout.value, () => {
     useTheatreMode.value = !useTheatreMode.value
   })
+}
+
+/** @param {boolean} open */
+function setChaptersOpen(open) {
+  if (open && phonePanelsEnabled.value) mobilePanel.value = 'chapters'
+  else if (mobilePanel.value === 'chapters') mobilePanel.value = null
+  showChapters.value = open
 }
 
 function toggleTranscript() {
@@ -1251,7 +1318,7 @@ function playTranscriptSegment(seconds) {
 
 // Like on the watch page, phone sheets only open on request, not when the
 // layout switches to phone with a panel open.
-/** @type {import('vue').Ref<'chat' | 'transcript' | 'description' | 'queue' | 'playlist' | null>} */
+/** @type {import('vue').Ref<'chapters' | 'chat' | 'transcript' | 'description' | 'queue' | 'playlist' | null>} */
 const mobilePanel = ref(null)
 const chatShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'chat' : chatOpen.value)
 const transcriptShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'transcript' : showTranscript.value)
@@ -1297,6 +1364,9 @@ function mediaRecord(duration) {
   }
 }
 const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
+const openOnDevice = useDeviceToolbarAction(() => historyId.value === null
+  ? null
+  : { videoId: historyId.value, title: info.value?.title || mediaUrl.value, tabId }, t)
 const toolbarActions = computed(() => ({
   quickBookmark: {
     // A bookmark playlist synced with YouTube explains why it doesn't take the media.
@@ -1330,7 +1400,9 @@ const toolbarActions = computed(() => ({
     active: transcriptShown.value,
     panel: true,
     run: toggleTranscript
-  }
+  },
+  openOnDevice: openOnDevice.value,
+  ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t, pageLayout.editorOffered) }),
 }))
 
 // Like on the Watch page, the external player continues where this player is
@@ -1345,15 +1417,16 @@ function openInExternalPlayer() {
 }
 
 /**
- * Docking a panel disables its phone sheet, which reports that as a
- * presentation close. That only moves the panel into the dock, unlike
- * closing the sheet or pressing Escape in the dock.
+ * Like on the watch page, a phone sheet that the page disabled reports a
+ * presentation close. That only moves the panel into the dock, or beside the
+ * player once the window has room for that, unlike closing the sheet or
+ * pressing Escape in the dock.
  * @param {string | undefined} reason
  * @param {boolean} docked
  * @param {() => void} close
  */
 function closeSidebarPanel(reason, docked, close) {
-  if (reason === 'presentation' && docked) mobilePanel.value = null
+  if (reason === 'presentation' && (docked || !phoneLayout.value)) mobilePanel.value = null
   else close()
 }
 
@@ -1778,7 +1851,9 @@ function restoreCompanionPosition() {
  * @param {number | null} duration
  */
 function getStartPosition(duration) {
-  if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < duration)) return startTimestamp
+  // Like a saved position, one kept over a reload restarts media within two seconds of its end.
+  const end = startsAfterReload ? duration - 2 : duration
+  if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < end)) return startTimestamp
   if (musicMode.value) return null
   if (!store.getters.getRememberHistory || playsSection.value || store.getters.getWatchedProgressSavingMode === 'never') return null
   const position = historyEntry.value?.watchProgress
@@ -1793,12 +1868,19 @@ function getQueryTimestamp() {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds : null
 }
 
+/** @returns {number | null} */
+function getReloadPosition() {
+  const seconds = parseFloat(route.query.oneTimeTimestamp)
+  return seconds >= 0 ? seconds : null
+}
+
 /** Like on the watch page, restoring or reloading the tab later resumes instead of returning to the timestamp. */
 function consumeTimestamp() {
   appliedQueryTimestamp = null
-  if (!('timestamp' in route.query)) return
+  if (!('timestamp' in route.query) && !('oneTimeTimestamp' in route.query)) return
   const query = { ...route.query }
   delete query.timestamp
+  delete query.oneTimeTimestamp
   router.replace({
     path: route.path,
     query,
@@ -1987,6 +2069,7 @@ function applyQueryTimestamp() {
   appliedQueryTimestamp = route.query.timestamp
   // The first history write also stores the latest link
   startTimestamp = seconds
+  startsAfterReload = false
   if (source.value?.separateAudioUrl && !hasCompanionMetadata()) {
     // Only both tracks' lengths tell which one supplies the timeline, so the
     // companion restore applies the link once the soundtrack's metadata arrives.
@@ -2180,6 +2263,10 @@ function updatePlaybackRate(rate) {
 function getCurrentTime() {
   return currentTime.value
 }
+// The saved chat of a section can name its start while playback is paused
+watch(chatTimeOffset, offset => {
+  if (playsSection.value) setWatchTimestamp(tabId, getPlaybackPosition() ?? startTimestamp ?? currentTime.value, offset)
+})
 function updateCurrentTime(seconds) {
   // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
   if (wellbeingFinishing && playbackRepeats()) {
@@ -2196,6 +2283,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
+  // The player that a reload removes can still report the time of the previous media
+  if (source.value) setWatchTimestamp(tabId, source.value.isLive ? null : position, chatTimeOffset.value)
   // Only while it plays, as the clock runs on when the stream pauses or ends
   if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.
@@ -2737,8 +2826,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   mediaPlaying = false
   mediaStarted = false
   currentTime.value = 0
+  setWatchTimestamp(tabId, null)
   startTime.value = null
   startTimestamp = null
+  startsAfterReload = false
   // A retry whose extraction fails keeps the position for the next one
   failedPlayback = retriedPlayback
   appliedQueryTimestamp = null
@@ -2840,9 +2931,13 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     applyChannelPreferences()
     if (!result.source?.isLive) {
       // A timestamp link opened since playback failed replaces the position
-      startTimestamp = retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp
-        ? retriedPlayback.position
-        : getQueryTimestamp()
+      const reloadPosition = getReloadPosition()
+      if (retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp) {
+        startTimestamp = retriedPlayback.position
+      } else {
+        startTimestamp = reloadPosition ?? getQueryTimestamp()
+        startsAfterReload = reloadPosition !== null
+      }
       // Separate tracks wait for their metadata before choosing the position.
       startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
       lastSavedPosition = startTime.value ?? 0
@@ -2927,6 +3022,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('opentubex:enter-background', savePositionWhenAppHides)
   removeAppExitTask(savePositionBeforeAppExit)
 })
+// Once the player, which can report a last time while it closes, is gone
+onUnmounted(() => setWatchTimestamp(tabId, null))
 </script>
 
 <style scoped src="./ExternalMedia.scss" lang="scss" />

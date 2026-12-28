@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section}已移至第 {position} 位，共 {total} 位。'
   Nothing here yet: 这里还没有内容
   Empty description: 您开始观看的视频、使用的播放列表、下载和提醒会显示在这里。
-  All sections hidden: 所有版块均已隐藏
-  All sections hidden description: 自定义首页以重新显示版块。
   Hide subscribed channels: 隐藏已订阅的频道
   Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
@@ -1406,6 +1404,8 @@ Settings:
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '无法下载由应用管理的工具：{errors}'
     Download Folder: 下载文件夹
+    Download Only on Unmetered Networks: 仅在不按流量计费的网络上下载
+    Download Only on Unmetered Networks Description: 下载任务会等待 Wi-Fi 或其他不按流量计费的网络。
     Global Additional yt-dlp Arguments: 附加 yt-dlp 参数
     Concurrent Downloads: 并发下载数
     Bandwidth Limit: 带宽限制 (KiB/s)
@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "在其他设备上打开"
     Video Sent: "视频已发送。离线设备将在 24 小时内重新连接时收到。"
     Video Received: "收到视频：{title}"
-    Previous Auto Sync Notice: "自动同步已关闭。较早的版本可能为防止数据丢失而将其禁用。"
-    Enable Automatic Sync: "启用自动同步"
     Destructive Sync Blocked: "为防止数据丢失，同步已停止。自动同步已关闭。请打开同步设置查看将要删除的项目。"
     Devices: "设备"
     Devices Hint: "查看可访问此同步账户的设备。"
@@ -2185,6 +2183,16 @@ Settings:
     Customize: "自定义订阅标签页"
     Hint: "更改“订阅”页面上标签页的顺序。隐藏的标签页会保留其位置，以便再次显示。"
     Hidden: "（已隐藏）"
+  Watch Page Layout:
+    Title: "观看页布局"
+    Customize: "自定义观看页"
+    Hint: "将面板拖到视频的任意一侧。较窄的窗口会将两侧合并为一列，小窗口则使用默认布局。"
+    Tablet Hint: "将面板拖到视频的任意一侧。该布局在横屏时生效，较小的平板电脑会将两侧合并为一列。"
+    Left of the Video: "视频左侧"
+    Below the Video: "视频下方"
+    Right of the Video: "视频右侧"
+    Empty: "没有面板"
+    Comments Last: "滚动时会加载更多评论，因此在这里始终排在最后"
   Profile Setting: "仅 {profile} 使用。选择以改用共享值。"
   Twitch Account Settings:
     Twitch Account Settings: Twitch 账号
@@ -2268,6 +2276,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 审查, 代理"
     Download Settings:
       Enable Downloads: "离线, 保存视频, 下载"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 无线网络, 移动数据, 流量
     Password Settings:
       Set Password: "锁定, PIN, 密码, 保护设置"
     Distraction Free Settings:
@@ -2435,7 +2444,7 @@ Video:
   External DRM Protected: "OpenTubeX 无法播放受 DRM 保护的视频，因它们需要专有的、闭源的部件。"
   Invalid Media URL: "无效的媒体网址"
   Mark As Fully Watched: 标记为已完整观看
-  AI-generated video summary: "AI 生成的视频摘要"
+  AI-generated video summary: "YouTube AI 视频摘要"
   Quality and accuracy may vary: "质量和准确性可能有所不同"
   Show AI Summary: "显示 AI 摘要"
   No AI summary: "YouTube 没有此视频的 AI 摘要"
@@ -2889,6 +2898,7 @@ Context Menu:
   Opened in a Background Tab: "已在后台标签页中打开"
   Open in a Background Tab: "在后台标签页中打开"
   Select Tab: 选择标签页
+  Select Tabs: 选择多个标签页
   Close Tabs Before: 关闭之前的标签页
   Close Tabs After: 关闭之后的标签页
   Close Other Tabs: 关闭其他标签页
@@ -3016,8 +3026,6 @@ Tab Organizer:
   Load: 加载
   Unload: 卸载
   Reload: 重新加载
-  Reopen: 重新打开
-  Incognito: 无痕
   Unload All: 全部卸载
   Close All: 全部关闭
   Ungroup: 取消分组
@@ -3181,7 +3189,7 @@ Tooltips:
     Use YouTube-style Shorts: 在订阅和频道页面上以纵向网格显示 Shorts，并使用 YouTube 风格的 Shorts 播放器。
     Loop Shorts: 启用后，Shorts 会自动重新播放。禁用后，Shorts 会在播放结束时停止，并显示重播按钮。
     Autoplay Next Short: 启用后，一个短视频结束时会播放信息流中的下一个短视频。最后一个短视频，以及打开了评论或其他面板的短视频，则改为遵循“循环播放短视频”设置。
-    Enable Video Zoom: 在播放器的设置菜单中显示缩放控件，并允许你通过双指捏合或键盘快捷键进行缩放，然后平移已缩放的视频。
+    Enable Video Zoom: 可通过播放器菜单、双指捏合或快捷键进行缩放。用鼠标或双指拖动即可平移画面。
     Enable Seek History: 在应用关闭前记住你在每个视频中从哪里跳转。在播放器设置菜单中显示跳转历史列表，并启用其键盘快捷键。
     Voice-over Translation: "请求翻译时，将视频 ID、时长和所选语言发送到非官方 Yandex 配音翻译服务。"
     Hold to Speed Up: 长按播放器或按住空格键，可暂时将当前播放速度乘以所选倍数。
@@ -3206,6 +3214,7 @@ Tooltips:
   Download Settings:
     Download Folder: 视频将保存到此文件夹。留空则使用系统的“下载”文件夹。
     Download Folder iOS: 视频会保存到此文件夹。留空则使用“文件”中的应用文件夹，该文件夹会随应用一起删除。
+    Download Only on Unmetered Networks: 当网络变为按流量计费时（例如使用移动数据），正在进行的下载会停止，稍后继续。在 Android 上，直播录制会结束并保存。
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
@@ -3236,6 +3245,7 @@ Tooltips:
     Take a Break Reminder: "观看达到此时长后暂停视频。暂停 10 分钟或更久会重新开始计时。"
     Bedtime Reminder: "在开始时间与结束时间之间暂停视频，并提醒你停止观看。"
     Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 1.4万 而不是 14,000。精确数字保持完整显示。"
+    AI Video Summaries: "这些摘要由 YouTube 提供，但并非每个视频都有。"
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。两种情况下都不会发送相关通知。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
@@ -3399,6 +3409,7 @@ Downloads:
   Unsupported yt-dlp Option: '不允许使用此 yt-dlp 选项：{option}'
   Customize Download: '自定义…'
   Download Started: '已开始下载“{title}”'
+  Download Waiting for Unmetered Network: '“{title}”将在不按流量计费的网络上下载'
   Already Downloading: '“{title}”已在下载中'
   Stop Recording: "停止录制"
   Recording: "正在录制"
@@ -3467,7 +3478,11 @@ Downloads:
   Time Range and Chapters: 时间范围和章节
   Start Time: 开始时间
   End Time: 结束时间
+  Time Range Invalid: '请使用 1:30 或 1:02:30 这样的时间，且结束时间须晚于开始时间。'
   Split by Chapters: 按章节拆分为单独文件
+  Precise Cuts: '精确剪切'
+  Precise Cuts Help: '重新编码视频，以便在所选时间精确剪切，可能需要很长时间。否则将全速下载，但开头可能会提前几秒。'
+  Selected Chapters Only: '仅下载所选章节，每个章节保存为单独的文件。'
   Remove Segments: 移除片段
   Subtitles and Metadata: 字幕和元数据
   Include Subtitles: 包含字幕
@@ -3791,6 +3806,7 @@ Subscription Groups:
   Delete Group: 删除分组
   Delete Prompt: 要删除分组“{groupName}”吗？其中的频道仍会保持订阅。
   Empty Group: 此分组中没有当前配置文件的频道。
+  No Channels Here: 此处没有该分组的频道。
   Save Failed: 无法保存分组。
   Delete Failed: 无法删除分组。
   Group Icon: 分组图标
@@ -3798,6 +3814,7 @@ Subscription Groups:
   Show Channels in All: 在“全部”中显示频道
   Show Channels in All Description: 禁用后，仅属于此分组的频道将不会显示在“全部”订阅动态中。
   All Hidden From All: 当前配置文件中的所有频道均已从“全部”动态中隐藏。
+  Hidden From All Here: 此处的所有频道均已从“全部”动态中隐藏。
   Ungrouped: 未分组
   No Ungrouped Channels: 当前配置文件中的每个频道都已分组。
 Yattee Server:

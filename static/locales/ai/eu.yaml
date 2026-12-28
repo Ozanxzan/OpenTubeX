@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} {position}. posiziora eraman da, {total} posiziotatik.'
   Nothing here yet: Oraindik ez dago ezer hemen
   Empty description: Hasten dituzun bideoak, erabiltzen dituzun erreprodukzio-zerrendak, deskargak eta gogorarazpenak hemen agertuko dira.
-  All sections hidden: Atal guztiak ezkutatuta daude
-  All sections hidden description: Pertsonalizatu hasiera atal bat berriro erakusteko.
   Hide subscribed channels: Ezkutatu harpidetutako kanalak
   Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
@@ -1406,6 +1404,8 @@ Settings:
     Update Managed Tools: Eguneratu
     Managed Tools Download Error Template: 'Ezin izan dira kudeatutako tresnak deskargatu: {errors}'
     Download Folder: Deskargen karpeta
+    Download Only on Unmetered Networks: Deskargatu neurtu gabeko sareetan soilik
+    Download Only on Unmetered Networks Description: Deskargek Wi-Fi bat edo neurtu gabeko beste sare bat itxaroten dute.
     Global Additional yt-dlp Arguments: yt-dlp argumentu gehigarriak
     Concurrent Downloads: Aldibereko deskargak
     Bandwidth Limit: Banda-zabaleraren muga (KiB/s)
@@ -1936,8 +1936,6 @@ Settings:
     Open On Device: "Ireki beste gailu batean"
     Video Sent: "Bideoa bidali da. Lineaz kanpoko gailuek 24 orduko epean berriro konektatzean jasoko dute."
     Video Received: "Jasotako bideoa: {title}"
-    Previous Auto Sync Notice: "Sinkronizazio automatikoa desgaituta dago. Baliteke aurreko bertsio batek desgaitu izana datuak ez galtzeko."
-    Enable Automatic Sync: "Gaitu sinkronizazio automatikoa"
     Destructive Sync Blocked: "Sinkronizazioa gelditu da datuak galtzea saihesteko. Sinkronizazio automatikoa desaktibatuta dago. Ireki sinkronizazio-ezarpenak ezabaketak berrikusteko."
     Devices: "Gailuak"
     Devices Hint: "Berrikusi sinkronizazio-kontu hau atzi dezaketen gailuak."
@@ -2185,6 +2183,16 @@ Settings:
     Customize: "Pertsonalizatu harpidetzen fitxak"
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
+  Watch Page Layout:
+    Title: "Ikusteko orriaren diseinua"
+    Customize: "Pertsonalizatu ikusteko orria"
+    Hint: "Arrastatu panelak bideoaren edozein aldetara. Leiho estuagoek bi aldeak zutabe bakarrean biltzen dituzte, eta leiho txikiek diseinu lehenetsia erabiltzen dute."
+    Tablet Hint: "Arrastatu panelak bideoaren edozein aldetara. Diseinua horizontalean aplikatzen da, eta tableta txikiagoek bi aldeak zutabe bakarrean biltzen dituzte."
+    Left of the Video: "Bideoaren ezkerrean"
+    Below the Video: "Bideoaren azpian"
+    Right of the Video: "Bideoaren eskuinean"
+    Empty: "Panelik ez"
+    Comments Last: "Hemen beti azkena, korritu ahala iruzkin gehiago kargatzen direlako"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."
   Twitch Account Settings:
     Twitch Account Settings: Twitch kontua
@@ -2268,6 +2276,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, zentsura, proxya"
     Download Settings:
       Enable Downloads: "konexiorik gabe, offline, gorde bideoak, deskargatu"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, datu mugikorrak
     Password Settings:
       Set Password: "blokeoa, PIN, pasahitza, babestu ezarpenak"
     Distraction Free Settings:
@@ -2435,7 +2444,7 @@ Video:
   External DRM Protected: "DRM babestutako bideoak ezin dira erreproduzitu OpenTubeXn, kode itxiko osagai jabedunak behar baitituzte."
   Invalid Media URL: "Multimedia URLa ez da baliozkoa"
   Mark As Fully Watched: Markatu osorik ikusita bezala
-  AI-generated video summary: "AAk sortutako bideo-laburpena"
+  AI-generated video summary: "YouTuberen AA laburpena"
   Quality and accuracy may vary: "Kalitatea eta zehaztasuna alda daitezke"
   Show AI Summary: "Erakutsi AAren laburpena"
   No AI summary: "YouTubek ez dauka AAren laburpenik bideo honetarako"
@@ -2899,6 +2908,7 @@ Context Menu:
   Opened in a Background Tab: "Atzeko planoko fitxa batean irekita"
   Open in a Background Tab: "Ireki atzeko planoko fitxa batean"
   Select Tab: Hautatu fitxa
+  Select Tabs: Hautatu fitxak
   Close Tabs Before: Itxi aurreko fitxak
   Close Tabs After: Itxi ondorengo fitxak
   Close Other Tabs: Itxi beste fitxak
@@ -3026,8 +3036,6 @@ Tab Organizer:
   Load: Kargatu
   Unload: Kendu memoriatik
   Reload: Kargatu berriro
-  Reopen: Ireki berriro
-  Incognito: Ezkutukoa
   Unload All: Kendu denak memoriatik
   Close All: Itxi denak
   Ungroup: Kendu taldetik
@@ -3191,7 +3199,7 @@ Tooltips:
     Use YouTube-style Shorts: Shorts bideoak sareta bertikalean erakusten ditu harpidetzen eta kanalen orrietan, eta YouTube estiloko Shorts erreproduzigailua erabiltzen du.
     Loop Shorts: Gaituta dagoenean, Shorts bideoak automatikoki hasten dira berriro. Desgaituta dagoenean, amaieran gelditzen dira eta berriro erreproduzitzeko botoia erakusten dute.
     Autoplay Next Short: Gaituta dagoenean, jarioko hurrengo Shorts bideoa erreproduzitzen da bat amaitzean. Azken Shorts bideoak, eta iruzkinak edo beste panel bat irekita dituen Shorts bideoak, Erreproduzitu Shorts bideoak begiztan aukera jarraitzen dute horren ordez.
-    Enable Video Zoom: Zoom kontrola erakusten du erreproduzigailuaren ezarpen-menuan eta zooma egiteko aukera ematen du bi hatzez atximurtuz edo teklatuko lasterbideekin, eta ondoren handitutako bideoa mugitzeko.
+    Enable Video Zoom: Egin zooma erreproduzigailuaren menutik, atximurtuz edo lasterbideekin. Arrastatu saguarekin edo bi hatzekin irudia mugitzeko.
     Enable Seek History: Bideo bakoitzean nondik egin duzun jauzi gogoratzen du aplikazioa itxi arte. Jauzien historiaren zerrenda erakusten du erreproduzigailuaren ezarpenen menuan eta haren laster-teklak gaitzen ditu.
     Voice-over Translation: "Bideoaren IDa, iraupena eta hautatutako hizkuntza bidaltzen dizkio Yandexen ahots bidezko itzulpen-zerbitzu ez-ofizialari, itzulpena eskatzen duzunean."
     Hold to Speed Up: Sakatu eta eutsi erreproduzigailuaren gainean, edo eduki sakatuta zuriune-barra, uneko erreprodukzio-abiadura aldi baterako hautatutako balioarekin biderkatzeko.
@@ -3216,6 +3224,7 @@ Tooltips:
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
     Download Folder iOS: Bideoak karpeta honetan gordetzen dira. Utzi hutsik Fitxategiak aplikazioko aplikazioaren karpeta erabiltzeko; karpeta hori aplikazioarekin batera ezabatzen da.
+    Download Only on Unmetered Networks: Sarea neurtua bihurtzen denean, datu mugikorrekin adibidez, abian diren deskargak gelditu eta geroago jarraitzen dute. Android-en, zuzeneko grabazioak amaitu eta gorde egiten dira.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
@@ -3246,6 +3255,7 @@ Tooltips:
     Take a Break Reminder: "Bideoa pausatzen du denbora hori ikusi ondoren. 10 minutuko edo gehiagoko etenaldi batek zenbaketa berriro hasten du."
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
     Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 1,4 M, 1.400.000 ordez. Kopuru zehatzak osorik erakusten dira."
+    AI Video Summaries: "YouTubek eskaintzen ditu laburpen hauek, baina ez bideo guztietarako."
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Bi kasuetan, ez dute jakinarazpenik bidaltzen. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
@@ -3409,6 +3419,7 @@ Downloads:
   Unsupported yt-dlp Option: 'yt-dlp aukera hau ez dago baimenduta: {option}'
   Customize Download: 'Pertsonalizatu…'
   Download Started: '"{title}" deskargatzen hasi da'
+  Download Waiting for Unmetered Network: '"{title}" neurtu gabeko sare batean deskargatuko da'
   Already Downloading: '"{title}" deskargatzen ari da dagoeneko'
   Stop Recording: "Gelditu grabazioa"
   Recording: "Grabatzen"
@@ -3477,7 +3488,11 @@ Downloads:
   Time Range and Chapters: Denbora-tartea eta kapituluak
   Start Time: Hasiera-unea
   End Time: Amaiera-unea
+  Time Range Invalid: 'Erabili 1:30 edo 1:02:30 bezalako denborak, amaiera hasieraren ondoren dela.'
   Split by Chapters: Zatitu kapitulu bakoitza fitxategi bereizi batean
+  Precise Cuts: 'Ebaketa zehatzak'
+  Precise Cuts Help: 'Bideoa birkodetzen du aukeratutako uneetan zehazki mozteko, eta horrek luze jo dezake. Bestela, abiadura osoan deskargatzen da, baina segundo batzuk lehenago has daiteke.'
+  Selected Chapters Only: 'Hautatutako kapituluak bakarrik deskargatzen dira, bakoitza bere fitxategian.'
   Remove Segments: Kendu segmentuak
   Subtitles and Metadata: Azpitituluak eta metadatuak
   Include Subtitles: Sartu azpitituluak
@@ -3801,6 +3816,7 @@ Subscription Groups:
   Delete Group: Ezabatu taldea
   Delete Prompt: '"{groupName}" taldea ezabatu nahi duzu? Bere kanaletako harpidetzak mantendu egingo dira.'
   Empty Group: Talde honek ez du uneko profileko kanalik.
+  No Channels Here: Hemen ez dago talde honetako kanalik.
   Save Failed: Ezin izan da taldea gorde.
   Delete Failed: Ezin izan da taldea ezabatu.
   Group Icon: Taldearen ikonoa
@@ -3808,6 +3824,7 @@ Subscription Groups:
   Show Channels in All: Erakutsi kanalak Guztiak atalean
   Show Channels in All Description: Desgaituta dagoenean, talde honetan soilik dauden kanalak Guztiak harpidetzen jarioko bistatik ezkutatzen dira.
   All Hidden From All: Uneko profileko kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
+  Hidden From All Here: Hemengo kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
   Ungrouped: Talderik gabe
   No Ungrouped Channels: Uneko profileko kanal guztiak talde batean daude.
 Yattee Server:

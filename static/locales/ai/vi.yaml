@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} đã được chuyển đến vị trí {position} trên {total}.'
   Nothing here yet: Chưa có gì ở đây
   Empty description: Video bạn bắt đầu xem, danh sách phát bạn dùng, tệp tải xuống và lời nhắc sẽ xuất hiện tại đây.
-  All sections hidden: Tất cả các mục đều bị ẩn
-  All sections hidden description: Tùy chỉnh Trang chủ để hiển thị lại một mục.
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
@@ -1407,6 +1405,8 @@ Settings:
     Update Managed Tools: Cập nhật
     Managed Tools Download Error Template: 'Không thể tải các công cụ được quản lý: {errors}'
     Download Folder: Thư mục tải xuống
+    Download Only on Unmetered Networks: Chỉ tải xuống trên mạng không đo lưu lượng
+    Download Only on Unmetered Networks Description: Các lượt tải xuống sẽ chờ Wi-Fi hoặc mạng không đo lưu lượng khác.
     Global Additional yt-dlp Arguments: Đối số yt-dlp bổ sung
     Concurrent Downloads: Số lượt tải đồng thời
     Bandwidth Limit: Giới hạn băng thông (KiB/s)
@@ -1944,8 +1944,6 @@ Settings:
     Open On Device: "Mở trên thiết bị khác"
     Video Sent: "Đã gửi video. Thiết bị ngoại tuyến sẽ nhận được khi kết nối lại trong vòng 24 giờ."
     Video Received: "Video đã nhận: {title}"
-    Previous Auto Sync Notice: "Đồng bộ tự động đang tắt. Phiên bản trước có thể đã tắt tính năng này để tránh mất dữ liệu."
-    Enable Automatic Sync: "Bật đồng bộ tự động"
     Destructive Sync Blocked: "Đã dừng đồng bộ để tránh mất dữ liệu. Đồng bộ tự động đã tắt. Mở cài đặt đồng bộ để xem lại các mục sẽ bị xóa."
     Devices: "Thiết bị"
     Devices Hint: "Xem lại các thiết bị có thể truy cập tài khoản đồng bộ này."
@@ -2192,6 +2190,16 @@ Settings:
     Customize: "Tùy chỉnh thẻ đăng ký"
     Hint: "Thay đổi thứ tự các thẻ trên trang Đăng ký. Các thẻ bị ẩn vẫn giữ vị trí cho đến khi bạn hiển thị lại."
     Hidden: "(đã ẩn)"
+  Watch Page Layout:
+    Title: "Bố cục trang xem"
+    Customize: "Tùy chỉnh trang xem"
+    Hint: "Kéo các bảng đến bất kỳ phía nào của video. Cửa sổ hẹp hơn gộp cả hai phía vào một cột, còn cửa sổ nhỏ dùng bố cục mặc định."
+    Tablet Hint: "Kéo các bảng đến bất kỳ phía nào của video. Bố cục này áp dụng khi xoay ngang, còn máy tính bảng nhỏ hơn gộp cả hai phía vào một cột."
+    Left of the Video: "Bên trái video"
+    Below the Video: "Bên dưới video"
+    Right of the Video: "Bên phải video"
+    Empty: "Không có bảng nào"
+    Comments Last: "Luôn nằm cuối ở đây vì nhiều bình luận hơn sẽ tải khi bạn cuộn"
   Profile Setting: "Chỉ {profile} sử dụng. Chọn để dùng giá trị dùng chung thay thế."
   Twitch Account Settings:
     Twitch Account Settings: Tài khoản Twitch
@@ -2275,6 +2283,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, kiểm duyệt, proxy"
     Download Settings:
       Enable Downloads: "ngoại tuyến, offline, lưu video, tải xuống"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dữ liệu di động, mạng di động
     Password Settings:
       Set Password: "khóa, mã PIN, bảo vệ cài đặt, mật khẩu"
     Distraction Free Settings:
@@ -2445,7 +2454,7 @@ Video:
   External DRM Protected: "Không thể phát video được bảo vệ DRM trong OpenTubeX vì chúng yêu cầu các thành phần nguồn đóng độc quyền."
   Invalid Media URL: "URL phương tiện không hợp lệ"
   Mark As Fully Watched: Đánh dấu là đã xem hết
-  AI-generated video summary: "Bản tóm tắt video do AI tạo"
+  AI-generated video summary: "Bản tóm tắt AI của YouTube"
   Quality and accuracy may vary: "Chất lượng và độ chính xác có thể khác nhau"
   Show AI Summary: "Hiện bản tóm tắt AI"
   No AI summary: "YouTube không có bản tóm tắt AI cho video này"
@@ -2906,6 +2915,7 @@ Context Menu:
   Opened in a Background Tab: "Đã mở trong thẻ nền"
   Open in a Background Tab: "Mở trong thẻ nền"
   Select Tab: Chọn thẻ
+  Select Tabs: Chọn nhiều thẻ
   Close Tabs Before: Đóng các thẻ trước
   Close Tabs After: Đóng các thẻ sau
   Close Other Tabs: Đóng các thẻ khác
@@ -3033,8 +3043,6 @@ Tab Organizer:
   Load: Tải
   Unload: Dỡ
   Reload: Tải lại
-  Reopen: Mở lại
-  Incognito: Ẩn danh
   Unload All: Dỡ tất cả
   Close All: Đóng tất cả
   Ungroup: Bỏ nhóm
@@ -3199,7 +3207,7 @@ Tooltips:
     Use YouTube-style Shorts: Hiện video ngắn trong lưới dọc trên trang đăng ký và trang kênh, đồng thời dùng trình phát video ngắn kiểu YouTube.
     Loop Shorts: Khi bật, video ngắn sẽ tự động phát lại. Khi tắt, video ngắn sẽ dừng ở cuối và hiện nút phát lại.
     Autoplay Next Short: Khi bật, video ngắn tiếp theo trong nguồn cấp sẽ phát khi một video kết thúc. Video ngắn cuối cùng, và video ngắn đang mở bình luận hoặc bảng khác, sẽ tuân theo tùy chọn Lặp lại video ngắn thay vào đó.
-    Enable Video Zoom: Hiện điều khiển Thu phóng trong menu cài đặt của trình phát và cho phép thu phóng bằng thao tác chụm ngón tay hoặc phím tắt, rồi di chuyển khung hình video đã phóng to.
+    Enable Video Zoom: Thu phóng từ menu trình phát, bằng thao tác chụm ngón tay hoặc phím tắt. Kéo bằng chuột hoặc hai ngón tay để di chuyển khung hình.
     Enable Seek History: Ghi nhớ vị trí bạn đã tua đi trong mỗi video cho đến khi đóng ứng dụng. Hiển thị danh sách lịch sử tua trong menu cài đặt của trình phát và bật các phím tắt của tính năng này.
     Voice-over Translation: "Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch."
     Hold to Speed Up: Nhấn giữ trình phát hoặc giữ phím cách để tạm thời nhân tốc độ phát hiện tại với giá trị đã chọn.
@@ -3224,6 +3232,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
     Download Folder iOS: Video được lưu vào thư mục này. Để trống để dùng thư mục ứng dụng trong Tệp, thư mục này sẽ bị xóa cùng với ứng dụng.
+    Download Only on Unmetered Networks: Khi mạng chuyển sang loại đo lưu lượng, chẳng hạn như dữ liệu di động, các lượt tải xuống đang chạy sẽ dừng và tiếp tục sau. Trên Android, bản ghi phát trực tiếp sẽ kết thúc và được lưu.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
@@ -3254,6 +3263,7 @@ Tooltips:
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
     Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
+    AI Video Summaries: "YouTube cung cấp các bản tóm tắt này, nhưng không phải cho mọi video."
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Trong cả hai trường hợp, chúng không gửi thông báo. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
@@ -3419,6 +3429,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tùy chọn yt-dlp này không được phép: {option}'
   Customize Download: 'Tùy chỉnh…'
   Download Started: 'Đã bắt đầu tải xuống "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" sẽ được tải xuống trên mạng không đo lưu lượng'
   Already Downloading: '"{title}" đang được tải xuống'
   Stop Recording: "Dừng ghi"
   Recording: "Đang ghi"
@@ -3487,7 +3498,11 @@ Downloads:
   Time Range and Chapters: Khoảng thời gian và chương
   Start Time: Thời gian bắt đầu
   End Time: Thời gian kết thúc
+  Time Range Invalid: 'Dùng thời gian như 1:30 hoặc 1:02:30, với điểm kết thúc sau điểm bắt đầu.'
   Split by Chapters: Tách thành tệp riêng theo chương
+  Precise Cuts: 'Cắt chính xác'
+  Precise Cuts Help: 'Mã hóa lại video để cắt đúng các thời điểm đã chọn, việc này có thể mất nhiều thời gian. Nếu không, video được tải xuống với tốc độ tối đa nhưng có thể bắt đầu sớm vài giây.'
+  Selected Chapters Only: 'Chỉ các chương đã chọn được tải xuống, mỗi chương thành một tệp riêng.'
   Remove Segments: Xóa phân đoạn
   Subtitles and Metadata: Phụ đề và siêu dữ liệu
   Include Subtitles: Kèm phụ đề
@@ -3810,6 +3825,7 @@ Subscription Groups:
   Delete Group: Xóa nhóm
   Delete Prompt: Xóa nhóm "{groupName}"? Bạn vẫn tiếp tục đăng ký các kênh trong nhóm.
   Empty Group: Nhóm này không có kênh nào trong hồ sơ hiện tại.
+  No Channels Here: Không có kênh nào của nhóm này ở đây.
   Save Failed: Không thể lưu nhóm.
   Delete Failed: Không thể xóa nhóm.
   Group Icon: Biểu tượng nhóm
@@ -3817,6 +3833,7 @@ Subscription Groups:
   Show Channels in All: Hiển thị kênh trong Tất cả
   Show Channels in All Description: Khi tắt, các kênh chỉ thuộc nhóm này sẽ bị ẩn khỏi nguồn cấp đăng ký Tất cả.
   All Hidden From All: Tất cả kênh trong hồ sơ hiện tại đều đang bị ẩn khỏi nguồn cấp Tất cả.
+  Hidden From All Here: Tất cả kênh ở đây đều đang bị ẩn khỏi nguồn cấp Tất cả.
   Ungrouped: Chưa phân nhóm
   No Ungrouped Channels: Mọi kênh trong hồ sơ hiện tại đều đã thuộc một nhóm.
 Yattee Server:

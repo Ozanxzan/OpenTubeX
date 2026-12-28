@@ -14,7 +14,7 @@
  *   its own value instead of syncing it. Exports and backups keep it.
  * @property {false} [sync] Settings sync leaves it out for another reason.
  *   Exports and backups keep it.
- * @property {'syncServerSyncProfiles' | 'syncServerSyncPlaylists'} [requires]
+ * @property {'syncServerSyncProfiles' | 'syncServerSyncPlaylists' | 'syncServerSyncSubscriptions'} [requires]
  *   Syncs only while this sync option is on too.
  * @property {'syncServerSyncSubscriptions'} [syncsWith] Syncs with this sync
  *   option instead of the Settings option.
@@ -86,6 +86,8 @@ export const SETTING_TRAITS = Object.freeze({
   ytDlpFfmpegPath: { transferable: false },
   externalSoftwareUpdateMode: { transferable: false },
   ytDlpDownloadFolderPath: { transferable: false },
+  // Picked in a native dialog on this device.
+  ytDlpTemplateDownloadFolders: { transferable: false },
   ytDlpDownloadCustomArgs: { transferable: false },
   // Templates carry yt-dlp arguments and output paths, like the two above.
   ytDlpDownloadTemplates: { transferable: false },
@@ -227,6 +229,7 @@ export const SETTING_TRAITS = Object.freeze({
   saveChannelData: { sharedOnly: true, deviceLocal: true },
   ytDlpMaxConcurrentDownloads: { sharedOnly: true },
   ytDlpDownloadBandwidthLimit: { sharedOnly: true },
+  ytDlpDownloadOnlyOnUnmeteredNetworks: { sharedOnly: true },
   // Each device downloads on its own, and its rules can name custom templates
   // that stay on that device. Backups keep the rules for the same device.
   ytDlpAutomaticDownloadRules: { sharedOnly: true, deviceLocal: true },
@@ -258,10 +261,12 @@ export const SETTING_TRAITS = Object.freeze({
   // Followed like subscriptions, so they sync with them.
   followedRssFeeds: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   followedChannels: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
-  subscriptionGroups: { sharedOnly: true },
-  pinnedSubscriptionGroupIds: { sharedOnly: true },
+  // Groups and the channel order name the followed channels and feeds, which stay
+  // on this device while subscriptions don't sync.
+  subscriptionGroups: { sharedOnly: true, requires: 'syncServerSyncSubscriptions' },
+  pinnedSubscriptionGroupIds: { sharedOnly: true, requires: 'syncServerSyncSubscriptions' },
+  subscribedChannelsCustomOrder: { sharedOnly: true, requires: 'syncServerSyncSubscriptions' },
   timestampNotes: { sharedOnly: true },
-  subscribedChannelsCustomOrder: { sharedOnly: true },
   pinnedChannels: { sharedOnly: true },
   // Automatic metadata refreshes must not compete with user pin edits.
   pinnedChannelMetadata: { sharedOnly: true, sync: false },

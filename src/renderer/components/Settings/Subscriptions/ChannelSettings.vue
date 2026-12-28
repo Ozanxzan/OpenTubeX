@@ -509,7 +509,7 @@ const PREFERENCE_ICONS = Object.freeze({
   audioTrack: ['fas', 'headphones'],
   subtitlesState: ['fas', 'closed-captioning'],
   volume: ['fas', 'volume-high'],
-  volumeBoost: ['fas', 'volume-high']
+  volumeBoost: ['fas', 'volume-boost']
 })
 
 const preferenceLabels = computed(() => ({

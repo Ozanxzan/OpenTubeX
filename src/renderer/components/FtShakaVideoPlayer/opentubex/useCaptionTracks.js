@@ -1,7 +1,7 @@
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../../platforms/request.js'
 import { toNativeWebVtt, toStyledYouTubeCaptionUrl } from '../../../helpers/player/youtubeTimedText'
 import { files as platformFiles } from '../../../platform/files'
-import { computed, onActivated, shallowRef } from 'vue'
+import { computed, onActivated, onBeforeUnmount, shallowRef } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
 import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../../helpers/player/subtitleCookies'
@@ -11,10 +11,11 @@ import {
   assertLocalCaptionFits,
   boundedLocalCaptions,
   createLocalCaption,
+  decodeLocalCaption,
   LOCAL_CAPTION_FILE_TYPES,
+  MAX_LOCAL_CAPTION_FILE_SIZE,
   MAX_LOCAL_CAPTIONS,
   normalizeLocalCaptionText,
-  readLocalCaptionFileText,
 } from '../../../helpers/player/localCaptions'
 import { showToast } from '../../../helpers/utils'
 
@@ -79,7 +80,7 @@ function loadNativeTrackWhenShown(element, getSource, errorMessage) {
       textTracks.removeEventListener('change', load)
       return
     } catch (error) {
-      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error(errorMessage, error)
+      if (!(error instanceof TranslationDownloadNotConfirmedError) && error?.name !== 'AbortError') console.error(errorMessage, error)
     } finally {
       loading = false
     }
@@ -124,6 +125,8 @@ export function useCaptionTracks({
     return store.getters.getPreferredCaptionLocale || locale.value
   })
   let lastSelectedCaptionTrack = null
+  const captionRequests = new AbortController()
+  onBeforeUnmount(() => captionRequests.abort())
 
   function getCaptionToEnable() {
     return getPreferredCaption(
@@ -225,7 +228,10 @@ export function useCaptionTracks({
         return false
       }
 
-      const text = normalizeLocalCaptionText(file.name, await readLocalCaptionFileText(file))
+      if (file.size > MAX_LOCAL_CAPTION_FILE_SIZE) throw new Error('Subtitle file is too large')
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      if (bytes.byteLength > MAX_LOCAL_CAPTION_FILE_SIZE) throw new Error('Subtitle file is too large')
+      const text = normalizeLocalCaptionText(file.name, decodeLocalCaption(bytes))
       if (generation !== getLoadGeneration()) {
         return false
       }
@@ -381,7 +387,7 @@ export function useCaptionTracks({
         loadNativeTrackWhenShown(element, () => getTranslatedCaptionRequestUrl(nativeUrl, caption.url), 'Failed to translate the captions')
       } else if (element) {
         loadNativeTrackWhenShown(element, async () => {
-          const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters))
+          const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters), { signal: captionRequests.signal })
           if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
           return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)))}`
         }, 'Failed to load the captions')

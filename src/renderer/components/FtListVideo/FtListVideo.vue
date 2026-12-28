@@ -636,6 +636,7 @@ import {
 import { setChannelTagHidden } from '../../helpers/hiddenPlatformChannels.js'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos.js'
 import { share } from '../../platform/share'
+import { createCleanupSignal } from '../../helpers/abortable.js'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
@@ -647,7 +648,7 @@ import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
-import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
+import { getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
@@ -663,7 +664,7 @@ import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
-import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { runAt, withTimeoutFallback } from '../../../sharedUtils.js'
 
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
 const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
@@ -872,9 +873,9 @@ const watchDateText = useWatchDate(() => isWatched.value ? historyEntry.value : 
 
 const premiereTimestamp = computed(() => getUpcomingPremiereTimestamp(props.data))
 const premiereNow = ref(Date.now())
-const MAX_TIMEOUT_DELAY = 2_147_483_647
 const LIVE_REMINDER_TITLE_TIMEOUT_MS = 5000
-let premiereStartTimer = null
+/** @type {(() => void) | null} */
+let cancelPremiereStartTimer = null
 
 const canToggleLiveReminder = computed(() => (
   supportsLiveReminders &&
@@ -892,10 +893,8 @@ const upcoming = computed(() => premiereTimestamp.value != null
 const canMarkAsWatched = computed(() => !isLive.value && !upcoming.value)
 
 function clearPremiereStartTimer() {
-  if (premiereStartTimer != null) {
-    clearTimeout(premiereStartTimer)
-    premiereStartTimer = null
-  }
+  cancelPremiereStartTimer?.()
+  cancelPremiereStartTimer = null
 }
 
 function schedulePremiereStartInvalidation() {
@@ -908,10 +907,7 @@ function schedulePremiereStartInvalidation() {
     return
   }
 
-  premiereStartTimer = setTimeout(() => {
-    premiereStartTimer = null
-    schedulePremiereStartInvalidation()
-  }, Math.min(timestamp - now + 1, MAX_TIMEOUT_DELAY))
+  cancelPremiereStartTimer = runAt(schedulePremiereStartInvalidation, timestamp)
 }
 
 // Like FtListFeedItem, a saved position within the last 2 seconds already counts as the end
@@ -2363,26 +2359,20 @@ function handleChannelLinkClick(event) {
   })
 }
 
-async function fetchDeArrowThumbnail() {
+function fetchDeArrowThumbnail(signal) {
   if (thumbnailPreference.value === 'hidden' || !showDeArrowThumbnail.value || !deArrowCache.value) { return }
 
-  const deArrowCacheClone = deepCopy(deArrowCache.value)
-  const thumbnail = await deArrowThumbnail(deArrowCacheClone.videoId, deArrowCacheClone.thumbnailTimestamp)
-
-  if (thumbnail) {
-    deArrowCacheClone.thumbnail = thumbnail
-    store.commit('addThumbnailToDeArrowCache', deArrowCacheClone)
-  }
+  loadDeArrowThumbnail(toRaw(deArrowCache.value), signal)
 }
 
 const debounceGetDeArrowThumbnail = debounce(fetchDeArrowThumbnail, 1000)
 
-async function fetchDeArrowData(videoId) {
-  if (!await loadDeArrowBranding(videoId)) return
+async function fetchDeArrowData(videoId, signal) {
+  if (!await loadDeArrowBranding(videoId, signal)) return
 
   // fetch dearrow thumbnails if enabled
   if (id.value === videoId && showDeArrowThumbnail.value && deArrowCache.value?.thumbnail === null) {
-    debounceGetDeArrowThumbnail()
+    debounceGetDeArrowThumbnail(signal)
   }
 }
 
@@ -2575,7 +2565,7 @@ function updateUploadedTime() {
   }
 }
 
-function parseVideoData() {
+function parseVideoData(_data, _previous, onCleanup) {
   if (id.value !== props.data.videoId) {
     channelCollaborators.value = []
     showCollaboratorsPrompt.value = false
@@ -2623,7 +2613,9 @@ function parseVideoData() {
       applyOriginalText(cachedInfo)
     } else {
       // A cached original may predate a rename, so it is looked up again.
-      getOembedInfo(videoId, { refresh: cachedInfo !== null }).then(info => {
+      const signal = createCleanupSignal(onCleanup)
+      getOembedInfo(videoId, { refresh: cachedInfo !== null, signal }).then(info => {
+        if (signal.aborted) return
         // If that fails, it is still closer to the creator's title than the translation.
         if (info === null) applyOriginalText(cachedInfo, { current: false })
         else applyOriginalText(info)
@@ -2646,9 +2638,9 @@ function parseVideoData() {
     (props.data.viewCount == null && props.data.viewCountText === undefined)
 }
 
-async function fetchSponsorBlockVideoLabel(videoId) {
+async function fetchSponsorBlockVideoLabel(videoId, signal) {
   try {
-    const label = await getSponsorBlockVideoLabel(videoId)
+    const label = await getSponsorBlockVideoLabel(videoId, signal)
     if (useSponsorBlock.value && id.value === videoId) {
       sponsorBlockFullVideoCategory.value = label?.category ?? null
     }
@@ -2862,13 +2854,13 @@ watch(id, () => {
   debounceGetDeArrowThumbnail.cancel()
 })
 
-watch([id, showDeArrowTitle, showDeArrowThumbnail], ([videoId, titles, thumbnails]) => {
+watch([id, showDeArrowTitle, showDeArrowThumbnail], ([videoId, titles, thumbnails], _previous, onCleanup) => {
   if (!videoId || (!titles && !thumbnails)) return
 
   if (!deArrowCache.value) {
-    fetchDeArrowData(videoId)
+    fetchDeArrowData(videoId, createCleanupSignal(onCleanup))
   } else if (thumbnails && deArrowCache.value.thumbnail == null) {
-    debounceGetDeArrowThumbnail()
+    debounceGetDeArrowThumbnail(createCleanupSignal(onCleanup))
   }
 }, { immediate: true })
 
@@ -2893,11 +2885,11 @@ onBeforeUnmount(() => {
   removeLiveReminderUpdatedListener?.()
 })
 
-watch([useSponsorBlock, id], ([enabled, videoId]) => {
+watch([useSponsorBlock, id], ([enabled, videoId], _previous, onCleanup) => {
   sponsorBlockFullVideoCategory.value = null
   sponsorBlockPromptOpen.value = false
   if (enabled && videoId) {
-    fetchSponsorBlockVideoLabel(videoId)
+    fetchSponsorBlockVideoLabel(videoId, createCleanupSignal(onCleanup))
   }
 }, { immediate: true })
 </script>

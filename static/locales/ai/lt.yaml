@@ -254,8 +254,6 @@ Home Page:
   Section moved: „{section}“ perkelta į {position} vietą iš {total}.
   Nothing here yet: Čia dar nieko nėra
   Empty description: Čia bus rodomi pradėti vaizdo įrašai, naudoti grojaraščiai, atsisiuntimai ir priminimai.
-  All sections hidden: Visi skyriai paslėpti
-  All sections hidden description: Tinkinkite pradžios puslapį, kad vėl būtų rodomas skyrius.
   Hide subscribed channels: Slėpti prenumeruojamus kanalus
   Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
@@ -1609,6 +1607,8 @@ Settings:
     Update Managed Tools: Atnaujinti
     Managed Tools Download Error Template: 'Nepavyko atsisiųsti valdomų įrankių: {errors}'
     Download Folder: Atsisiuntimų aplankas
+    Download Only on Unmetered Networks: Atsisiųsti tik nematuojamuose tinkluose
+    Download Only on Unmetered Networks Description: Atsisiuntimai laukia „Wi-Fi“ arba kito nematuojamo tinklo.
     Global Additional yt-dlp Arguments: Papildomi yt-dlp argumentai
     Concurrent Downloads: Vienalaikiai atsisiuntimai
     Bandwidth Limit: Pralaidumo riba (KiB/s)
@@ -2189,8 +2189,6 @@ Settings:
     Open On Device: "Atverti kitame įrenginyje"
     Video Sent: "Vaizdo įrašas išsiųstas. Neprisijungę įrenginiai jį gaus prisijungę per 24 valandas."
     Video Received: "Gautas vaizdo įrašas: {title}"
-    Previous Auto Sync Notice: "Automatinis sinchronizavimas išjungtas. Ankstesnė versija galėjo jį išjungti, kad išvengtų duomenų praradimo."
-    Enable Automatic Sync: "Įjungti automatinį sinchronizavimą"
     Destructive Sync Blocked: "Sinchronizavimas sustabdytas siekiant išvengti duomenų praradimo. Automatinis sinchronizavimas išjungtas. Atverkite sinchronizavimo nuostatas ir peržiūrėkite trynimus."
     Devices: "Įrenginiai"
     Devices Hint: "Peržiūrėkite įrenginius, galinčius pasiekti šią sinchronizavimo paskyrą."
@@ -2461,6 +2459,16 @@ Settings:
     Customize: "Tinkinti prenumeratų korteles"
     Hint: "Pakeiskite kortelių tvarką Prenumeratų puslapyje. Paslėptos kortelės išlaiko savo vietą, kai vėl jas parodysite."
     Hidden: "(paslėpta)"
+  Watch Page Layout:
+    Title: "Žiūrėjimo puslapio išdėstymas"
+    Customize: "Tinkinti žiūrėjimo puslapį"
+    Hint: "Nuvilkite skydelius į bet kurią vaizdo įrašo pusę. Siauresniuose languose abi pusės sujungiamos į vieną stulpelį, o mažuose naudojamas numatytasis išdėstymas."
+    Tablet Hint: "Nuvilkite skydelius į bet kurią vaizdo įrašo pusę. Išdėstymas taikomas gulsčiame režime, o mažesniuose planšetiniuose kompiuteriuose abi pusės sujungiamos į vieną stulpelį."
+    Left of the Video: "Kairėje nuo vaizdo įrašo"
+    Below the Video: "Po vaizdo įrašu"
+    Right of the Video: "Dešinėje nuo vaizdo įrašo"
+    Empty: "Nėra skydelių"
+    Comments Last: "Čia visada paskutinis, nes slenkant įkeliama daugiau komentarų"
   Profile Setting: "Naudoja tik {profile}. Pasirinkite, kad būtų naudojama bendra reikšmė."
   Twitch Account Settings:
     Twitch Account Settings: Twitch paskyra
@@ -2544,6 +2552,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzūra, tarpinis serveris"
     Download Settings:
       Enable Downloads: "neprisijungus, išsaugoti vaizdo įrašus, atsisiųsti"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, belaidis tinklas, mobilieji duomenys
     Password Settings:
       Set Password: "užrakinti, PIN, apsaugoti nustatymus, slaptažodis"
     Distraction Free Settings:
@@ -2756,7 +2765,7 @@ Video:
   External DRM Protected: "DRM apsaugotų vaizdo įrašų negalima leisti naudojant OpenTubeX, nes jiems reikia nuosavybinių uždarojo kodo komponentų."
   Invalid Media URL: "Neteisingas medijos URL"
   Mark As Fully Watched: Pažymėti kaip visiškai peržiūrėtą
-  AI-generated video summary: "DI sukurta vaizdo įrašo santrauka"
+  AI-generated video summary: "„YouTube“ DI santrauka"
   Quality and accuracy may vary: "Kokybė ir tikslumas gali skirtis"
   Show AI Summary: "Rodyti DI santrauką"
   No AI summary: "„YouTube“ šiam vaizdo įrašui DI santraukos neturi"
@@ -3291,6 +3300,7 @@ Context Menu:
   Opened in a Background Tab: "Atverta foninėje kortelėje"
   Open in a Background Tab: "Atverti kortelėje fone"
   Select Tab: Pasirinkti kortelę
+  Select Tabs: Pasirinkti korteles
   Close Tabs Before: Uždaryti ankstesnes korteles
   Close Tabs After: Uždaryti paskesnes korteles
   Close Other Tabs: Uždaryti kitas korteles
@@ -3418,8 +3428,6 @@ Tab Organizer:
   Load: Įkelti
   Unload: Iškelti
   Reload: Įkelti iš naujo
-  Reopen: Vėl atverti
-  Incognito: Inkognito
   Unload All: Iškelti visas
   Close All: Uždaryti visas
   Ungroup: Išgrupuoti
@@ -3595,7 +3603,7 @@ Tooltips:
     Use YouTube-style Shorts: Prenumeratų ir kanalų puslapiuose rodo Shorts vertikaliame tinklelyje ir naudoja YouTube stiliaus Shorts leistuvą.
     Loop Shorts: Įjungus Shorts automatiškai paleidžiami iš naujo. Išjungus Shorts pabaigoje sustoja ir rodomas pakartojimo mygtukas.
     Autoplay Next Short: Įjungus, pasibaigus vienam „Shorts“ vaizdo įrašui, paleidžiamas kitas sklaidos kanale. Paskutinis „Shorts“ ir „Shorts“ su atidarytais komentarais ar kitu skydeliu vietoj to laikosi nustatymo Kartoti „Shorts“.
-    Enable Video Zoom: Leistuvo nustatymų meniu rodo mastelio valdiklį ir leidžia keisti mastelį suimant pirštais arba sparčiaisiais klavišais, o tada slinkti padidintą vaizdo įrašą.
+    Enable Video Zoom: Keiskite mastelį leistuvo meniu, suimdami pirštais arba sparčiaisiais klavišais. Vilkite pele arba dviem pirštais, kad paslinktumėte vaizdą.
     Enable Seek History: Iki programos uždarymo įsimena, iš kur peršokote kiekviename vaizdo įraše. Rodo peršokimų istorijos sąrašą grotuvo nustatymų meniu ir įjungia jos sparčiuosius klavišus.
     Voice-over Translation: "Kai paprašote vertimo, siunčia vaizdo įrašo ID, trukmę ir pasirinktą kalbą neoficialiai Yandex vertimo užkadriniu balsu paslaugai."
     Hold to Speed Up: Paspauskite ir palaikykite leistuvą arba laikykite nuspaudę tarpo klavišą, kad laikinai padaugintumėte dabartinį atkūrimo greitį iš pasirinktos vertės.
@@ -3622,6 +3630,7 @@ Tooltips:
   Download Settings:
     Download Folder: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti sistemos atsisiuntimų aplanką.
     Download Folder iOS: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti programėlės aplanką programoje „Failai“, kuris ištrinamas kartu su programėle.
+    Download Only on Unmetered Networks: Tinklui tapus matuojamu, pavyzdžiui, naudojant mobiliuosius duomenis, vykdomi atsisiuntimai sustabdomi ir tęsiami vėliau. „Android“ įrenginiuose tiesioginių transliacijų įrašai užbaigiami ir išsaugomi.
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
@@ -3652,6 +3661,7 @@ Tooltips:
     Take a Break Reminder: "Pristabdo vaizdo įrašą po tiek žiūrėjimo laiko. 10 minučių ar ilgesnė pertrauka pradeda skaičiavimą iš naujo."
     Bedtime Reminder: "Pristabdo vaizdo įrašą ir primena nustoti žiūrėti tarp pradžios ir pabaigos laiko."
     Shorten View Counts: "Sutrumpintai rodo YouTube jau suapvalintus skaičius, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai rodomi nesutrumpinti."
+    AI Video Summaries: "Šias santraukas teikia „YouTube“, bet ne kiekvienam vaizdo įrašui."
     Blocked Items: Slėpti pašalina vaizdo įrašus, grojaraščius ir kanalus, atitinkančius toliau pateiktus sąrašus. Sulieti rodo juos suliestus, kol juos atskleisite. Abiem atvejais jie nesiunčia pranešimų. Rodyti nepaiso sąrašų.
     Hide Channels: "Įveskite YouTube kanalo ID arba kanalo kitoje svetainėje adresą, kad visi jo vaizdo įrašai, grojaraščiai ir pats kanalas nebūtų rodomi paieškoje, tarp populiarėjančių, populiariausių ir rekomenduojamų elementų bei kitų svetainių sąrašuose. Kanalo ID turi tiksliai sutapti, taip pat skiriamos didžiosios ir mažosios raidės."
     Hide Subscriptions Live: Šį nustatymą pakeičia visai programai taikomas nustatymas „{appWideSetting}“, esantis „{settingsSection}“ skiltyje „{subsection}“
@@ -3898,6 +3908,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ši yt-dlp parinktis neleidžiama: {option}'
   Customize Download: 'Tinkinti…'
   Download Started: 'Pradėtas „{title}“ atsisiuntimas'
+  Download Waiting for Unmetered Network: '„{title}“ bus atsisiųsta nematuojamame tinkle'
   Already Downloading: '„{title}“ jau atsisiunčiamas'
   Stop Recording: "Stabdyti įrašymą"
   Recording: "Įrašoma"
@@ -3966,7 +3977,11 @@ Downloads:
   Time Range and Chapters: Laiko intervalas ir skyriai
   Start Time: Pradžios laikas
   End Time: Pabaigos laikas
+  Time Range Invalid: 'Naudokite tokius laikus kaip 1:30 arba 1:02:30; pabaiga turi būti po pradžios.'
   Split by Chapters: Skaidyti į atskirus failus pagal skyrius
+  Precise Cuts: 'Tikslus kirpimas'
+  Precise Cuts Help: 'Perkoduoja vaizdo įrašą, kad jis būtų iškirptas tiksliai pasirinktu laiku, o tai gali užtrukti. Kitu atveju jis atsisiunčiamas visu greičiu, bet gali prasidėti keliomis sekundėmis anksčiau.'
+  Selected Chapters Only: 'Atsisiunčiami tik pasirinkti skyriai, kiekvienas kaip atskiras failas.'
   Remove Segments: Pašalinti segmentus
   Subtitles and Metadata: Subtitrai ir metaduomenys
   Include Subtitles: Įtraukti subtitrus
@@ -4277,6 +4292,7 @@ Subscription Groups:
   Delete Group: Ištrinti grupę
   Delete Prompt: Ištrinti grupę „{groupName}“? Jos kanalų prenumeratos išliks.
   Empty Group: Šioje grupėje nėra dabartinio profilio kanalų.
+  No Channels Here: Čia nėra šios grupės kanalų.
   Save Failed: Nepavyko išsaugoti grupės.
   Delete Failed: Nepavyko ištrinti grupės.
   Group Icon: Grupės piktograma
@@ -4284,6 +4300,7 @@ Subscription Groups:
   Show Channels in All: Rodyti kanalus skiltyje Visi
   Show Channels in All Description: Išjungus, tik šiai grupei priklausantys kanalai paslepiami iš prenumeratų srauto Visi.
   All Hidden From All: Visi dabartinio profilio kanalai yra paslėpti iš srauto Visi.
+  Hidden From All Here: Visi čia esantys kanalai yra paslėpti iš srauto Visi.
   Ungrouped: Be grupės
   No Ungrouped Channels: Kiekvienas dabartinio profilio kanalas yra grupėje.
 Yattee Server:

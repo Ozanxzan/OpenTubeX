@@ -177,9 +177,10 @@ patchedDependencies:
   '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
   '@capawesome/capacitor-clipboard@0.1.2': 729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b
   '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
+  '@fontsource-variable/figtree@6.0.0': 646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.48': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
-  shaka-player@5.4.0: 1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746
+  shaka-player@5.4.0: 70b9709ede062d91edea36632cb955ca5101b95d2d1b8fcd7bfd986d20bbc648
   vue-sonner@2.0.9: f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214
   youtubei.js@18.3.0: a9fe40e42a52bffaa3e3b835cf47769ab183a32ecb37f15c930588ccca3a05b8
 
@@ -245,17 +246,17 @@ importers:
         specifier: ^1.8.1
         version: 1.8.1
       '@fontsource-variable/figtree':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0(patch_hash=646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e)
       '@fontsource-variable/geist':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/google-sans':
-        specifier: ^5.3.5
-        version: 5.3.5
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/ibm-plex-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/inter':
         specifier: ^5.3.2
         version: 5.3.2
@@ -351,7 +352,7 @@ importers:
         version: 2.0.0
       shaka-player:
         specifier: ^5.4.0
-        version: 5.4.0(patch_hash=1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746)
+        version: 5.4.0(patch_hash=70b9709ede062d91edea36632cb955ca5101b95d2d1b8fcd7bfd986d20bbc648)
       string-argv:
         specifier: ^0.4.0
         version: 0.4.0
@@ -418,13 +419,13 @@ importers:
         version: 1.66.1
       '@rspack/cli':
         specifier: ^2.3.7
-        version: 2.3.7(@rspack/core@2.3.7)(@rspack/dev-server@2.2.4)
+        version: 2.3.7(@rspack/core@2.3.7)(@rspack/dev-server@2.2.5)
       '@rspack/core':
         specifier: ^2.3.7
         version: 2.3.7
       '@rspack/dev-server':
-        specifier: ^2.2.4
-        version: 2.2.4(@rspack/core@2.3.7)(selfsigned@5.5.0)
+        specifier: ^2.2.5
+        version: 2.2.5(@rspack/core@2.3.7)(selfsigned@5.5.0)
       '@stylistic/eslint-plugin':
         specifier: ^6.1.0
         version: 6.1.0(eslint@10.17.0)
@@ -892,17 +893,17 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/figtree@5.3.1':
-    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
+  '@fontsource-variable/figtree@6.0.0':
+    resolution: {integrity: sha512-fJjZUuNjKa3b/zyJzZC6+47M28sVtfJbaQjHziDSazPwhd+YpV9M967ygkPwVSvm6KHoZWBLG1aOruprrYh2Iw==}
 
-  '@fontsource-variable/geist@5.3.1':
-    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
 
-  '@fontsource-variable/google-sans@5.3.5':
-    resolution: {integrity: sha512-EmTDQunM1hdxW7CgFV+CDLw13e+qWyyTx0lC7jNHIZFHdMdd6r5HfufJQvw4BTukE+vb7qLb+ngQVrC4nhb6Kw==}
+  '@fontsource-variable/google-sans@6.0.1':
+    resolution: {integrity: sha512-FBex0EZIs2Y8siCEhatwJ5Z6HnKwj1PUtkLCcZePNI79teYNvclyx0GSbgTM7uZ9ZWA44G4hviTUjNiasCjtuA==}
 
-  '@fontsource-variable/ibm-plex-sans@5.3.1':
-    resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
+  '@fontsource-variable/ibm-plex-sans@6.0.1':
+    resolution: {integrity: sha512-1JKylNcfUTqACAuvHqRrbdDrBOzDWximB7Ja8hkjTccIbOTi71I98LIet5qVmV0UO7HZ7D3r+lc7Yyy+Wo0WCQ==}
 
   '@fontsource-variable/inter@5.3.2':
     resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
@@ -1390,8 +1391,8 @@ packages:
       '@rspack/core':
         optional: true
 
-  '@rspack/dev-server@2.2.4':
-    resolution: {integrity: sha512-YDyE+64APxDq4gnRSgkkN4c2XOaaZk5I7NwzJowZ2W32IKou68oVRUXcXXR5ZoZwBtInIEp1S+sLwZn2BBOH8w==}
+  '@rspack/dev-server@2.2.5':
+    resolution: {integrity: sha512-81MJm2gIogWLFC72KDRcdUbx0UU42QPmRWMPqQiLzu2cV9vaWJXOYUaspYkvUKHRPNE3hQUQUGnLxW1+yLjG4Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@rspack/core': ^2.0.0
@@ -5021,13 +5022,13 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/figtree@5.3.1': {}
+  '@fontsource-variable/figtree@6.0.0(patch_hash=646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e)': {}
 
-  '@fontsource-variable/geist@5.3.1': {}
+  '@fontsource-variable/geist@6.0.1': {}
 
-  '@fontsource-variable/google-sans@5.3.5': {}
+  '@fontsource-variable/google-sans@6.0.1': {}
 
-  '@fontsource-variable/ibm-plex-sans@5.3.1': {}
+  '@fontsource-variable/ibm-plex-sans@6.0.1': {}
 
   '@fontsource-variable/inter@5.3.2': {}
 
@@ -5568,11 +5569,11 @@ snapshots:
       '@rspack/binding-win32-ia32-msvc': 2.3.7
       '@rspack/binding-win32-x64-msvc': 2.3.7
 
-  '@rspack/cli@2.3.7(@rspack/core@2.3.7)(@rspack/dev-server@2.2.4)':
+  '@rspack/cli@2.3.7(@rspack/core@2.3.7)(@rspack/dev-server@2.2.5)':
     dependencies:
       '@rspack/core': 2.3.7
     optionalDependencies:
-      '@rspack/dev-server': 2.2.4(@rspack/core@2.3.7)(selfsigned@5.5.0)
+      '@rspack/dev-server': 2.2.5(@rspack/core@2.3.7)(selfsigned@5.5.0)
 
   '@rspack/core@2.3.7':
     dependencies:
@@ -5582,7 +5583,7 @@ snapshots:
     optionalDependencies:
       '@rspack/core': 2.3.7
 
-  '@rspack/dev-server@2.2.4(@rspack/core@2.3.7)(selfsigned@5.5.0)':
+  '@rspack/dev-server@2.2.5(@rspack/core@2.3.7)(selfsigned@5.5.0)':
     dependencies:
       '@rspack/core': 2.3.7
       '@rspack/dev-middleware': 2.0.7(@rspack/core@2.3.7)
@@ -8434,7 +8435,7 @@ snapshots:
       gopd: 1.2.0
       has-property-descriptors: 1.0.2
 
-  shaka-player@5.4.0(patch_hash=1fafea3bcfce980466712d0f22e5c85f9d458eeff7a3981755b374d86fd87746): {}
+  shaka-player@5.4.0(patch_hash=70b9709ede062d91edea36632cb955ca5101b95d2d1b8fcd7bfd986d20bbc648): {}
 
   shebang-command@2.0.0:
     dependencies:

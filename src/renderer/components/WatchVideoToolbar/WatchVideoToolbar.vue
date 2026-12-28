@@ -2,7 +2,7 @@
   <div
     ref="toolbar"
     class="videoOptions"
-    :class="[layout, { iconsOnly }]"
+    :class="[layout, { iconsOnly, permanentMenu }]"
   >
     <span class="videoOptionsMobileRow">
       <slot name="leading" />
@@ -17,23 +17,15 @@
         :in-toolbar="inToolbar"
       />
       <FtIconButton
-        v-if="overflowMenuOptions.length > 0"
+        v-if="overflowMenuItems.length > 0"
         class="moreActions"
         :title="t('Video.More Options')"
         :label="t('More')"
         :icon="['fas', 'ellipsis']"
         theme="base-no-default"
-        dropdown-position-x="left"
-        :dropdown-portal="dropdownPortal"
-        force-dropdown
-        mobile-sheet
-      >
-        <WatchVideoMoreActions
-          :title="t('Video.More Options')"
-          :actions="overflowMenuOptions"
-          @select="runOverflowedAction"
-        />
-      </FtIconButton>
+        :aria-expanded="false"
+        @click="openOverflowMenu"
+      />
       <slot name="trailing" />
     </span>
   </div>
@@ -43,8 +35,8 @@
 import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
-import WatchVideoMoreActions from '../WatchVideoMoreActions/WatchVideoMoreActions.vue'
 import { useTabContext } from '../../tabs/TabContext'
+import { openButtonMenu } from '../../helpers/buttonMenu'
 import { isRendered } from '../../helpers/rendered'
 
 /**
@@ -53,8 +45,10 @@ import { isRendered } from '../../helpers/rendered'
  * @property {string} label
  * @property {string[]} icon
  * @property {boolean} [active]
- * @property {boolean} [panel] `active` is whether its panel is open, reported as aria-expanded instead of aria-pressed
- * @property {(trigger: HTMLElement | null) => void} run Gets the More button, which a sheet it opens returns focus to
+ * @property {boolean} [panel] `active` is whether its panel is open, reported as aria-expanded instead of aria-pressed on its toolbar button
+ * @property {boolean} [menuOnly] always in the More menu
+ * @property {(trigger: HTMLElement | null) => void} [run] Gets the More button, which a sheet it opens returns focus to
+ * @property {object[]} [submenu] The items the More menu lists for a `menuOnly` action, which then needs no `run`
  */
 
 const props = defineProps({
@@ -66,7 +60,6 @@ const props = defineProps({
   actions: { type: Object, required: true },
   /** The order in which actions move to the More menu. */
   overflowOrder: { type: Array, required: true },
-  dropdownPortal: { type: Boolean, default: false },
   /**
    * Labels the buttons and shares the width evenly between them, as on
    * phones. The More menu takes every action without a menu of its own.
@@ -102,6 +95,8 @@ watch(() => isTabPresented?.value, presented => {
 let dividerWidth = 0
 
 const visibleOverflowOrder = computed(() => props.overflowOrder.filter(key => props.actions[key]?.visible))
+// Whether the More menu holds an action that never fits into the toolbar, so its button always shows
+const permanentMenu = computed(() => Object.values(props.actions).some(action => action.menuOnly && action.visible))
 const overflowedActions = computed(() => new Set(props.labeled
   ? visibleOverflowOrder.value
   : visibleOverflowOrder.value.slice(0, overflowCount.value)))
@@ -111,14 +106,32 @@ function inToolbar(key) {
   return Boolean(props.actions[key]?.visible) && !overflowedActions.value.has(key)
 }
 
-/** @param {string} key */
-function runOverflowedAction(key) {
-  props.actions[key].run(toolbar.value?.querySelector('.moreActions > button') ?? null)
+const overflowMenuItems = computed(() => Object.entries(props.actions)
+  .filter(([key, action]) => overflowedActions.value.has(key) || (action.menuOnly && action.visible))
+  .map(([, { label, icon, active, submenu, run }]) => ({
+    label,
+    icon,
+    enabled: true,
+    ...(active !== undefined && { type: 'checkbox', checked: active }),
+    ...(submenu ? { submenu } : { run: () => run(getMoreButton()) })
+  })))
+
+function getMoreButton() {
+  return toolbar.value.querySelector('.moreActions > button')
 }
 
-const overflowMenuOptions = computed(() => Object.entries(props.actions)
-  .filter(([key]) => overflowedActions.value.has(key))
-  .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active, panel: action.panel, opensOverlay: action.opensOverlay })))
+function openOverflowMenu() {
+  openButtonMenu(getMoreButton(), overflowMenuItems, t('Video.More Options'))
+}
+
+function closeOverflowMenu() {
+  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: overflowMenuItems }))
+}
+
+// The actions can go away or fit into the toolbar again while the menu is open
+watch(() => overflowMenuItems.value.length === 0, empty => {
+  if (empty) closeOverflowMenu()
+})
 
 /**
  * Width of an action group on one line, including its divider.
@@ -209,8 +222,8 @@ function updateLayout() {
   layout.value = 'even'
   const buttonCount = items.length + overflowedActions.value.size
   const capacity = Math.floor((availableWidth - toolbarPadding - dividersWidth + gap) / (MIN_EVEN_BUTTON_SIZE + gap))
-  // The More button takes one of the slots
-  overflowCount.value = buttonCount > capacity ? buttonCount - capacity + 1 : 0
+  // The More button takes one of the slots, unless it is there already
+  overflowCount.value = buttonCount > capacity ? buttonCount - capacity + (permanentMenu.value ? 0 : 1) : 0
 }
 
 /**
@@ -260,7 +273,7 @@ onMounted(() => {
   // Text changes, such as a new language or count, can make the labels fit or not
   mutationObserver.observe(toolbar.value, { childList: true, subtree: true, characterData: true })
   // Hiding an action from the closed More menu changes no rendered toolbar rows
-  watch(() => visibleOverflowOrder.value.join(), scheduleLayout)
+  watch(() => `${visibleOverflowOrder.value.join()} ${permanentMenu.value}`, scheduleLayout)
   watch(() => props.labeled, labeled => {
     if (labeled) {
       // Shows the labeled buttons right away, and checks their labels once they render
@@ -280,6 +293,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  closeOverflowMenu()
   window.removeEventListener('opentubex:android-pip-restored', layoutAfterPictureInPicture)
   resizeObserver.disconnect()
   mutationObserver.disconnect()

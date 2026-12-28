@@ -57,6 +57,7 @@ function configuration() {
     // Read when a download starts, as the post-processor's fallback sends caption text to YouTube
     translateCaptions: store.getters.getTranslationService !== 'device',
     enabled: store.getters.getEnableDownloads,
+    requireUnmetered: store.getters.getYtDlpDownloadOnlyOnUnmeteredNetworks,
     automaticRequireUnmetered: automaticDownloadConditions.includes('unmetered'),
     automaticRequireCharging: automaticDownloadConditions.includes('charging'),
   }

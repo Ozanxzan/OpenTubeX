@@ -276,8 +276,6 @@ Home Page:
   Section moved: '{section} movita al pozicio {position} el {total}.'
   Nothing here yet: Ankoraŭ nenio ĉi tie
   Empty description: Videaĵoj, kiujn vi komencas, ludlistoj, kiujn vi uzas, elŝutoj kaj memorigoj aperos ĉi tie.
-  All sections hidden: Ĉiuj sekcioj estas kaŝitaj
-  All sections hidden description: Personecigu la hejmon por remontri sekcion.
   Hide subscribed channels: Kaŝi abonitajn kanalojn
   Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
@@ -444,6 +442,7 @@ Subscription Groups:
   Delete Group: Forigi grupon
   Delete Prompt: Ĉu forigi la grupon "{groupName}"? Ĝiaj kanaloj restas abonitaj.
   Empty Group: Ĉi tiu grupo havas neniun kanalon en la aktuala profilo.
+  No Channels Here: Ĉi tie estas neniu kanalo el ĉi tiu grupo.
   Save Failed: Ne eblis konservi la grupon.
   Delete Failed: Ne eblis forigi la grupon.
   Group Icon: Grupa piktogramo
@@ -451,6 +450,7 @@ Subscription Groups:
   Show Channels in All: Montri kanalojn en Ĉiuj
   Show Channels in All Description: Kiam malŝaltita, kanaloj nur en ĉi tiu grupo estas kaŝitaj de la abona fluo Ĉiuj.
   All Hidden From All: Ĉiuj kanaloj en la nuna profilo estas kaŝitaj de la fluo Ĉiuj.
+  Hidden From All Here: Ĉiuj kanaloj ĉi tie estas kaŝitaj de la fluo Ĉiuj.
   Ungrouped: Sen grupo
   No Ungrouped Channels: Ĉiu kanalo en la nuna profilo estas en grupo.
 Trending:
@@ -1501,6 +1501,8 @@ Settings:
     Update Managed Tools: Ĝisdatigi
     Managed Tools Download Error Template: 'Ne eblis elŝuti la administratajn ilojn: {errors}'
     Download Folder: Elŝuta dosierujo
+    Download Only on Unmetered Networks: Elŝuti nur ĉe nemezurataj retoj
+    Download Only on Unmetered Networks Description: Elŝutoj atendas vifion aŭ alian nemezuratan reton.
     Global Additional yt-dlp Arguments: Aldonaj argumentoj por yt-dlp
     Concurrent Downloads: Samtempaj elŝutoj
     Bandwidth Limit: Kapacita limo (KiB/s)
@@ -2031,8 +2033,6 @@ Settings:
     Open On Device: Malfermi en alia aparato
     Video Sent: Videaĵo sendita. Senkonektaj aparatoj ricevos ĝin kiam ili rekonektiĝos, dum ĝis 24 horoj.
     Video Received: 'Ricevita videaĵo: {title}'
-    Previous Auto Sync Notice: Aŭtomata sinkronigo estas malŝaltita. Pli frua versio eble malŝaltis ĝin por eviti perdon de datumoj.
-    Enable Automatic Sync: Ŝalti aŭtomatan sinkronigon
     Destructive Sync Blocked: Sinkronigo haltis por eviti perdon de datumoj. Aŭtomata sinkronigo estas malŝaltita. Malfermu la sinkronigajn agordojn por kontroli la forigojn.
     Sync Settings: Sinkronigo
     Watch stats: Spektaj statistikoj
@@ -2284,6 +2284,16 @@ Settings:
     Customize: "Personecigi abonajn langetojn"
     Hint: "Ŝanĝu la ordon de la langetoj en la paĝo Abonoj. Kaŝitaj langetoj konservas sian lokon por kiam vi denove montros ilin."
     Hidden: "(kaŝita)"
+  Watch Page Layout:
+    Title: "Aranĝo de la spektopaĝo"
+    Customize: "Personecigi spektopaĝon"
+    Hint: "Trenu la panelojn al iu ajn flanko de la video. Pli mallarĝaj fenestroj metas ambaŭ flankojn en unu kolumnon, kaj malgrandaj fenestroj uzas la defaŭltan aranĝon."
+    Tablet Hint: "Trenu la panelojn al iu ajn flanko de la video. La aranĝo validas en horizontala reĝimo, kaj pli malgrandaj tabulkomputiloj metas ambaŭ flankojn en unu kolumnon."
+    Left of the Video: "Maldekstre de la video"
+    Below the Video: "Sub la video"
+    Right of the Video: "Dekstre de la video"
+    Empty: "Neniuj paneloj"
+    Comments Last: "Ĉiam lasta ĉi tie, ĉar pliaj komentoj ŝargiĝas dum vi rulumas"
   Profile Setting: "Uzata nur de {profile}. Elektu por uzi la komunan valoron anstataŭe."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-konto
@@ -2367,6 +2377,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzuro, prokurilo"
     Download Settings:
       Enable Downloads: "senkonekte, konservi videaĵojn, elŝuti"
+      Download Only on Unmetered Networks: vifio, wifi, Wi-Fi, poŝtelefonaj datumoj
     Password Settings:
       Set Password: "ŝlosi, PIN, pasvorto, protekti agordojn"
     Distraction Free Settings:
@@ -2531,7 +2542,7 @@ Video:
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
-  AI-generated video summary: Resumo de videaĵo generita de AI
+  AI-generated video summary: "AI-resumo de YouTube"
   Quality and accuracy may vary: Kvalito kaj precizeco povas varii
   Show AI Summary: "Montri AI-resumon"
   No AI summary: "YouTube ne havas AI-resumon por ĉi tiu videaĵo"
@@ -2998,6 +3009,7 @@ Context Menu:
   Opened in a Background Tab: Malfermita en fona langeto
   Open in a Background Tab: Malfermi en fona langeto
   Select Tab: Elekti langeton
+  Select Tabs: Elekti langetojn
   Close Tabs Before: Fermi antaŭajn langetojn
   Close Tabs After: Fermi postajn langetojn
   Close Other Tabs: Fermi aliajn langetojn
@@ -3125,8 +3137,6 @@ Tab Organizer:
   Load: Ŝargi
   Unload: Malŝargi
   Reload: Reŝargi
-  Reopen: Remalfermi
-  Incognito: Inkognita
   Unload All: Malŝargi ĉiujn
   Close All: Fermi ĉiujn
   Ungroup: Malgrupigi
@@ -3281,7 +3291,7 @@ Tooltips:
     Use YouTube-style Shorts: Montras videaĵetojn en vertikala krado sur abonaj kaj kanalaj paĝoj kaj uzas ludilon de videaĵetoj laŭ stilo de YouTube.
     Loop Shorts: Kiam ŝaltita, videaĵetoj rekomenciĝas aŭtomate. Kiam malŝaltita, videaĵetoj haltas ĉe la fino kaj montras butonon por reludi.
     Autoplay Next Short: Kiam ŝaltita, la sekva videaĵeto en la fluo ludiĝas kiam unu finiĝas. La lasta videaĵeto, kaj videaĵeto kun malfermitaj komentoj aŭ alia panelo, anstataŭe sekvas Ripeti videaĵetojn.
-    Enable Video Zoom: Montras la zoman regilon en la agorda menuo de la ludilo kaj ebligas zomi per pinĉado aŭ per fulmoklavoj, kaj poste panorami la zomitan videaĵon.
+    Enable Video Zoom: Zomu per la menuo de la ludilo, per pinĉado aŭ per fulmoklavoj. Trenu per la muso aŭ per du fingroj por panorami.
     Enable Seek History: Memoras de kie vi saltis en ĉiu videaĵo ĝis la aplikaĵo fermiĝas. Montras la liston de historio de saltoj en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn.
     Pause on Stream Recovery: Kiam la videofluo malsukcesas kaj la ludilo reŝargas ĝin aŭ ŝanĝas al alia formo aŭ motoro, paŭzigi la ludadon kaj teni la eraron supre de la ludilo ĝis vi fermas ĝin. Kiam malŝaltita, la ludado daŭras kaj la eraro aperas mallonge kiel sciigo.
     Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
@@ -3315,6 +3325,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Download Folder iOS: Videoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la dosierujon de la aplikaĵo en Dosieroj, kiu estas forigata kune kun la aplikaĵo.
+    Download Only on Unmetered Networks: Kiam la reto fariĝas mezurata, ekzemple ĉe poŝtelefonaj datumoj, kurantaj elŝutoj haltas kaj daŭras poste. En Android, rektaj registraĵoj finiĝas kaj konserviĝas.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
@@ -3345,6 +3356,7 @@ Tooltips:
     Take a Break Reminder: Paŭzigas la videaĵon post tiom da spektado. Paŭzo de 10 minutoj aŭ pli rekomencigas la kalkulon.
     Bedtime Reminder: Paŭzigas la videaĵon kaj memorigas vin ĉesi spekti inter la komenca kaj fina horoj.
     Shorten View Counts: "Montras nombrojn, kiujn YouTube jam rondigis, en mallonga formo, ekz. 14k anstataŭ 14 000. Ĝustaj nombroj restas plenaj."
+    AI Video Summaries: "YouTube provizas ĉi tiujn resumojn, sed ne por ĉiu videaĵo."
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. En ambaŭ kazoj ili ne sendas sciigojn. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
@@ -3521,6 +3533,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ĉi tiu yt-dlp-opcio ne estas permesata: {option}'
   Customize Download: 'Agordi…'
   Download Started: 'Komencis elŝuti «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» elŝutiĝos ĉe nemezurata reto'
   Already Downloading: '«{title}» jam elŝutiĝas'
   Stop Recording: "Ĉesigi registradon"
   Recording: "Registrado"
@@ -3589,7 +3602,11 @@ Downloads:
   Time Range and Chapters: Tempa intervalo kaj ĉapitroj
   Start Time: Komenca tempo
   End Time: Fina tempo
+  Time Range Invalid: 'Uzu tempojn kiel 1:30 aŭ 1:02:30, kun la fino post la komenco.'
   Split by Chapters: Dividi en apartajn dosierojn laŭ ĉapitroj
+  Precise Cuts: 'Precizaj tranĉoj'
+  Precise Cuts Help: 'Rekodas la videon por tranĉi ĝin ekzakte je la elektitaj tempoj, kio povas daŭri longe. Alie ĝi elŝutiĝas plenrapide, sed povas komenciĝi kelkajn sekundojn pli frue.'
+  Selected Chapters Only: 'Nur la elektitaj ĉapitroj elŝutiĝas, ĉiu kiel propra dosiero.'
   Remove Segments: Forigi segmentojn
   Subtitles and Metadata: Subtekstoj kaj metadatumoj
   Include Subtitles: Inkluzivi subtekstojn

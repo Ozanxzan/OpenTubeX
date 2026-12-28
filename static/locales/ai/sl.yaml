@@ -258,8 +258,6 @@ Home Page:
   Section moved: Razdelek {section} je premaknjen na mesto {position} od {total}.
   Nothing here yet: Tu za zdaj ni ničesar
   Empty description: Tukaj se bodo prikazali videoposnetki, ki jih začnete gledati, uporabljeni seznami predvajanja, prenosi in opomniki.
-  All sections hidden: Vsi razdelki so skriti
-  All sections hidden description: Prilagodite domačo stran, da znova prikažete razdelek.
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
@@ -1622,6 +1620,8 @@ Settings:
     Update Managed Tools: Posodobi
     Managed Tools Download Error Template: 'Upravljanih orodij ni bilo mogoče prenesti: {errors}'
     Download Folder: Mapa za prenose
+    Download Only on Unmetered Networks: Prenašaj samo v omrežjih brez omejitve prenosa
+    Download Only on Unmetered Networks Description: Prenosi čakajo na Wi-Fi ali drugo omrežje brez omejitve prenosa.
     Global Additional yt-dlp Arguments: Dodatni argumenti yt-dlp
     Concurrent Downloads: Sočasni prenosi
     Bandwidth Limit: Omejitev pasovne širine (KiB/s)
@@ -2219,8 +2219,6 @@ Settings:
     Open On Device: "Odpri v drugi napravi"
     Video Sent: "Videoposnetek je poslan. Naprave brez povezave ga prejmejo ob ponovni povezavi v 24 urah."
     Video Received: "Prejeti videoposnetek: {title}"
-    Previous Auto Sync Notice: "Samodejna sinhronizacija je izklopljena. Prejšnja različica jo je morda izklopila, da bi preprečila izgubo podatkov."
-    Enable Automatic Sync: "Vklopi samodejno sinhronizacijo"
     Destructive Sync Blocked: "Sinhronizacija je bila ustavljena, da se prepreči izguba podatkov. Samodejna sinhronizacija je izklopljena. Odprite nastavitve sinhronizacije in preglejte brisanja."
     Devices: "Naprave"
     Devices Hint: "Preglejte naprave, ki lahko dostopajo do tega računa za sinhronizacijo."
@@ -2509,6 +2507,16 @@ Settings:
     Customize: "Prilagodi zavihke naročnin"
     Hint: "Spremenite vrstni red zavihkov na strani Naročnine. Skriti zavihki ohranijo svoje mesto za takrat, ko jih znova prikažete."
     Hidden: "(skrito)"
+  Watch Page Layout:
+    Title: "Postavitev strani za ogled"
+    Customize: "Prilagodi stran za ogled"
+    Hint: "Povlecite plošče na katero koli stran videoposnetka. Ožja okna združijo obe strani v en stolpec, majhna okna pa uporabljajo privzeto postavitev."
+    Tablet Hint: "Povlecite plošče na katero koli stran videoposnetka. Postavitev velja v ležeči usmerjenosti, manjše tablice pa združijo obe strani v en stolpec."
+    Left of the Video: "Levo od videoposnetka"
+    Below the Video: "Pod videoposnetkom"
+    Right of the Video: "Desno od videoposnetka"
+    Empty: "Ni plošč"
+    Comments Last: "Tukaj vedno zadnje, ker se med drsenjem naloži več komentarjev"
   Profile Setting: "Uporablja samo {profile}. Izberite za uporabo skupne vrednosti."
   Twitch Account Settings:
     Twitch Account Settings: Račun Twitch
@@ -2592,6 +2600,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzura, proxy, posrednik"
     Download Settings:
       Enable Downloads: "brez povezave, shrani videe, prenos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilni podatki, brezžično omrežje
     Password Settings:
       Set Password: "zaklep, PIN, zaščiti nastavitve, geslo"
     Distraction Free Settings:
@@ -2803,7 +2812,7 @@ Video:
   External DRM Protected: "Videoposnetkov z zaščito DRM ni mogoče predvajati v OpenTubeX, saj zahtevajo lastniške zaprtokodne komponente."
   Invalid Media URL: "Neveljaven URL predstavnosti"
   Mark As Fully Watched: Označi kot ogledano do konca
-  AI-generated video summary: "Povzetek videoposnetka, ustvarjen z UI"
+  AI-generated video summary: "YouTubov povzetek z UI"
   Quality and accuracy may vary: "Kakovost in natančnost se lahko razlikujeta"
   Show AI Summary: "Pokaži povzetek z UI"
   No AI summary: "YouTube za ta videoposnetek nima povzetka z UI"
@@ -3363,6 +3372,7 @@ Context Menu:
   Opened in a Background Tab: "Odprto v zavihku v ozadju"
   Open in a Background Tab: "Odpri v zavihku v ozadju"
   Select Tab: Izberi zavihek
+  Select Tabs: Izberi zavihke
   Close Tabs Before: Zapri prejšnje zavihke
   Close Tabs After: Zapri naslednje zavihke
   Close Other Tabs: Zapri druge zavihke
@@ -3490,8 +3500,6 @@ Tab Organizer:
   Load: Naloži
   Unload: Razbremeni
   Reload: Znova naloži
-  Reopen: Znova odpri
-  Incognito: Zasebno
   Unload All: Razbremeni vse
   Close All: Zapri vse
   Ungroup: Odstrani iz skupine
@@ -3677,7 +3685,7 @@ Tooltips:
     Use YouTube-style Shorts: Videoposnetke Shorts prikaže v pokončni mreži na straneh naročnin in kanalov ter uporabi predvajalnik Shorts v slogu YouTuba.
     Loop Shorts: Ko je možnost omogočena, se videoposnetki Shorts samodejno začnejo znova. Ko je onemogočena, se na koncu ustavijo in prikažejo gumb za ponovno predvajanje.
     Autoplay Next Short: Ko je omogočeno, se ob koncu videoposnetka Shorts predvaja naslednji v viru. Zadnji videoposnetek Shorts ter videoposnetek Shorts z odprtimi komentarji ali drugo ploščo namesto tega upoštevata nastavitev Ponavljaj videoposnetke Shorts.
-    Enable Video Zoom: V meniju nastavitev predvajalnika prikaže kontrolnik za povečavo in omogoči povečavo z razmikanjem prstov ali z bližnjicami na tipkovnici ter nato pomikanje po povečanem videoposnetku.
+    Enable Video Zoom: Povečajte v meniju predvajalnika, z razmikanjem prstov ali z bližnjicami. Povlecite z miško ali dvema prstoma, da premaknete sliko.
     Enable Seek History: Do zaprtja aplikacije si zapomni, od kod ste skočili v vsakem videoposnetku. Prikaže seznam zgodovine skokov v meniju nastavitev predvajalnika in omogoči njene bližnjice na tipkovnici.
     Voice-over Translation: "Ob zahtevi za prevod pošlje ID videoposnetka, trajanje in izbrani jezik neuradni Yandexovi storitvi za glasovni prevod."
     Hold to Speed Up: Pritisnite in pridržite predvajalnik ali pridržite preslednico, da začasno pomnožite trenutno hitrost predvajanja z izbrano vrednostjo.
@@ -3709,6 +3717,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoposnetki se shranijo v to mapo. Če želite uporabiti sistemsko mapo Prenosi, pustite prazno.
     Download Folder iOS: Videoposnetki se shranijo v to mapo. Pustite prazno, če želite uporabiti mapo aplikacije v Datotekah, ki se izbriše skupaj z aplikacijo.
+    Download Only on Unmetered Networks: Ko omrežje postane omejeno, na primer pri mobilnih podatkih, se prenosi v teku ustavijo in se nadaljujejo pozneje. V Androidu se posnetki v živo končajo in shranijo.
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
@@ -3739,6 +3748,7 @@ Tooltips:
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
     Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
+    AI Video Summaries: "Te povzetke zagotavlja YouTube, vendar ne za vsak videoposnetek."
     Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. V obeh primerih ne pošiljajo obvestil. Prikaži prezre sezname.
     Hide Channels: "Vnesite ID kanala YouTube ali naslov kanala na drugem spletnem mestu, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin, priporočil ter seznamov drugih spletnih mest. ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami."
     Hide Subscriptions Live: To nastavitev preglasi nastavitev »{appWideSetting}« za celotno aplikacijo v podrazdelku »{subsection}« razdelka »{settingsSection}«
@@ -3995,6 +4005,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ta možnost yt-dlp ni dovoljena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Začel se je prenos »{title}«'
+  Download Waiting for Unmetered Network: '»{title}« se bo prenesel v omrežju brez omejitve prenosa'
   Already Downloading: '»{title}« se že prenaša'
   Stop Recording: "Ustavi snemanje"
   Recording: "Snemanje"
@@ -4063,7 +4074,11 @@ Downloads:
   Time Range and Chapters: Časovni razpon in poglavja
   Start Time: Začetni čas
   End Time: Končni čas
+  Time Range Invalid: 'Uporabite čase, kot sta 1:30 ali 1:02:30, konec pa mora biti po začetku.'
   Split by Chapters: Razdeli v ločene datoteke po poglavjih
+  Precise Cuts: 'Natančno rezanje'
+  Precise Cuts Help: 'Znova kodira videoposnetek, da ga izreže točno ob izbranih časih, kar lahko traja dolgo. Sicer se prenese s polno hitrostjo, vendar se lahko začne nekaj sekund prej.'
+  Selected Chapters Only: 'Prenesejo se samo izbrana poglavja, vsako kot svoja datoteka.'
   Remove Segments: Odstrani odseke
   Subtitles and Metadata: Podnapisi in metapodatki
   Include Subtitles: Vključi podnapise
@@ -4358,6 +4373,7 @@ Subscription Groups:
   Delete Group: Izbriši skupino
   Delete Prompt: Ali želite izbrisati skupino "{groupName}"? Naročnine na njene kanale bodo ohranjene.
   Empty Group: Ta skupina nima kanalov iz trenutnega profila.
+  No Channels Here: Tukaj ni kanalov iz te skupine.
   Save Failed: Skupine ni bilo mogoče shraniti.
   Delete Failed: Skupine ni bilo mogoče izbrisati.
   Group Icon: Ikona skupine
@@ -4365,6 +4381,7 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale v Vse
   Show Channels in All Description: Ko je onemogočeno, so kanali, ki pripadajo samo tej skupini, skriti iz vira naročnin Vse.
   All Hidden From All: Vsi kanali v trenutnem profilu so skriti iz vira Vse.
+  Hidden From All Here: Vsi kanali tukaj so skriti iz vira Vse.
   Ungrouped: Brez skupine
   No Ungrouped Channels: Vsak kanal v trenutnem profilu je v skupini.
 Yattee Server:

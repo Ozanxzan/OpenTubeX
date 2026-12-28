@@ -228,7 +228,6 @@
       <WatchVideoToolbar
         :actions="toolbarActions"
         :overflow-order="OVERFLOW_ORDER"
-        :dropdown-portal="channelSettingDropdownPortal"
         :labeled="phone"
       >
         <template
@@ -431,7 +430,10 @@ import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useDeviceToolbarAction } from '../../helpers/tab-device-menu'
+import { useTabContext } from '../../tabs/TabContext'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
+import { getWatchPageLayoutAction } from '../../composables/useWatchPageLayout'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { CHANNEL_PREFERENCE_TYPES } from '../../helpers/channel-preferences'
 
@@ -727,6 +729,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  /** Whether the More menu offers the editor of the page's layout */
+  layoutEditorOffered: {
+    type: Boolean,
+    default: false
+  },
   channelSettingDropdownPortal: {
     type: Boolean,
     default: false
@@ -766,6 +773,9 @@ const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .map(({ type }) => type)
   .filter(type => type !== 'playbackSpeed' || props.playbackRateAdjustable === true))
 
+const { tabId } = useTabContext()
+const openOnDevice = useDeviceToolbarAction(() => props.offline ? null : { videoId: props.id, title: props.title, tabId }, t)
+
 /**
  * Actions without menus of their own, in toolbar order. They move to the More
  * menu when the even layout cannot fit every button.
@@ -789,14 +799,12 @@ const toolbarActions = computed(() => ({
     label: t('Video.Player.Cast'),
     icon: ['fas', 'cast'],
     active: props.casting,
-    opensOverlay: true,
     run: trigger => emit('open-cast-menu', trigger)
   },
   channelSettings: {
     visible: props.phone && Boolean(channelSettingsButton.value?.hasActions),
     label: t('Video.Save Channel Setting'),
     icon: ['fas', 'floppy-disk'],
-    opensOverlay: true,
     run: trigger => channelSettingsButton.value?.openMenu(trigger)
   },
   sponsorBlock: {
@@ -805,7 +813,6 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'shield-halved'],
     active: props.sponsorBlockPanelOpen,
     panel: true,
-    opensOverlay: !props.sponsorBlockPanelOpen,
     run: () => emit('toggle-sponsorblock-info')
   },
   liveChat: {
@@ -814,7 +821,6 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'message'],
     active: props.liveChatOpen,
     panel: true,
-    opensOverlay: !props.liveChatOpen,
     run: () => emit('toggle-live-chat')
   },
   transcript: {
@@ -823,7 +829,6 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'file-lines'],
     active: props.transcriptOpen,
     panel: true,
-    opensOverlay: !props.transcriptOpen,
     run: () => emit('toggle-transcript')
   },
   metadataHistory: {
@@ -832,7 +837,6 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'clock-rotate-left'],
     active: showMetadataHistory.value,
     panel: true,
-    opensOverlay: true,
     run: () => { showMetadataHistory.value = true }
   },
   externalPlayer: {
@@ -847,7 +851,6 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'file-video'],
     active: showFormatPrompt.value,
     panel: true,
-    opensOverlay: true,
     run: openFormatPrompt
   },
   saveThumbnail: {
@@ -855,7 +858,9 @@ const toolbarActions = computed(() => ({
     label: t('Video.Save Thumbnail'),
     icon: ['fas', 'file-image'],
     run: saveThumbnail
-  }
+  },
+  openOnDevice: openOnDevice.value,
+  ...(!props.hideFullscreenDockActions && !props.phone && { customizeLayout: getWatchPageLayoutAction(t, props.layoutEditorOffered) })
 }))
 
 // The order in which actions move to the More menu

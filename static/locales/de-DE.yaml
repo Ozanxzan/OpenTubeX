@@ -185,8 +185,6 @@ Home Page:
   Section moved: '{section} wurde an Position {position} von {total} verschoben.'
   Nothing here yet: Hier ist noch nichts
   Empty description: Begonnene Videos, verwendete Playlists, Downloads und Erinnerungen erscheinen hier.
-  All sections hidden: Alle Bereiche sind ausgeblendet
-  All sections hidden description: Passe die Startseite an, um wieder einen Bereich anzuzeigen.
 
 Subscriptions:
   Refresh Cancel Failed: Die Aktualisierung konnte nicht abgebrochen werden. Versuche es erneut.
@@ -753,6 +751,16 @@ Settings:
     Customize: Abo-Registerkarten anpassen
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
     Hidden: (ausgeblendet)
+  Watch Page Layout:
+    Title: "Layout der Wiedergabeseite"
+    Customize: "Wiedergabeseite anpassen"
+    Hint: "Ziehe die Bereiche an eine beliebige Seite des Videos. Schmalere Fenster fassen beide Seiten in einer Spalte zusammen, und kleine Fenster verwenden das Standardlayout."
+    Tablet Hint: "Ziehe die Bereiche an eine beliebige Seite des Videos. Das Layout gilt im Querformat, und kleinere Tablets fassen beide Seiten in einer Spalte zusammen."
+    Left of the Video: "Links vom Video"
+    Below the Video: "Unter dem Video"
+    Right of the Video: "Rechts vom Video"
+    Empty: "Keine Bereiche"
+    Comments Last: "Hier immer an letzter Stelle, da beim Scrollen weitere Kommentare geladen werden"
   # On Settings Page
   Settings: Einstellungen
   Categories:
@@ -2297,6 +2305,8 @@ Settings:
     Update Managed Tools: Aktualisieren
     Managed Tools Download Error Template: 'Die verwalteten Tools konnten nicht heruntergeladen werden: {errors}'
     Download Folder: Download-Ordner
+    Download Only on Unmetered Networks: Nur in ungetakteten Netzwerken herunterladen
+    Download Only on Unmetered Networks Description: Downloads warten auf WLAN oder ein anderes ungetaktetes Netzwerk.
     Global Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
@@ -2591,8 +2601,6 @@ Settings:
     Open On Device: "Auf anderem Gerät öffnen"
     Video Sent: "Video gesendet. Geräte, die offline sind, erhalten es innerhalb von 24 Stunden beim erneuten Verbinden."
     Video Received: "Video empfangen: {title}"
-    Previous Auto Sync Notice: "Die automatische Synchronisierung ist ausgeschaltet. Eine frühere Version hat sie möglicherweise deaktiviert, um Datenverlust zu verhindern."
-    Enable Automatic Sync: "Automatische Synchronisierung einschalten"
     Destructive Sync Blocked: "Die Synchronisierung wurde gestoppt, um Datenverlust zu verhindern. Die automatische Synchronisierung ist ausgeschaltet. Prüfe die Löschungen in den Synchronisierungseinstellungen."
     Sync Settings: Synchronisierung
     Watch stats: Wiedergabestatistik
@@ -2855,6 +2863,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, zensur"
     Download Settings:
       Enable Downloads: "offline, videos speichern, herunterladen"
+      Download Only on Unmetered Networks: WLAN, WiFi, Wi-Fi, mobile Daten, Mobilfunk
     Password Settings:
       Set Password: "sperre, PIN, einstellungen schützen"
     Distraction Free Settings:
@@ -3016,7 +3025,7 @@ Video:
   Video Title Unavailable: Videotitel nicht verfügbar
   Live videos cannot be marked as watched: 'Livestreams und anstehende Videos können erst nach ihrem Ende als angesehen markiert werden'
   Mark As Fully Watched: Als vollständig angesehen markieren
-  AI-generated video summary: "KI-generierte Videozusammenfassung"
+  AI-generated video summary: "YouTubes KI-Zusammenfassung"
   Quality and accuracy may vary: "Qualität und Genauigkeit können variieren"
   Show AI Summary: KI-Zusammenfassung anzeigen
   No AI summary: YouTube hat keine KI-Zusammenfassung für dieses Video
@@ -3982,7 +3991,7 @@ Tooltips:
     Autoplay Next Short: >-
       Wenn aktiviert, wird nach dem Ende eines Shorts der nächste Short im Feed abgespielt. Für den letzten Short und Shorts
       mit geöffneten Kommentaren oder einem anderen Bereich gilt stattdessen „Shorts wiederholen“.
-    Enable Video Zoom: Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und lässt dich mit zwei Fingern oder mit Tastenkürzeln zoomen und das gezoomte Video anschließend verschieben.
+    Enable Video Zoom: Zoome über das Player-Menü, durch Auseinanderziehen zweier Finger oder mit Tastenkürzeln. Ziehe mit der Maus oder zwei Fingern, um den Ausschnitt zu verschieben.
     Double-Tap the Sides to Skip: Tippe doppelt auf die rechte Seite des Videos, um vorzuspulen, oder auf die linke Seite, um zurückzuspulen, jeweils um das Intervall für Vor-/Zurückspulen. Jedes weitere Tippen auf dieselbe Seite spult erneut.
     Double-Tap With Two Fingers to Skip Chapters: Tippe mit zwei Fingern doppelt auf die rechte Seite des Videos, um zum nächsten Kapitel zu springen, oder auf die linke Seite, um zum Anfang des aktuellen Kapitels zurückzukehren. In den ersten 3 Sekunden eines Kapitels springt die linke Seite stattdessen zum vorherigen Kapitel, sodass du durch Wiederholen kapitelweise zurückgehst.
     Enable Seek History: >-
@@ -4032,6 +4041,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videos werden in diesem Ordner gespeichert. Leer lassen, um den Downloads-Ordner deines Systems zu verwenden.
     Download Folder iOS: Videos werden in diesem Ordner gespeichert. Leer lassen, um den App-Ordner in „Dateien“ zu verwenden, der zusammen mit der App gelöscht wird.
+    Download Only on Unmetered Networks: Wird das Netzwerk getaktet, zum Beispiel bei mobilen Daten, werden laufende Downloads angehalten und später fortgesetzt. Unter Android werden Live-Aufnahmen beendet und gespeichert.
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
@@ -4062,6 +4072,7 @@ Tooltips:
     Limits Without Watch Statistics: "Was du bei deaktivierten Wiedergabestatistiken ansiehst, zählt nach einem Neustart der App nicht mehr."
     Take a Break Reminder: "Pausiert das Video nach dieser Wiedergabedauer. Eine Pause von 10 Minuten oder länger setzt die Zählung zurück."
     Bedtime Reminder: "Pausiert das Video und erinnert dich zwischen Beginn und Ende daran, mit dem Ansehen aufzuhören."
+    AI Video Summaries: "YouTube stellt diese Zusammenfassungen bereit, aber nicht für jedes Video."
     Blocked Items: "Ausblenden entfernt Videos, Playlists und Kanäle, auf die die Listen unten zutreffen. Unscharf darstellen zeigt sie verschwommen, bis du sie aufdeckst. In beiden Fällen lösen sie keine Benachrichtigungen aus. Anzeigen ignoriert die Listen."
     Hide Channels: "Gib eine YouTube-Kanal-ID oder die Adresse eines Kanals auf einer anderen Website ein, um alle seine Videos, Playlists und den Kanal selbst in der Suche, den Trends, den beliebtesten und den empfohlenen Videos sowie in den Listen anderer Websites auszublenden. Kanal-IDs müssen vollständig übereinstimmen, und es wird zwischen Groß- und Kleinschreibung unterschieden."
     Hide Subscriptions Live: Diese Einstellung wird durch die App-weite Einstellung „{appWideSetting}“ im Abschnitt „{subsection}“ der „{settingsSection}“ außer Kraft gesetzt
@@ -4184,6 +4195,7 @@ Subscription Groups:
   Delete Group: Gruppe löschen
   Delete Prompt: Gruppe „{groupName}“ löschen? Ihre Kanäle bleiben abonniert.
   Empty Group: Diese Gruppe enthält keine Kanäle aus dem aktuellen Profil.
+  No Channels Here: Hier gibt es keine Kanäle aus dieser Gruppe.
   Save Failed: Die Gruppe konnte nicht gespeichert werden.
   Delete Failed: Die Gruppe konnte nicht gelöscht werden.
   Group Icon: Gruppensymbol
@@ -4191,6 +4203,7 @@ Subscription Groups:
   Show Channels in All: Kanäle unter „Alle“ anzeigen
   Show Channels in All Description: Wenn deaktiviert, werden Kanäle, die nur in dieser Gruppe sind, im Abo-Feed „Alle“ ausgeblendet.
   All Hidden From All: Alle Kanäle aus dem aktuellen Profil sind im Feed „Alle“ ausgeblendet.
+  Hidden From All Here: Alle Kanäle hier sind im Feed „Alle“ ausgeblendet.
   Ungrouped: Ohne Gruppe
   No Ungrouped Channels: Jeder Kanal im aktuellen Profil ist in einer Gruppe.
 Clipboard:
@@ -4427,6 +4440,7 @@ Context Menu:
   Open in a Background Tab: "In einem Hintergrund-Tab öffnen"
   Background Tab: Hintergrund-Tab
   Select Tab: Tab auswählen
+  Select Tabs: Tabs auswählen
   Close Tabs Before: Tabs davor schließen
   Close Tabs After: Tabs danach schließen
   Close Other Tabs: Andere Tabs schließen
@@ -4553,8 +4567,6 @@ Tab Organizer:
   Load: Laden
   Unload: Entladen
   Reload: Neu laden
-  Reopen: Wieder öffnen
-  Incognito: Inkognito
   Unload All: Alle entladen
   Close All: Alle schließen
   Ungroup: Gruppierung aufheben
@@ -4781,6 +4793,7 @@ Downloads:
   Download Playlist: Wiedergabeliste herunterladen
   Customize Download: Anpassen…
   Download Started: Download von „{title}“ gestartet
+  Download Waiting for Unmetered Network: '„{title}“ wartet auf ein ungetaktetes Netzwerk'
   Already Downloading: „{title}“ wird bereits heruntergeladen
   Downloading: Wird heruntergeladen
   Queue: Warteschlange
@@ -4839,7 +4852,11 @@ Downloads:
   Time Range and Chapters: Zeitbereich und Kapitel
   Start Time: Startzeit
   End Time: Endzeit
+  Time Range Invalid: 'Verwende Zeiten wie 1:30 oder 1:02:30, mit dem Ende nach dem Start.'
   Split by Chapters: Nach Kapiteln in separate Dateien aufteilen
+  Precise Cuts: 'Exakt schneiden'
+  Precise Cuts Help: 'Kodiert das Video neu, um es genau an den gewählten Zeiten zu schneiden, was lange dauern kann. Sonst wird es mit voller Geschwindigkeit heruntergeladen, kann aber einige Sekunden früher beginnen.'
+  Selected Chapters Only: 'Nur die ausgewählten Kapitel werden heruntergeladen, jedes als eigene Datei.'
   Remove Segments: Segmente entfernen
   Subtitles and Metadata: Untertitel und Metadaten
   Include Subtitles: Untertitel einbeziehen

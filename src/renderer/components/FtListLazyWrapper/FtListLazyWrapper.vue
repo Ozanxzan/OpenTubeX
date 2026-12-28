@@ -107,6 +107,7 @@
 import { computed, effectScope, onBeforeUnmount, reactive, ref, useAttrs, useTemplateRef, watch } from 'vue'
 import {
   getRememberedListItemHeight,
+  hasOpenPopup,
   observeWindowedListItem,
   remeasureAllWindowedLists,
   rememberListItemHeight,
@@ -128,8 +129,7 @@ import {
 } from './lazyListComponents'
 
 import store from '../../store/index'
-import { isOnAiSlopList } from '../../helpers/aiSlopList'
-import { isVideoHiddenByPreferences, matchesForbiddenText } from '../../helpers/subscriptionFilters'
+import { isChannelHiddenByPreferences, isPlaylistHiddenByPreferences, isVideoHiddenByPreferences, matchesForbiddenText } from '../../helpers/subscriptionFilters'
 import { externalMediaHistoryItem, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 
 // Functional pass-through avoids mounting a full FtBlockedItem component
@@ -331,43 +331,13 @@ function isHidden({ hiddenChannelNames, hiddenVideoIds, forbiddenTitles, otherFi
       membersOnlyChannelIds: otherFilters && props.hideMembersOnly ? store.getters.getMembersOnlyChannelIdSet : null
     })
   } else if (dataType === 'channel') {
-    const attrsToCheck = [
-      // Local API
-      props.data.id,
-      props.data.name,
-      // Invidious API
-      // https://docs.invidious.io/api/common_types/#channelobject
-      props.data.author,
-      props.data.authorId,
-    ]
-
-    const lowerCaseName = props.data.name?.toLowerCase()
-
-    // hide channels by author
-    return attrsToCheck.some(a => a != null && hiddenChannelNames.has(a)) ||
-      (otherFilters && isOnAiSlopList(aiSlopChannels.value, { authorId: props.data.id ?? props.data.authorId })) ||
-      matchesForbiddenText(lowerCaseName, forbiddenTitles)
+    return isChannelHiddenByPreferences(props.data, {
+      hiddenChannelNames,
+      aiSlopChannels: otherFilters ? aiSlopChannels.value : EMPTY_SET,
+      forbiddenTitles,
+    })
   } else if (dataType === 'playlist') {
-    const lowerCaseTitle = props.data.title?.toLowerCase()
-    const lowerCaseChannelName = props.data.channelName?.toLowerCase()
-
-    if (matchesForbiddenText(lowerCaseTitle, forbiddenTitles) ||
-      matchesForbiddenText(lowerCaseChannelName, forbiddenTitles)) {
-      return true
-    }
-
-    const attrsToCheck = [
-      // Local API
-      props.data.channelId,
-      props.data.channelName,
-      // Invidious API
-      // https://docs.invidious.io/api/common_types/#playlistobject
-      props.data.author,
-      props.data.authorId,
-    ]
-
-    // hide playlists by author
-    return attrsToCheck.some(a => a != null && hiddenChannelNames.has(a))
+    return isPlaylistHiddenByPreferences(props.data, { hiddenChannelNames, forbiddenTitles })
   }
   return false
 }
@@ -465,7 +435,7 @@ if (windowed) {
         }
         return nearViewport || props.isVideoDragging ||
           element.contains(document.activeElement) ||
-          !!element.querySelector('[aria-expanded="true"], [role="dialog"], [contenteditable="true"]')
+          hasOpenPopup(element) || !!element.querySelector('[contenteditable="true"]')
       },
       suspended: isSuspended(),
     })

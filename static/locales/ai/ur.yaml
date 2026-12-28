@@ -284,8 +284,6 @@ Home Page:
   Section moved: '{section} کو {total} میں سے {position} مقام پر منتقل کر دیا گیا۔'
   Nothing here yet: یہاں ابھی کچھ نہیں ہے
   Empty description: آپ کی شروع کردہ ویڈیوز، استعمال کردہ پلے لسٹس، ڈاؤن لوڈز اور یاد دہانیاں یہاں ظاہر ہوں گی۔
-  All sections hidden: تمام سیکشن پوشیدہ ہیں
-  All sections hidden description: کسی سیکشن کو دوبارہ دکھانے کے لیے ہوم کو حسب ضرورت بنائیں۔
   Hide subscribed channels: سبسکرائب کیے گئے چینلز چھپائیں
   Hide subscribed channels description: ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، تاکہ نئے چینلز کو زیادہ جگہ ملے۔
 Subscriptions:
@@ -454,6 +452,7 @@ Subscription Groups:
   Delete Group: گروپ حذف کریں
   Delete Prompt: گروپ "{groupName}" حذف کریں؟ اس کے چینلز کی سبسکرپشن برقرار رہے گی۔
   Empty Group: موجودہ پروفائل میں اس گروپ میں کوئی چینل نہیں ہے۔
+  No Channels Here: یہاں اس گروپ کا کوئی چینل نہیں ہے۔
   Save Failed: گروپ محفوظ نہیں ہو سکا۔
   Delete Failed: گروپ حذف نہیں ہو سکا۔
   Group Icon: گروپ آئیکن
@@ -461,6 +460,7 @@ Subscription Groups:
   Show Channels in All: '"تمام" میں چینلز دکھائیں'
   Show Channels in All Description: 'غیر فعال ہونے پر، صرف اس گروپ میں شامل چینلز "تمام" سبسکرپشن فیڈ سے پوشیدہ رہتے ہیں۔'
   All Hidden From All: 'موجودہ پروفائل کے تمام چینلز "تمام" فیڈ سے پوشیدہ ہیں۔'
+  Hidden From All Here: یہاں کے تمام چینلز "تمام" فیڈ سے پوشیدہ ہیں۔
   Ungrouped: بغیر گروپ
   No Ungrouped Channels: موجودہ پروفائل کا ہر چینل کسی گروپ میں ہے۔
 Trending:
@@ -1525,6 +1525,8 @@ Settings:
     Update Managed Tools: اپ ڈیٹ کریں
     Managed Tools Download Error Template: 'منظم ٹولز ڈاؤن لوڈ نہیں ہو سکے: {errors}'
     Download Folder: ڈاؤن لوڈ فولڈر
+    Download Only on Unmetered Networks: صرف ان میٹرڈ نیٹ ورکس پر ڈاؤن لوڈ کریں
+    Download Only on Unmetered Networks Description: ڈاؤن لوڈز وائی فائی یا کسی اور ان میٹرڈ نیٹ ورک کا انتظار کرتی ہیں۔
     Global Additional yt-dlp Arguments: اضافی yt-dlp آرگیومینٹس
     Concurrent Downloads: بیک وقت ڈاؤن لوڈز
     Bandwidth Limit: بینڈوڈتھ کی حد (KiB/s)
@@ -2068,8 +2070,6 @@ Settings:
     Open On Device: کسی دوسرے ڈیوائس پر کھولیں
     Video Sent: ویڈیو بھیج دی گئی۔ آف لائن ڈیوائسز دوبارہ منسلک ہونے پر اسے 24 گھنٹے تک وصول کر سکتے ہیں۔
     Video Received: 'ویڈیو موصول ہوئی: {title}'
-    Previous Auto Sync Notice: خودکار سنک بند ہے۔ ممکن ہے کسی پرانے ورژن نے ڈیٹا کے نقصان سے بچنے کے لیے اسے غیر فعال کر دیا ہو۔
-    Enable Automatic Sync: خودکار سنک فعال کریں
     Destructive Sync Blocked: ڈیٹا کے نقصان سے بچنے کے لیے سنک روک دی گئی۔ خودکار سنک بند ہے۔ حذف شدگیوں کا جائزہ لینے کے لیے سنک سیٹنگز کھولیں۔
     Sync Settings: سنک
     Watch stats: دیکھنے کے اعداد و شمار
@@ -2329,6 +2329,16 @@ Settings:
     Customize: "سبسکرپشن ٹیبز کو حسب ضرورت بنائیں"
     Hint: "سبسکرپشنز صفحے پر ٹیبز کی ترتیب تبدیل کریں۔ چھپے ہوئے ٹیبز دوبارہ دکھانے کے لیے اپنی جگہ برقرار رکھتے ہیں۔"
     Hidden: "(چھپا ہوا)"
+  Watch Page Layout:
+    Title: "واچ پیج کا لے آؤٹ"
+    Customize: "واچ پیج کو حسب ضرورت بنائیں"
+    Hint: "پینلز کو ویڈیو کی کسی بھی طرف گھسیٹیں۔ تنگ ونڈوز دونوں اطراف کو ایک کالم میں رکھتی ہیں، اور چھوٹی ونڈوز ڈیفالٹ لے آؤٹ استعمال کرتی ہیں۔"
+    Tablet Hint: "پینلز کو ویڈیو کی کسی بھی طرف گھسیٹیں۔ یہ لے آؤٹ افقی حالت میں لاگو ہوتا ہے، اور چھوٹے ٹیبلٹ دونوں اطراف کو ایک کالم میں رکھتے ہیں۔"
+    Left of the Video: "ویڈیو کے بائیں"
+    Below the Video: "ویڈیو کے نیچے"
+    Right of the Video: "ویڈیو کے دائیں"
+    Empty: "کوئی پینل نہیں"
+    Comments Last: "یہاں ہمیشہ آخر میں، کیونکہ اسکرول کرنے پر مزید تبصرے لوڈ ہوتے ہیں"
   Profile Setting: "صرف {profile} استعمال کرتا ہے۔ اس کے بجائے مشترکہ قدر استعمال کرنے کے لیے منتخب کریں۔"
   Twitch Account Settings:
     Twitch Account Settings: Twitch اکاؤنٹ
@@ -2412,6 +2422,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, سنسرشپ, پراکسی"
     Download Settings:
       Enable Downloads: "آف لائن, ویڈیوز محفوظ کریں, ڈاؤن لوڈ"
+      Download Only on Unmetered Networks: وائی فائی, wifi, Wi-Fi, موبائل ڈیٹا
     Password Settings:
       Set Password: "لاک, PIN, سیٹنگز محفوظ کریں, پاس ورڈ"
     Distraction Free Settings:
@@ -2584,7 +2595,7 @@ Video:
   Live videos cannot be marked as watched: 'لائیو اسٹریمز اور آنے والی ویڈیوز کو ختم ہونے تک دیکھی گئی کے طور پر نشان زد نہیں کیا جا سکتا'
   Play in Background: "پس منظر میں چلائیں"
   Mark As Fully Watched: مکمل دیکھی گئی نشان زد کریں
-  AI-generated video summary: AI سے تیار کردہ ویڈیو کا خلاصہ
+  AI-generated video summary: "YouTube کا AI خلاصہ"
   Quality and accuracy may vary: معیار اور درستگی مختلف ہو سکتی ہے
   Show AI Summary: "AI خلاصہ دکھائیں"
   No AI summary: "YouTube کے پاس اس ویڈیو کا کوئی AI خلاصہ نہیں ہے"
@@ -3061,6 +3072,7 @@ Context Menu:
   Opened in a Background Tab: پس منظر کے ٹیب میں کھولا گیا
   Open in a Background Tab: پس منظر کے ٹیب میں کھولیں
   Select Tab: ٹیب منتخب کریں
+  Select Tabs: ٹیبز منتخب کریں
   Close Tabs Before: پہلے والے ٹیبز بند کریں
   Close Tabs After: بعد والے ٹیبز بند کریں
   Close Other Tabs: دوسرے ٹیبز بند کریں
@@ -3188,8 +3200,6 @@ Tab Organizer:
   Load: لوڈ کریں
   Unload: ان لوڈ کریں
   Reload: دوبارہ لوڈ کریں
-  Reopen: دوبارہ کھولیں
-  Incognito: پوشیدگی
   Unload All: سب ان لوڈ کریں
   Close All: سب بند کریں
   Ungroup: گروپ ختم کریں
@@ -3345,7 +3355,7 @@ Tooltips:
     Use YouTube-style Shorts: سبسکرپشن اور چینل صفحات پر شارٹس کو عمودی گرڈ میں دکھاتا ہے اور YouTube طرز کا شارٹس پلیئر استعمال کرتا ہے۔
     Loop Shorts: فعال ہونے پر شارٹس خود بخود دوبارہ شروع ہوتے ہیں۔ غیر فعال ہونے پر شارٹس آخر میں رک جاتے ہیں اور دوبارہ چلانے کا بٹن دکھاتے ہیں۔
     Autoplay Next Short: فعال ہونے پر، ایک شارٹ ختم ہونے پر فیڈ کا اگلا شارٹ چلتا ہے۔ آخری شارٹ، اور وہ شارٹ جس کے تبصرے یا کوئی اور پینل کھلا ہو، اس کے بجائے شارٹس لوپ کریں کی ترتیب پر عمل کرتے ہیں۔
-    Enable Video Zoom: پلیئر کے سیٹنگز مینو میں زوم کنٹرول دکھاتا ہے اور آپ کو دو انگلیوں سے پنچ کر کے یا کی بورڈ شارٹ کٹس سے زوم کرنے اور پھر زوم شدہ ویڈیو کو پین کرنے دیتا ہے۔
+    Enable Video Zoom: پلیئر کے مینو، دو انگلیوں کی پنچ یا شارٹ کٹس سے زوم کریں۔ تصویر کو پین کرنے کے لیے ماؤس یا دو انگلیوں سے گھسیٹیں۔
     Enable Seek History: ایپ بند ہونے تک ہر ویڈیو میں یاد رکھتا ہے کہ آپ کہاں سے آگے پیچھے گئے۔ پلیئر کے سیٹنگز مینو میں سیک ہسٹری کی فہرست دکھاتا ہے اور اس کے کی بورڈ شارٹ کٹس فعال کرتا ہے۔
     Pause on Stream Recovery: جب ویڈیو اسٹریم ناکام ہو اور پلیئر اسے دوبارہ لوڈ کرے یا کسی دوسرے فارمیٹ یا انجن پر منتقل ہو، تو پلے بیک روکیں اور ایرر کو پلیئر کے اوپر اس وقت تک رکھیں جب تک آپ اسے بند نہ کریں۔ غیر فعال ہونے پر پلے بیک جاری رہتا ہے اور ایرر مختصر طور پر نوٹیفکیشن کے طور پر ظاہر ہوتا ہے۔
     Pause When Muted: "جب آپ ویڈیو کی آواز بند کریں یا والیوم 0 تک کم کریں تو ویڈیو کو روک دیتا ہے، اور جب آپ دوبارہ والیوم بڑھائیں تو اسے دوبارہ شروع کر دیتا ہے۔ Android اور iOS پر، یہ آلے کے میڈیا والیوم پر بھی لاگو ہوتا ہے۔"
@@ -3379,6 +3389,7 @@ Tooltips:
   Download Settings:
     Download Folder: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ اپنے سسٹم کا ڈاؤن لوڈز فولڈر استعمال کرنے کے لیے خالی چھوڑیں۔
     Download Folder iOS: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ Files میں ایپ کا فولڈر استعمال کرنے کے لیے خالی چھوڑیں، جو ایپ کے ساتھ ہی حذف ہو جاتا ہے۔
+    Download Only on Unmetered Networks: جب نیٹ ورک میٹرڈ ہو جائے، جیسے موبائل ڈیٹا پر، تو جاری ڈاؤن لوڈز رک جاتی ہیں اور بعد میں جاری رہتی ہیں۔ Android پر لائیو ریکارڈنگز ختم ہو کر محفوظ ہو جاتی ہیں۔
     Global Additional yt-dlp Arguments: ہر ڈاؤن لوڈ کے لیے yt-dlp کو دیے جانے والے اضافی کمانڈ لائن آرگیومینٹس، مثلاً --cookies-from-browser firefox۔
     Concurrent Downloads: yt-dlp جابز کی زیادہ سے زیادہ تعداد جو ایک ساتھ چل سکتی ہیں۔
     Bandwidth Limit: اس حد کو بیک وقت جابز میں تقسیم کر کے قطار کی مجموعی منتقلی کی شرح محدود کرتا ہے۔ کوئی حد نہ رکھنے کے لیے 0 درج کریں۔
@@ -3409,6 +3420,7 @@ Tooltips:
     Take a Break Reminder: اتنی دیر دیکھنے کے بعد ویڈیو روک دیتا ہے۔ 10 منٹ یا اس سے زیادہ کا وقفہ گنتی دوبارہ شروع کر دیتا ہے۔
     Bedtime Reminder: آغاز اور اختتامی وقت کے درمیان ویڈیو روکتا ہے اور آپ کو دیکھنا بند کرنے کی یاد دہانی کراتا ہے۔
     Shorten View Counts: "وہ تعداد جو YouTube پہلے ہی گول کر چکا ہو مختصر شکل میں دکھاتا ہے، مثلاً 14,000 کے بجائے 14 ہزار۔ درست تعداد مکمل رہتی ہے۔"
+    AI Video Summaries: "یہ خلاصے YouTube فراہم کرتا ہے، لیکن ہر ویڈیو کے لیے نہیں۔"
     Blocked Items: چھپائیں نیچے دی گئی فہرستوں سے مطابقت رکھنے والی ویڈیوز، پلے لسٹس اور چینلز کو ہٹا دیتا ہے۔ دھندلا کریں انہیں اس وقت تک دھندلا دکھاتا ہے جب تک آپ انہیں ظاہر نہ کریں۔ دونوں صورتوں میں ان کی اطلاعات نہیں آتیں۔ دکھائیں فہرستوں کو نظر انداز کرتا ہے۔
     Show Watch Dates: ویڈیو فہرستوں میں دیکھی گئی ویڈیوز کے نیچے دکھاتا ہے کہ آپ نے انہیں آخری بار کب دیکھا۔
     Minimum Views in Search Results: "کم ویوز والی ویڈیوز کو تلاش کے نتائج سے چھپاتا ہے۔ لائیو اسٹریمز، آنے والے پریمیئرز اور ویو کاؤنٹ کے بغیر ویڈیوز نظر آتی رہتی ہیں۔"
@@ -3589,6 +3601,7 @@ Downloads:
   Unsupported yt-dlp Option: 'yt-dlp کا یہ آپشن قابل اجازت نہیں ہے: {option}'
   Customize Download: 'حسب ضرورت بنائیں…'
   Download Started: '"{title}" کی ڈاؤن لوڈ شروع ہو گئی'
+  Download Waiting for Unmetered Network: '"{title}" ان میٹرڈ نیٹ ورک پر ڈاؤن لوڈ ہوگی'
   Already Downloading: '"{title}" پہلے ہی ڈاؤن لوڈ ہو رہا ہے'
   Stop Recording: "ریکارڈنگ روکیں"
   Recording: "ریکارڈ ہو رہا ہے"
@@ -3657,7 +3670,11 @@ Downloads:
   Time Range and Chapters: وقت کی حد اور چیپٹرز
   Start Time: آغاز کا وقت
   End Time: اختتام کا وقت
+  Time Range Invalid: '1:30 یا 1:02:30 جیسے اوقات استعمال کریں، اور اختتام آغاز کے بعد ہو۔'
   Split by Chapters: چیپٹرز کے لحاظ سے الگ فائلوں میں تقسیم کریں
+  Precise Cuts: 'درست کٹائی'
+  Precise Cuts Help: 'ویڈیو کو منتخب اوقات پر بالکل درست کاٹنے کے لیے دوبارہ انکوڈ کرتا ہے، جس میں کافی وقت لگ سکتا ہے۔ ورنہ یہ پوری رفتار سے ڈاؤن لوڈ ہوتی ہے، لیکن چند سیکنڈ پہلے شروع ہو سکتی ہے۔'
+  Selected Chapters Only: 'صرف منتخب چیپٹرز ڈاؤن لوڈ ہوتے ہیں، ہر ایک اپنی الگ فائل میں۔'
   Remove Segments: سیگمنٹس ہٹائیں
   Subtitles and Metadata: سب ٹائٹلز اور میٹا ڈیٹا
   Include Subtitles: سب ٹائٹلز شامل کریں

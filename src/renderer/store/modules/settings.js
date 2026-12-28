@@ -68,6 +68,7 @@ import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
+import { normalizeWatchPageLayout } from '../../helpers/watchPageLayout.js'
 import { getShownControlBarButtons, normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
 import { normalizeHiddenPlayerMenuControls, normalizePlayerMenuControls, withoutControlBarButtons } from '../../helpers/playerMenuControls.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
@@ -725,7 +726,7 @@ const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
   'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack',
   'fullscreenActions', 'mediaNotificationButtons', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
-  'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout',
+  'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout', 'watchPageLayout',
 ])
 
 /** @type {Set<string>} Filled once the actions exist, see below. */
@@ -1610,6 +1611,8 @@ const customGetters = {
 
   getNavigationItems: (state) => normalizeNavigationItems(state.navigationItems),
 
+  getWatchPageLayout: (state) => normalizeWatchPageLayout(state.watchPageLayout),
+
   /** What decides which pages can open, for `filterAvailableNavigationItems` */
   getNavigationAvailability: (state, getters) => ({
     supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
@@ -1935,6 +1938,7 @@ const ORDERED_SETTINGS = {
   quickSettings: normalizeQuickSettings,
   quickPlaybackSpeedBarOptions: value => value,
   navigationItems: normalizeNavigationItems,
+  watchPageLayout: normalizeWatchPageLayout,
   subscribedChannelsCustomOrder: value => value,
   materialSeedColor: normalizeMaterialSeedColor,
   signalAccentColor: normalizeSignalAccentColor,

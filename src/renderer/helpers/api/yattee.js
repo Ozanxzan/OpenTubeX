@@ -4,7 +4,7 @@ import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { count } from '../../../platforms/normalize.js'
-import { isUsableStoryboardSpec, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
+import { getYouTubeStoryboardInterval, isUsableStoryboardSpec, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
 import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TAGS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
@@ -197,9 +197,10 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
 
 /**
  * @param {{templateUrl: string, width: number, height: number, count: number, interval: number, storyboardWidth: number, storyboardHeight: number}[]} storyboards
+ * @param {number} lengthSeconds
  * @returns the largest storyboard that is at most 90 pixels high, in the shape of YouTube.js' storyboards
  */
-export function getYatteeStoryboard(storyboards) {
+export function getYatteeStoryboard(storyboards, lengthSeconds) {
   // The server's counts and interval decide how many cues
   // buildVTTFileLocally generates synchronously and where they land, so
   // only a usable spec is offered, and the next sheet can still win
@@ -226,12 +227,14 @@ export function getYatteeStoryboard(storyboards) {
 
   if (!storyboard) return null
 
+  const youTubeInterval = getYouTubeStoryboardInterval(storyboard.templateUrl, storyboard.count, lengthSeconds)
+
   return {
     template_url: storyboard.templateUrl,
     thumbnail_width: storyboard.width,
     thumbnail_height: storyboard.height,
     thumbnail_count: storyboard.count,
-    interval: storyboard.interval ?? 0,
+    interval: youTubeInterval ? youTubeInterval * 1000 : storyboard.interval ?? 0,
     columns: storyboard.storyboardWidth,
     rows: storyboard.storyboardHeight,
   }

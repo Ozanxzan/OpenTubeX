@@ -26,6 +26,14 @@
         :description="t('Tooltips.Theme Settings.TV Screen Margin')"
         :icon="['fas', 'fullscreen']"
       />
+      <InterfaceCustomizer
+        v-if="watchPageLayoutEditor.available.value"
+        subpage="customize-watch-page"
+        :title="t('Settings.Watch Page Layout.Customize')"
+        :icon="['fas', 'table-columns']"
+        :tab-ids="['watchPage']"
+        setting-key="watchPageLayout"
+      />
       <FtSettingsRow
         v-if="usingElectron"
         :title="$t('Settings.Theme Settings.Use Custom Title Bar')"
@@ -183,11 +191,13 @@ import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
+import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { defaultUpdaterId } from '../../../store/modules/settings'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useSetting } from '../../../composables/useSetting'
+import { useWatchPageLayoutEditor } from '../../../composables/useWatchPageLayout'
 import {
   MAX_SCROLLBAR_THUMB_WIDTH,
   MIN_SCROLLBAR_THUMB_WIDTH,
@@ -218,6 +228,8 @@ const capacitorLayoutModeNames = computed(() => [
   t('Settings.General Settings.Mobile Layout.Phone'),
   t('Settings.General Settings.Mobile Layout.Tablet')
 ])
+
+const watchPageLayoutEditor = useWatchPageLayoutEditor()
 
 const uiScale = useSetting('uiScale')
 

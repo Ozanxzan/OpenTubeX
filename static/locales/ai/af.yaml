@@ -287,8 +287,6 @@ Home Page:
   Section moved: '{section} geskuif na posisie {position} van {total}.'
   Nothing here yet: Nog niks hier nie
   Empty description: Video’s wat u begin, afspeellyste wat u gebruik, aflaaie en herinneringe sal hier verskyn.
-  All sections hidden: Alle afdelings is versteek
-  All sections hidden description: Pas Tuis aan om ’n afdeling weer te wys.
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
@@ -470,6 +468,7 @@ Subscription Groups:
   Delete Group: Skrap groep
   Delete Prompt: Skrap die groep "{groupName}"? Die kanale daarin bly ingeteken.
   Empty Group: Hierdie groep het geen kanale in die huidige profiel nie.
+  No Channels Here: Hier is geen kanale uit hierdie groep nie.
   Save Failed: Die groep kon nie gestoor word nie.
   Delete Failed: Die groep kon nie geskrap word nie.
   Group Icon: Groepikoon
@@ -477,6 +476,7 @@ Subscription Groups:
   Show Channels in All: Wys kanale in Alles
   Show Channels in All Description: Wanneer gedeaktiveer, word kanale wat net in hierdie groep is, uit die Alles-intekeningstroom versteek.
   All Hidden From All: Alle kanale in die huidige profiel word uit die Alles-stroom versteek.
+  Hidden From All Here: Alle kanale hier word uit die Alles-stroom versteek.
   Ungrouped: Sonder groep
   No Ungrouped Channels: Elke kanaal in die huidige profiel is in 'n groep.
 Trending:
@@ -1635,6 +1635,8 @@ Settings:
     Update Managed Tools: Werk by
     Managed Tools Download Error Template: 'Kon nie die bestuurde gereedskap aflaai nie: {errors}'
     Download Folder: Aflaaivouer
+    Download Only on Unmetered Networks: Laai slegs op ongemeterde netwerke af
+    Download Only on Unmetered Networks Description: Aflaaie wag vir Wi-Fi of ’n ander ongemeterde netwerk.
     Global Additional yt-dlp Arguments: Bykomende yt-dlp-argumente
     Concurrent Downloads: Gelyktydige aflaaie
     Bandwidth Limit: Bandwydtelimiet (KiB/s)
@@ -2193,8 +2195,6 @@ Settings:
     Open On Device: Maak op ’n ander toestel oop
     Video Sent: Video gestuur. Vanlyn toestelle ontvang dit wanneer hulle weer koppel, vir tot 24 uur.
     Video Received: 'Video ontvang: {title}'
-    Previous Auto Sync Notice: Outomatiese sinkronisering is af. ’n Vroeëre weergawe het dit dalk gedeaktiveer om dataverlies te voorkom.
-    Enable Automatic Sync: Aktiveer outomatiese sinkronisering
     Destructive Sync Blocked: Sinkronisering is gestop om dataverlies te voorkom. Outomatiese sinkronisering is af. Maak Sinkroniseringsinstellings oop om die skrappings na te gaan.
     Sync Settings: Sinkronisering
     Watch stats: Kykstatistieke
@@ -2457,6 +2457,16 @@ Settings:
     Customize: "Pas intekeningoortjies aan"
     Hint: "Verander die volgorde van die oortjies op die Intekeninge-bladsy. Versteekte oortjies behou hul plek vir wanneer jy hulle weer wys."
     Hidden: "(versteek)"
+  Watch Page Layout:
+    Title: "Kykbladuitleg"
+    Customize: "Pas kykblad aan"
+    Hint: "Sleep die panele na enige kant van die video. Smaller vensters plaas albei kante in een kolom, en klein vensters gebruik die verstekuitleg."
+    Tablet Hint: "Sleep die panele na enige kant van die video. Die uitleg geld in landskapsmodus, en kleiner tablette plaas albei kante in een kolom."
+    Left of the Video: "Links van die video"
+    Below the Video: "Onder die video"
+    Right of the Video: "Regs van die video"
+    Empty: "Geen panele nie"
+    Comments Last: "Altyd laaste hier, want meer opmerkings laai terwyl jy rol"
   Profile Setting: "Word net deur {profile} gebruik. Kies om eerder die gedeelde waarde te gebruik."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-rekening
@@ -2540,6 +2550,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, instaanbediener, proxy, sensuur"
     Download Settings:
       Enable Downloads: "aflyn, aflaai, stoor video’s"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiele data, sellulêr
     Password Settings:
       Set Password: "slot, PIN, wagwoord, beskerm instellings"
     Distraction Free Settings:
@@ -2714,7 +2725,7 @@ Video:
   Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'
   Play in Background: "Speel in die agtergrond"
   Mark As Fully Watched: Merk as volledig gekyk
-  AI-generated video summary: KI-gegenereerde video-opsomming
+  AI-generated video summary: "KI-opsomming deur YouTube"
   Quality and accuracy may vary: Kwaliteit en akkuraatheid kan wissel
   Show AI Summary: "Wys KI-opsomming"
   No AI summary: "YouTube het geen KI-opsomming vir hierdie video nie"
@@ -3196,6 +3207,7 @@ Context Menu:
   Opened in a Background Tab: In ’n agtergrondoortjie oopgemaak
   Open in a Background Tab: Maak oop in ’n agtergrondoortjie
   Select Tab: Kies oortjie
+  Select Tabs: Kies oortjies
   Close Tabs Before: Sluit oortjies voor
   Close Tabs After: Sluit oortjies na
   Close Other Tabs: Sluit ander oortjies
@@ -3323,8 +3335,6 @@ Tab Organizer:
   Load: Laai
   Unload: Ontlaai
   Reload: Herlaai
-  Reopen: Heropen
-  Incognito: Incognito
   Unload All: Ontlaai alles
   Close All: Sluit alles
   Ungroup: Ontgroepeer
@@ -3479,7 +3489,7 @@ Tooltips:
     Use YouTube-style Shorts: Vertoon kortvideo’s in ’n portretrooster op intekening- en kanaalblaaie en gebruik die kortvideospeler in YouTube-styl.
     Loop Shorts: Wanneer geaktiveer, begin kortvideo’s outomaties weer. Wanneer gedeaktiveer, stop kortvideo’s aan die einde en wys ’n herspeelknoppie.
     Autoplay Next Short: Wanneer geaktiveer, speel die volgende kortvideo in die voer wanneer een eindig. Die laaste kortvideo, en ’n kortvideo met kommentaar of ’n ander paneel oop, volg eerder Herhaal kortvideo’s.
-    Enable Video Zoom: Wys die zoemkontrole in die speler se instellingskieslys en laat jou toe om met 'n knypgebaar of sleutelbordkortpaaie te zoem en dan die gezoemde video te panneer.
+    Enable Video Zoom: Zoem vanuit die speler se kieslys, met 'n knypgebaar of met kortpaaie. Sleep met die muis of twee vingers om te panneer.
     Enable Seek History: Onthou waarvandaan u in elke video gespring het totdat die toep sluit. Wys die spoelgeskiedenislys in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie daarvan.
     Pause on Stream Recovery: Wanneer die videostroom misluk en die speler dit herlaai of na ’n ander formaat of enjin oorskakel, pouseer afspeel en hou die fout bo-aan die speler totdat u dit toemaak. Wanneer gedeaktiveer, gaan afspeel voort en verskyn die fout kortliks as ’n kennisgewing.
     Pause When Muted: "Pouseer die video wanneer jy dit demp of die volume na 0 draai, en hervat dit wanneer jy die volume weer harder draai. Op Android en iOS geld dit ook vir die toestel se mediavolume."
@@ -3513,6 +3523,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video’s word in hierdie vouer gestoor. Laat leeg om u stelsel se Aflaaie-vouer te gebruik.
     Download Folder iOS: Video’s word in hierdie vouer gestoor. Laat leeg om die toepassing se vouer in Files te gebruik, wat saam met die toepassing uitgevee word.
+    Download Only on Unmetered Networks: Wanneer die netwerk gemeter word, soos op mobiele data, stop lopende aflaaie en gaan later voort. Op Android eindig regstreekse opnames en word dit gestoor.
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
@@ -3543,6 +3554,7 @@ Tooltips:
     Take a Break Reminder: Pouseer die video na soveel kyk. ’n Pouse van 10 minute of meer begin die telling weer.
     Bedtime Reminder: Pouseer die video en herinner u om op te hou kyk tussen die begin- en eindtyd.
     Shorten View Counts: "Wys getalle wat YouTube reeds afgerond het in kort vorm, bv. 14 k in plaas van 14 000. Presiese getalle bly volledig."
+    AI Video Summaries: "YouTube verskaf hierdie opsommings, maar nie vir elke video nie."
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. In albei gevalle stuur hulle geen kennisgewings nie. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
@@ -3723,6 +3735,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Hierdie yt-dlp-opsie word nie toegelaat nie: {option}'
   Customize Download: 'Pas aan…'
   Download Started: 'Begin om "{title}" af te laai'
+  Download Waiting for Unmetered Network: '"{title}" sal op ’n ongemeterde netwerk afgelaai word'
   Already Downloading: '"{title}" word reeds afgelaai'
   Stop Recording: "Stop opname"
   Recording: "Besig om op te neem"
@@ -3791,7 +3804,11 @@ Downloads:
   Time Range and Chapters: Tydreeks en hoofstukke
   Start Time: Begintyd
   End Time: Eindtyd
+  Time Range Invalid: 'Gebruik tye soos 1:30 of 1:02:30, met die einde ná die begin.'
   Split by Chapters: Verdeel per hoofstuk in afsonderlike lêers
+  Precise Cuts: 'Presiese snitte'
+  Precise Cuts Help: 'Herenkodeer die video om dit presies op die gekose tye te sny, wat lank kan duur. Andersins laai dit teen volle spoed af, maar kan ''n paar sekondes vroeër begin.'
+  Selected Chapters Only: 'Slegs die gekose hoofstukke word afgelaai, elk as ''n eie lêer.'
   Remove Segments: Verwyder segmente
   Subtitles and Metadata: Onderskrifte en metadata
   Include Subtitles: Sluit onderskrifte in

@@ -221,8 +221,6 @@ Home Page:
   Section moved: "{section} verplaatst naar positie {position} van {total}."
   Nothing here yet: Nog niets te zien
   Empty description: Video's die je start, afspeellijsten die je gebruikt, downloads en herinneringen verschijnen hier.
-  All sections hidden: Alle secties zijn verborgen
-  All sections hidden description: Pas de startpagina aan om weer een sectie te tonen.
   Hide subscribed channels: Geabonneerde kanalen verbergen
   Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
@@ -1422,6 +1420,8 @@ Settings:
     Update Managed Tools: Bijwerken
     Managed Tools Download Error Template: 'De beheerde hulpprogramma''s kunnen niet worden gedownload: {errors}'
     Download Folder: Downloadmap
+    Download Only on Unmetered Networks: Alleen downloaden op netwerken zonder datalimiet
+    Download Only on Unmetered Networks Description: Downloads wachten op wifi of een ander netwerk zonder datalimiet.
     Global Additional yt-dlp Arguments: Extra yt-dlp-argumenten
     Concurrent Downloads: Gelijktijdige downloads
     Bandwidth Limit: Bandbreedtelimiet (KiB/s)
@@ -1965,8 +1965,6 @@ Settings:
     Open On Device: "Openen op een ander apparaat"
     Video Sent: "Video verzonden. Offline apparaten ontvangen deze als ze binnen 24 uur opnieuw verbinding maken."
     Video Received: "Video ontvangen: {title}"
-    Previous Auto Sync Notice: "Automatische synchronisatie is uitgeschakeld. Een eerdere versie heeft deze mogelijk uitgeschakeld om gegevensverlies te voorkomen."
-    Enable Automatic Sync: "Automatische synchronisatie inschakelen"
     Destructive Sync Blocked: "Synchronisatie is gestopt om gegevensverlies te voorkomen. Automatische synchronisatie is uitgeschakeld. Open de synchronisatie-instellingen om de verwijderingen te bekijken."
     Devices: "Apparaten"
     Devices Hint: "Bekijk de apparaten die toegang hebben tot dit synchronisatieaccount."
@@ -2222,6 +2220,16 @@ Settings:
     Customize: "Abonnementstabbladen aanpassen"
     Hint: "Wijzig de volgorde van de tabbladen op de pagina Abonnementen. Verborgen tabbladen behouden hun plek voor wanneer je ze weer toont."
     Hidden: "(verborgen)"
+  Watch Page Layout:
+    Title: "Indeling van de kijkpagina"
+    Customize: "Kijkpagina aanpassen"
+    Hint: "Sleep de panelen naar een willekeurige kant van de video. Smallere vensters zetten beide kanten in één kolom en kleine vensters gebruiken de standaardindeling."
+    Tablet Hint: "Sleep de panelen naar een willekeurige kant van de video. De indeling geldt in liggende stand en kleinere tablets zetten beide kanten in één kolom."
+    Left of the Video: "Links van de video"
+    Below the Video: "Onder de video"
+    Right of the Video: "Rechts van de video"
+    Empty: "Geen panelen"
+    Comments Last: "Hier altijd als laatste, omdat er meer reacties laden terwijl je scrolt"
   Profile Setting: "Alleen gebruikt door {profile}. Selecteer om in plaats daarvan de gedeelde waarde te gebruiken."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-account
@@ -2305,6 +2313,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censuur, proxy"
     Download Settings:
       Enable Downloads: "offline, video's opslaan, downloaden"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiele data, 4G, 5G
     Password Settings:
       Set Password: "vergrendelen, slot, pincode, instellingen beveiligen"
     Distraction Free Settings:
@@ -2480,7 +2489,7 @@ Video:
   External DRM Protected: "Video's die beschermd worden door DRM kunnen niet worden afgespeeld in OpenTubeX omdat ze propriëtaire onderdelen met gesloten broncode vereisen."
   Invalid Media URL: "Ongeldige media-URL"
   Mark As Fully Watched: Markeren als volledig bekeken
-  AI-generated video summary: "Door AI gegenereerde videosamenvatting"
+  AI-generated video summary: "AI-samenvatting van YouTube"
   Quality and accuracy may vary: "Kwaliteit en nauwkeurigheid kunnen variëren"
   Show AI Summary: "AI-samenvatting tonen"
   No AI summary: "YouTube heeft geen AI-samenvatting voor deze video"
@@ -2953,6 +2962,7 @@ Context Menu:
   Opened in a Background Tab: "Geopend in een tabblad op de achtergrond"
   Open in a Background Tab: "Openen in een tabblad op de achtergrond"
   Select Tab: Tabblad selecteren
+  Select Tabs: Tabbladen selecteren
   Close Tabs Before: Voorgaande tabbladen sluiten
   Close Tabs After: Volgende tabbladen sluiten
   Close Other Tabs: Andere tabbladen sluiten
@@ -3080,8 +3090,6 @@ Tab Organizer:
   Load: Laden
   Unload: Vrijgeven
   Reload: Herladen
-  Reopen: Heropenen
-  Incognito: Incognito
   Unload All: Alles uit geheugen verwijderen
   Close All: Alles sluiten
   Ungroup: Uit groep halen
@@ -3246,7 +3254,7 @@ Tooltips:
     Use YouTube-style Shorts: Toont Shorts in een staand raster op abonnements- en kanaalpagina's en gebruikt de Shorts-speler in YouTube-stijl.
     Loop Shorts: Als dit is ingeschakeld, beginnen Shorts automatisch opnieuw. Als dit is uitgeschakeld, stoppen Shorts aan het einde en verschijnt een knop om ze opnieuw af te spelen.
     Autoplay Next Short: Indien ingeschakeld, wordt de volgende Short in de feed afgespeeld wanneer er een eindigt. De laatste Short, en een Short met de reacties of een ander paneel open, volgen in plaats daarvan Shorts herhalen.
-    Enable Video Zoom: Toont de zoombediening in het instellingenmenu van de speler en laat je zoomen door te knijpen of met sneltoetsen, en daarna de ingezoomde video verschuiven.
+    Enable Video Zoom: Zoom via het menu van de speler, door te knijpen of met sneltoetsen. Sleep met de muis of met twee vingers om het beeld te verschuiven.
     Enable Seek History: Onthoudt vanaf waar je in elke video bent gesprongen totdat de app wordt gesloten. Toont de lijst met de spoelgeschiedenis in het instellingenmenu van de speler en schakelt de bijbehorende sneltoetsen in.
     Voice-over Translation: "Stuurt de video-ID, duur en gekozen taal naar de onofficiële voice-overdienst van Yandex wanneer je om een vertaling vraagt."
     Hold to Speed Up: Tik op de speler en houd vast, of houd de spatiebalk ingedrukt, om de huidige afspeelsnelheid tijdelijk met de gekozen waarde te vermenigvuldigen.
@@ -3271,6 +3279,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video's worden in deze map opgeslagen. Laat dit leeg om de downloadmap van je systeem te gebruiken.
     Download Folder iOS: Video’s worden in deze map opgeslagen. Laat leeg om de appmap in Bestanden te gebruiken, die samen met de app wordt verwijderd.
+    Download Only on Unmetered Networks: Als het netwerk een datalimiet krijgt, zoals bij mobiele data, stoppen lopende downloads en gaan ze later verder. Op Android worden live-opnames beëindigd en opgeslagen.
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
@@ -3301,6 +3310,7 @@ Tooltips:
     Take a Break Reminder: "Pauzeert de video na zoveel kijktijd. Een pauze van 10 minuten of langer start de telling opnieuw."
     Bedtime Reminder: "Pauzeert de video en herinnert je eraan om tussen de begin- en eindtijd te stoppen met kijken."
     Shorten View Counts: "Toont aantallen die YouTube al heeft afgerond in verkorte vorm, zoals 14K in plaats van 14.000. Exacte aantallen blijven volledig."
+    AI Video Summaries: "YouTube levert deze samenvattingen, maar niet voor elke video."
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. In beide gevallen sturen ze geen meldingen. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
@@ -3468,6 +3478,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Deze yt-dlp-optie is niet toegestaan: {option}'
   Customize Download: 'Aanpassen…'
   Download Started: 'Downloaden van ‘{title}’ gestart'
+  Download Waiting for Unmetered Network: '‘{title}’ wacht op een netwerk zonder datalimiet'
   Already Downloading: '‘{title}’ wordt al gedownload'
   Stop Recording: "Opname stoppen"
   Recording: "Opnemen"
@@ -3536,7 +3547,11 @@ Downloads:
   Time Range and Chapters: Tijdsbereik en hoofdstukken
   Start Time: Begintijd
   End Time: Eindtijd
+  Time Range Invalid: 'Gebruik tijden zoals 1:30 of 1:02:30, met het einde na het begin.'
   Split by Chapters: Per hoofdstuk in afzonderlijke bestanden splitsen
+  Precise Cuts: 'Nauwkeurig knippen'
+  Precise Cuts Help: 'Codeert de video opnieuw om die precies op de gekozen tijden te knippen, wat lang kan duren. Anders wordt de video op volle snelheid gedownload, maar kan die enkele seconden eerder beginnen.'
+  Selected Chapters Only: 'Alleen de geselecteerde hoofdstukken worden gedownload, elk als eigen bestand.'
   Remove Segments: Segmenten verwijderen
   Subtitles and Metadata: Ondertiteling en metadata
   Include Subtitles: Ondertiteling opnemen
@@ -3861,6 +3876,7 @@ Subscription Groups:
   Delete Group: Groep verwijderen
   Delete Prompt: Groep ‘{groupName}’ verwijderen? U blijft geabonneerd op de kanalen in deze groep.
   Empty Group: Deze groep bevat geen kanalen uit het huidige profiel.
+  No Channels Here: Hier zijn geen kanalen uit deze groep.
   Save Failed: De groep kon niet worden opgeslagen.
   Delete Failed: De groep kon niet worden verwijderd.
   Group Icon: Groepspictogram
@@ -3868,6 +3884,7 @@ Subscription Groups:
   Show Channels in All: Kanalen weergeven in Alles
   Show Channels in All Description: Indien uitgeschakeld worden kanalen die alleen in deze groep zitten verborgen in de abonnementsfeed Alles.
   All Hidden From All: Alle kanalen in het huidige profiel zijn verborgen in de feed Alles.
+  Hidden From All Here: Alle kanalen hier zijn verborgen in de feed Alles.
   Ungrouped: Zonder groep
   No Ungrouped Channels: Elk kanaal in het huidige profiel zit in een groep.
 Yattee Server:

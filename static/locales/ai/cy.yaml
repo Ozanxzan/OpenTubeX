@@ -221,8 +221,6 @@ Home Page:
   Section moved: 'Wedi symud {section} i safle {position} o {total}.'
   Nothing here yet: Dim byd yma eto
   Empty description: Bydd fideos rydych chi'n eu dechrau, rhestrau chwarae rydych chi'n eu defnyddio, lawrlwythiadau a nodiadau atgoffa yn ymddangos yma.
-  All sections hidden: Mae pob adran wedi'i chuddio
-  All sections hidden description: Addaswch yr hafan i ddangos adran eto.
   Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
   Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
@@ -1410,6 +1408,8 @@ Settings:
     Update Managed Tools: Diweddaru
     Managed Tools Download Error Template: 'Nid oedd modd lawrlwytho''r offer a reolir: {errors}'
     Download Folder: Ffolder lawrlwytho
+    Download Only on Unmetered Networks: Lawrlwytho ar rwydweithiau heb fesurydd yn unig
+    Download Only on Unmetered Networks Description: Mae lawrlwythiadau'n aros am Wi-Fi neu rwydwaith arall heb fesurydd.
     Global Additional yt-dlp Arguments: Ymresymiadau yt-dlp ychwanegol
     Concurrent Downloads: Lawrlwythiadau cydamserol
     Bandwidth Limit: Terfyn lled band (KiB/s)
@@ -1942,8 +1942,6 @@ Settings:
     Open On Device: "Agor ar ddyfais arall"
     Video Sent: "Anfonwyd y fideo. Bydd dyfeisiau all-lein yn ei dderbyn pan fyddant yn ailgysylltu o fewn 24 awr."
     Video Received: "Fideo wedi'i dderbyn: {title}"
-    Previous Auto Sync Notice: "Mae cysoni awtomatig wedi'i ddiffodd. Efallai bod fersiwn gynharach wedi'i analluogi i atal colli data."
-    Enable Automatic Sync: "Galluogi cysoni awtomatig"
     Destructive Sync Blocked: "Ataliwyd cysoni i atal colli data. Mae cysoni awtomatig wedi'i ddiffodd. Agorwch osodiadau cysoni i adolygu'r dileadau."
     Devices: "Dyfeisiau"
     Devices Hint: "Adolygwch y dyfeisiau sy’n gallu cyrchu’r cyfrif cysoni hwn."
@@ -2196,6 +2194,16 @@ Settings:
     Customize: "Addasu'r tabiau tanysgrifio"
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
+  Watch Page Layout:
+    Title: "Cynllun y dudalen wylio"
+    Customize: "Addasu’r dudalen wylio"
+    Hint: "Llusgwch y paneli i unrhyw ochr o’r fideo. Mae ffenestri culach yn rhoi’r ddwy ochr mewn un golofn, ac mae ffenestri bach yn defnyddio’r cynllun rhagosodedig."
+    Tablet Hint: "Llusgwch y paneli i unrhyw ochr o’r fideo. Mae’r cynllun yn berthnasol yn y modd tirlun, ac mae tabledi llai yn rhoi’r ddwy ochr mewn un golofn."
+    Left of the Video: "I’r chwith o’r fideo"
+    Below the Video: "O dan y fideo"
+    Right of the Video: "I’r dde o’r fideo"
+    Empty: "Dim paneli"
+    Comments Last: "Bob amser yn olaf yma, gan fod rhagor o sylwadau’n llwytho wrth i chi sgrolio"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."
   Twitch Account Settings:
     Twitch Account Settings: Cyfrif Twitch
@@ -2279,6 +2287,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, dirprwy, proxy, sensoriaeth"
     Download Settings:
       Enable Downloads: "all-lein, llwytho i lawr, cadw fideos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, data symudol
     Password Settings:
       Set Password: "cloi, PIN, cyfrinair, diogelu gosodiadau"
     Distraction Free Settings:
@@ -2453,7 +2462,7 @@ Video:
   External DRM Protected: "Nid oes modd chwarae fideos gwarchodedig DRM yn OpenTubeX, gan fod angen cydrannau ffynhonnell gaeedig perchnogol arnynt."
   Invalid Media URL: "URL cyfryngau annilys"
   Mark As Fully Watched: Marcio fel wedi ei wylio yn llawn
-  AI-generated video summary: "Crynodeb fideo wedi'i gynhyrchu gan AI"
+  AI-generated video summary: "Crynodeb AI gan YouTube"
   Quality and accuracy may vary: "Gall ansawdd a chywirdeb amrywio"
   Show AI Summary: "Dangos crynodeb AI"
   No AI summary: "Nid oes gan YouTube grynodeb AI ar gyfer y fideo hwn"
@@ -2926,6 +2935,7 @@ Context Menu:
   Opened in a Background Tab: "Agorwyd mewn tab cefndir"
   Open in a Background Tab: "Agor mewn tab yn y cefndir"
   Select Tab: Dewis tab
+  Select Tabs: Dewis tabiau
   Close Tabs Before: Cau tabiau blaenorol
   Close Tabs After: Cau tabiau dilynol
   Close Other Tabs: Cau tabiau eraill
@@ -3053,8 +3063,6 @@ Tab Organizer:
   Load: Llwytho
   Unload: Dadlwytho
   Reload: Ail-lwytho
-  Reopen: Ailagor
-  Incognito: Incognito
   Unload All: Dadlwytho'r cyfan
   Close All: Cau'r cyfan
   Ungroup: Tynnu o'r grŵp
@@ -3219,7 +3227,7 @@ Tooltips:
     Use YouTube-style Shorts: Mae'n dangos Byrion mewn grid portread ar dudalennau tanysgrifiadau a sianeli ac yn defnyddio'r chwaraewr Byrion yn arddull YouTube.
     Loop Shorts: Pan fydd wedi'i alluogi, mae Byrion yn ailgychwyn yn awtomatig. Pan fydd wedi'i analluogi, mae Byrion yn stopio ar y diwedd ac yn dangos botwm ailchwarae.
     Autoplay Next Short: Pan fydd wedi’i alluogi, mae’r Byr nesaf yn y ffrwd yn chwarae pan fydd un yn gorffen. Mae’r Byr olaf, a Byr gyda sylwadau neu banel arall ar agor, yn dilyn Ailadrodd Byrion yn lle hynny.
-    Enable Video Zoom: Mae'n dangos y rheolydd Chwyddo yn newislen gosodiadau'r chwaraewr ac yn gadael i chi chwyddo drwy binsio neu gyda llwybrau byr bysellfwrdd, ac yna padellu'r fideo wedi'i chwyddo.
+    Enable Video Zoom: Chwyddwch o ddewislen y chwaraewr, drwy binsio neu gyda llwybrau byr. Llusgwch gyda'r llygoden neu ddau fys i symud y llun.
     Enable Seek History: Yn cofio o ble y neidioch chi ym mhob fideo nes i'r ap gau. Yn dangos y rhestr hanes neidio yn newislen gosodiadau'r chwaraewr ac yn galluogi ei llwybrau byr bysellfwrdd.
     Voice-over Translation: "Mae'n anfon ID, hyd ac iaith ddewisol y fideo i wasanaeth troslais answyddogol Yandex pan fyddwch yn gofyn am gyfieithiad."
     Hold to Speed Up: Pwyswch a daliwch y chwaraewr, neu daliwch y bylchwr, i luosi'r cyflymder chwarae presennol â'r gwerth a ddewiswyd dros dro.
@@ -3244,6 +3252,7 @@ Tooltips:
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
     Download Folder iOS: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder yr ap yn Files, sy’n cael ei dileu ynghyd â’r ap.
+    Download Only on Unmetered Networks: Pan ddaw'r rhwydwaith yn un â mesurydd, fel data symudol, mae'r lawrlwythiadau sy'n rhedeg yn stopio ac yn parhau'n nes ymlaen. Ar Android, mae recordiadau byw yn dod i ben ac yn cael eu cadw.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
@@ -3274,6 +3283,7 @@ Tooltips:
     Take a Break Reminder: "Mae'n seibio'r fideo ar ôl gwylio am gymaint â hyn. Mae seibiant o 10 munud neu fwy yn ailddechrau'r cyfrif."
     Bedtime Reminder: "Mae'n seibio'r fideo ac yn eich atgoffa i roi'r gorau i wylio rhwng yr amser dechrau a'r amser gorffen."
     Shorten View Counts: "Mae'n dangos cyfrifon y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Mae'r union gyfrifon yn aros yn llawn."
+    AI Video Summaries: "YouTube sy'n darparu'r crynodebau hyn, ond nid ar gyfer pob fideo."
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Yn y ddau achos, nid ydynt yn anfon hysbysiadau. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
@@ -3439,6 +3449,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Nid yw''r opsiwn yt-dlp hwn yn cael ei ganiatáu: {option}'
   Customize Download: 'Addasu…'
   Download Started: 'Wedi dechrau llwytho "{title}" i lawr'
+  Download Waiting for Unmetered Network: 'Bydd "{title}" yn llwytho i lawr ar rwydwaith heb fesurydd'
   Already Downloading: 'Mae "{title}" eisoes yn llwytho i lawr'
   Stop Recording: "Stopio recordio"
   Recording: "Yn recordio"
@@ -3507,7 +3518,11 @@ Downloads:
   Time Range and Chapters: Ystod amser a phenodau
   Start Time: Amser dechrau
   End Time: Amser gorffen
+  Time Range Invalid: 'Defnyddiwch amseroedd fel 1:30 neu 1:02:30, gyda’r diwedd ar ôl y dechrau.'
   Split by Chapters: Rhannu'n ffeiliau ar wahân fesul pennod
+  Precise Cuts: 'Torri manwl gywir'
+  Precise Cuts Help: 'Yn ailamgodio''r fideo i''w dorri''n union ar yr amseroedd a ddewiswyd, a all gymryd amser hir. Fel arall mae''n llwytho i lawr ar gyflymder llawn, ond gall ddechrau ychydig eiliadau''n gynnar.'
+  Selected Chapters Only: 'Dim ond y penodau a ddewiswyd sy''n cael eu llwytho i lawr, pob un yn ei ffeil ei hun.'
   Remove Segments: Tynnu segmentau
   Subtitles and Metadata: Isdeitlau a metadata
   Include Subtitles: Cynnwys isdeitlau
@@ -3830,6 +3845,7 @@ Subscription Groups:
   Delete Group: Dileu Grŵp
   Delete Prompt: Dileu'r grŵp "{groupName}"? Byddwch yn dal i danysgrifio i'w sianeli.
   Empty Group: Does dim sianeli o'r proffil presennol yn y grŵp hwn.
+  No Channels Here: Does dim sianeli o'r grŵp hwn yma.
   Save Failed: Methu cadw'r grŵp.
   Delete Failed: Methu dileu'r grŵp.
   Group Icon: Eicon grŵp
@@ -3837,6 +3853,7 @@ Subscription Groups:
   Show Channels in All: Dangos sianeli yn Pob un
   Show Channels in All Description: Pan gaiff ei analluogi, mae sianeli sydd yn y grŵp hwn yn unig yn cael eu cuddio o’r ffrwd tanysgrifiadau Pob un.
   All Hidden From All: Mae pob sianel yn y proffil cyfredol wedi’i chuddio o’r ffrwd Pob un.
+  Hidden From All Here: Mae pob sianel yma wedi’i chuddio o’r ffrwd Pob un.
   Ungrouped: Heb grŵp
   No Ungrouped Channels: Mae pob sianel yn y proffil cyfredol mewn grŵp.
 Yattee Server:

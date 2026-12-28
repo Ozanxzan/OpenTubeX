@@ -68,60 +68,45 @@
             @toggle="handleVideoSelectionToggle"
           >
             <summary>{{ t('Downloads.Videos Selected', { selected: selectedVideoCount, total: videoSelectionTotal }) }}</summary>
-            <section class="optionSection">
-              <FtCheckboxList
-                v-model="selectAllVideos"
-                :labels="[t('Select all')]"
-                :values="['all']"
-                :indeterminate-values="partialVideoSelection && selectedVideos.length > 0 ? ['all'] : []"
+            <section
+              ref="videoSelectionContent"
+              class="optionSection"
+            >
+              <!-- A playlist can hold thousands of videos, so only a page of
+                   checkboxes mounts at a time, even while this stays collapsed.
+                   Selection itself covers every video. -->
+              <DownloadSelectionList
+                v-model="visibleSelectedVideoPositions"
+                :labels="visibleVideos.map(video => `${video.position}. ${video.title || video.videoId}`)"
+                :values="visibleVideos.map(video => video.position)"
               />
-              <div
-                ref="videoSelectionScroller"
-                v-overlay-scrollbars
-                class="videoSelectionScroller"
+              <FtAutoLoadNextPageWrapper
+                v-if="visibleVideos.length < selectableVideos.length"
+                :key="videoRenderLimit"
+                class="videoSelectionLoadMore"
+                @load-next-page="videoRenderLimit += VIDEO_PAGE_SIZE"
               >
-                <div
-                  ref="videoSelectionContent"
-                  class="videoSelectionContent"
-                >
-                  <FtCheckboxList
-                    v-model="selectedVideoPositions"
-                    class="videoSelectionList"
-                    :labels="visibleVideos.map(video => `${video.position}. ${video.title || video.videoId}`)"
-                    :values="visibleVideos.map(video => video.position)"
-                  />
-                  <!-- A playlist can hold thousands of videos, so only a page
-                       of checkboxes mounts at a time, even while this stays
-                       collapsed. Selection itself covers every video. -->
-                  <FtAutoLoadNextPageWrapper
-                    v-if="visibleVideos.length < selectableVideos.length"
-                    :key="videoRenderLimit"
-                    class="videoSelectionLoadMore"
-                    @load-next-page="videoRenderLimit += VIDEO_PAGE_SIZE"
-                  >
-                    <FtButton
-                      :label="t('Subscriptions.RSS Feeds.Load More Items')"
-                      :icon="['fas', 'arrow-down']"
-                      @click="loadMoreVideos"
-                    />
-                  </FtAutoLoadNextPageWrapper>
-                </div>
-              </div>
+                <FtButton
+                  :label="t('Subscriptions.RSS Feeds.Load More Items')"
+                  :icon="['fas', 'arrow-down']"
+                  @click="loadMoreVideos"
+                />
+              </FtAutoLoadNextPageWrapper>
               <p
                 v-if="videosLoading"
-                class="videoSelectionNote"
+                class="selectionNote"
               >
                 {{ t('Downloads.Loading Remaining Videos') }}
               </p>
               <p
                 v-else-if="moreVideosAvailable"
-                class="videoSelectionNote"
+                class="selectionNote"
               >
                 {{ t('Downloads.Unloaded Videos Excluded') }}
               </p>
               <p
                 v-if="tooManyVideosSelected"
-                class="videoSelectionNote invalidSelection"
+                class="selectionNote invalidSelection"
               >
                 {{ t('Downloads.Too Many Videos Selected', { max: MAX_LOCAL_PLAYLIST_VIDEOS }) }}
               </p>
@@ -194,8 +179,9 @@
           </section>
 
           <details
-            :open="!phoneLayout || filenameTemplateInvalid"
+            :open="advancedOpen"
             class="advancedDownloadOptions"
+            @toggle="advancedOpen = $event.target.open"
           >
             <summary>{{ t('Settings.Categories.Advanced') }}</summary>
 
@@ -204,6 +190,33 @@
               :chat-replay="twitchVod"
               @set-option="setOption"
             >
+              <template
+                v-if="options.splitChapters && !subtitlesOnly && !isPlaylist"
+                #chapters
+              >
+                <p
+                  v-if="lookupPending"
+                  class="selectionNote"
+                >
+                  {{ t('Downloads.Activity.Fetching Info') }}
+                </p>
+                <div
+                  v-else-if="chapters.length > 0"
+                  class="chapterSelection"
+                >
+                  <DownloadSelectionList
+                    v-model="selectedChapterNumbers"
+                    :labels="chapters.map(chapter => `${chapter.number}. ${chapter.title} (${formatDurationAsTimestamp(chapter.start)})`)"
+                    :values="chapters.map(chapter => chapter.number)"
+                  />
+                  <p
+                    v-if="chapterDownloads !== null"
+                    class="selectionNote"
+                  >
+                    {{ t('Downloads.Selected Chapters Only') }}
+                  </p>
+                </div>
+              </template>
               <template
                 v-if="subtitleLanguageOptions !== null"
                 #subtitle-languages
@@ -332,7 +345,7 @@
             v-if="activeDownload === null"
             :label="t('Downloads.Download')"
             :icon="['fas', 'download']"
-            :disabled="downloadFolderRequired || filenameTemplateInvalid || !videoSelectionValid"
+            :disabled="starting || downloadFolderRequired || optionsInvalid || !videoSelectionValid || chaptersPending || chapterDownloads?.length === 0"
             @click="startDownload"
           />
           <FtButton
@@ -391,7 +404,7 @@
           :label="t('Downloads.Save Template')"
           :icon="['fas', 'floppy-disk']"
           theme="primary"
-          :disabled="newTemplateName.trim() === '' || filenameTemplateInvalid"
+          :disabled="newTemplateName.trim() === '' || optionsInvalid"
           @click="saveTemplate"
         />
         <FtButton
@@ -417,6 +430,7 @@ import { useI18n } from 'vue-i18n'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useDownloadFormatOptions } from '../../composables/useDownloadFormatOptions'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import DownloadSelectionList from './DownloadSelectionList.vue'
 import DownloadSizeOption from './DownloadSizeOption.vue'
 import DownloadOptionFields from '../DownloadOptionFields/DownloadOptionFields.vue'
 import DownloadActiveVideos from '../DownloadActiveVideos/DownloadActiveVideos.vue'
@@ -424,7 +438,6 @@ import DownloadFailureHint from '../DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadStatusText from '../DownloadStatusText/DownloadStatusText.vue'
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
-import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
@@ -436,6 +449,7 @@ import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
   normalizeDownloadOptions,
   parseCustomDownloadTemplates,
   replaceAutomaticDownloadTemplateReferences
@@ -443,12 +457,13 @@ import {
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields } from '../../helpers/templateDownloads'
+import { downloadStartedMessage, findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
+import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { recordingStatusText } from '../../helpers/downloadRecording'
 import { canStopRecording, downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isSafeDownloadFilenameTemplate, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
+import { formatDownloadTimestamp, isSafeDownloadFilenameTemplate, parseDownloadTimestamp, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 import { isVideoId } from '../../../sharedUtils.js'
 import { parseTwitchVodId } from '../../../twitchUrls'
 import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../../ytDlpMetadata'
@@ -478,9 +493,7 @@ const optionsScroller = useTemplateRef('optionsScroller')
 const optionsContent = useTemplateRef('optionsContent')
 useScrollClamp(optionsScroller, optionsContent)
 useScrollClamp(useTemplateRef('progressScroller'), useTemplateRef('progressContent'))
-// Titles unwrap when the dialog widens, which shortens the video list
 const videoSelectionContent = useTemplateRef('videoSelectionContent')
-useScrollClamp(useTemplateRef('videoSelectionScroller'), videoSelectionContent)
 const downloadLabel = computed(() => props.isPlaylist
   ? t('Downloads.Download Playlist')
   : t('Downloads.Download'))
@@ -498,7 +511,12 @@ const options = reactive({ ...BASE_OPTIONS })
 const subtitlesOnly = computed(() => options.mode === 'subtitles')
 const twitchVod = computed(() => parseTwitchVodId(props.externalUrl) !== null)
 const { formatOptionKey, formatLabel, selectedCodec, codecNames, codecValues } = useDownloadFormatOptions(options)
-const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate))
+const optionsInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate) ||
+  Object.values(invalidDownloadTimes(options)).includes(true))
+const advancedOpen = ref(false)
+watch(phoneLayout, phone => { advancedOpen.value = !phone || optionsInvalid.value }, { immediate: true })
+// Opens to show an error, and stays open once it is fixed
+watch(optionsInvalid, invalid => { advancedOpen.value ||= invalid })
 
 function getTemplateOptions(value) {
   return getDownloadTemplateOptions(value, customTemplates.value) ?? {}
@@ -568,13 +586,13 @@ function setSelectedCodec(value) {
 }
 function saveTemplate() {
   const name = newTemplateName.value.trim()
-  if (name === '' || filenameTemplateInvalid.value) return
+  if (name === '' || optionsInvalid.value) return
   if (name !== selectedCustomTemplate.value?.name && customTemplates.value.some(template => template.name === name)) {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
   const templates = customTemplates.value.filter(template => template.name !== name)
-  templates.push({ name, options: { ...options } })
+  templates.push({ name, options: normalizeOptions(options) })
   const value = `template:${name}`
   store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
   store.dispatch('updateYtDlpSelectedTemplate', value)
@@ -626,7 +644,7 @@ async function loadMoreVideos() {
   const firstNewIndex = videoRenderLimit.value
   videoRenderLimit.value += VIDEO_PAGE_SIZE
   await nextTick()
-  videoSelectionContent.value?.querySelectorAll('.videoSelectionList .checkbox')[firstNewIndex]?.focus()
+  videoSelectionContent.value?.querySelectorAll('.selectionList .checkbox')[firstNewIndex]?.focus()
 }
 // New pages of a YouTube playlist load as selected, so remember the deselected videos
 const deselectedVideoPositions = ref(new Set())
@@ -640,12 +658,19 @@ const selectedVideoPositions = computed({
       .filter(video => !selected.has(video.position)).map(video => video.position))
   }
 })
-const selectAllVideos = computed({
-  get: () => partialVideoSelection.value ? [] : ['all'],
-  set: (value) => {
-    deselectedVideoPositions.value = value.includes('all')
-      ? new Set()
-      : new Set(selectableVideos.value.map(video => video.position))
+// The selection list mounts one page of videos, so its model is that page's
+// slice of the selection; writing it back keeps the hidden videos as they were
+const visibleSelectedVideoPositions = computed({
+  get: () => {
+    const visible = new Set(visibleVideos.value.map(video => video.position))
+    return selectedVideoPositions.value.filter(position => visible.has(position))
+  },
+  set: (positions) => {
+    const visible = new Set(visibleVideos.value.map(video => video.position))
+    selectedVideoPositions.value = [
+      ...selectedVideoPositions.value.filter(position => !visible.has(position)),
+      ...positions
+    ]
   }
 })
 // Selecting every video downloads the whole playlist, including videos that aren't loaded yet
@@ -690,7 +715,14 @@ watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
 
 const playbackInfo = computed(() => canEstimate.value ? props.mediaInfo ?? lookup.value?.info : null)
 // The options that pick the streams, including the audio tracks
-const streamOptions = computed(() => ({ ...options, audioLanguages: requestedAudioLanguages.value }))
+const streamOptions = computed(() => ({
+  ...normalizeOptions(options),
+  audioLanguages: requestedAudioLanguages.value,
+  // The sizes only depend on how long the parts are together
+  ...(chapterDownloads.value === null
+    ? {}
+    : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, chapter) => total + chapter.end - chapter.start, 0)) })
+}))
 // The video stream each maximum resolution picks, as far as the formats tell
 const qualityVideos = computed(() => {
   if (options.mode !== 'video' || !playbackInfo.value) return {}
@@ -718,6 +750,43 @@ const automaticCodec = computed(() => {
   if (options.mode !== 'video' || !playbackInfo.value) return ''
   const video = selectDownloadVideo(playbackInfo.value, { ...streamOptions.value, videoCodec: '' }, options.quality)
   return video ? describeVideoFormat(video).codec : ''
+})
+
+// The chapters that the download can split off, cut to the time range. yt-dlp can only split
+// whole media at all of them, so any other choice downloads each chapter as a section.
+const timeRange = computed(() => {
+  const { startTime, endTime } = normalizeOptions(options)
+  return { start: parseDownloadTimestamp(startTime), end: parseDownloadTimestamp(endTime) }
+})
+const chapters = computed(() => {
+  const start = timeRange.value.start ?? 0
+  const end = timeRange.value.end ?? Infinity
+  const info = canLookUp.value ? props.mediaInfo ?? lookup.value?.info : null
+  return (info?.externalMetadata?.chapters ?? []).map((chapter, index) => ({
+    number: index + 1,
+    title: chapter.title,
+    start: Math.max(start, chapter.startSeconds),
+    end: Math.min(end, chapter.endSeconds ?? info.duration ?? Infinity)
+  })).filter(chapter => chapter.start < chapter.end)
+})
+const deselectedChapterNumbers = ref(new Set())
+const selectedChapterNumbers = computed({
+  get: () => chapters.value.map(chapter => chapter.number).filter(number => !deselectedChapterNumbers.value.has(number)),
+  set: (numbers) => {
+    const listed = chapters.value.map(chapter => chapter.number)
+    // Keeps the choice for chapters that the time range hides
+    deselectedChapterNumbers.value = new Set([...deselectedChapterNumbers.value].filter(number => !listed.includes(number))
+      .concat(listed.filter(number => !numbers.includes(number))))
+  }
+})
+// A time range is only split once its chapters are known
+const chaptersPending = computed(() => options.splitChapters && !subtitlesOnly.value && !props.isPlaylist && lookupPending.value &&
+  (timeRange.value.start !== null || timeRange.value.end !== null))
+const chapterDownloads = computed(() => {
+  if (!options.splitChapters || subtitlesOnly.value || chapters.value.length === 0) return null
+  const selected = chapters.value.filter(chapter => selectedChapterNumbers.value.includes(chapter.number))
+  const wholeMedia = timeRange.value.start === null && timeRange.value.end === null
+  return wholeMedia && selected.length === chapters.value.length ? null : selected
 })
 
 // Picked for this download only, as a video's tracks rarely match another's
@@ -811,7 +880,7 @@ const subtitleLanguagesEmptyLabel = computed(() => {
   return options.subtitleLanguages.trim() === '' ? t('Downloads.Automatic') : t('Global.None')
 })
 
-const downloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
+const downloadFolderPath = computed(() => options.folder || store.getters.getYtDlpDownloadFolderPath)
 const downloadFolderRequired = computed(() => DOWNLOADS_NEED_FOLDER && downloadFolderPath.value === '')
 const downloadFolderDisplay = computed(() => {
   if (downloadFolderPath.value !== '') return displayAndroidPath(downloadFolderPath.value)
@@ -821,17 +890,31 @@ const downloadFolderDisplay = computed(() => {
 
 async function chooseDownloadFolder() {
   try {
-    return await folders.choose('ytDlpDownloadFolderPath')
+    if (options.folder === '') {
+      await folders.choose('ytDlpDownloadFolderPath')
+      return
+    }
+    // The template's own folder, which is the one the prompt shows
+    const folder = await folders.chooseForTemplate()
+    if (folder !== null) setOption('folder', folder)
   } catch (error) {
     showToast({
       message: error?.message || t('Settings.Data Settings.Unable to write file'),
       icon: ['fas', 'circle-exclamation']
     })
-    return null
   }
 }
+const starting = ref(false)
 async function startDownload() {
-  if (!videoSelectionValid.value) return
+  if (starting.value || !videoSelectionValid.value || optionsInvalid.value) return
+  starting.value = true
+  try {
+    await requestDownload()
+  } finally {
+    starting.value = false
+  }
+}
+async function requestDownload() {
   const selection = partialVideoSelection.value ? selectedVideos.value : null
   // What the prompt shows on the click, which can change while the feed is read
   const request = {
@@ -851,11 +934,49 @@ async function startDownload() {
     // edited options no longer describe the template they started from
     template: isDirty.value ? '' : selectedTemplate.value
   }
+  const requests = chapterDownloads.value?.map(({ number, title, start, end }) => ({
+    ...request,
+    startTime: formatDownloadTimestamp(start),
+    endTime: end === Infinity ? '' : formatDownloadTimestamp(end),
+    chapter: { number, title },
+    title: `${props.title} - ${title}`
+  })) ?? [request]
   const episodeFields = request.externalUrl ? await getRssEpisodeDownloadFields(request.externalUrl) : {}
-  const result = await ytDlp.ytDlpDownload({ ...request, ...episodeFields })
-  if (result != null && 'id' in result) downloadId.value = result.id
-  else if (result != null && 'error' in result) {
-    showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
+  const start = fields => ytDlp.ytDlpDownload({ ...fields, ...episodeFields })
+  const started = result => result != null && 'id' in result
+  const pending = []
+  for (const chapterRequest of requests) {
+    const result = start(chapterRequest)
+    pending.push(result)
+    // Desktop only accepts downloads for a few seconds after a click, so they go out at once.
+    // The first one can ask for a permission on Android, which would also queue them out of order.
+    if (!process.env.IS_ELECTRON && !started(await result)) break
+  }
+  const results = await Promise.all(pending)
+  if (results.every(started)) {
+    if (requests.length === 1) {
+      downloadId.value = results[0].id
+      return
+    }
+    // The prompt shows the progress of a single download
+    showToast({
+      message: downloadStartedMessage(results.find(result => result.waitingFor !== 'unmetered') ?? results[0], props.title, t),
+      icon: ['fas', 'download'],
+      buttons: [openDownloadsButton(t)]
+    })
+    close()
+    return
+  }
+  if (requests.length > 1) {
+    // Another try leaves out the chapters that started
+    deselectedChapterNumbers.value = new Set([
+      ...deselectedChapterNumbers.value,
+      ...requests.filter((_, index) => started(results[index])).map(({ chapter }) => chapter.number)
+    ])
+  }
+  const failed = results.find(result => result != null && 'error' in result)
+  if (failed) {
+    showToast({ message: downloadStartFailedMessage(failed, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
   }
 }
 const activeDownload = computed(() => downloadId.value === null

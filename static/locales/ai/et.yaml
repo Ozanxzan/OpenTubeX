@@ -107,8 +107,6 @@ Home Page:
   Move section down: Liiguta {section} alla
   Section moved: '{section} liigutati kohale {position}/{total}.'
   Empty description: Siin kuvatakse videod, mille vaatamist alustad, kasutatud esitusloendid, allalaadimised ja meeldetuletused.
-  All sections hidden: Kõik jaotised on peidetud
-  All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
@@ -1277,6 +1275,8 @@ Settings:
     Update Managed Tools: Uuenda
     Managed Tools Download Error Template: 'Hallatavaid tööriistu ei õnnestunud alla laadida: {errors}'
     Download Folder: Allalaadimiskaust
+    Download Only on Unmetered Networks: Laadi alla ainult mahupiiranguta võrkudes
+    Download Only on Unmetered Networks Description: Allalaadimised ootavad WiFi-ühendust või muud mahupiiranguta võrku.
     Global Additional yt-dlp Arguments: Täiendavad yt-dlp argumendid
     Concurrent Downloads: Samaaegsed allalaadimised
     Bandwidth Limit: Ribalaiuse piirang (KiB/s)
@@ -1807,8 +1807,6 @@ Settings:
     Open On Device: "Ava teises seadmes"
     Video Sent: "Video saadetud. Võrguühenduseta seadmed saavad selle uuesti ühendudes 24 tunni jooksul."
     Video Received: "Saadud video: {title}"
-    Previous Auto Sync Notice: "Automaatne sünkroonimine on välja lülitatud. Varasem versioon võis selle andmekao vältimiseks välja lülitada."
-    Enable Automatic Sync: "Luba automaatne sünkroonimine"
     Destructive Sync Blocked: "Sünkroonimine peatati andmekao vältimiseks. Automaatne sünkroonimine on välja lülitatud. Kustutamiste ülevaatamiseks ava sünkroonimise seaded."
     Devices: "Seadmed"
     Devices Hint: "Vaata üle seadmed, millel on juurdepääs sellele sünkroonimiskontole."
@@ -2056,6 +2054,16 @@ Settings:
     Customize: "Kohanda tellimuste vahekaarte"
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
+  Watch Page Layout:
+    Title: "Videovaate paigutus"
+    Customize: "Kohanda videovaadet"
+    Hint: "Lohista paneelid video mis tahes küljele. Kitsamad aknad koondavad mõlemad küljed ühte veergu ja väikesed aknad kasutavad vaikepaigutust."
+    Tablet Hint: "Lohista paneelid video mis tahes küljele. Paigutus kehtib rõhtpaigutuses ja väiksemad tahvelarvutid koondavad mõlemad küljed ühte veergu."
+    Left of the Video: "Videost vasakul"
+    Below the Video: "Video all"
+    Right of the Video: "Videost paremal"
+    Empty: "Paneele pole"
+    Comments Last: "Siin alati viimane, sest kerimisel laaditakse kommentaare juurde"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."
   Twitch Account Settings:
     Twitch Account Settings: Twitchi konto
@@ -2139,6 +2147,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, tsensuur, puhverserver"
     Download Settings:
       Enable Downloads: "võrguühenduseta, videote salvestamine, allalaadimine"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiilne andmeside, mobiilne internet
     Password Settings:
       Set Password: "lukk, PIN, parool, seadete kaitsmine"
     Distraction Free Settings:
@@ -2306,7 +2315,7 @@ Video:
   External DRM Protected: "DRMiga kaitstud videoid ei saa OpenTubeXis esitada, kuna nende jaoks on vaja omanduslikke suletud lähtekoodiga komponente."
   Invalid Media URL: "Vigane meedia URL"
   Mark As Fully Watched: Märgi täielikult vaadatuks
-  AI-generated video summary: "Tehisintellekti loodud video kokkuvõte"
+  AI-generated video summary: "YouTube'i tehisintellekti kokkuvõte"
   Quality and accuracy may vary: "Kvaliteet ja täpsus võivad erineda"
   Show AI Summary: "Näita tehisintellekti kokkuvõtet"
   No AI summary: "YouTube'il pole sellele videole tehisintellekti kokkuvõtet"
@@ -2762,6 +2771,7 @@ Context Menu:
   Opened in a Background Tab: "Avatud taustal oleval vahelehel"
   Open in a Background Tab: "Ava taustal uuel vahelehel"
   Select Tab: Vali vahekaart
+  Select Tabs: Vali vahekaardid
   Close Tabs Before: Sulge eelnevad vahekaardid
   Close Tabs After: Sulge järgnevad vahekaardid
   Close Other Tabs: Sulge teised vahekaardid
@@ -2889,8 +2899,6 @@ Tab Organizer:
   Load: Laadi
   Unload: Vabasta
   Reload: Laadi uuesti
-  Reopen: Ava uuesti
-  Incognito: Privaatne
   Unload All: Laadi kõik mälust välja
   Close All: Sulge kõik
   Ungroup: Eemalda rühmast
@@ -3055,7 +3063,7 @@ Tooltips:
     Use YouTube-style Shorts: Kuvab Shortsid tellimuste ja kanalite lehtedel püstpaigutusega ruudustikus ning kasutab YouTube'i laadis Shortsi pleierit.
     Loop Shorts: Kui see on lubatud, käivituvad Shortsid automaatselt uuesti. Kui see on välja lülitatud, peatuvad Shortsid lõpus ja kuvatakse uuesti esitamise nupp.
     Autoplay Next Short: Kui see on lubatud, esitatakse ühe Shorts-video lõppedes voo järgmine. Viimane Shorts-video ning Shorts-video, mille kommentaarid või muu paneel on avatud, järgivad selle asemel sätet Korda Shorts-videoid.
-    Enable Video Zoom: Kuvab pleieri seadete menüüs suumi juhtelemendi ning võimaldab suumida kahe sõrme liigutusega või kiirklahvidega ja seejärel suumitud videot panoraamida.
+    Enable Video Zoom: Suumi pleieri menüüst, sõrmi laiali liigutades või kiirklahvidega. Pildi nihutamiseks lohista hiirega või kahe sõrmega.
     Enable Seek History: Jätab meelde, kust sa igas videos edasi hüppasid, kuni rakendus suletakse. Näitab kerimisajaloo loendit pleieri seadete menüüs ja lubab selle kiirklahvid.
     Voice-over Translation: "Saadab tõlke küsimisel video ID, kestuse ja valitud keele mitteametlikule Yandexi pealelugemise tõlketeenusele."
     Hold to Speed Up: Praeguse esituskiiruse ajutiseks korrutamiseks valitud väärtusega vajuta pleierit pikalt või hoia all tühikuklahvi.
@@ -3080,6 +3088,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
     Download Folder iOS: Videod salvestatakse sellesse kausta. Jäta tühjaks, et kasutada rakenduse kausta failirakenduses, mis kustutatakse koos rakendusega.
+    Download Only on Unmetered Networks: Kui võrk muutub mahupiiranguga võrguks, näiteks mobiilse andmeside puhul, siis käimasolevad allalaadimised peatuvad ja jätkuvad hiljem. Androidis otseülekannete salvestised lõpetatakse ja salvestatakse.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
@@ -3110,6 +3119,7 @@ Tooltips:
     Take a Break Reminder: "Peatab video pärast nii pikka vaatamist. Vähemalt 10-minutiline paus alustab loendust uuesti."
     Bedtime Reminder: "Peatab video ja tuletab sulle algus- ja lõpuaja vahel meelde, et vaatamine lõpetada."
     Shorten View Counts: "Kuvab YouTube'i juba ümardatud arvud lühendatult, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse täielikult."
+    AI Video Summaries: "Neid kokkuvõtteid pakub YouTube, kuid mitte iga video jaoks."
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Mõlemal juhul ei saada need teavitusi. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
@@ -3273,6 +3283,7 @@ Downloads:
   Unsupported yt-dlp Option: 'See yt-dlp valik pole lubatud: {option}'
   Customize Download: 'Kohanda…'
   Download Started: '„{title}“ allalaadimine algas'
+  Download Waiting for Unmetered Network: '„{title}“ ootab mahupiiranguta võrku'
   Already Downloading: '„{title}“ juba laaditakse alla'
   Stop Recording: "Peata salvestamine"
   Recording: "Salvestamine"
@@ -3341,7 +3352,11 @@ Downloads:
   Time Range and Chapters: Ajavahemik ja peatükid
   Start Time: Algusaeg
   End Time: Lõpuaeg
+  Time Range Invalid: 'Kasuta aegu kujul 1:30 või 1:02:30; lõpp peab olema pärast algust.'
   Split by Chapters: Jaga peatükkide kaupa eraldi failideks
+  Precise Cuts: 'Täpne lõikamine'
+  Precise Cuts Help: 'Kodeerib video uuesti, et lõigata see täpselt valitud aegadel, mis võib kaua aega võtta. Muidu laaditakse see alla täiskiirusel, kuid võib alata mõni sekund varem.'
+  Selected Chapters Only: 'Alla laaditakse ainult valitud peatükid, igaüks eraldi failina.'
   Remove Segments: Eemalda segmendid
   Subtitles and Metadata: Subtiitrid ja metaandmed
   Include Subtitles: Kaasa subtiitrid
@@ -3648,6 +3663,7 @@ Subscription Groups:
   Delete Group: Kustuta rühm
   Delete Prompt: Kas kustutada rühm „{groupName}“? Selle kanalite tellimused jäävad alles.
   Empty Group: Selles rühmas pole praeguse profiili kanaleid.
+  No Channels Here: Siin pole selle rühma kanaleid.
   Save Failed: Rühma ei õnnestunud salvestada.
   Delete Failed: Rühma ei õnnestunud kustutada.
   Group Icon: Rühma ikoon
@@ -3655,6 +3671,7 @@ Subscription Groups:
   Show Channels in All: Kuva kanaleid vaates Kõik
   Show Channels in All Description: Kui see on keelatud, peidetakse ainult sellesse gruppi kuuluvad kanalid tellimuste voost Kõik.
   All Hidden From All: Kõik praeguse profiili kanalid on voost Kõik peidetud.
+  Hidden From All Here: Kõik siinsed kanalid on voost Kõik peidetud.
   Ungrouped: Rühmata
   No Ungrouped Channels: Iga praeguse profiili kanal kuulub rühma.
 Yattee Server:

@@ -642,6 +642,13 @@ for (const { label, settings, live, timestamp } of [
     await video.evaluate(element => { element.currentTime = 18 })
     await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
     expect(await savedExternalPosition(page, mediaUrl)).toBe(12)
+    if (live) return
+
+    // Reloading the tab isn't a new visit, so it continues without a saved position.
+    await video.evaluate(element => element.setAttribute('data-before-reload', ''))
+    await page.keyboard.press('Control+r')
+    await expect(page.locator('[data-before-reload]')).toHaveCount(0)
+    expect(await (await waitForPlayback(page)).evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(18)
   })
 }
 
@@ -1137,16 +1144,19 @@ test('external chapters use a phone sheet and keep valid scrolling after resizin
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
   await setWindowSize(app, page, { width: 1800, height: 1000 })
   await expect(sheet).toHaveCount(0)
-  // Leaving phone mode closes the sheet, as on the YouTube watch page.
-  await expect(page.locator('.watchVideoChaptersPanel')).toHaveCount(0)
-  await player.hover()
-  await player.locator('.shaka-controls-button-panel .ft-chapters-button').click()
+  // Its panel stays open beside the player, as on the YouTube watch page.
   const panel = page.locator(`${activeTab} .sidebarArea .watchVideoChaptersPanel`)
   await expect(panel).toBeVisible()
   await expect.poll(scrollMaximum).not.toBe(phoneMaximum)
   await expectOverlayScrollRange(scroller, '.chaptersContent')
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+  // Going back doesn't cover the video with a sheet nobody asked for.
   await setWindowSize(app, page, { width: 375, height: 850 })
+  await expect(panel).toBeHidden()
+  await expect(sheet).toHaveCount(0)
+  await player.hover()
+  await openPlayerOptions(player)
+  await player.locator('.phonePlayerOptions[open] .ft-chapters-button').click()
   await expect(sheet).toBeVisible()
   await expectOverlayScrollRange(scroller, '.chaptersContent')
   await sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Close', exact: true }).click()

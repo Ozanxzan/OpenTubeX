@@ -230,6 +230,7 @@ function getSettingsSearchSettingKeys(source, tm) {
 function getSettingsSearchSourceValues(source, options) {
   if (options.isIos && ['external-software', 'proxy', 'tab-unloading'].includes(source.type)) return []
   if (options.isCapacitor && source.type === 'context-menu-search') return []
+  if (options.isCapacitor && source.type === 'watch-page-layout' && !options.watchPageLayoutEditor) return []
   if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account', 'odysee-account'].includes(source.type)) return []
   const accountPlatform = { 'twitch-account': 'twitch', 'odysee-account': 'odysee' }[source.type]
   if (accountPlatform && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes(accountPlatform)) return []
@@ -525,6 +526,7 @@ const VISIBILITY_RULES = {
   'download-templates': { '*': withMediaDownloads },
   download: {
     ...each(['Download Settings', 'Enable Downloads'], always),
+    'Download Only on Unmetered Networks': context => context.isCapacitor && context.getters.getEnableDownloads,
     '*': ({ getters }) => getters.getEnableDownloads
   },
   'general-sections': {

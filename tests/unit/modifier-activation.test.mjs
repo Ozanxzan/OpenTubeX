@@ -832,6 +832,7 @@ const ESCAPE_FILES = [
   'src/renderer/components/FtSubscribeButton/FtSubscribeButton.vue',
   'src/renderer/components/PlatformFollowButton/PlatformFollowButton.vue',
   'src/renderer/components/Settings/Appearance/InterfaceCustomizer/QuickSettingsCustomizer.vue',
+  'src/renderer/components/TabBar/CapacitorPhoneTabMenu.vue',
   'src/renderer/components/TabBar/CapacitorTabSelectionControls.vue',
   'src/renderer/components/TabOrganizer/TabOrganizer.vue',
   'src/renderer/components/TopNav/TopNav.vue',
@@ -927,9 +928,11 @@ test('contained Space and Enter leave modified presses to shortcuts', () => {
 // from its JS handler, where template handlers already use .exact.
 test('tab organizer dialog only closes on plain Escape', () => {
   const source = read('src/renderer/components/TabOrganizer/TabOrganizer.vue')
+  // handleKeydown is the last function in the component now that group
+  // creation moved to CreateTabGroupPrompt.vue.
   const code = source.slice(
     source.indexOf('function handleKeydown'),
-    source.indexOf('function handleCreateGroupKeydown')
+    source.indexOf('</script>')
   )
   const calls = []
   const api = vm.runInNewContext(`${code}\n;({ handleKeydown })`, {
@@ -1078,16 +1081,19 @@ test('tab group rename and creation leave modified Enter and Escape alone', () =
 
   // The create-group field hears every keydown FtInput emits, so a
   // modified Enter can be prevented before FtInput submits it, while
-  // Tab still traps and plain Enter still submits.
-  assert.match(source, /@keydown="handleCreateGroupKeydown"/)
-  const createCode = source.slice(
-    source.indexOf('function handleCreateGroupKeydown'),
-    source.indexOf('</script>')
+  // Tab still traps and plain Enter still submits. Creation lives in
+  // its own prompt component now; the guard moved with it. Its Escape
+  // goes through FtPrompt, covered by the prompt test below.
+  const promptSource = read('src/renderer/components/TabOrganizer/CreateTabGroupPrompt.vue')
+  assert.match(promptSource, /@keydown="handleCreateGroupKeydown"/)
+  const createCode = promptSource.slice(
+    promptSource.indexOf('function handleCreateGroupKeydown'),
+    promptSource.indexOf('</script>')
   )
   const trapped = []
   const createApi = vm.runInNewContext(`${createCode}\n;({ handleCreateGroupKeydown })`, {
     trapTabKey: event => trapped.push(event.key),
-    newGroupNameInput: { value: { $el: { closest: () => null } } },
+    nameInput: { value: { $el: { closest: () => null } } },
   })
   const pressCreate = (key, modifiers = {}) => {
     const event = keyEvent(key, modifiers)
@@ -1227,15 +1233,18 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
 
   const switcherSource = read('src/renderer/components/TabBar/CapacitorPhoneTabSwitcher.vue')
   const switcherCalls = []
+  // The search field always shows now; searching means a query is
+  // typed, and plain Escape clears it before closing the switcher.
+  const searching = { value: false }
   const switcher = vm.runInNewContext(
     `${switcherSource.slice(switcherSource.indexOf('function handleDialogKeydown'), switcherSource.indexOf('watch(open,'))}\n;({ handleDialogKeydown })`,
     {
       activeView: { value: 'open' },
       selecting: { value: false },
-      searchOpen: { value: false },
+      searching,
       selectView: () => switcherCalls.push('view'),
       cancelSelection: () => switcherCalls.push('cancel'),
-      closeSearch: () => switcherCalls.push('search'),
+      clearSearch: () => switcherCalls.push('search'),
       closeSwitcher: () => switcherCalls.push('close'),
       isComposingKey: event => event.isComposing === true,
       trapTabKey: event => switcherCalls.push(`trap:${event.key}`),
@@ -1252,6 +1261,19 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
     assert.equal(event.defaultPrevented, false)
     assert.equal(event.stopped, false)
   }
+  // With a query typed, plain Escape clears the search instead of
+  // closing, and an IME composition Escape is left to the input method:
+  // stopped so no layer behind closes, but not prevented or acted on.
+  searching.value = true
+  switcherCalls.length = 0
+  switcher.handleDialogKeydown(keyEvent('Escape'))
+  assert.deepEqual(switcherCalls, ['search'])
+  switcherCalls.length = 0
+  const composing = keyEvent('Escape', { isComposing: true })
+  switcher.handleDialogKeydown(composing)
+  assert.deepEqual(switcherCalls, [])
+  assert.equal(composing.defaultPrevented, false)
+  assert.equal(composing.stopped, true)
 
   const tutorialSource = read('src/renderer/components/FtTutorialOverlay/FtTutorialOverlay.vue')
   const tutorialCalls = []

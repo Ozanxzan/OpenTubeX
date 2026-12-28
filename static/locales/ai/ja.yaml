@@ -221,8 +221,6 @@ Home Page:
   Section moved: "{section}を{total}件中{position}番目に移動しました。"
   Nothing here yet: まだ何もありません
   Empty description: 視聴を始めた動画、使用したプレイリスト、ダウンロード、リマインダーがここに表示されます。
-  All sections hidden: すべてのセクションが非表示です
-  All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
@@ -1406,6 +1404,8 @@ Settings:
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '管理対象ツールをダウンロードできませんでした: {errors}'
     Download Folder: ダウンロードフォルダー
+    Download Only on Unmetered Networks: 従量制ではないネットワークでのみダウンロード
+    Download Only on Unmetered Networks Description: ダウンロードは Wi-Fi などの従量制ではないネットワークを待ちます。
     Global Additional yt-dlp Arguments: 追加のyt-dlp引数
     Concurrent Downloads: 同時ダウンロード数
     Bandwidth Limit: 帯域幅の上限 (KiB/s)
@@ -1936,8 +1936,6 @@ Settings:
     Open On Device: "別のデバイスで開く"
     Video Sent: "動画を送信しました。オフラインのデバイスは24時間以内に再接続すると受信できます。"
     Video Received: "受信した動画: {title}"
-    Previous Auto Sync Notice: "自動同期はオフです。データの損失を防ぐため、以前のバージョンで無効になった可能性があります。"
-    Enable Automatic Sync: "自動同期を有効にする"
     Destructive Sync Blocked: "データの損失を防ぐため同期を停止しました。自動同期はオフになっています。同期設定を開いて削除内容を確認してください。"
     Devices: "デバイス"
     Devices Hint: "この同期アカウントにアクセスできるデバイスを確認します。"
@@ -2185,6 +2183,16 @@ Settings:
     Customize: "登録チャンネルのタブをカスタマイズ"
     Hint: "登録チャンネル ページのタブの順序を変更します。非表示のタブは、再表示したときのために位置が保持されます。"
     Hidden: "（非表示）"
+  Watch Page Layout:
+    Title: "視聴ページのレイアウト"
+    Customize: "視聴ページをカスタマイズ"
+    Hint: "パネルを動画の好きな側にドラッグします。幅の狭いウィンドウでは両側が 1 列にまとまり、小さいウィンドウではデフォルトのレイアウトになります。"
+    Tablet Hint: "パネルを動画の好きな側にドラッグします。このレイアウトは横向きのときに適用され、小型のタブレットでは両側が 1 列にまとまります。"
+    Left of the Video: "動画の左"
+    Below the Video: "動画の下"
+    Right of the Video: "動画の右"
+    Empty: "パネルなし"
+    Comments Last: "スクロールするとコメントが追加で読み込まれるため、ここでは常に最後です"
   Profile Setting: "{profile} のみで使用されます。選択すると共有の値を使用します。"
   Twitch Account Settings:
     Twitch Account Settings: Twitch アカウント
@@ -2268,6 +2276,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 検閲, プロキシ"
     Download Settings:
       Enable Downloads: "オフライン, 動画を保存, ダウンロード"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 無線LAN, モバイルデータ, モバイル通信
     Password Settings:
       Set Password: "ロック, PIN, 設定を保護, パスワード"
     Distraction Free Settings:
@@ -2435,7 +2444,7 @@ Video:
   External DRM Protected: "DRMで保護された動画は、独自のクローズドソースコンポーネントが必要なため、OpenTubeXでは再生できません。"
   Invalid Media URL: "無効なメディアURL"
   Mark As Fully Watched: 最後まで視聴済みにする
-  AI-generated video summary: "AI 生成の動画概要"
+  AI-generated video summary: "YouTube の AI 動画概要"
   Quality and accuracy may vary: "品質と精度は異なる場合があります"
   Show AI Summary: "AI 概要を表示"
   No AI summary: "YouTube にはこの動画の AI 概要がありません"
@@ -2889,6 +2898,7 @@ Context Menu:
   Opened in a Background Tab: "バックグラウンドのタブで開きました"
   Open in a Background Tab: "バックグラウンドのタブで開く"
   Select Tab: タブを選択
+  Select Tabs: 複数のタブを選択
   Close Tabs Before: 前のタブを閉じる
   Close Tabs After: 後のタブを閉じる
   Close Other Tabs: 他のタブを閉じる
@@ -3016,8 +3026,6 @@ Tab Organizer:
   Load: 読み込む
   Unload: 解放
   Reload: 再読み込み
-  Reopen: 開き直す
-  Incognito: シークレット
   Unload All: すべて解放
   Close All: すべて閉じる
   Ungroup: グループから外す
@@ -3181,7 +3189,7 @@ Tooltips:
     Use YouTube-style Shorts: 登録チャンネルとチャンネルのページでショート動画を縦長のグリッドに表示し、YouTube形式のショート動画プレーヤーを使用します。
     Loop Shorts: 有効にするとショート動画を自動的に最初から再生します。無効にすると最後で停止し、再生ボタンを表示します。
     Autoplay Next Short: 有効にすると、ショート動画が終わったときにフィードの次のショート動画を再生します。最後のショート動画や、コメントなどのパネルを開いているショート動画では、代わりに「ショート動画をループ再生」の設定に従います。
-    Enable Video Zoom: プレーヤーの設定メニューにズーム操作を表示し、ピンチ操作またはキーボードショートカットでズームして、ズームした動画をパンできるようにします。
+    Enable Video Zoom: プレーヤーのメニュー、ピンチ操作、ショートカットでズームできます。マウスまたは2本の指でドラッグすると表示位置を動かせます。
     Enable Seek History: アプリを閉じるまで、各動画でどこからジャンプしたかを記憶します。プレーヤーの設定メニューにシーク履歴の一覧を表示し、キーボードショートカットを有効にします。
     Voice-over Translation: "翻訳を要求すると、動画 ID、長さ、選択した言語を非公式の Yandex 吹き替え翻訳サービスへ送信します。"
     Hold to Speed Up: プレーヤーを長押しするか、スペースキーを押し続けると、一時的に現在の再生速度に選択した倍率を掛けて再生します。
@@ -3206,6 +3214,7 @@ Tooltips:
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Download Folder iOS: 動画はこのフォルダーに保存されます。空欄の場合は「ファイル」のアプリフォルダーを使用します。このフォルダーはアプリと一緒に削除されます。
+    Download Only on Unmetered Networks: モバイルデータなどの従量制ネットワークに切り替わると、実行中のダウンロードは停止し、後で再開します。Android では、ライブの録画は終了して保存されます。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'
     Concurrent Downloads: 同時に実行できるyt-dlpジョブの最大数です。
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
@@ -3236,6 +3245,7 @@ Tooltips:
     Take a Break Reminder: "この時間だけ視聴すると動画を一時停止します。10分以上視聴を中断すると、カウントは最初からやり直しになります。"
     Bedtime Reminder: "開始時刻から終了時刻までの間、動画を一時停止して視聴をやめるようリマインドします。"
     Shorten View Counts: "YouTube がすでに丸めた数値を、14,000 ではなく 1.4万 のように省略表示します。正確な数値は省略せず表示します。"
+    AI Video Summaries: "この概要は YouTube が提供しており、すべての動画にあるわけではありません。"
     Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。どちらの場合も通知は届きません。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
@@ -3399,6 +3409,7 @@ Downloads:
   Unsupported yt-dlp Option: 'この yt-dlp オプションは使用できません: {option}'
   Customize Download: 'カスタマイズ…'
   Download Started: '「{title}」のダウンロードを開始しました'
+  Download Waiting for Unmetered Network: '「{title}」は従量制ではないネットワークでダウンロードされます'
   Already Downloading: '「{title}」はすでにダウンロード中です'
   Stop Recording: "録画を停止"
   Recording: "録画中"
@@ -3467,7 +3478,11 @@ Downloads:
   Time Range and Chapters: 時間範囲とチャプター
   Start Time: 開始時刻
   End Time: 終了時刻
+  Time Range Invalid: '1:30 や 1:02:30 のような形式で入力し、終了は開始より後にしてください。'
   Split by Chapters: チャプターごとに別のファイルへ分割
+  Precise Cuts: '正確にカット'
+  Precise Cuts Help: '指定した時刻で正確にカットするために動画を再エンコードします。時間がかかることがあります。オフの場合は通常の速度でダウンロードされますが、数秒早く始まることがあります。'
+  Selected Chapters Only: '選択したチャプターだけを、それぞれ別のファイルとしてダウンロードします。'
   Remove Segments: 区間を削除
   Subtitles and Metadata: 字幕とメタデータ
   Include Subtitles: 字幕を含める
@@ -3791,6 +3806,7 @@ Subscription Groups:
   Delete Group: グループの削除
   Delete Prompt: グループ「{groupName}」を削除しますか？グループ内のチャンネルの登録は解除されません。
   Empty Group: このグループには、現在のプロファイルのチャンネルがありません。
+  No Channels Here: ここには、このグループのチャンネルはありません。
   Save Failed: グループを保存できませんでした。
   Delete Failed: グループを削除できませんでした。
   Group Icon: グループアイコン
@@ -3798,6 +3814,7 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Hidden From All Here: ここにあるすべてのチャンネルが「すべて」フィードから非表示になっています。
   Ungrouped: グループなし
   No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:

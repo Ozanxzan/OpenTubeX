@@ -12,6 +12,14 @@
       :value="options.filenameTemplate"
       @input="emit('set-option', 'filenameTemplate', $event)"
     />
+    <FtPathPicker
+      class="folderPicker"
+      :label="t('Settings.Download Settings.Download Folder')"
+      :placeholder="defaultFolder"
+      :value="displayAndroidPath(options.folder)"
+      @browse="chooseFolder"
+      @clear="emit('set-option', 'folder', '')"
+    />
   </section>
 
   <section class="optionSection">
@@ -23,6 +31,8 @@
         :input-filter="filterDownloadTimeInput"
         placeholder="HH:MM:SS"
         :disabled="subtitlesOnly"
+        :invalid="invalidTimes.start"
+        :supporting-text="invalidTimes.start ? t('Downloads.Time Range Invalid') : ''"
         :show-action-button="false"
         :show-label="true"
         :value="options.startTime"
@@ -38,13 +48,23 @@
         :input-filter="filterDownloadTimeInput"
         placeholder="HH:MM:SS"
         :disabled="subtitlesOnly"
+        :invalid="invalidTimes.end"
+        :supporting-text="invalidTimes.end ? t('Downloads.Time Range Invalid') : ''"
         :show-action-button="false"
         :show-label="true"
         :value="options.endTime"
         @input="emit('set-option', 'endTime', $event)"
       />
     </div>
-    <div class="centeredToggle">
+    <div class="toggleGrid cutToggles">
+      <FtToggleSwitch
+        compact
+        :label="t('Downloads.Precise Cuts')"
+        :tooltip="t('Downloads.Precise Cuts Help')"
+        :default-value="!subtitlesOnly && options.preciseCuts"
+        :disabled="subtitlesOnly"
+        @change="emit('set-option', 'preciseCuts', $event)"
+      />
       <FtToggleSwitch
         compact
         :label="t('Downloads.Split by Chapters')"
@@ -53,6 +73,7 @@
         @change="emit('set-option', 'splitChapters', $event)"
       />
     </div>
+    <slot name="chapters" />
   </section>
 
   <section class="optionSection">
@@ -156,9 +177,14 @@ import { useI18n } from 'vue-i18n'
 
 import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtInput from '../FtInput/FtInput.vue'
+import FtPathPicker from '../FtPathPicker/FtPathPicker.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
-import { DOWNLOAD_SPONSORBLOCK_CATEGORIES, filterDownloadTimeInput } from '../../helpers/downloadTemplates'
+import store from '../../store/index'
+import { displayAndroidPath } from '../../helpers/androidStorage'
+import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../platform/folders'
+import { DOWNLOAD_SPONSORBLOCK_CATEGORIES, filterDownloadTimeInput, invalidDownloadTimes } from '../../helpers/downloadTemplates'
 import { isSafeDownloadFilenameTemplate } from '../../../ytDlpArguments'
 
 // The options of a download below its media type, quality, and formats. The
@@ -181,6 +207,22 @@ const { t } = useI18n()
 
 const subtitlesOnly = computed(() => props.options.mode === 'subtitles')
 const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(props.options.filenameTemplate))
+const invalidTimes = computed(() => invalidDownloadTimes(props.options))
+const defaultFolder = computed(() => {
+  const folder = store.getters.getYtDlpDownloadFolderPath
+  if (folder !== '') return displayAndroidPath(folder)
+  // Android has no default folder
+  if (DOWNLOADS_NEED_FOLDER) return ''
+  return process.env.IS_IOS ? t('Downloads.App Folder') : t('Downloads.System Downloads Folder')
+})
+async function chooseFolder() {
+  try {
+    const folder = await folders.chooseForTemplate()
+    if (folder !== null) emit('set-option', 'folder', folder)
+  } catch (error) {
+    showToast({ message: error?.message || t('Settings.Data Settings.Unable to write file'), icon: ERROR_TOAST_ICON })
+  }
+}
 const sponsorBlockCategoriesEnabled = computed(() => !subtitlesOnly.value && props.options.removeSponsorblock)
 const sponsorBlockCategories = computed({
   get: () => props.options.sponsorBlockCategories,
@@ -229,6 +271,14 @@ const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help
   margin-inline-end: 40px;
 }
 
+.folderPicker {
+  margin-block-start: 23px;
+}
+
+.cutToggles {
+  margin-block-start: 16px;
+}
+
 .toggleGrid {
   align-items: start;
   display: grid;
@@ -237,7 +287,7 @@ const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help
 }
 
 .segmentGrid {
-  align-items: center;
+  align-items: start;
   display: grid;
   gap: 12px;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -249,9 +299,12 @@ const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help
   min-inline-size: 0;
   inline-size: 100%;
   margin-inline: 0;
+  padding-inline: 0;
 }
 
+/* Stays centered on the fields when one shows an error below it */
 .timeRangeSeparator {
+  line-height: var(--form-control-height);
   margin-block-start: 7px;
 }
 

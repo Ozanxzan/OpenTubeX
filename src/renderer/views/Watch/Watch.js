@@ -8,6 +8,8 @@ import WatchVideoStats from '../../components/WatchVideoStats/WatchVideoStats.vu
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { useWatchPageLayout } from '../../composables/useWatchPageLayout'
+import { vPanelSlots } from '../../directives/vPanelSlots'
 import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
@@ -21,7 +23,7 @@ import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsMa
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
 import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
-import { defineComponent, inject, markRaw, shallowRef, watch } from 'vue'
+import { defineComponent, getCurrentInstance, inject, markRaw, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import store from '../../store/index'
 import { mapActions } from 'vuex'
@@ -121,6 +123,7 @@ import {
   mapInvidiousLegacyFormat,
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
+import { createCleanupSignal } from '../../helpers/abortable'
 import { loadDeArrowBranding } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
@@ -285,6 +288,9 @@ export default defineComponent({
     FtStatusMessage,
     'ft-loader': FtLoader,
   },
+  directives: {
+    panelSlots: vPanelSlots,
+  },
   provide() {
     return {
       // Comments, the description and live chat are usually in the video's spoken language
@@ -310,6 +316,13 @@ export default defineComponent({
     const liveChat = shallowRef(null)
     // The playlist skeleton takes the height the playlist was resized to.
     const playlistPanelSize = usePanelSize('opentubex-playlist-panel-height')
+    // The page's options decide which panels show
+    const page = getCurrentInstance().proxy
+    const pageLayout = useWatchPageLayout({
+      layoutElement: useTemplateRef('videoLayout'),
+      isPanelShown: panel => page.isPanelShown(panel),
+      isAllowed: () => !page.phoneLayout && !page.customShortsPlayerActive,
+    })
     // Opening a video marks it as seen in the New feed however it was opened
     watch([() => tabRoute.params.id, () => store.getters.getSubscriptionCacheReady], ([videoId, cacheReady]) => {
       if (cacheReady && !isIncognitoTab.value && isOwnRoute()) {
@@ -320,6 +333,7 @@ export default defineComponent({
     return {
       t,
       playlistPanelSize,
+      pageLayout,
       isElectron: process.env.IS_ELECTRON,
       isCapacitor: process.env.IS_CAPACITOR,
       supportsChromecast: supportsCasting,
@@ -416,7 +430,7 @@ export default defineComponent({
       contentDisclosures: null,
       upcomingTimestamp: null,
       supportsLiveReminders,
-      liveReminderStartTimer: null,
+      cancelLiveReminderStartTimer: null,
       downloadedPlaybackFallbackTimer: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',
@@ -847,11 +861,6 @@ export default defineComponent({
     hideVideoLikesAndDislikes: function () {
       return this.$store.getters.getHideVideoLikesAndDislikes
     },
-    theatrePossible: function () {
-      return this.showTranscript || (!this.hideRecommendedVideos && (!this.isOffline || this.displayedRecommendations.length > 0)) ||
-        this.showLiveChat || this.watchingPlaylist || !!this.nextQueuedVideo ||
-        this.showSidebarChapters || this.showSidebarSponsorBlock
-    },
     autoplayPossible: function () {
       return !this.isStandaloneShort && (
         // Queued videos play without the toggle, so they alone do not show it
@@ -1051,8 +1060,8 @@ export default defineComponent({
     },
     // Cards usually cached the branding already. Offline, the lookup waits for the connection.
     deArrowLookupVideoId: {
-      handler(videoId) {
-        if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId)
+      handler(videoId, _previous, onCleanup) {
+        if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId, createCleanupSignal(onCleanup))
       },
       immediate: true
     },
@@ -1125,7 +1134,7 @@ export default defineComponent({
         this.useTheatreMode = true
       }
     },
-    noSidebar() {
+    'pageLayout.shownColumns'() {
       // This runs before the render that changes the layout, so the animator
       // measures the areas where they were drawn.
       if (!this.isLoading) this.layoutAnimator.animate(this.$refs.videoLayout)
@@ -1305,6 +1314,10 @@ export default defineComponent({
   created: function () {
     // Ambient light extends past the layout, so the app clips its overflow.
     useRootClass('appAmbientMode', () => this.ambientModeActive)
+    // Ends the requests for extras, such as dislikes, that belong to the video
+    // the page shows. While their server is unreachable, they would otherwise
+    // wait for it and keep the closed page in memory.
+    this.videoExtrasController = new AbortController()
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
     /**
@@ -1444,6 +1457,7 @@ export default defineComponent({
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
+    this.videoExtrasController.abort()
     this.mediaHold?.release()
     this.mediaHold = null
     this.backgroundPlaybackTurnController?.abort()
@@ -1492,6 +1506,8 @@ export default defineComponent({
     async reloadView({ preserveTitle = false } = {}) {
       const loadGeneration = ++this.videoLoadGeneration
       this.preparingVideoLoadGeneration = loadGeneration
+      this.videoExtrasController.abort()
+      this.videoExtrasController = new AbortController()
       const requestedVideoId = this.tabRoute.params.id
       const reloadPlaybackContext = this.pendingSabrReloadContext?.videoId === requestedVideoId
         ? this.pendingSabrReloadContext.context
@@ -2116,7 +2132,7 @@ export default defineComponent({
               return { ...annotation, title: boundedText(cachedTitle, MAX_TITLE_LENGTH) }
             }
 
-            getPreferredVideoTitle(annotation.videoId, annotation.title).then((title) => {
+            getPreferredVideoTitle(annotation.videoId, annotation.title, this.videoExtrasController.signal).then((title) => {
               if (!title || this.$store.getters.getAvoidTranslation === 'disabled' ||
                   !this.isCurrentVideoLoad(loadGeneration, videoId)) {
                 return
@@ -2145,7 +2161,7 @@ export default defineComponent({
         this.hasResolvedVideoTitle = this.videoTitle.length > 0
         if (!this.hasResolvedVideoTitle) {
           // Reuse the cache and in-flight request used by original-language list titles.
-          getOembedTitle(videoId).then(title => {
+          getOembedTitle(videoId, this.videoExtrasController.signal).then(title => {
             if (!title || this.hasResolvedVideoTitle || !this.isCurrentVideoLoad(loadGeneration, videoId)) return
             this.videoTitle = boundedText(title, MAX_TITLE_LENGTH)
             this.hasResolvedVideoTitle = true
@@ -2951,7 +2967,7 @@ export default defineComponent({
 
           if (isYattee) {
             // Yattee servers don't proxy images, so they come from YouTube like with the local API
-            const storyboard = this.isLive || this.isPostLiveDvr ? null : getYatteeStoryboard(result.storyboards)
+            const storyboard = this.isLive || this.isPostLiveDvr ? null : getYatteeStoryboard(result.storyboards, result.lengthSeconds)
             this.videoStoryboardSrc = storyboard
               ? `data:text/vtt;charset=utf-8,${encodeURIComponent(buildVTTFileLocally(storyboard, result.lengthSeconds))}`
               : null
@@ -3301,14 +3317,15 @@ export default defineComponent({
 
     fetchVideoDislikes: function () {
       const videoIdAtRequestTime = this.videoId
-      getVideoDislikes(videoIdAtRequestTime).then(dislikes => {
+      const { signal } = this.videoExtrasController
+      getVideoDislikes(videoIdAtRequestTime, signal).then(dislikes => {
         // Avoid overwriting the dislike count for a different video,
         // e.g. if the user navigated away before the request resolved.
         if (this.videoId !== videoIdAtRequestTime) { return }
 
         this.videoDislikeCount = isNaN(dislikes) ? 0 : dislikes
       }).catch(err => {
-        console.error('Failed to fetch dislikes from Return YouTube Dislike:', err)
+        if (!signal.aborted) console.error('Failed to fetch dislikes from Return YouTube Dislike:', err)
       })
     },
 

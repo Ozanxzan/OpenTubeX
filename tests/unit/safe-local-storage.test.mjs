@@ -241,13 +241,12 @@ test('remaining silent localStorage files degrade through the safe accessors', (
 
 test('the last undecided localStorage files are sorted', () => {
   // startQuality failed silently, so it moves to the safe accessors.
-  // sync-auto-sync-notice and the watch queue take a storage parameter
-  // and log its errors themselves (the notice state, the restored queue),
-  // so only acquiring it moved, like sync-deletions before them: a null
-  // storage throws into the same catch, with the same log message and result.
+  // The watch queue takes a storage parameter and logs its errors itself
+  // (the restored queue), so only acquiring it moved, like sync-deletions
+  // before it: a null storage throws into the same catch, with the same
+  // log message and result.
   for (const path of [
     'src/renderer/helpers/player/startQuality.js',
-    'src/renderer/helpers/sync-auto-sync-notice.js',
     'src/renderer/store/modules/watch-queue.js'
   ]) {
     const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')

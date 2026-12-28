@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} הועבר למיקום {position} מתוך {total}.'
   Nothing here yet: אין כאן כלום עדיין
   Empty description: סרטונים שתתחילו, רשימות השמעה שתשתמשו בהן, הורדות ותזכורות יופיעו כאן.
-  All sections hidden: כל המקטעים מוסתרים
-  All sections hidden description: התאימו אישית את דף הבית כדי להציג שוב מקטע.
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
@@ -1422,6 +1420,8 @@ Settings:
     Update Managed Tools: עדכון
     Managed Tools Download Error Template: 'לא ניתן להוריד את הכלים המנוהלים: {errors}'
     Download Folder: תיקיית הורדות
+    Download Only on Unmetered Networks: הורדה רק ברשתות ללא הגבלת נתונים
+    Download Only on Unmetered Networks Description: ההורדות ממתינות ל-Wi-Fi או לרשת אחרת ללא הגבלת נתונים.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים של yt-dlp
     Concurrent Downloads: הורדות במקביל
     Bandwidth Limit: מגבלת רוחב פס (KiB/s)
@@ -1965,8 +1965,6 @@ Settings:
     Open On Device: "פתיחה במכשיר אחר"
     Video Sent: "הסרטון נשלח. מכשירים לא מקוונים יקבלו אותו כשיתחברו מחדש בתוך 24 שעות."
     Video Received: "התקבל סרטון: {title}"
-    Previous Auto Sync Notice: "הסנכרון האוטומטי כבוי. ייתכן שגרסה קודמת השביתה אותו כדי למנוע אובדן נתונים."
-    Enable Automatic Sync: "הפעלת סנכרון אוטומטי"
     Destructive Sync Blocked: "הסנכרון נעצר כדי למנוע אובדן נתונים. הסנכרון האוטומטי כבוי. יש לפתוח את הגדרות הסנכרון כדי לבדוק את המחיקות."
     Devices: "מכשירים"
     Devices Hint: "בדקו אילו מכשירים יכולים לגשת לחשבון הסנכרון הזה."
@@ -2222,6 +2220,16 @@ Settings:
     Customize: "התאמה אישית של לשוניות המינויים"
     Hint: "שינוי סדר הלשוניות בדף המינויים. לשוניות מוסתרות שומרות על מקומן לכשתציגו אותן שוב."
     Hidden: "(מוסתרת)"
+  Watch Page Layout:
+    Title: "פריסת עמוד הצפייה"
+    Customize: "התאמה אישית של עמוד הצפייה"
+    Hint: "יש לגרור את הלוחות לכל צד של הסרטון. חלונות צרים יותר מאחדים את שני הצדדים לעמודה אחת, וחלונות קטנים משתמשים בפריסת ברירת המחדל."
+    Tablet Hint: "יש לגרור את הלוחות לכל צד של הסרטון. הפריסה חלה בתצוגה לרוחב, וטאבלטים קטנים יותר מאחדים את שני הצדדים לעמודה אחת."
+    Left of the Video: "משמאל לסרטון"
+    Below the Video: "מתחת לסרטון"
+    Right of the Video: "מימין לסרטון"
+    Empty: "אין לוחות"
+    Comments Last: "כאן תמיד אחרון, כי תגובות נוספות נטענות בזמן הגלילה"
   Profile Setting: "בשימוש רק על ידי {profile}. יש לבחור כדי להשתמש בערך המשותף במקום."
   Twitch Account Settings:
     Twitch Account Settings: חשבון Twitch
@@ -2305,6 +2313,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, צנזורה, פרוקסי"
     Download Settings:
       Enable Downloads: "לא מקוון, אופליין, שמירת סרטונים, הורדה"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, ווי פיי, נתונים סלולריים, אינטרנט סלולרי
     Password Settings:
       Set Password: "נעילה, PIN, הגנה על ההגדרות, סיסמה"
     Distraction Free Settings:
@@ -2480,7 +2489,7 @@ Video:
   External DRM Protected: "סרטונים המוגנים ב-DRM אינם יכולים להתנגן ב-OpenTubeX, מכיוון שהם דורשים רכיבים קנייניים בקוד סגור."
   Invalid Media URL: "כתובת URL של מדיה אינה תקינה"
   Mark As Fully Watched: סימון כנצפה במלואו
-  AI-generated video summary: "סיכום סרטון שנוצר באמצעות בינה מלאכותית"
+  AI-generated video summary: "סיכום בינה מלאכותית מ-YouTube"
   Quality and accuracy may vary: "האיכות והדיוק עשויים להשתנות"
   Show AI Summary: "הצגת סיכום בינה מלאכותית"
   No AI summary: "ל-YouTube אין סיכום בינה מלאכותית לסרטון הזה"
@@ -2947,6 +2956,7 @@ Context Menu:
   Opened in a Background Tab: "נפתח בלשונית ברקע"
   Open in a Background Tab: "פתיחה בלשונית ברקע"
   Select Tab: בחירת כרטיסייה
+  Select Tabs: בחירת כרטיסיות
   Close Tabs Before: סגירת הכרטיסיות הקודמות
   Close Tabs After: סגירת הכרטיסיות הבאות
   Close Other Tabs: סגירת הכרטיסיות האחרות
@@ -3074,8 +3084,6 @@ Tab Organizer:
   Load: טעינה
   Unload: פריקה
   Reload: טעינה מחדש
-  Reopen: פתיחה מחדש
-  Incognito: גלישה בסתר
   Unload All: פריקת הכול
   Close All: סגירת הכול
   Ungroup: הוצאה מהקבוצה
@@ -3240,7 +3248,7 @@ Tooltips:
     Use YouTube-style Shorts: הצגת Shorts ברשת אנכית בדפי המינויים והערוצים ושימוש בנגן Shorts בסגנון YouTube.
     Loop Shorts: כשהאפשרות מופעלת, סרטוני Shorts מתחילים מחדש אוטומטית. כשהיא מושבתת, הם נעצרים בסוף ומציגים כפתור להפעלה חוזרת.
     Autoplay Next Short: כשהאפשרות מופעלת, סרטון ה־Shorts הבא בפיד מתנגן כשסרטון מסתיים. סרטון ה־Shorts האחרון, וסרטון Shorts שהתגובות או חלונית אחרת פתוחות בו, פועלים במקום זאת לפי ההגדרה הפעלה חוזרת של סרטוני Shorts.
-    Enable Video Zoom: הצגת פקד התקריב בתפריט ההגדרות של הנגן ואפשרות להתקרב בצביטה או בקיצורי מקלדת, ולאחר מכן להזיז את הסרטון המוגדל.
+    Enable Video Zoom: אפשר להתקרב מתפריט הנגן, בצביטה או בקיצורי מקלדת. יש לגרור עם העכבר או בשתי אצבעות כדי להזיז את התמונה.
     Enable Seek History: זוכר מאיפה קפצת בכל סרטון עד לסגירת האפליקציה. מציג את רשימת היסטוריית הקפיצות בתפריט ההגדרות של הנגן ומפעיל את קיצורי המקלדת שלה.
     Voice-over Translation: "שולח את מזהה הסרטון, משך הסרטון והשפה שנבחרה לשירות התרגום הקולי הלא רשמי של Yandex בעת בקשת תרגום."
     Hold to Speed Up: לחצו לחיצה ארוכה על הנגן, או החזיקו את מקש הרווח, כדי להכפיל זמנית את מהירות ההפעלה הנוכחית בערך שנבחר.
@@ -3265,6 +3273,7 @@ Tooltips:
   Download Settings:
     Download Folder: הסרטונים נשמרים בתיקייה זו. השאירו ריק כדי להשתמש בתיקיית ההורדות של המערכת.
     Download Folder iOS: הסרטונים נשמרים בתיקייה הזו. יש להשאיר ריק כדי להשתמש בתיקיית היישום ב״קבצים״, שנמחקת יחד עם היישום.
+    Download Only on Unmetered Networks: כשהרשת הופכת לרשת עם הגבלת נתונים, למשל בנתונים סלולריים, ההורדות הפעילות נעצרות וממשיכות מאוחר יותר. ב-Android, הקלטות של שידורים חיים מסתיימות ונשמרות.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים לשורת הפקודה שיועברו אל yt-dlp בכל הורדה, לדוגמה --cookies-from-browser firefox.
     Concurrent Downloads: המספר המרבי של משימות yt-dlp שיכולות לפעול במקביל.
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
@@ -3295,6 +3304,7 @@ Tooltips:
     Take a Break Reminder: "משהה את הסרטון אחרי זמן צפייה זה. הפסקה של 10 דקות או יותר מתחילה את הספירה מחדש."
     Bedtime Reminder: "משהה את הסרטון ומזכיר להפסיק לצפות בין שעת ההתחלה לשעת הסיום."
     Shorten View Counts: "מציג בצורה מקוצרת ספירות ש־YouTube כבר עיגל, למשל 14K‏ במקום 14,000. ספירות מדויקות מוצגות במלואן."
+    AI Video Summaries: "YouTube מספק את הסיכומים האלה, אבל לא לכל סרטון."
     Blocked Items: הסתרה מסירה סרטונים, רשימות השמעה וערוצים שתואמים לרשימות שלהלן. טשטוש מציג אותם מטושטשים עד שחושפים אותם. בשני המקרים לא נשלחות עליהם התראות. הצגה מתעלמת מהרשימות.
     Show Watch Dates: מציג מתחת לסרטונים שנצפו ברשימות הסרטונים מתי צפית בהם לאחרונה.
     Minimum Views in Search Results: "מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
@@ -3462,6 +3472,7 @@ Downloads:
   Unsupported yt-dlp Option: 'אפשרות yt-dlp זו אינה מותרת: {option}'
   Customize Download: 'התאמה אישית…'
   Download Started: 'ההורדה של "{title}" התחילה'
+  Download Waiting for Unmetered Network: '"{title}" ממתין לרשת ללא הגבלת נתונים'
   Already Downloading: '"{title}" כבר בהורדה'
   Stop Recording: "עצירת ההקלטה"
   Recording: "מקליט"
@@ -3530,7 +3541,11 @@ Downloads:
   Time Range and Chapters: טווח זמן ופרקים
   Start Time: זמן התחלה
   End Time: זמן סיום
+  Time Range Invalid: 'יש להשתמש בזמנים כמו 1:30 או 1:02:30, כשהסיום אחרי ההתחלה.'
   Split by Chapters: פיצול לקובץ נפרד לכל פרק
+  Precise Cuts: 'חיתוך מדויק'
+  Precise Cuts Help: 'מקודד מחדש את הסרטון כדי לחתוך אותו בדיוק בזמנים שנבחרו, מה שעשוי להימשך זמן רב. אחרת הוא יורד במהירות מלאה, אך עשוי להתחיל כמה שניות מוקדם יותר.'
+  Selected Chapters Only: 'רק הפרקים שנבחרו יורדים, כל אחד לקובץ משלו.'
   Remove Segments: הסרת מקטעים
   Subtitles and Metadata: כתוביות ומטא-נתונים
   Include Subtitles: הכללת כתוביות
@@ -3855,6 +3870,7 @@ Subscription Groups:
   Delete Group: מחיקת קבוצה
   Delete Prompt: למחוק את הקבוצה „{groupName}”? המינויים לערוצים שבה יישמרו.
   Empty Group: בקבוצה זו אין ערוצים מהפרופיל הנוכחי.
+  No Channels Here: אין כאן ערוצים מהקבוצה הזו.
   Save Failed: לא ניתן לשמור את הקבוצה.
   Delete Failed: לא ניתן למחוק את הקבוצה.
   Group Icon: סמל הקבוצה
@@ -3862,6 +3878,7 @@ Subscription Groups:
   Show Channels in All: הצגת ערוצים בלשונית הכול
   Show Channels in All Description: כאשר האפשרות מושבתת, ערוצים שנמצאים רק בקבוצה זו מוסתרים מפיד המינויים הכול.
   All Hidden From All: כל הערוצים בפרופיל הנוכחי מוסתרים מפיד הכול.
+  Hidden From All Here: כל הערוצים כאן מוסתרים מפיד הכול.
   Ungrouped: ללא קבוצה
   No Ungrouped Channels: כל ערוץ בפרופיל הנוכחי נמצא בקבוצה.
 Yattee Server:

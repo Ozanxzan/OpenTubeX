@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section}, {total} içinde {position}. konuma taşındı.'
   Nothing here yet: Burada henüz hiçbir şey yok
   Empty description: Başlattığınız videolar, kullandığınız oynatma listeleri, indirmeler ve hatırlatıcılar burada görünür.
-  All sections hidden: Tüm bölümler gizli
-  All sections hidden description: Bir bölümü yeniden göstermek için Ana Sayfayı özelleştirin.
   Hide subscribed channels: Abone olunan kanalları gizle
   Hide subscribed channels description: Abone olduğunuz kanalların videolarını gizler, böylece yeni kanallara daha fazla yer kalır.
 Subscriptions:
@@ -1407,6 +1405,8 @@ Settings:
     Update Managed Tools: Güncelle
     Managed Tools Download Error Template: 'Yönetilen araçlar indirilemedi: {errors}'
     Download Folder: İndirme Klasörü
+    Download Only on Unmetered Networks: Yalnızca sınırsız ağlarda indir
+    Download Only on Unmetered Networks Description: İndirmeler Wi-Fi veya başka bir sınırsız ağı bekler.
     Global Additional yt-dlp Arguments: Ek yt-dlp argümanları
     Concurrent Downloads: Eş Zamanlı İndirmeler
     Bandwidth Limit: Bant genişliği sınırı (KiB/s)
@@ -1939,8 +1939,6 @@ Settings:
     Open On Device: "Başka cihazda aç"
     Video Sent: "Video gönderildi. Çevrimdışı cihazlar 24 saat içinde yeniden bağlandıklarında alır."
     Video Received: "Alınan video: {title}"
-    Previous Auto Sync Notice: "Otomatik eşitleme kapalı. Önceki bir sürüm, veri kaybını önlemek için bunu devre dışı bırakmış olabilir."
-    Enable Automatic Sync: "Otomatik eşitlemeyi etkinleştir"
     Destructive Sync Blocked: "Veri kaybını önlemek için eşitleme durduruldu. Otomatik eşitleme kapalı. Silinecek öğeleri incelemek için eşitleme ayarlarını açın."
     Devices: "Cihazlar"
     Devices Hint: "Bu eşitleme hesabına erişebilen cihazları inceleyin."
@@ -2186,6 +2184,16 @@ Settings:
     Customize: "Abonelik sekmelerini özelleştir"
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
+  Watch Page Layout:
+    Title: "İzleme sayfası düzeni"
+    Customize: "İzleme sayfasını özelleştir"
+    Hint: "Panelleri videonun istediğiniz tarafına sürükleyin. Daha dar pencereler iki tarafı tek sütunda toplar, küçük pencereler ise varsayılan düzeni kullanır."
+    Tablet Hint: "Panelleri videonun istediğiniz tarafına sürükleyin. Düzen yatay yönde uygulanır, daha küçük tabletler ise iki tarafı tek sütunda toplar."
+    Left of the Video: "Videonun solunda"
+    Below the Video: "Videonun altında"
+    Right of the Video: "Videonun sağında"
+    Empty: "Panel yok"
+    Comments Last: "Kaydırdıkça daha fazla yorum yüklendiği için burada her zaman sondadır"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."
   Twitch Account Settings:
     Twitch Account Settings: Twitch Hesabı
@@ -2269,6 +2277,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sansür, proxy, vekil sunucu"
     Download Settings:
       Enable Downloads: "çevrimdışı, videoları kaydet, indir"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, kablosuz ağ, mobil veri, hücresel veri
     Password Settings:
       Set Password: "kilit, PIN, ayarları koru, parola, şifre"
     Distraction Free Settings:
@@ -2436,7 +2445,7 @@ Video:
   External DRM Protected: "DRM korumalı videolar, özel kapalı kaynak bileşenleri gerektirdiğinden OpenTubeX ile oynatılamaz."
   Invalid Media URL: "Geçersiz medya URL'si"
   Mark As Fully Watched: Tamamı izlendi olarak işaretle
-  AI-generated video summary: "Yapay zekâ tarafından oluşturulan video özeti"
+  AI-generated video summary: "YouTube'un yapay zekâ özeti"
   Quality and accuracy may vary: "Kalite ve doğruluk değişebilir"
   Show AI Summary: "Yapay Zekâ Özetini Göster"
   No AI summary: "YouTube'un bu video için yapay zekâ özeti yok"
@@ -2890,6 +2899,7 @@ Context Menu:
   Opened in a Background Tab: "Arka plan sekmesinde açıldı"
   Open in a Background Tab: "Arka plan sekmesinde aç"
   Select Tab: Sekmeyi Seç
+  Select Tabs: Sekmeleri Seç
   Close Tabs Before: Önceki Sekmeleri Kapat
   Close Tabs After: Sonraki Sekmeleri Kapat
   Close Other Tabs: Diğer Sekmeleri Kapat
@@ -3017,8 +3027,6 @@ Tab Organizer:
   Load: Yükle
   Unload: Bellekten Kaldır
   Reload: Yeniden Yükle
-  Reopen: Yeniden Aç
-  Incognito: Gizli
   Unload All: Tümünü Bellekten Kaldır
   Close All: Tümünü Kapat
   Ungroup: Gruptan Çıkar
@@ -3182,7 +3190,7 @@ Tooltips:
     Use YouTube-style Shorts: Kısa Videoları abonelik ve kanal sayfalarında dikey bir ızgarada gösterir ve YouTube tarzı Kısa Video oynatıcısını kullanır.
     Loop Shorts: Etkinleştirildiğinde Kısa Videolar otomatik olarak yeniden başlar. Devre dışı bırakıldığında sonunda durur ve yeniden oynatma düğmesi gösterir.
     Autoplay Next Short: Etkinleştirildiğinde, bir kısa video bittiğinde akıştaki sonraki kısa video oynatılır. Son kısa video ve yorumları ya da başka bir paneli açık olan kısa video bunun yerine Kısa Videoları Döngüye Al ayarını izler.
-    Enable Video Zoom: Oynatıcının ayarlar menüsünde Yakınlaştırma denetimini gösterir ve iki parmakla sıkıştırarak veya klavye kısayollarıyla yakınlaştırmanıza, ardından yakınlaştırılmış videoyu kaydırmanıza olanak tanır.
+    Enable Video Zoom: Oynatıcı menüsünden, iki parmakla sıkıştırarak veya kısayollarla yakınlaştırın. Görüntüyü kaydırmak için fareyle veya iki parmakla sürükleyin.
     Enable Seek History: Uygulama kapanana kadar her videoda nereden atladığınızı hatırlar. Oynatıcının ayarlar menüsünde atlama geçmişi listesini gösterir ve klavye kısayollarını etkinleştirir.
     Voice-over Translation: "Çeviri istediğinizde video kimliğini, süresini ve seçili dili resmî olmayan Yandex seslendirme çevirisi hizmetine gönderir."
     Hold to Speed Up: Geçerli oynatma hızını geçici olarak seçilen değerle çarpmak için oynatıcıyı basılı tutun veya Boşluk tuşunu basılı tutun.
@@ -3207,6 +3215,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videolar bu klasöre kaydedilir. Sisteminizin İndirilenler klasörünü kullanmak için boş bırakın.
     Download Folder iOS: Videolar bu klasöre kaydedilir. Dosyalar’daki uygulama klasörünü kullanmak için boş bırakın; bu klasör uygulamayla birlikte silinir.
+    Download Only on Unmetered Networks: Ağ sınırlı hale geldiğinde, örneğin mobil veride, süren indirmeler durur ve daha sonra devam eder. Android'de canlı yayın kayıtları sona erer ve kaydedilir.
     Global Additional yt-dlp Arguments: Her indirmede yt-dlp'ye iletilen ek komut satırı argümanları, örneğin --cookies-from-browser firefox.
     Concurrent Downloads: Aynı anda çalışabilecek en fazla yt-dlp işi sayısı.
     Bandwidth Limit: Bu sınırı eş zamanlı işler arasında bölerek kuyruğun toplam aktarım hızını sınırlar. Sınır koymamak için 0 girin.
@@ -3237,6 +3246,7 @@ Tooltips:
     Take a Break Reminder: "Bu kadar izledikten sonra videoyu duraklatır. 10 dakika veya daha uzun bir ara, sayımı yeniden başlatır."
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
     Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."
+    AI Video Summaries: "Bu özetleri YouTube sağlar, ancak her video için değil."
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Her iki durumda da bildirim göndermezler. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
@@ -3400,6 +3410,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Bu yt-dlp seçeneğine izin verilmiyor: {option}'
   Customize Download: 'Özelleştir…'
   Download Started: '"{title}" indirilmeye başlandı'
+  Download Waiting for Unmetered Network: '"{title}" sınırsız bir ağda indirilecek'
   Already Downloading: '"{title}" zaten indiriliyor'
   Stop Recording: "Kaydı durdur"
   Recording: "Kaydediliyor"
@@ -3468,7 +3479,11 @@ Downloads:
   Time Range and Chapters: Zaman Aralığı ve Bölümler
   Start Time: Başlangıç Zamanı
   End Time: Bitiş Zamanı
+  Time Range Invalid: '1:30 veya 1:02:30 gibi süreler kullanın; bitiş başlangıçtan sonra olmalıdır.'
   Split by Chapters: Bölümlere göre ayrı dosyalara ayır
+  Precise Cuts: 'Hassas kesim'
+  Precise Cuts Help: 'Videoyu seçilen zamanlarda tam olarak kesmek için yeniden kodlar; bu uzun sürebilir. Aksi halde tam hızda indirilir, ancak birkaç saniye erken başlayabilir.'
+  Selected Chapters Only: 'Yalnızca seçilen bölümler, her biri ayrı bir dosya olarak indirilir.'
   Remove Segments: Bölümleri kaldır
   Subtitles and Metadata: Alt Yazılar ve Meta Veriler
   Include Subtitles: Alt yazıları dâhil et
@@ -3792,6 +3807,7 @@ Subscription Groups:
   Delete Group: Grubu Sil
   Delete Prompt: '"{groupName}" grubu silinsin mi? Gruptaki kanallara aboneliğiniz devam eder.'
   Empty Group: Bu grupta geçerli profile ait kanal yok.
+  No Channels Here: Burada bu gruptan kanal yok.
   Save Failed: Grup kaydedilemedi.
   Delete Failed: Grup silinemedi.
   Group Icon: Grup simgesi
@@ -3799,6 +3815,7 @@ Subscription Groups:
   Show Channels in All: Kanalları Tümü bölümünde göster
   Show Channels in All Description: Devre dışı bırakıldığında, yalnızca bu grupta yer alan kanallar Tümü abonelik akışından gizlenir.
   All Hidden From All: Geçerli profildeki tüm kanallar Tümü akışından gizlendi.
+  Hidden From All Here: Buradaki tüm kanallar Tümü akışından gizlendi.
   Ungrouped: Grupsuz
   No Ungrouped Channels: Geçerli profildeki her kanal bir grupta.
 Yattee Server:

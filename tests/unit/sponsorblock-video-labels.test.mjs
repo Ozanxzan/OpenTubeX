@@ -5,7 +5,9 @@ import vm from 'node:vm'
 
 import { normalizeServerUrl } from '../../src/apiBackends.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText, ResponseTooLargeError } from '../../src/platforms/request.js'
+import { createSharedRequest } from '../../src/renderer/helpers/api/sharedRequest.js'
 import { selectSponsorBlockFullVideoLabel } from '../../src/renderer/helpers/player/sponsorBlockFullVideo.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 // Answers are parsed inside the vm, so their objects carry that realm's
 // prototypes, which deepStrictEqual would reject against local literals
@@ -38,6 +40,7 @@ function loadSponsorBlock({ failures = 0, sponsorBlockUrl = 'https://sponsor.tes
     },
     packageDetails: { productName: 'OpenTubeX', version: '0.0.0' },
     normalizeServerUrl,
+    createSharedRequest,
     selectSponsorBlockFullVideoLabel,
     MAX_PLATFORM_RESPONSE_BYTES,
     readLimitedText,
@@ -159,7 +162,7 @@ test('one malformed segment from a custom server does not lose the valid segment
       ],
     },
   })
-  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor', 'chapter'])
+  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor', 'chapter'], ['skip'], new AbortController().signal)
   assert.deepEqual(plain(segments).map(({ segment, description, videoDuration }) => [segment, description, videoDuration]), [
     [[5, 10], '', 0],
     [[20, 25], 'Intro', 100],
@@ -177,9 +180,9 @@ test('malformed DeArrow branding never caches a NaN thumbnail time', async () =>
       },
     },
   })
-  assert.equal(await sponsorBlock.loadDeArrowBranding('aa-1'), true)
-  assert.equal(await sponsorBlock.loadDeArrowBranding('aa-2'), true)
-  assert.equal(await sponsorBlock.loadDeArrowBranding('aa-3'), true)
+  assert.equal(await sponsorBlock.loadDeArrowBranding('aa-1', new AbortController().signal), true)
+  assert.equal(await sponsorBlock.loadDeArrowBranding('aa-2', new AbortController().signal), true)
+  assert.equal(await sponsorBlock.loadDeArrowBranding('aa-3', new AbortController().signal), true)
   assert.deepEqual(sponsorBlock.commits.map(([, value]) => [value.thumbnailTimestamp, value.videoDuration]), [
     [50, 100],
     [null, null],
@@ -192,9 +195,9 @@ test('malformed DeArrow branding never caches a NaN thumbnail time', async () =>
 
 test('the DeArrow thumbnail request encodes the video ID and drops an invalid time', async () => {
   const sponsorBlock = loadSponsorBlock({ responses: { '/api/v1/getThumbnail': {} } })
-  await sponsorBlock.deArrowThumbnail('a&time=9', Number.NaN)
-  await sponsorBlock.deArrowThumbnail('aa-1', -5)
-  await sponsorBlock.deArrowThumbnail('aa-1', 12.5)
+  await sponsorBlock.deArrowThumbnail('a&time=9', Number.NaN, new AbortController().signal)
+  await sponsorBlock.deArrowThumbnail('aa-1', -5, new AbortController().signal)
+  await sponsorBlock.deArrowThumbnail('aa-1', 12.5, new AbortController().signal)
   assert.deepEqual(sponsorBlock.requests, [
     'https://thumb.test/api/v1/getThumbnail?videoID=a%26time%3D9',
     'https://thumb.test/api/v1/getThumbnail?videoID=aa-1',
@@ -233,7 +236,7 @@ test('SponsorBlock and DeArrow answers past the size cap fail like a failed requ
   // buffering and parsing the whole answer
   const chunked = giantAnswer()
   const segments = loadSponsorBlock({ fetchImpl: async () => chunked.response })
-  await assert.rejects(segments.sponsorBlockSkipSegments('aa-1', ['sponsor']), /too large/)
+  await assert.rejects(segments.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal), /too large/)
   assert.ok(chunked.pulled() <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 64 * 1024, `pulled ${chunked.pulled()}`)
   assert.ok(chunked.pulled() < chunked.total)
 
@@ -252,16 +255,16 @@ test('SponsorBlock and DeArrow answers past the size cap fail like a failed requ
     Response.json({ 'aa-1': { titles: [], thumbnails: [] } }),
   ]
   const branding = loadSponsorBlock({ fetchImpl: async () => brandingAnswers.shift() })
-  assert.equal(await branding.loadDeArrowBranding('aa-1'), false, 'an oversized answer must not cache as no branding')
+  assert.equal(await branding.loadDeArrowBranding('aa-1', new AbortController().signal), false, 'an oversized answer must not cache as no branding')
   assert.equal(branding.commits.length, 0)
-  assert.equal(await branding.loadDeArrowBranding('aa-1'), true)
+  assert.equal(await branding.loadDeArrowBranding('aa-1', new AbortController().signal), true)
 
   // The remaining JSON answers in the same file are capped too
   for (const [call, status] of [
-    [sponsorBlock => sponsorBlock.getSponsorBlockContributionStats(), 200],
+    [sponsorBlock => sponsorBlock.getSponsorBlockContributionStats(new AbortController().signal), 200],
     [sponsorBlock => sponsorBlock.submitSponsorBlockSegments('aa-1', 100, []), 200],
     // The thumbnail error answer is read as JSON, unlike the others above
-    [sponsorBlock => sponsorBlock.deArrowThumbnail('aa-1', 1), 500],
+    [sponsorBlock => sponsorBlock.deArrowThumbnail('aa-1', 1, new AbortController().signal), 500],
   ]) {
     const giant = giantAnswer({ status, contentLength: true })
     const sponsorBlock = loadSponsorBlock({ fetchImpl: async () => giant.response })
@@ -273,7 +276,7 @@ test('SponsorBlock and DeArrow answers past the size cap fail like a failed requ
 test('an oversized error answer still fails by its status line', async () => {
   const chunked = giantAnswer({ status: 500 })
   const segments = loadSponsorBlock({ fetchImpl: async () => chunked.response })
-  await assert.rejects(segments.sponsorBlockSkipSegments('aa-1', ['sponsor']), /HTTP 500 Internal Server Error/)
+  await assert.rejects(segments.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal), /HTTP 500 Internal Server Error/)
   assert.ok(chunked.pulled() <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 64 * 1024, `pulled ${chunked.pulled()}`)
 
   // Submission and voting keep the status in the error name their UI reads
@@ -294,7 +297,7 @@ test('an answer just under the size cap is still read whole', async () => {
   const body = head + 'x'.repeat(MAX_PLATFORM_RESPONSE_BYTES - 1 - head.length - tail.length) + tail
   assert.equal(body.length, MAX_PLATFORM_RESPONSE_BYTES - 1)
   const sponsorBlock = loadSponsorBlock({ fetchImpl: async () => new Response(body) })
-  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'])
+  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal)
   assert.deepEqual(plain(segments).map(segment => segment.segment), [[5, 10]])
 })
 
@@ -311,8 +314,8 @@ test('answers whose body is not read are cancelled', async () => {
       ? unread(200, url)
       : unread(404, url),
   })
-  assert.equal((await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'])).length, 0)
-  assert.equal(await sponsorBlock.deArrowThumbnail('aa-1', 1), 'https://thumb.test/api/v1/getThumbnail?videoID=aa-1&time=1')
+  assert.equal((await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal)).length, 0)
+  assert.equal(await sponsorBlock.deArrowThumbnail('aa-1', 1, new AbortController().signal), 'https://thumb.test/api/v1/getThumbnail?videoID=aa-1&time=1')
   await sponsorBlock.voteOnSponsorBlockSegment('aa-1', 'uuid-1', 1)
   assert.equal(cancelled, 3)
 })
@@ -329,7 +332,7 @@ test('a body that cannot be cancelled still fails an oversized answer by size or
       body: { cancel: async () => { throw new Error('cancel unsupported') } },
     }),
   })
-  await assert.rejects(declared.sponsorBlockSkipSegments('aa-1', ['sponsor']), /HTTP 500 Internal Server Error/)
+  await assert.rejects(declared.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal), /HTTP 500 Internal Server Error/)
 
   // Chunked past the cap, where cancelling the reader rejects instead
   const stream = new ReadableStream({
@@ -337,7 +340,7 @@ test('a body that cannot be cancelled still fails an oversized answer by size or
     cancel() { throw new Error('cancel unsupported') },
   })
   const chunked = loadSponsorBlock({ fetchImpl: async () => new Response(stream) })
-  await assert.rejects(chunked.sponsorBlockSkipSegments('aa-1', ['sponsor']), /too large/)
+  await assert.rejects(chunked.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal), /too large/)
 })
 
 test('an oversized segment list is capped before it reaches the seek bar', async () => {
@@ -357,10 +360,53 @@ test('an oversized segment list is capped before it reaches the seek bar', async
       }],
     },
   })
-  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'])
+  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'], ['skip'], new AbortController().signal)
   assert.equal(segments.length, 1000)
   assert.deepEqual(plain(segments.at(-1).segment), [999, 1000])
   assert.equal(segments[0].UUID, '')
   assert.equal(segments[1].description.length, 500)
   assert.equal(segments[2].UUID, 'uuid-2')
+})
+
+test('a lookup waiting for an unreachable server ends once no card needs it, and later cards start a new one', async t => {
+  const signals = []
+  let unreachable = false
+  const connectionEvents = new EventTarget()
+  const { getSponsorBlockVideoLabel } = await loadModule('src/renderer/helpers/sponsorblock.js', {
+    store: { getters: { getSponsorBlockUrl: 'https://sponsor.test' } },
+    getWaitingOrigins: () => unreachable ? ['https://sponsor.test'] : [],
+    connectionEvents,
+    fetch(_url, { signal }) {
+      signals.push(signal)
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+    },
+  })
+  // Each lookup hashes the video ID first
+  const started = count => t.waitFor(() => assert.equal(signals.length, count), { interval: 5, timeout: 10_000 })
+  const healthy = new AbortController()
+  const abandoned = assert.rejects(getSponsorBlockVideoLabel('bb-1', healthy.signal), { name: 'AbortError' })
+  await started(1)
+  healthy.abort()
+  await abandoned
+  const [abandonedSignal] = signals.splice(0)
+  assert.equal(abandonedSignal.aborted, false, 'a reachable server still answers for the cache')
+
+  unreachable = true
+  connectionEvents.dispatchEvent(new Event('waiting'))
+  assert.equal(abandonedSignal.aborted, true, 'no card is left when its server turns out to be unreachable')
+
+  const cards = [new AbortController(), new AbortController()]
+  const lookups = cards.map(card => assert.rejects(getSponsorBlockVideoLabel('aa-1', card.signal), { name: 'AbortError' }))
+  await started(1)
+
+  cards[0].abort()
+  await lookups[0]
+  assert.deepEqual(signals.map(signal => signal.aborted), [false], 'the other card still needs the label')
+
+  cards[1].abort()
+  // A card that replaces the last one at once must not get its aborted request
+  getSponsorBlockVideoLabel('aa-1', new AbortController().signal)
+  await lookups[1]
+  await started(2)
+  assert.deepEqual(signals.map(signal => signal.aborted), [true, false])
 })

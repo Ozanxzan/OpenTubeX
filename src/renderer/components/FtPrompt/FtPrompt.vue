@@ -97,6 +97,7 @@
 <script setup>
 import { inject, nextTick, useId, useTemplateRef } from 'vue'
 
+import { getReturnFocus } from '../../helpers/menuReturnFocus'
 import { afterModalLeave, ModalLeaveTransition } from '../../helpers/modalTransition'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -211,7 +212,7 @@ function preparePrompt() {
 
 function activatePrompt() {
   if (!settingsOverlayActive.value || !prompt.value?.isConnected) return
-  lastActiveElement = document.activeElement
+  lastActiveElement = getReturnFocus()
   document.addEventListener('keydown', handleEscape, true)
   document.addEventListener('keydown', handleTabKey)
   store.commit('addOpenPrompt', id)

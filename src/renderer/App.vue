@@ -135,6 +135,11 @@
       v-if="tabOrganizerOpen"
       @close="closeTabOrganizer"
     />
+    <CreateTabGroupPrompt
+      v-if="newGroupTabIds !== null"
+      :tab-ids="newGroupTabIds"
+      @close="newGroupTabIds = null"
+    />
     <DigitalWellbeing />
     <FtPrompt
       v-if="showReleaseNotes"
@@ -464,8 +469,7 @@ import {
   markTutorialCompleted,
   setLastUsedVersion,
 } from './helpers/tutorialState'
-import { shouldShowAutoSyncNotice } from './helpers/sync-auto-sync-notice'
-import { reportOutdatedWebViewStart, scheduleDonationNotice, showPreviousAutoSyncNotice } from './startup/startupNotices'
+import { reportOutdatedWebViewStart, scheduleDonationNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
@@ -498,6 +502,7 @@ const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearch
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
 const TabOrganizer = defineAsyncComponent(() => import('./components/TabOrganizer/TabOrganizer.vue'))
+const CreateTabGroupPrompt = defineAsyncComponent(() => import('./components/TabOrganizer/CreateTabGroupPrompt.vue'))
 const SaferHtmlContent = defineAsyncComponent(() => import('./components/SaferHtmlContent.vue'))
 const DigitalWellbeing = defineAsyncComponent(() => import('./components/DigitalWellbeing/DigitalWellbeing.vue'))
 const FtPrompt = defineAsyncComponent(() => import('./components/FtPrompt/FtPrompt.vue'))
@@ -793,6 +798,8 @@ function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
 }
 const tabOrganizerOpen = ref(false)
+/** The tabs to create a group from, while its prompt is open */
+const newGroupTabIds = ref(null)
 const settingsSearchTarget = ref(null)
 watch(() => store.getters.getSettingsWindowSectionRequest, request => {
   if (request) settingsSearchTarget.value = null
@@ -843,6 +850,7 @@ let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
 let removeIpBlockRecoveryScriptFinishedListener = null
 let removeOpenTabOrganizerListener = null
+let removeOpenCreateGroupPromptListener = null
 let removeGamepadNavigation = () => {}
 /** @type {number|null} */
 let idleStartupWorkId = null
@@ -944,11 +952,11 @@ function cancelIdleStartupWork() {
 const { startManagedExternalSoftware } = useManagedExternalSoftware({ store, t, showProgressStartToast })
 
 if (isElectron) {
-  watch(showTutorial, async (blocked) => {
+  watch(() => showTutorial.value || newGroupTabIds.value !== null, async (blocked) => {
     try {
       await window.ftElectron.tabs.setShortcutsBlocked(blocked)
     } catch (error) {
-      console.error('Failed to update tab shortcuts for the tutorial', error)
+      console.error('Failed to update tab shortcuts for the tutorial or the new group prompt', error)
     }
   })
 }
@@ -1167,7 +1175,6 @@ onMounted(async () => {
     tabsReady,
   ])
   const lastUsedVersion = getLastUsedVersion(tutorialState.lastUsedVersion)
-  const showAutoSyncNotice = shouldShowAutoSyncNotice(lastUsedVersion, store.state.settings)
   if (tutorialState.landingPageToInitialize !== null) {
     await store.dispatch('updateLandingPage', tutorialState.landingPageToInitialize)
   }
@@ -1301,7 +1308,6 @@ onMounted(async () => {
     })
 
     await nextTick()
-    if (showAutoSyncNotice) showPreviousAutoSyncNotice(store, t)
     if (runningUnderArm64Translation) showArm64TranslationNotice()
     reportOutdatedWebViewStart()
     if (tutorialPending) store.commit('setTutorialStep', 0)
@@ -1347,6 +1353,7 @@ onMounted(async () => {
   window.addEventListener('blur', cancelTabSwitcher)
   if (process.env.IS_ELECTRON) {
     removeOpenTabOrganizerListener = window.ftElectron.tabs.onOpenOrganizer(openTabOrganizer)
+    removeOpenCreateGroupPromptListener = window.ftElectron.tabs.onOpenCreateGroupPrompt(openCreateTabGroupPrompt)
     contextMenuMounted.value = true
   }
   whenStartupSplashHidden(() => {
@@ -1417,6 +1424,7 @@ onBeforeUnmount(() => {
   removeFocusClearance?.()
   removeIpBlockRecoveryScriptFinishedListener?.()
   removeOpenTabOrganizerListener?.()
+  removeOpenCreateGroupPromptListener?.()
 })
 
 watch([activeTabId, selectionRevision], ([tabId, revision]) => {
@@ -1654,6 +1662,12 @@ function closeTabOrganizer() {
   tabOrganizerOpen.value = false
 }
 
+/** @param {string[]} tabIds */
+function openCreateTabGroupPrompt(tabIds) {
+  if (showTutorial.value || isAnyPromptOpen.value) return
+  newGroupTabIds.value = tabIds
+}
+
 function handleAndroidPictureInPictureChange(event) {
   setAndroidPictureInPictureDocumentState(event.active === true, event)
 }
@@ -1758,7 +1772,7 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (commandPaletteOpen.value || tabOrganizerOpen.value) return
+  if (commandPaletteOpen.value || tabOrganizerOpen.value || newGroupTabIds.value !== null) return
 
   if (matchesKeyboardShortcut(event, shortcuts.REFRESH_SUBSCRIPTIONS) &&
     !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
@@ -1975,15 +1989,7 @@ async function prepareAndReloadTab(tabId = activeTabId.value) {
     return
   }
 
-  if (tab.route.path.startsWith('/watch/')) {
-    const timestamp = store.getters.getWatchTimestamp(tabId)
-    if (typeof timestamp === 'number' && timestamp > 0) {
-      navigation.prepareReload(tabId, {
-        path: tab.route.path,
-        query: { ...tab.route.query, oneTimeTimestamp: Math.floor(timestamp) }
-      })
-    }
-  }
+  navigation.prepareReload(tabId)
   store.dispatch('reloadTab', tabId)
 }
 

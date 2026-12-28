@@ -221,8 +221,6 @@ Home Page:
   Section moved: '{section} var fært í sæti {position} af {total}.'
   Nothing here yet: Ekkert hér enn
   Empty description: Myndbönd sem þú byrjar á, spilunarlistar sem þú notar, niðurhöl og áminningar birtast hér.
-  All sections hidden: Allir hlutar eru faldir
-  All sections hidden description: Sérsníddu heimasíðuna til að sýna hluta aftur.
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
@@ -1409,6 +1407,8 @@ Settings:
     Update Managed Tools: Uppfæra
     Managed Tools Download Error Template: 'Ekki tókst að hlaða niður verkfærunum í umsjón OpenTubeX: {errors}'
     Download Folder: Niðurhalsmappa
+    Download Only on Unmetered Networks: Sækja aðeins á ómældum netum
+    Download Only on Unmetered Networks Description: Niðurhal bíður eftir Wi-Fi eða öðru ómældu neti.
     Global Additional yt-dlp Arguments: Viðbótarviðföng yt-dlp
     Concurrent Downloads: Samtímis niðurhöl
     Bandwidth Limit: Bandbreiddarmörk (KiB/s)
@@ -1941,8 +1941,6 @@ Settings:
     Open On Device: "Opna á öðru tæki"
     Video Sent: "Myndskeið sent. Ótengd tæki fá það þegar þau tengjast aftur innan 24 klukkustunda."
     Video Received: "Móttekið myndskeið: {title}"
-    Previous Auto Sync Notice: "Slökkt er á sjálfvirkri samstillingu. Eldri útgáfa gæti hafa slökkt á henni til að koma í veg fyrir gagnatap."
-    Enable Automatic Sync: "Kveikja á sjálfvirkri samstillingu"
     Destructive Sync Blocked: "Samstilling var stöðvuð til að koma í veg fyrir gagnatap. Slökkt er á sjálfvirkri samstillingu. Opnaðu samstillingarstillingar til að fara yfir eyðingar."
     Devices: "Tæki"
     Devices Hint: "Farðu yfir tækin sem hafa aðgang að þessum samstillingarreikningi."
@@ -2192,6 +2190,16 @@ Settings:
     Customize: "Sérsníða áskriftaflipa"
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
+  Watch Page Layout:
+    Title: "Uppsetning áhorfssíðu"
+    Customize: "Sérsníða áhorfssíðu"
+    Hint: "Dragðu spjöldin að hvaða hlið myndbandsins sem er. Mjórri gluggar sameina báðar hliðar í einn dálk og litlir gluggar nota sjálfgefna uppsetningu."
+    Tablet Hint: "Dragðu spjöldin að hvaða hlið myndbandsins sem er. Uppsetningin gildir í láréttri stöðu og minni spjaldtölvur sameina báðar hliðar í einn dálk."
+    Left of the Video: "Vinstra megin við myndbandið"
+    Below the Video: "Fyrir neðan myndbandið"
+    Right of the Video: "Hægra megin við myndbandið"
+    Empty: "Engin spjöld"
+    Comments Last: "Alltaf síðast hér því fleiri athugasemdir hlaðast þegar þú skrunar"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-reikningur
@@ -2275,6 +2283,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, ritskoðun, milliþjónn"
     Download Settings:
       Enable Downloads: "ónettengt, vista myndskeið, sækja"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, þráðlaust net, farsímagögn
     Password Settings:
       Set Password: "læsa, PIN, verja stillingar, lykilorð"
     Distraction Free Settings:
@@ -2442,7 +2451,7 @@ Video:
   External DRM Protected: "Ekki er hægt að spila DRM-varin myndskeið í OpenTubeX, þar sem þau krefjast notkunar lokaðs séreignarhugbúnaðar."
   Invalid Media URL: "Ógild slóð á miðil"
   Mark As Fully Watched: Merkja sem fullhorft
-  AI-generated video summary: "Myndbandsyfirlit búið til með gervigreind"
+  AI-generated video summary: "Gervigreindaryfirlit frá YouTube"
   Quality and accuracy may vary: "Gæði og nákvæmni geta verið breytileg"
   Show AI Summary: "Sýna yfirlit gervigreindar"
   No AI summary: "YouTube er ekki með yfirlit gervigreindar fyrir þetta myndband"
@@ -2906,6 +2915,7 @@ Context Menu:
   Opened in a Background Tab: "Opnað í bakgrunnsflipa"
   Open in a Background Tab: "Opna í flipa í bakgrunni"
   Select Tab: Velja flipa
+  Select Tabs: Velja flipa
   Close Tabs Before: Loka fyrri flipum
   Close Tabs After: Loka síðari flipum
   Close Other Tabs: Loka öðrum flipum
@@ -3033,8 +3043,6 @@ Tab Organizer:
   Load: Hlaða inn
   Unload: Fjarlægja úr minni
   Reload: Endurhlaða
-  Reopen: Opna aftur
-  Incognito: Huliðsflipi
   Unload All: Fjarlægja alla úr minni
   Close All: Loka öllum
   Ungroup: Taka úr hópi
@@ -3198,7 +3206,7 @@ Tooltips:
     Use YouTube-style Shorts: Sýnir Shorts í reitaneti með lóðréttum smámyndum á áskriftar- og rásarsíðum og notar Shorts-spilara að hætti YouTube.
     Loop Shorts: Þegar þetta er virkt hefjast Shorts sjálfkrafa aftur. Ef slökkt er á þessu stöðvast þau í lokin og hnappur til að spila aftur birtist.
     Autoplay Next Short: Þegar kveikt er á þessu spilast næsta Shorts-myndband í straumnum þegar eitt lýkur. Síðasta Shorts-myndbandið, og Shorts-myndband með athugasemdir eða annað spjald opið, fylgja í staðinn stillingunni Endurtaka Shorts-myndbönd.
-    Enable Video Zoom: Sýnir aðdráttarstillingu í stillingavalmynd spilarans og gerir þér kleift að auka aðdrátt með því að klípa eða með flýtilyklum og hliðra síðan myndbandinu í aðdrætti.
+    Enable Video Zoom: Notaðu aðdrátt úr valmynd spilarans, með því að klípa eða með flýtilyklum. Dragðu með músinni eða tveimur fingrum til að hliðra myndinni.
     Enable Seek History: Man hvaðan þú stökkst í hverju myndbandi þar til forritinu er lokað. Sýnir stökkferilinn í stillingavalmynd spilarans og virkjar flýtilykla hans.
     Voice-over Translation: "Sendir auðkenni myndskeiðsins, lengd þess og valið tungumál til óopinberrar talsetningarþjónustu Yandex þegar þú biður um þýðingu."
     Hold to Speed Up: Ýttu og haltu á spilaranum, eða haltu bilstönginni niðri, til að margfalda núverandi spilunarhraða tímabundið með völdu gildi.
@@ -3223,6 +3231,7 @@ Tooltips:
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
     Download Folder iOS: Myndbönd eru vistuð í þessa möppu. Skildu eftir autt til að nota möppu forritsins í Files, sem er eytt ásamt forritinu.
+    Download Only on Unmetered Networks: Þegar netið verður mælt, til dæmis á farsímagögnum, stöðvast niðurhal í gangi og heldur áfram síðar. Á Android lýkur upptökum í beinni og þær eru vistaðar.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
@@ -3253,6 +3262,7 @@ Tooltips:
     Take a Break Reminder: "Gerir hlé á myndbandinu eftir svona langt áhorf. Hlé í 10 mínútur eða lengur byrjar talninguna upp á nýtt."
     Bedtime Reminder: "Gerir hlé á myndbandinu og minnir þig á að hætta að horfa milli upphafs- og lokatíma."
     Shorten View Counts: "Sýnir tölur sem YouTube hefur þegar námundað á styttu formi, t.d. 14 þ. í stað 14.000. Nákvæmar tölur eru sýndar fullskrifaðar."
+    AI Video Summaries: "YouTube býður upp á þessi yfirlit, en ekki fyrir öll myndbönd."
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Í báðum tilvikum senda þau engar tilkynningar. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
@@ -3416,6 +3426,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Þessi yt-dlp valkostur er ekki leyfður: {option}'
   Customize Download: 'Sérsníða…'
   Download Started: 'Byrjað að sækja „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ verður sótt á ómældu neti'
   Already Downloading: 'Nú þegar er verið að sækja „{title}“'
   Stop Recording: "Stöðva upptöku"
   Recording: "Tekur upp"
@@ -3484,7 +3495,11 @@ Downloads:
   Time Range and Chapters: Tímamörk og kaflar
   Start Time: Upphafstími
   End Time: Lokatími
+  Time Range Invalid: 'Notaðu tíma eins og 1:30 eða 1:02:30, þar sem endirinn er á eftir byrjuninni.'
   Split by Chapters: Skipta í aðskildar skrár eftir köflum
+  Precise Cuts: 'Nákvæm klipping'
+  Precise Cuts Help: 'Umkóðar myndbandið til að klippa það nákvæmlega á völdum tímum, sem getur tekið langan tíma. Annars er það sótt á fullum hraða en getur byrjað nokkrum sekúndum of snemma.'
+  Selected Chapters Only: 'Aðeins valdir kaflar eru sóttir, hver sem sér skrá.'
   Remove Segments: Fjarlægja hluta
   Subtitles and Metadata: Skjátextar og lýsigögn
   Include Subtitles: Hafa skjátexta með
@@ -3808,6 +3823,7 @@ Subscription Groups:
   Delete Group: Eyða hópi
   Delete Prompt: Eyða hópnum "{groupName}"? Þú verður áfram áskrifandi að rásum hans.
   Empty Group: Þessi hópur inniheldur engar rásir úr núverandi notkunarsniði.
+  No Channels Here: Hér eru engar rásir úr þessum hópi.
   Save Failed: Ekki tókst að vista hópinn.
   Delete Failed: Ekki tókst að eyða hópnum.
   Group Icon: Hóptákn
@@ -3815,6 +3831,7 @@ Subscription Groups:
   Show Channels in All: Sýna rásir í Allt
   Show Channels in All Description: Þegar slökkt er á þessu eru rásir sem tilheyra aðeins þessum hópi faldar í áskriftarstraumnum Allt.
   All Hidden From All: Allar rásir í núverandi sniði eru faldar í straumnum Allt.
+  Hidden From All Here: Allar rásir hér eru faldar í straumnum Allt.
   Ungrouped: Án hóps
   No Ungrouped Channels: Allar rásir í núverandi sniði eru í hópi.
 Yattee Server:
