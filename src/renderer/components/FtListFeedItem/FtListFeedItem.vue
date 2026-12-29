@@ -457,7 +457,7 @@ import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useWatchDate } from '../../composables/useWatchDate'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
+import { getHistoryEntryProgress, isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -481,6 +481,7 @@ import {
   ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { share } from '../../platform/share'
+import { removeTrackingParameters } from '../../../trackingParameters'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
@@ -569,6 +570,11 @@ const props = defineProps({
     type: String,
     default: null
   },
+  /** Like on YouTube videos, opens the item in the playlist it was last played from */
+  showVideoWithLastViewedPlaylist: {
+    type: Boolean,
+    default: false
+  },
   alwaysShowAddToPlaylistButton: {
     type: Boolean,
     default: false
@@ -655,7 +661,9 @@ const to = computed(() => ({
     url: props.data.url,
     ...(inUserPlaylist.value
       ? { playlistId: props.playlistId, playlistType: 'user', ...(props.playlistItemId ? { playlistItemId: props.playlistItemId } : {}) }
-      : {})
+      : props.showVideoWithLastViewedPlaylist && store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+        ? lastViewedPlaylistQuery(historyEntry.value)
+        : {})
   }
 }))
 // Items from other platforms link to the page of their channel
@@ -1034,10 +1042,10 @@ function openElsewhere(options) {
 const copyLinkItem = computed(() => ({
   label: t('Share.Copy Link'),
   icon: ['fas', 'link'],
-  run: () => copyToClipboard(props.data.url)
+  run: () => copyToClipboard(removeTrackingParameters(props.data.url))
 }))
 const shareLinkItem = computed(() => process.env.IS_CAPACITOR
-  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(props.data.url) }
+  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(removeTrackingParameters(props.data.url)) }
   : null)
 // The queue opens the item's media page, like the item itself.
 const queueVideo = computed(() => ({
@@ -1049,6 +1057,10 @@ const queueVideo = computed(() => ({
   ...(props.data.duration > 0 ? { lengthSeconds: props.data.duration } : {}),
   // Like on the media page, live streams start live and stay out of the history in the external player.
   ...(props.data.isLive ? { isLive: true } : {}),
+  // Like when adding the whole playlist
+  ...(inUserPlaylist.value
+    ? { fromPlaylist: { playlistId: props.playlistId, playlistType: 'user', playlistItemId: props.playlistItemId } }
+    : {}),
   route: { path: '/external-media', query: { url: props.data.url } }
 }))
 // The media page only exists where yt-dlp plays the item.
@@ -1197,7 +1209,7 @@ const openWebsiteItem = computed(() => ({
   label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
   icon: platformIcon.value ?? ['fas', 'up-right-from-square'],
   enabled: true,
-  run: () => openExternalLink(props.data.url)
+  run: () => openExternalLink(removeTrackingParameters(props.data.url))
 }))
 
 // The extra thumbnail button of the settings, like on YouTube videos, with

@@ -32,8 +32,11 @@ import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms
 import { boundedText, count, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { normalizeSearchSuggestions } from './search-suggestions.js'
-import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_MUSIC_TRACKS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_COMMENT_PAGE_ENTRIES, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_MUSIC_TRACKS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
 import { MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
+import { invidiousImageUrlToInvidious } from './invidious-image-url'
+
+export { invidiousImageUrlToInvidious }
 
 const {
   parseInvidiousCommunityData,
@@ -1070,7 +1073,7 @@ export async function invidiousGetComments({ id, nextPageToken = '', sortNewest 
   if (isYatteeBackend()) {
     normalizeYatteeComments(response)
   } else if (isRecord(response)) {
-    response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
+    response.comments = limitMediaList(response.comments, MAX_COMMENT_PAGE_ENTRIES)
   }
   if (isRecord(response)) response.continuation = boundContinuation(response.continuation)
 
@@ -1092,7 +1095,7 @@ export async function invidiousGetCommentReplies({ id, replyToken }) {
   if (isYatteeBackend()) {
     normalizeYatteeComments(response)
   } else if (isRecord(response)) {
-    response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
+    response.comments = limitMediaList(response.comments, MAX_COMMENT_PAGE_ENTRIES)
   }
   return { commentData: parseInvidiousCommentData(response), continuation: boundContinuation(response?.continuation) }
 }
@@ -1244,15 +1247,6 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
 }
 
 /**
- * @param {string} url
- * @param {string?} currentInstance
- * @returns {string}
- */
-export function invidiousImageUrlToInvidious(url, currentInstance = null) {
-  return typeof url === 'string' ? url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`) : ''
-}
-
-/**
  * @param {InvidiousCommentResponse} response
  */
 function parseInvidiousCommentData(response) {
@@ -1359,7 +1353,7 @@ export async function getInvidiousCommunityPostComments({ postId, authorId, sign
 
   const response = await invidiousAPICall(payload)
   if (isRecord(response)) {
-    response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
+    response.comments = limitMediaList(response.comments, MAX_COMMENT_PAGE_ENTRIES)
     response.continuation = boundContinuation(response.continuation)
   }
   const commentData = parseInvidiousCommentData(response)
@@ -1380,7 +1374,7 @@ export async function getInvidiousCommunityPostCommentReplies({ postId, replyTok
   }
 
   const response = await invidiousAPICall(payload)
-  if (isRecord(response)) response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
+  if (isRecord(response)) response.comments = limitMediaList(response.comments, MAX_COMMENT_PAGE_ENTRIES)
   return { commentData: parseInvidiousCommentData(response), continuation: boundContinuation(response?.continuation) }
 }
 

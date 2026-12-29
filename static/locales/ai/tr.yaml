@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Oynat ve duraklat"
     Video Title: "Video başlığı"
     Title and Channel: "Başlık ve kanal"
+    Lock Seek Bar: "Sarma çubuğunu kilitle"
     Desktop Hint: "Düğmeler mini oynatıcının altında bu sırayla görünür."
     Mobile Hint: "Videoya dönmek için mini oynatıcıyı yukarı, sonraki veya önceki videoyu oynatmak için yana kaydırın."
     Desktop Mini Player: "Masaüstü mini oynatıcı"
@@ -1868,6 +1869,7 @@ Settings:
     Profiles and subscriptions: "Profiller ve abonelikler"
     Backup exported: "Yedekleme başarıyla dışa aktarıldı"
     Backup imported: "Yedekleme başarıyla içe aktarıldı"
+    Backup import incomplete: "Yedek tamamen içe aktarılamadı. Yeniden içe aktarın."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP dosyasını içe aktar"
     Select Takeout data: "İçe aktarılacak verileri seçin"
@@ -2554,6 +2556,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Canlı sohbet tekrarı etkin. Video oynatıldıkça sohbet mesajları burada görünecek.
   Premiere started: İlk gösterim sürüyor. {timeAgo} başladı
   Player:
+    Controls:
+      Play: "Oynat"
+      Pause: "Duraklat"
+      Replay: "Tekrar Oynat"
+      Mute: "Sesi kapat"
+      Unmute: "Sesi aç"
+      Auto: "Otomatik"
+      Recenter: "Ortala"
+      Toggle stereoscopic: "Stereoskopik modu aç/kapat"
     Playing in Picture-in-Picture: Resim içinde resim modunda oynatılıyor
     Stream Recovery:
       DASH Fallback: "Ses akışı başarısız oldu, DASH biçimlerine geçiliyor: {error}"
@@ -3637,7 +3648,7 @@ App Icon:
 App Lock:
   Title: "Uygulama kilidi"
   Enable: "Ekran kilidini zorunlu kıl"
-  Enable Tooltip: "OpenTubeX'e döndüğünüzde parmak izi, yüz, PIN, desen veya parola ister. Android 13 ve sonrasında son uygulamalardaki önizlemesini de gizler."
+  Enable Tooltip: "OpenTubeX'e döndüğünüzde parmak izi, yüz, PIN, desen veya parola ister. Son uygulamalardaki önizlemesini de gizler."
   Lock After: "Şu süre sonra kilitle"
   Immediately: "Hemen"
   1 Minute: "1 dakika"
@@ -3852,6 +3863,8 @@ Download for Arm64: 'Arm64 için indir'
 Outdated WebView: 'Android System WebView {version}, OpenTubeX için çok eski olduğundan uygulamanın bazı bölümleri bozuk görünebilir veya çalışmayabilir. Android System WebView''u {minimum} veya daha yeni bir sürüme güncelleyin ya da Geliştirici seçeneklerinden daha yeni bir WebView uygulaması seçin.'
 Update WebView: Güncelle
 Donation Notice: 'OpenTubeX''i beğendiniz mi? Ücretsizdir ve reklam içermez. Bağışlar, geliştirilmesini finanse etmeye yardımcı olur. Bu mesaj tek seferliktir ve kapattıktan sonra tekrar görünmez.'
+Native Alpha Notice: 'Yeni yerel Android uygulaması OpenTubeX Alpha''yı deneyin. Ayrı olarak yüklenir, yani bu uygulamayı tutabilirsiniz. Geri bildiriminiz tamamlanmasına yardımcı olur.'
+Try Native Alpha: 'Alfayı dene'
 Digital Wellbeing:
   Watch time limit almost reached: "Günlük izleme süresi sınırınıza {duration} kaldı"
   Shorts limit almost reached: "Günlük kısa video sınırınıza {duration} kaldı"

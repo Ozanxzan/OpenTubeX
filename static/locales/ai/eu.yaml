@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Erreproduzitu eta pausatu"
     Video Title: "Bideoaren izenburua"
     Title and Channel: "Izenburua eta kanala"
+    Lock Seek Bar: "Blokeatu aurrerapen-barra"
     Desktop Hint: "Botoiak ordena honetan agertzen dira minierreproduzigailuaren behealdean."
     Mobile Hint: "Irristatu minierreproduzigailua gora bideora itzultzeko, edo alboetara hurrengo edo aurreko bideoa erreproduzitzeko."
     Desktop Mini Player: "Mahaigaineko minierreproduzigailua"
@@ -1867,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Profilak eta harpidetzak"
     Backup exported: "Babeskopia behar bezala esportatu da"
     Backup imported: "Babeskopia behar bezala inportatu da"
+    Backup import incomplete: "Babeskopia ez da osorik inportatu. Inportatu berriro."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Inportatu YouTube Takeout ZIPa"
     Select Takeout data: "Hautatu inportatu beharreko datuak"
@@ -2563,6 +2565,15 @@ Video:
     music offtopic: Musikaz bestelakoa
     filler: Gaitik kanpokoak
   Player:
+    Controls:
+      Play: "Erreproduzitu"
+      Pause: "Pausatu"
+      Replay: "Erreproduzitu berriro"
+      Mute: "Mututu"
+      Unmute: "Aktibatu audioa"
+      Auto: "Automatikoa"
+      Recenter: "Zentratu berriro"
+      Toggle stereoscopic: "Txandakatu ikuspegi estereoskopikoa"
     Playing in Picture-in-Picture: Irudiz irudi moduan erreproduzitzen
     Stream Recovery:
       DASH Fallback: "Audio-jarioak huts egin du, DASH formatuetara aldatzen: {error}"
@@ -3646,7 +3657,7 @@ App Icon:
 App Lock:
   Title: "Aplikazioaren blokeoa"
   Enable: "Eskatu pantaila-blokeoa"
-  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Android 13 eta berriagoetan, aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan."
+  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan."
   Lock After: "Blokeatu hau igarotakoan"
   Immediately: "Berehala"
   1 Minute: "1 minutu"
@@ -3861,6 +3872,8 @@ Download for Arm64: 'Deskargatu Arm64rentzat'
 Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
 Update WebView: Eguneratu
 Donation Notice: 'OpenTubeX gustatzen zaizu? Doakoa da eta ez du iragarkirik. Dohaintza batek garapena finantzatzen laguntzen du. Mezu hau behin bakarrik agertzen da, eta ez da berriro agertuko itxi ondoren.'
+Native Alpha Notice: 'Probatu OpenTubeX Alpha, Androiderako aplikazio natibo berria. Bereizita instalatzen da, beraz, aplikazio hau gorde dezakezu. Zure iritziek amaitzen laguntzen dute.'
+Try Native Alpha: 'Probatu alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} geratzen zaizu eguneko ikusteko denbora-mugara iristeko"
   Shorts limit almost reached: "{duration} geratzen zaizu eguneko Shorts bideoen mugara iristeko"

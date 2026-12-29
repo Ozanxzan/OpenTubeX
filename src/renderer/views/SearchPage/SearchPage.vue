@@ -523,7 +523,11 @@ useTabLifecycle({
 watch(showFamilyFriendlyOnly, (enabled) => {
   // Replace unrestricted results and ignore responses still loading for them,
   // the setting cleared the search cache before this runs
-  if (enabled) search()
+  if (!enabled) return
+  // A failed search would keep them
+  shownResults.value = []
+  nextPageRef.value = null
+  search()
 })
 
 onMounted(() => {
@@ -774,6 +778,7 @@ async function performAuthenticatedSearch(method, continuation = null) {
       throw new Error(response?.error ?? `The ${usesAccount ? 'YouTube account' : 'cookie'} search returned no results`)
     }
     searchNotice.value = null
+    searchCorrection.value = null
     // A failed page of the replaced results no longer pauses loading more
     if (firstPage) nextPageFailed.value = false
     shownResults.value = firstPage ? response.results : shownResults.value.concat(response.results)

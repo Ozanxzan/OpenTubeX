@@ -50,6 +50,7 @@ export async function loadLocalVideo(info, options = {}) {
     withTimeoutFallback,
     areLocalCommentsDisabled: options.areLocalCommentsDisabled ?? (() => true),
     parseLocalEndscreen: () => [],
+    getLocalWatchNextPage: () => ({ videos: [], loadNext: null }),
     parseLocalVideoGames,
     parseLocalVideoDescriptionSections,
     escapeHTML,
@@ -96,7 +97,7 @@ export async function loadLocalVideo(info, options = {}) {
   })
   const {
     chooseLocalStoryboard, extractChaptersFromDescription, finishVideoInfoLoad, getMissingFormatsMessage, handleVideoInfoError,
-    isYtDlpPlaying, resolveVrProjection, showMissingFormatsErrorWithoutStreams,
+    isYtDlpPlaying, resolveVrProjection, setRecommendedVideos, showMissingFormatsErrorWithoutStreams,
   } = methods
   const watch = Object.assign(options.watch ?? {}, {
     chooseLocalStoryboard,
@@ -106,6 +107,7 @@ export async function loadLocalVideo(info, options = {}) {
     handleVideoInfoError,
     isYtDlpPlaying,
     resolveVrProjection,
+    setRecommendedVideos,
     showMissingFormatsErrorWithoutStreams,
     getAfterPlaybackStarts: () => async () => {},
     restrictedPlaybackError: null,

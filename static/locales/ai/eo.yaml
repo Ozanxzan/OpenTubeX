@@ -100,6 +100,8 @@ Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
+Native Alpha Notice: 'Provu OpenTubeX Alpha, la novan denaskan Android-aplikaĵon. Ĝi instaliĝas aparte, do vi povas konservi ĉi tiun aplikaĵon. Viaj komentoj helpas fini ĝin.'
+Try Native Alpha: 'Provi la alfan version'
 Global:
   Skip to Main Content: Salti al la ĉefa enhavo
   Counts:
@@ -663,6 +665,7 @@ Settings:
     Play and Pause: Ludi kaj paŭzi
     Video Title: Titolo de la video
     Title and Channel: Titolo kaj kanalo
+    Lock Seek Bar: "Ŝlosi progresbreton"
     Desktop Hint: La butonoj aperas en ĉi tiu ordo ĉe la malsupro de la ludileto.
     Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
     Desktop Mini Player: Labortabla ludileto
@@ -1964,6 +1967,7 @@ Settings:
     Profiles and subscriptions: Profiloj kaj abonoj
     Backup exported: Savkopio sukcese elportita
     Backup imported: Savkopio sukcese enportita
+    Backup import incomplete: "La sekurkopio ne estis plene importita. Importu ĝin denove."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Enporti ZIP-dosieron de YouTube Takeout
     Select Takeout data: Elektu la datumojn enportotajn
@@ -2691,6 +2695,15 @@ Video:
     music offtopic: Ne-muziko
     filler: Flankaj temoj
   Player:
+    Controls:
+      Play: "Ludi"
+      Pause: "Paŭzigi"
+      Replay: "Reludi"
+      Mute: "Silentigi"
+      Unmute: "Malsilentigi"
+      Auto: "Aŭtomata"
+      Recenter: "Recentrigi"
+      Toggle stereoscopic: "Ŝalti stereoskopan vidon"
     Stream Recovery:
       DASH Fallback: 'La sonfluo malsukcesis, ŝanĝante al DASH-aj formoj: {error}'
       Error Copied: Eraro kopiita al la tondujo
@@ -3734,7 +3747,7 @@ App Icon:
 App Lock:
   Title: "Aplika ŝloso"
   Enable: "Postuli ekranŝloson"
-  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
+  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. Ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
   Lock After: "Ŝlosi post"
   Immediately: "Tuj"
   1 Minute: "1 minuto"

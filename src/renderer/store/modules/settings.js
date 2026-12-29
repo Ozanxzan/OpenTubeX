@@ -806,6 +806,46 @@ export function withSharedSettings(operation) {
   }
 }
 
+/** The settings that the side effects of others change too, see `sideEffectHandlers` */
+const SETTINGS_CHANGED_ALONG = { maxVideoPlaybackRate: ['defaultPlayback'] }
+
+/**
+ * Runs `update`, which dispatches the updaters of the shared settings
+ * `settingIds`, and saves what they save in one transaction. If that fails,
+ * none is saved, and the previous values show again. Desktop windows, whose
+ * main process tells the others about each save, save them one by one.
+ * @param {import('vuex').Store<any>} store
+ * @param {string[]} settingIds
+ * @param {() => Promise<void>} update
+ * @returns {Promise<boolean>} whether they were saved together
+ */
+export async function saveSettingsTogether(store, settingIds, update) {
+  if (typeof DBSettingHandlers.saveTogether !== 'function') {
+    await update()
+    return true
+  }
+  const ids = new Set(settingIds.flatMap(settingId => [settingId, ...SETTINGS_CHANGED_ALONG[settingId] ?? []]))
+  let previous = []
+  try {
+    await DBSettingHandlers.saveTogether([...ids], async () => {
+      // Another import can run until now.
+      previous = [...ids].map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
+      await update()
+      // Updaters don't wait for the settings that their side effects save.
+      await settingWritesSettled()
+    })
+    return true
+  } catch (error) {
+    console.error(error)
+    // All of them first, else a side effect sees a mix of new and previous values and saves from it.
+    for (const [settingId, value] of previous) store.commit(defaultMutationId(settingId), value)
+    for (const [settingId] of previous) applySettingSideEffects(store, settingId, store.state.settings[settingId])
+    // Else sync takes the previous values for new edits.
+    store.commit('setSyncServerSettingUpdatedAt', await readSavedSettingEditTimes())
+    return false
+  }
+}
+
 /**
  * The profile an update of `settingId` saves to, or null for the shared settings.
  * @param {string} settingId
@@ -1340,9 +1380,9 @@ const customGetters = {
   getDefaultQuality: (state) => settingChoice(String(state.defaultQuality ?? ''), ['2160', '1440', '1080', '720', '480', '360', '240', '144', 'auto'], '1080'),
   getMeteredNetworkQualityLimit: (state) => settingChoice(String(state.meteredNetworkQualityLimit ?? ''), ['none', '2160', '1440', '1080', '720', '480', '360', '240', '144'], 'none'),
   getRoamingQualityLimit: (state) => settingChoice(String(state.roamingQualityLimit ?? ''), ['none', '2160', '1440', '1080', '720', '480', '360', '240', '144'], 'none'),
-  // The slider only offers whole rates from 2 to 10; anything else imported
+  // The slider only offers half rates from 2 to 10; anything else imported
   // or synced would make the player's maximum rate `NaN`.
-  getMaxVideoPlaybackRate: (state) => Number(settingChoice(String(state.maxVideoPlaybackRate ?? ''), ['2', '3', '4', '5', '6', '7', '8', '9', '10'], '3')),
+  getMaxVideoPlaybackRate: (state) => Number(settingChoice(String(state.maxVideoPlaybackRate ?? ''), ['2', '2.5', '3', '3.5', '4', '4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10'], '3')),
   // The default rate's slider runs from 0.1 to the maximum rate above. A
   // broken imported value would otherwise round to `NaN` and reach the
   // player's `defaultPlaybackRate`, the quick settings slider, and the

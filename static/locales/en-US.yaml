@@ -148,6 +148,8 @@ Download for Arm64: Download for Arm64
 Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Update WebView: Update
 Donation Notice: Enjoying OpenTubeX? It's free and has no ads. A donation helps fund its development. This is a one-time message and won't come back after you dismiss it.
+Native Alpha Notice: Try OpenTubeX Alpha, the new native Android app. It installs separately, so you can keep this app. Your feedback helps finish it.
+Try Native Alpha: Try the alpha
 Are you sure you want to open this link?: Are you sure you want to open this link?
 
 # Global
@@ -1022,6 +1024,7 @@ Settings:
     Play and Pause: "Play and pause"
     Video Title: "Video title"
     Title and Channel: "Title and channel"
+    Lock Seek Bar: "Lock seek bar"
     Desktop Hint: "The buttons appear in this order at the bottom of the mini player."
     Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
     Desktop Mini Player: "Desktop mini player"
@@ -2713,6 +2716,7 @@ Settings:
     Profiles and subscriptions: Profiles and subscriptions
     Backup exported: Backup exported successfully
     Backup imported: Backup imported successfully
+    Backup import incomplete: The backup was not imported completely. Import it again.
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Import YouTube Takeout ZIP
     Takeout description: Import subscriptions, playlists, watch history, and search history from a Google Takeout ZIP file.
@@ -3660,6 +3664,15 @@ Video:
     Run: "Run"
     LaunchCanceledTemplate: "Did not open {externalPlayer}"
   Player:
+    Controls:
+      Play: "Play"
+      Pause: "Pause"
+      Replay: "Replay"
+      Mute: "Mute"
+      Unmute: "Unmute"
+      Auto: "Auto"
+      Recenter: "Recenter"
+      Toggle stereoscopic: "Toggle stereoscopic"
     Stream Recovery:
       DASH Fallback: "The audio stream failed, switching to DASH formats: {error}"
       Error Copied: "Error copied to clipboard"
@@ -4986,7 +4999,7 @@ App Icon:
 App Lock:
   Title: "App lock"
   Enable: "Require screen lock"
-  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. On Android 13 and later, also hides its preview in recent apps."
+  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. Also hides its preview in recent apps."
   Lock After: "Lock after"
   Immediately: "Immediately"
   1 Minute: "1 minute"

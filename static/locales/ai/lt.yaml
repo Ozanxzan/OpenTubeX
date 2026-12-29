@@ -681,6 +681,7 @@ Settings:
     Play and Pause: "Leisti ir pristabdyti"
     Video Title: "Vaizdo įrašo pavadinimas"
     Title and Channel: "Pavadinimas ir kanalas"
+    Lock Seek Bar: "Užrakinti persukimo juostą"
     Desktop Hint: "Mygtukai rodomi šia tvarka mini leistuvo apačioje."
     Mobile Hint: "Perbraukite mini leistuvą aukštyn, kad grįžtumėte prie vaizdo įrašo, arba į šoną, kad paleistumėte kitą ar ankstesnį vaizdo įrašą."
     Desktop Mini Player: "Kompiuterio mini leistuvas"
@@ -2104,6 +2105,7 @@ Settings:
     Profiles and subscriptions: "Profiliai ir prenumeratos"
     Backup exported: "Atsarginė kopija sėkmingai eksportuota"
     Backup imported: "Atsarginė kopija sėkmingai importuota"
+    Backup import incomplete: "Atsarginė kopija importuota ne visa. Importuokite ją dar kartą."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importuoti YouTube Takeout ZIP"
     Select Takeout data: "Pasirinkite importuojamus duomenis"
@@ -2907,6 +2909,15 @@ Video:
     music offtopic: Ne muzika
     filler: Nukrypimai
   Player:
+    Controls:
+      Play: "Žaisti"
+      Pause: "Pristabdyti"
+      Replay: "Pakartoti"
+      Mute: "Nutildyti"
+      Unmute: "Įjungti garsą"
+      Auto: "Automatiškai"
+      Recenter: "Iš naujo centruoti"
+      Toggle stereoscopic: "Perjungti stereoskopinį vaizdą"
     Playing in Picture-in-Picture: Leidžiama vaizdo vaizde režimu
     Stream Recovery:
       DASH Fallback: "Garso srautas nepavyko, perjungiama į DASH formatus: {error}"
@@ -4151,7 +4162,7 @@ App Icon:
 App Lock:
   Title: "Programėlės užraktas"
   Enable: "Reikalauti ekrano užrakto"
-  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. „Android 13“ ir naujesnėse versijose peržiūra paslepiama ir paskutinių programėlių rodinyje."
+  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. Peržiūra paslepiama ir paskutinių programėlių rodinyje."
   Lock After: "Užrakinti po"
   Immediately: "Iš karto"
   1 Minute: "1 minutės"
@@ -4337,6 +4348,8 @@ Download for Arm64: 'Atsisiųsti Arm64 versiją'
 Outdated WebView: 'Android System WebView {version} yra per sena OpenTubeX programai, todėl kai kurios programos dalys gali atrodyti sugadintos arba neveikti. Atnaujinkite Android System WebView į {minimum} ar naujesnę versiją arba kūrėjo parinktyse pasirinkite naujesnį WebView diegimą.'
 Update WebView: Atnaujinti
 Donation Notice: 'Patinka „OpenTubeX“? Programa nemokama ir be reklamų. Parama padeda finansuoti jos kūrimą. Tai vienkartinis pranešimas ir jį uždarius jis daugiau nebepasirodys.'
+Native Alpha Notice: 'Išbandykite „OpenTubeX Alpha“, naują savąją „Android“ programą. Ji įdiegiama atskirai, todėl šią programą galite pasilikti. Jūsų atsiliepimai padeda ją užbaigti.'
+Try Native Alpha: 'Išbandyti alfa versiją'
 Digital Wellbeing:
   Watch time limit almost reached: "Iki dienos žiūrėjimo laiko limito liko {duration}"
   Shorts limit almost reached: "Iki dienos „Shorts“ limito liko {duration}"

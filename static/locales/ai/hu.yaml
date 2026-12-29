@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Lejátszás és szüneteltetés"
     Video Title: "Videó címe"
     Title and Channel: "Cím és csatorna"
+    Lock Seek Bar: "Tekerősáv zárolása"
     Desktop Hint: "A gombok ebben a sorrendben jelennek meg a minilejátszó alján."
     Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
     Desktop Mini Player: "Asztali minilejátszó"
@@ -1867,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Profilok és feliratkozások"
     Backup exported: "A biztonsági mentés exportálása sikeres volt"
     Backup imported: "A biztonsági mentés importálása sikeres volt"
+    Backup import incomplete: "A biztonsági mentés importálása nem fejeződött be. Importálja újra."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP importálása"
     Select Takeout data: "Válassza ki az importálandó adatokat"
@@ -2553,6 +2555,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Az élő csevegés visszajátszása be van kapcsolva.  A csevegés üzenetei a videó lejátszása közben itt jelennek meg.
   Premiere started: A premier folyamatban van, {timeAgo} kezdődött
   Player:
+    Controls:
+      Play: "Lejátszás"
+      Pause: "Szüneteltetés"
+      Replay: "Újrajátszás"
+      Mute: "Némítás"
+      Unmute: "Némítás feloldása"
+      Auto: "Automatikus"
+      Recenter: "Középpontba állítás"
+      Toggle stereoscopic: "Sztereó térhatás be-/kikapcsolása"
     Playing in Picture-in-Picture: Lejátszás kép a képben módban
     Stream Recovery:
       DASH Fallback: "A hangstream sikertelen, váltás DASH formátumokra: {error}"
@@ -3637,7 +3648,7 @@ App Icon:
 App Lock:
   Title: "Alkalmazászár"
   Enable: "Képernyőzár megkövetelése"
-  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
+  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
   Lock After: "Zárolás ennyi idő után"
   Immediately: "Azonnal"
   1 Minute: "1 perc"
@@ -3852,6 +3863,8 @@ Download for Arm64: 'Letöltés Arm64-re'
 Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Update WebView: Frissítés
 Donation Notice: 'Tetszik az OpenTubeX? Ingyenes és reklámmentes. Az adományok segítenek a fejlesztés finanszírozásában. Ez egy egyszeri üzenet, és a bezárása után nem jelenik meg újra.'
+Native Alpha Notice: 'Próbálja ki az OpenTubeX Alphát, az új natív Android-alkalmazást. Külön települ, így ezt az alkalmazást is megtarthatja. Visszajelzése segít a befejezésében.'
+Try Native Alpha: 'Az alfa kipróbálása'
 Digital Wellbeing:
   Watch time limit almost reached: "Még {duration} van hátra a napi nézési időkorlátjából"
   Shorts limit almost reached: "Még {duration} van hátra a napi Shorts-korlátjából"

@@ -251,6 +251,7 @@ test('ExternalChannel pauses instead of spinning on a repeated continuation', as
     getPlatformFetch: () => null,
     channelKey: { platform: 'twitch', id: 'channel' },
     channelLoad: {},
+    isIncognitoTab: ref(false),
     rememberChannel: (platform, id, channel, pages) => { context.remembered = pages },
     shallowReactive: value => value,
     useAutoLoadRevision: () => 0,

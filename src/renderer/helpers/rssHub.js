@@ -11,7 +11,7 @@ const FETCH_TIMEOUT_MS = 30_000
 
 /**
  * @typedef {{ url: string, location: string }} RssHubInstance
- * @typedef {string | { description?: string, options?: { value: string, label: string }[], default?: string }} RssHubParameterInfo
+ * @typedef {string | { description?: string, options?: { value: string | number, label?: string | number }[], default?: string | number }} RssHubParameterInfo
  * @typedef {{
  *   name?: string,
  *   example?: string,
@@ -119,10 +119,16 @@ function routeParameters(path, route, namespace) {
     return [{
       name,
       description: typeof details.description === 'string' ? details.description.trim() : '',
+      // Its authors also write numbers. Anything else from an instance is dropped.
       options: Array.isArray(details.options)
-        ? details.options.filter(option => typeof option?.value === 'string' && typeof option?.label === 'string')
+        ? details.options.flatMap(option => {
+            const value = typeof option?.value === 'string' || typeof option?.value === 'number' ? String(option.value) : null
+            if (value === null) return []
+            const label = typeof option.label === 'string' || typeof option.label === 'number' ? String(option.label) : value
+            return [{ value, label }]
+          })
         : [],
-      default: typeof details.default === 'string' ? details.default : '',
+      default: typeof details.default === 'string' || typeof details.default === 'number' ? String(details.default) : '',
       optional: optional === '?',
       allowsSlashes: pattern.includes('.'),
       example

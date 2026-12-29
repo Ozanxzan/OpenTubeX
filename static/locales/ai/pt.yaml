@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Reproduzir e pausar"
     Video Title: "Título do vídeo"
     Title and Channel: "Título e canal"
+    Lock Seek Bar: "Bloquear a barra de progresso"
     Desktop Hint: "Os botões aparecem por esta ordem na parte inferior do minirreprodutor."
     Mobile Hint: "Deslize o minirreprodutor para cima para voltar ao vídeo, ou para os lados para reproduzir o vídeo seguinte ou anterior."
     Desktop Mini Player: "Minirreprodutor no computador"
@@ -1868,6 +1869,7 @@ Settings:
     Profiles and subscriptions: "Perfis e subscrições"
     Backup exported: "Backup exportado com sucesso"
     Backup imported: "Backup importado com sucesso"
+    Backup import incomplete: "A cópia de segurança não foi totalmente importada. Importe-a novamente."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importar ZIP do YouTube Takeout"
     Select Takeout data: "Selecione os dados a importar"
@@ -2555,6 +2557,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: A repetição da conversa em direto está ativada. As mensagens aparecem aqui à medida que o vídeo é reproduzido.
   Premiere started: Estreia em curso. Começou {timeAgo}
   Player:
+    Controls:
+      Play: "Reproduzir"
+      Pause: "Pausar"
+      Replay: "Repetir"
+      Mute: "Desativar som"
+      Unmute: "Reativar o som"
+      Auto: "Automático"
+      Recenter: "Recentrar"
+      Toggle stereoscopic: "Ativar/desativar estereoscópico"
     Playing in Picture-in-Picture: A reproduzir em imagem na imagem
     Stream Recovery:
       DASH Fallback: "A transmissão de áudio falhou, a mudar para formatos DASH: {error}"
@@ -3652,7 +3663,7 @@ App Icon:
 App Lock:
   Title: "Bloqueio da app"
   Enable: "Exigir bloqueio de ecrã"
-  Enable Tooltip: "Pede a sua impressão digital, rosto, PIN, padrão ou palavra-passe quando regressa ao OpenTubeX. No Android 13 e posterior, também oculta a pré-visualização nas apps recentes."
+  Enable Tooltip: "Pede a sua impressão digital, rosto, PIN, padrão ou palavra-passe quando regressa ao OpenTubeX. Também oculta a pré-visualização nas apps recentes."
   Lock After: "Bloquear após"
   Immediately: "Imediatamente"
   1 Minute: "1 minuto"
@@ -3852,6 +3863,8 @@ Download for Arm64: 'Transferir para Arm64'
 Outdated WebView: 'O Android System WebView {version} é demasiado antigo para o OpenTubeX, pelo que partes da aplicação podem parecer danificadas ou não funcionar. Atualize o Android System WebView para a versão {minimum} ou mais recente, ou escolha uma implementação de WebView mais recente nas Opções de programador.'
 Update WebView: Atualizar
 Donation Notice: 'Gosta do OpenTubeX? É gratuito e não tem anúncios. Um donativo ajuda a financiar o seu desenvolvimento. Esta mensagem é única e não voltará a aparecer depois de a fechar.'
+Native Alpha Notice: 'Experimente o OpenTubeX Alpha, a nova aplicação nativa para Android. É instalada em separado, por isso pode manter esta aplicação. Os seus comentários ajudam a concluí-la.'
+Try Native Alpha: 'Experimentar a alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Restam {duration} para o seu limite diário de tempo de visualização"
   Shorts limit almost reached: "Restam {duration} para o seu limite diário de Shorts"

@@ -387,19 +387,22 @@ async function storeDeArrowBranding(videoId, signal) {
  * cache, also when the card that needs it shows another video by then.
  * @param {{ videoId: string, thumbnailTimestamp: number | null }} cacheEntry
  * @param {AbortSignal} signal
+ * @returns {Promise<boolean>} whether the server answered, also without a thumbnail
  */
 export function loadDeArrowThumbnail(cacheEntry, signal) {
   const { videoId, thumbnailTimestamp } = cacheEntry
-  createSharedRequest(deArrowThumbnailServerUrl(), async requestSignal => {
+  return createSharedRequest(deArrowThumbnailServerUrl(), async requestSignal => {
     const thumbnail = await deArrowThumbnail(videoId, thumbnailTimestamp, requestSignal)
     if (thumbnail) store.commit('addThumbnailToDeArrowCache', { ...cacheEntry, thumbnail })
-  }, () => {})(signal).catch(() => {})
+    return thumbnail !== null
+  }, () => {})(signal).catch(() => false)
 }
 
 /**
  * @param {string} videoId
  * @param {number | null} timestamp
  * @param {AbortSignal} signal
+ * @returns {Promise<string | null | undefined>} undefined when the video has none, null when the server failed
  */
 async function deArrowThumbnail(videoId, timestamp, signal) {
   let requestUrl = `${deArrowThumbnailServerUrl()}/api/v1/getThumbnail?videoID=${encodeURIComponent(videoId)}`
@@ -425,7 +428,7 @@ async function deArrowThumbnail(videoId, timestamp, signal) {
     // this usually means that a thumbnail was not generated on the server yet so we'll log the error but otherwise ignore it.
     const json = await readSponsorBlockJson(response)
     console.error(json)
-    return undefined
+    return null
   } catch (error) {
     if (!signal.aborted) console.error('failed to fetch DeArrow data', requestUrl, error)
     throw error

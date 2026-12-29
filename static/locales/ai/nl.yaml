@@ -571,6 +571,7 @@ Settings:
     Play and Pause: "Afspelen en pauzeren"
     Video Title: "Videotitel"
     Title and Channel: "Titel en kanaal"
+    Lock Seek Bar: "Voortgangsbalk vergrendelen"
     Desktop Hint: "De knoppen verschijnen in deze volgorde onderaan de minispeler."
     Mobile Hint: "Veeg de minispeler omhoog om terug te gaan naar de video, of opzij om de volgende of vorige video af te spelen."
     Desktop Mini Player: "Minispeler op desktop"
@@ -1886,6 +1887,7 @@ Settings:
     Profiles and subscriptions: "Profielen en abonnementen"
     Backup exported: "Back-up succesvol geëxporteerd"
     Backup imported: "Back-up succesvol geïmporteerd"
+    Backup import incomplete: "De back-up is niet volledig geïmporteerd. Importeer hem opnieuw."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout-ZIP importeren"
     Select Takeout data: "Selecteer de gegevens om te importeren"
@@ -2609,6 +2611,15 @@ Video:
   Sponsor Block category short:
     filler: Uitweidingen
   Player:
+    Controls:
+      Play: "Afspelen"
+      Pause: "Onderbreken"
+      Replay: "Opnieuw afspelen"
+      Mute: "Geluid uitzetten"
+      Unmute: "Geluid aanzetten"
+      Auto: "Automatisch"
+      Recenter: "Opnieuw centreren"
+      Toggle stereoscopic: "Stereoscopisch aan-/uitzetten"
     Playing in Picture-in-Picture: Wordt afgespeeld in beeld-in-beeld
     Stream Recovery:
       DASH Fallback: "De audiostream is mislukt, er wordt overgeschakeld naar DASH-formaten: {error}"
@@ -3721,7 +3732,7 @@ App Icon:
 App Lock:
   Title: "App-vergrendeling"
   Enable: "Schermvergrendeling vereisen"
-  Enable Tooltip: "Vraagt om je vingerafdruk, gezicht, pincode, patroon of wachtwoord wanneer je terugkeert naar OpenTubeX. Op Android 13 en hoger wordt ook het voorbeeld in recente apps verborgen."
+  Enable Tooltip: "Vraagt om je vingerafdruk, gezicht, pincode, patroon of wachtwoord wanneer je terugkeert naar OpenTubeX. Ook het voorbeeld in recente apps wordt verborgen."
   Lock After: "Vergrendelen na"
   Immediately: "Onmiddellijk"
   1 Minute: "1 minuut"
@@ -3921,6 +3932,8 @@ Download for Arm64: 'Downloaden voor Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud voor OpenTubeX, waardoor delen van de app kapot kunnen lijken of niet werken. Werk Android System WebView bij naar versie {minimum} of nieuwer, of kies een nieuwere WebView-implementatie in de Ontwikkelaarsopties.'
 Update WebView: Bijwerken
 Donation Notice: 'Bevalt OpenTubeX je? Het is gratis en zonder advertenties. Een donatie helpt de ontwikkeling te bekostigen. Dit is een eenmalig bericht en het komt niet terug nadat je het hebt gesloten.'
+Native Alpha Notice: 'Probeer OpenTubeX Alpha, de nieuwe native Android-app. Hij wordt apart geïnstalleerd, dus je kunt deze app houden. Je feedback helpt om hem af te maken.'
+Try Native Alpha: 'Alfa proberen'
 Digital Wellbeing:
   Watch time limit almost reached: "Nog {duration} tot je daglimiet voor kijktijd"
   Shorts limit almost reached: "Nog {duration} tot je daglimiet voor Shorts"

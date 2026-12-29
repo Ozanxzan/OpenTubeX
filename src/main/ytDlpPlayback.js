@@ -351,7 +351,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   let cookieDirectory = null
   let cookieFile = null
-  if (!isYouTubeVideo) {
+  if (!isYouTubeVideo && !forDownload) {
     const configuredCookieIndex = args.lastIndexOf('--cookies')
     if (configuredCookieIndex !== -1) {
       cookieFile = args[configuredCookieIndex + 1]
@@ -425,7 +425,9 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   const formats = Array.isArray(info.formats) ? info.formats : []
   let streamRequests = null
-  if (!isYouTubeVideo) {
+  // Only playback requests the streams, and shows the creator
+  const playsExternalMedia = !isYouTubeVideo && !forDownload
+  if (playsExternalMedia) {
     const externalRequests = getExternalStreamRequests(info)
     registerExternalStreamHeaders(event.sender, externalRequests)
     if (!registerExternalStreamCookies(event.sender, externalRequests, extractedCookies)) {
@@ -433,10 +435,10 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     }
   }
   const { captions, captionTranslations } = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
-  if (!isYouTubeVideo) info = await completeYtDlpCreator(info, (url, options) => net.fetch(url, options))
-  const creatorAvatarUrl = isYouTubeVideo
-    ? null
-    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options), { skipPlatforms: true })
+  if (playsExternalMedia) info = await completeYtDlpCreator(info, (url, options) => net.fetch(url, options))
+  const creatorAvatarUrl = playsExternalMedia
+    ? await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options), { skipPlatforms: true })
+    : null
 
   return {
     version,

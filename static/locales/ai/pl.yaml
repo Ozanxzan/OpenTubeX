@@ -356,6 +356,7 @@ Settings:
     Play and Pause: "Odtwarzanie i pauza"
     Video Title: "Tytuł filmu"
     Title and Channel: "Tytuł i kanał"
+    Lock Seek Bar: "Zablokuj pasek przewijania"
     Desktop Hint: "Przyciski pojawiają się w tej kolejności na dole mini odtwarzacza."
     Mobile Hint: "Przesuń mini odtwarzacz w górę, aby wrócić do filmu, lub w bok, aby odtworzyć następny lub poprzedni film."
     Desktop Mini Player: "Mini odtwarzacz na komputerze"
@@ -1366,6 +1367,7 @@ Settings:
     Profiles and subscriptions: "Profile i subskrypcje"
     Backup exported: "Pomyślnie wyeksportowano kopię zapasową"
     Backup imported: "Pomyślnie zaimportowano kopię zapasową"
+    Backup import incomplete: "Kopia zapasowa nie została w pełni zaimportowana. Zaimportuj ją ponownie."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importuj ZIP z YouTube Takeout"
     Select Takeout data: "Wybierz dane do importu"
@@ -1944,6 +1946,15 @@ Video:
   All Messages: Wszystkie wiadomości
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Powtórka czatu na żywo jest włączona. Wiadomości będą pojawiać się tutaj podczas odtwarzania filmu.
   Player:
+    Controls:
+      Play: "Odtwórz"
+      Pause: "Wstrzymaj"
+      Replay: "Odtwórz ponownie"
+      Mute: "Wycisz"
+      Unmute: "Wyłącz wyciszenie"
+      Auto: "Automatycznie"
+      Recenter: "Wyśrodkuj"
+      Toggle stereoscopic: "Przełącz tryb stereoskopowy"
     Resize dock width: Zmień szerokość doku
     Playing in Picture-in-Picture: Odtwarzanie w trybie obrazu w obrazie
     Stream Recovery:
@@ -2808,7 +2819,7 @@ App Icon:
 App Lock:
   Title: "Blokada aplikacji"
   Enable: "Wymagaj blokady ekranu"
-  Enable Tooltip: "Prosi o odcisk palca, twarz, kod PIN, wzór lub hasło po powrocie do OpenTubeX. W systemie Android 13 i nowszych ukrywa też podgląd na liście ostatnich aplikacji."
+  Enable Tooltip: "Prosi o odcisk palca, twarz, kod PIN, wzór lub hasło po powrocie do OpenTubeX. Ukrywa też podgląd na liście ostatnich aplikacji."
   Lock After: "Zablokuj po"
   Immediately: "Natychmiast"
   1 Minute: "1 minucie"
@@ -3102,6 +3113,8 @@ Download for Arm64: 'Pobierz dla Arm64'
 Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Update WebView: Aktualizuj
 Donation Notice: 'Podoba Ci się OpenTubeX? Jest darmowy i bez reklam. Darowizna pomaga sfinansować jego rozwój. To jednorazowa wiadomość, która nie pojawi się ponownie po zamknięciu.'
+Native Alpha Notice: 'Wypróbuj OpenTubeX Alpha, nową natywną aplikację na Androida. Instaluje się osobno, więc możesz zachować tę aplikację. Twoje opinie pomagają ją ukończyć.'
+Try Native Alpha: 'Wypróbuj wersję alfa'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'

@@ -517,6 +517,7 @@ Settings:
     Play and Pause: "تشغيل وإيقاف مؤقت"
     Video Title: "عنوان الفيديو"
     Title and Channel: "العنوان والقناة"
+    Lock Seek Bar: "قفل شريط التقدم"
     Desktop Hint: "تظهر الأزرار بهذا الترتيب أسفل المشغّل المصغّر."
     Mobile Hint: "اسحب المشغّل المصغّر للأعلى للعودة إلى الفيديو، أو إلى الجانب لتشغيل الفيديو التالي أو السابق."
     Desktop Mini Player: "المشغّل المصغّر على سطح المكتب"
@@ -1828,6 +1829,7 @@ Settings:
     Profiles and subscriptions: "الملفات الشخصية والاشتراكات"
     Backup exported: "تم تصدير النسخة الاحتياطية بنجاح"
     Backup imported: "تم استيراد النسخة الاحتياطية بنجاح"
+    Backup import incomplete: "لم يتم استيراد النسخة الاحتياطية بالكامل. استوردها مرة أخرى."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "استيراد ملف YouTube Takeout المضغوط"
     Select Takeout data: "اختر البيانات التي تريد استيرادها"
@@ -2546,6 +2548,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: تم تمكين إعادة تشغيل الدردشة المباشرة.  ستظهر رسائل الدردشة هنا أثناء تشغيل الفيديو.
   Premiere started: العرض الأول قيد التقدم. بدأ {timeAgo}
   Player:
+    Controls:
+      Play: "التشغيل"
+      Pause: "إيقاف مؤقت"
+      Replay: "إعادة التشغيل"
+      Mute: "كتم الصوت"
+      Unmute: "إعادة الصوت"
+      Auto: "تلقائي"
+      Recenter: "إعادة التوسيط"
+      Toggle stereoscopic: "إيقاف العرض المجسّم أو تفعيله"
     Playing in Picture-in-Picture: يتم التشغيل في وضع صورة داخل صورة
     Stream Recovery:
       DASH Fallback: "فشل بث الصوت، جارٍ التبديل إلى صيغ DASH: {error}"
@@ -3661,7 +3672,7 @@ App Icon:
 App Lock:
   Title: "قفل التطبيق"
   Enable: "طلب قفل الشاشة"
-  Enable Tooltip: "يطلب بصمة إصبعك أو وجهك أو رقم PIN أو النمط أو كلمة المرور عند العودة إلى OpenTubeX. في Android 13 والإصدارات الأحدث، يخفي أيضًا معاينته في التطبيقات الأخيرة."
+  Enable Tooltip: "يطلب بصمة إصبعك أو وجهك أو رقم PIN أو النمط أو كلمة المرور عند العودة إلى OpenTubeX. يخفي أيضًا معاينته في التطبيقات الأخيرة."
   Lock After: "القفل بعد"
   Immediately: "فورًا"
   1 Minute: "دقيقة واحدة"
@@ -3853,6 +3864,8 @@ Download for Arm64: 'تنزيل لـ Arm64'
 Outdated WebView: 'إصدار Android System WebView {version} قديم جدًا بالنسبة إلى OpenTubeX، لذا قد تبدو أجزاء من التطبيق معطلة أو لا تعمل. حدّث Android System WebView إلى الإصدار {minimum} أو أحدث، أو اختر تنفيذ WebView أحدث من خيارات المطوّرين.'
 Update WebView: تحديث
 Donation Notice: 'هل يعجبك OpenTubeX؟ إنه مجاني وخالٍ من الإعلانات. يساعد تبرعك في تمويل تطويره. تظهر هذه الرسالة مرة واحدة فقط ولن تعود بعد إغلاقها.'
+Native Alpha Notice: 'جرّب OpenTubeX Alpha، تطبيق أندرويد الأصلي الجديد. يُثبَّت بشكل منفصل، لذا يمكنك الاحتفاظ بهذا التطبيق. ملاحظاتك تساعد على إكماله.'
+Try Native Alpha: 'تجربة نسخة ألفا'
 Digital Wellbeing:
   Watch time limit almost reached: "تبقى {duration} من حدك اليومي لوقت المشاهدة"
   Shorts limit almost reached: "تبقى {duration} من حدك اليومي لـ Shorts"

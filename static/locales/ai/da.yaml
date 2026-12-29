@@ -577,6 +577,7 @@ Settings:
     Play and Pause: "Afspil og sæt på pause"
     Video Title: "Videotitel"
     Title and Channel: "Titel og kanal"
+    Lock Seek Bar: "Lås statuslinjen"
     Desktop Hint: "Knapperne vises i denne rækkefølge nederst i miniafspilleren."
     Mobile Hint: "Stryg miniafspilleren op for at vende tilbage til videoen eller til siden for at afspille den næste eller forrige video."
     Desktop Mini Player: "Miniafspiller på computer"
@@ -1896,6 +1897,7 @@ Settings:
     Profiles and subscriptions: "Profiler og abonnementer"
     Backup exported: "Sikkerhedskopi eksporteret med succes"
     Backup imported: "Sikkerhedskopi blev importeret"
+    Backup import incomplete: "Sikkerhedskopien blev ikke importeret fuldstændigt. Importér den igen."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importér YouTube Takeout-ZIP"
     Select Takeout data: "Vælg de data, der skal importeres"
@@ -2626,6 +2628,15 @@ Video:
   Sponsor Block category:
     hook: Introduktion/hilsen
   Player:
+    Controls:
+      Play: "Afspil"
+      Pause: "Pause"
+      Replay: "Afspil igen"
+      Mute: "Slå lyden fra"
+      Unmute: "Slå lyden til"
+      Auto: "Auto"
+      Recenter: "Centrér igen"
+      Toggle stereoscopic: "Slå stereoskopisk visning til/fra"
     Playing in Picture-in-Picture: Afspilles som billede-i-billede
     Stream Recovery:
       DASH Fallback: "Lydstreamen mislykkedes, skifter til DASH-formater: {error}"
@@ -3745,7 +3756,7 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Kræv skærmlås"
-  Enable Tooltip: "Beder om dit fingeraftryk, ansigt, din pinkode, dit mønster eller din adgangskode, når du vender tilbage til OpenTubeX. På Android 13 og nyere skjules eksemplet også i seneste apps."
+  Enable Tooltip: "Beder om dit fingeraftryk, ansigt, din pinkode, dit mønster eller din adgangskode, når du vender tilbage til OpenTubeX. Eksemplet skjules også i seneste apps."
   Lock After: "Lås efter"
   Immediately: "Med det samme"
   1 Minute: "1 minut"
@@ -3945,6 +3956,8 @@ Download for Arm64: 'Download til Arm64'
 Outdated WebView: 'Android System WebView {version} er for gammel til OpenTubeX, så dele af appen kan se forkerte ud eller ikke virke. Opdater Android System WebView til version {minimum} eller nyere, eller vælg en nyere WebView-implementering under Indstillinger for udviklere.'
 Update WebView: Opdater
 Donation Notice: 'Er du glad for OpenTubeX? Det er gratis og uden reklamer. En donation hjælper med at finansiere udviklingen. Dette er en engangsbesked, og den kommer ikke igen, når du har lukket den.'
+Native Alpha Notice: 'Prøv OpenTubeX Alpha, den nye native Android-app. Den installeres separat, så du kan beholde denne app. Din feedback hjælper med at gøre den færdig.'
+Try Native Alpha: 'Prøv alfaen'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} tilbage af din daglige grænse for visningstid"
   Shorts limit almost reached: "{duration} tilbage af din daglige grænse for Shorts"

@@ -119,7 +119,7 @@ export function useQualitySelection({
 
     if (matches.length === 0) {
       matches = variants.filter(variant => {
-        return quality > (isPortrait ? variant.width : variant.height)
+        return quality > getDashQualityFromDimensions(variant.width, variant.height)
       })
     }
 

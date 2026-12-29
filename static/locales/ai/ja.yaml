@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "再生と一時停止"
     Video Title: "動画のタイトル"
     Title and Channel: "タイトルとチャンネル"
+    Lock Seek Bar: "シークバーをロック"
     Desktop Hint: "ボタンはミニプレーヤーの下部にこの順序で表示されます。"
     Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
     Desktop Mini Player: "デスクトップのミニプレーヤー"
@@ -1867,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "プロフィールとサブスクリプション"
     Backup exported: "バックアップが正常にエクスポートされました"
     Backup imported: "バックアップが正常にインポートされました"
+    Backup import incomplete: "バックアップは完全にはインポートされませんでした。もう一度インポートしてください。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout の ZIP をインポート"
     Select Takeout data: "インポートするデータを選択"
@@ -2553,6 +2555,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: ライブチャットのリプレイが有効です。動画の再生に合わせてチャットメッセージがここに表示されます。
   Premiere started: プレミア公開中です。{timeAgo}に開始しました
   Player:
+    Controls:
+      Play: "再生"
+      Pause: "一時停止"
+      Replay: "もう一度再生"
+      Mute: "ミュート"
+      Unmute: "ミュートを解除"
+      Auto: "自動"
+      Recenter: "中心を再設定"
+      Toggle stereoscopic: "立体画像を切り替える"
     Playing in Picture-in-Picture: ピクチャーインピクチャーで再生中
     Stream Recovery:
       DASH Fallback: "音声ストリームが失敗したため、DASH 形式に切り替えます: {error}"
@@ -3636,7 +3647,7 @@ App Icon:
 App Lock:
   Title: "アプリロック"
   Enable: "画面ロックを必須にする"
-  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。Android 13 以降では、最近使用したアプリでのプレビューも非表示にします。"
+  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。最近使用したアプリでのプレビューも非表示にします。"
   Lock After: "ロックするまでの時間"
   Immediately: "すぐに"
   1 Minute: "1 分"
@@ -3851,6 +3862,8 @@ Download for Arm64: 'Arm64 版をダウンロード'
 Outdated WebView: 'Android System WebView {version} は OpenTubeX には古すぎるため、アプリの一部が正しく表示されなかったり動作しなかったりする場合があります。Android System WebView をバージョン {minimum} 以降に更新するか、開発者向けオプションで新しい WebView 実装を選択してください。'
 Update WebView: 更新
 Donation Notice: 'OpenTubeX を気に入っていただけましたか？無料で広告もありません。寄付は開発資金の支えになります。このメッセージは一度限りで、閉じると再び表示されることはありません。'
+Native Alpha Notice: '新しいネイティブ Android アプリ、OpenTubeX Alpha をお試しください。別のアプリとしてインストールされるため、このアプリはそのまま使えます。フィードバックが完成の助けになります。'
+Try Native Alpha: 'アルファ版を試す'
 Digital Wellbeing:
   Watch time limit almost reached: "1日の視聴時間の上限まで残り{duration}"
   Shorts limit almost reached: "1日のショート動画の上限まで残り{duration}"

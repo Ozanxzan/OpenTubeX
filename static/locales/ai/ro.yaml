@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Redare și pauză"
     Video Title: "Titlul videoclipului"
     Title and Channel: "Titlu și canal"
+    Lock Seek Bar: "Blochează bara de derulare"
     Desktop Hint: "Butoanele apar în această ordine în partea de jos a miniplayerului."
     Mobile Hint: "Glisează miniplayerul în sus pentru a reveni la videoclip sau lateral pentru a reda videoclipul următor sau anterior."
     Desktop Mini Player: "Miniplayer pe desktop"
@@ -1867,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Profiluri și abonamente"
     Backup exported: "Copie de rezervă exportată cu succes"
     Backup imported: "Copie de rezervă importată cu succes"
+    Backup import incomplete: "Copia de rezervă nu a fost importată complet. Importați-o din nou."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importă ZIP YouTube Takeout"
     Select Takeout data: "Selectează datele de importat"
@@ -2558,6 +2560,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Reluarea chatului în direct este activată. Mesajele vor apărea aici pe măsură ce se redă videoclipul.
   Premiere started: Premiera este în curs. A început {timeAgo}
   Player:
+    Controls:
+      Play: "Redă"
+      Pause: "Întrerupe"
+      Replay: "Redă din nou"
+      Mute: "Dezactivează sunetul"
+      Unmute: "Activează sunetul"
+      Auto: "Automat"
+      Recenter: "Recentrează"
+      Toggle stereoscopic: "Comută la stereoscopic"
     Playing in Picture-in-Picture: Se redă în modul imagine în imagine
     Stream Recovery:
       DASH Fallback: "Fluxul audio a eșuat, se trece la formatele DASH: {error}"
@@ -3656,7 +3667,7 @@ App Icon:
 App Lock:
   Title: "Blocarea aplicației"
   Enable: "Cere blocarea ecranului"
-  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Pe Android 13 și versiunile ulterioare, ascunde și previzualizarea din aplicațiile recente."
+  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Ascunde și previzualizarea din aplicațiile recente."
   Lock After: "Blochează după"
   Immediately: "Imediat"
   1 Minute: "1 minut"
@@ -3856,6 +3867,8 @@ Download for Arm64: 'Descarcă pentru Arm64'
 Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot părea defecte sau pot să nu funcționeze. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
 Update WebView: Actualizează
 Donation Notice: 'Vă place OpenTubeX? Este gratuit și fără reclame. O donație ajută la finanțarea dezvoltării sale. Acest mesaj apare o singură dată și nu va reveni după ce îl închideți.'
+Native Alpha Notice: 'Încercați OpenTubeX Alpha, noua aplicație nativă pentru Android. Se instalează separat, așa că puteți păstra această aplicație. Părerile dvs. ajută la finalizarea ei.'
+Try Native Alpha: 'Încercați versiunea alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Au mai rămas {duration} până la limita zilnică de vizionare"
   Shorts limit almost reached: "Au mai rămas {duration} până la limita zilnică pentru Shorts"

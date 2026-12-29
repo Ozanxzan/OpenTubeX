@@ -186,7 +186,7 @@
         max="100"
         step="0.1"
         :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-        :disabled="mobileMiniBarSeekDisabled"
+        :disabled="miniPlayerSeekBarDisabled"
         :aria-label="mobileMiniBarSeekLabel"
         @input="handleMobileMiniBarSeekInput"
         @pointerdown.stop="startMobileMiniBarSeek"
@@ -248,6 +248,7 @@ const {
   floatingMiniPlayerButtonGroups,
   setScrollMiniVolumeTrack,
   mobileMiniBarSeekDisabled,
+  miniPlayerSeekBarDisabled,
   getMiniPlayerButtonLabel,
   runMiniPlayerButton,
   mobileMiniBarSeeking,

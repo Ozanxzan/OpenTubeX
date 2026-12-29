@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Lenn hag ehanañ"
     Video Title: "Titl ar video"
     Title and Channel: "Titl ha chadenn"
+    Lock Seek Bar: "Prennañ ar varrenn araokaat"
     Desktop Hint: "Diskouezet e vez ar boutonoù en urzh-mañ e traoñ al lenner bihan."
     Mobile Hint: "Riklit al lenner bihan war-laez evit distreiñ d’ar video, pe a-gostez evit lenn ar video war-lerc’h pe ar video kent."
     Desktop Mini Player: "Lenner bihan an urzhiataer"
@@ -1868,6 +1869,7 @@ Settings:
     Profiles and subscriptions: "Profiloù ha koumanantoù"
     Backup exported: "Ezporzhiet eo bet an enrolladenn gant berzh"
     Backup imported: "Enporzhiet eo bet an enrolladenn gant berzh"
+    Backup import incomplete: "N'eo ket bet enporzhiet ar warediñ penn-da-benn. Enporzhiit anezhi adarre."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Enporzhiañ ZIP YouTube Takeout"
     Select Takeout data: "Diuzañ ar roadennoù da enporzhiañ"
@@ -2565,6 +2567,15 @@ Video:
     music offtopic: "N'eo ket sonerezh"
     filler: "Dihanadennoù"
   Player:
+    Controls:
+      Play: "Lenn"
+      Pause: "Ehan"
+      Replay: "Adlenn"
+      Mute: "Lazhañ ar son"
+      Unmute: "Adlakaat ar son"
+      Auto: "Emgefreek"
+      Recenter: "Adkreizañ"
+      Toggle stereoscopic: "Enaouiñ/Lazhañ ar mod stereoskopek"
     Playing in Picture-in-Picture: O vezañ lennet e mod Skeudenn e-barzh skeudenn
     Stream Recovery:
       DASH Fallback: "C'hwitet eo al lanv son, o tremen d'ar furmadoù DASH: {error}"
@@ -3648,7 +3659,7 @@ App Icon:
 App Lock:
   Title: "Prenañ an arload"
   Enable: "Goulenn prenañ ar skramm"
-  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez."
+  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Kuzhat a ra ivez e rakwel e roll an arloadoù nevez."
   Lock After: "Prenañ goude"
   Immediately: "Kerkent"
   1 Minute: "1 munut"
@@ -3863,6 +3874,8 @@ Download for Arm64: 'Pellgargañ evit Arm64'
 Outdated WebView: 'Re gozh eo Android System WebView {version} evit OpenTubeX, neuze e c''hall lodennoù eus an arload bezañ torret pe chom hep mont en-dro. Hizivait Android System WebView d''ar stumm {minimum} pe nevesoc''h, pe dibabit un implementadur WebView nevesoc''h en dibarzhioù an diorroerien.'
 Update WebView: Hizivaat
 Donation Notice: 'Plijout a ra OpenTubeX deoc''h? Digoust eo ha n''eus bruderezh ebet ennañ. Un donezon a sikour da arc''hantaouiñ e ziorren. Ur wech hepken e teu ar gemennadenn-mañ ha ne zeuio ket en-dro goude bezañ serret.'
+Native Alpha Notice: 'Esaeit OpenTubeX Alpha, an arload Android genidik nevez. Staliet e vez a-ziforc''h, neuze e c''hallit mirout an arload-mañ. Hoc''h evezhiadennoù a sikour d''he echuiñ.'
+Try Native Alpha: 'Esaeañ an alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} a chom a-raok ho pevenn bemdeziek amzer sellet"
   Shorts limit almost reached: "{duration} a chom a-raok ho pevenn bemdeziek Shorts"

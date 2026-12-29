@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "播放和暫停"
     Video Title: "影片標題"
     Title and Channel: "標題和頻道"
+    Lock Seek Bar: "鎖定進度列"
     Desktop Hint: "按鈕會依此順序顯示在迷你播放器底部。"
     Mobile Hint: "向上滑動迷你播放器可返回影片，向左右滑動可播放下一部或上一部影片。"
     Desktop Mini Player: "桌面版迷你播放器"
@@ -1868,6 +1869,7 @@ Settings:
     Profiles and subscriptions: "設定檔與訂閱"
     Backup exported: "備份已成功匯出"
     Backup imported: "備份已成功匯入"
+    Backup import incomplete: "備份未完整匯入。請重新匯入。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "匯入 YouTube Takeout ZIP"
     Select Takeout data: "選取要匯入的資料"
@@ -2557,6 +2559,15 @@ Video:
   Sponsor Block category:
     hook: 開場／問候
   Player:
+    Controls:
+      Play: "播放"
+      Pause: "暫停"
+      Replay: "重播"
+      Mute: "靜音"
+      Unmute: "取消靜音"
+      Auto: "自動"
+      Recenter: "重新置中"
+      Toggle stereoscopic: "切換立體影像"
     Playing in Picture-in-Picture: 正在以子母畫面模式播放
     Stream Recovery:
       DASH Fallback: "音訊串流失敗，正在切換至 DASH 格式：{error}"
@@ -3640,7 +3651,7 @@ App Icon:
 App Lock:
   Title: "應用程式鎖定"
   Enable: "要求螢幕鎖定"
-  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。在 Android 13 及更新版本中，也會在最近使用的應用程式中隱藏其預覽。"
+  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。也會在最近使用的應用程式中隱藏其預覽。"
   Lock After: "鎖定時間"
   Immediately: "立即"
   1 Minute: "1 分鐘"
@@ -3855,6 +3866,8 @@ Download for Arm64: '下載 Arm64 版本'
 Outdated WebView: 'Android System WebView {version} 對 OpenTubeX 而言太舊，應用程式的部分內容可能顯示異常或無法運作。請將 Android System WebView 更新至 {minimum} 或更新版本，或在開發人員選項中選擇較新的 WebView 實作。'
 Update WebView: 更新
 Donation Notice: '喜歡 OpenTubeX 嗎？它免費且沒有廣告。捐款有助於資助它的開發。此訊息僅顯示一次，關閉後不會再出現。'
+Native Alpha Notice: '試試 OpenTubeX Alpha，全新的原生 Android 應用程式。它會單獨安裝，因此您可以保留此應用程式。您的意見有助於讓它更完善。'
+Try Native Alpha: '試用 Alpha 版'
 Digital Wellbeing:
   Watch time limit almost reached: "距離每日觀看時間上限還剩 {duration}"
   Shorts limit almost reached: "距離每日 Shorts 上限還剩 {duration}"

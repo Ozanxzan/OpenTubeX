@@ -438,6 +438,7 @@ Settings:
     Play and Pause: "Esita ja peata"
     Video Title: "Video pealkiri"
     Title and Channel: "Pealkiri ja kanal"
+    Lock Seek Bar: "Lukusta kerimisriba"
     Desktop Hint: "Nupud kuvatakse minipleieri allosas selles järjekorras."
     Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
     Desktop Mini Player: "Arvuti minipleier"
@@ -1738,6 +1739,7 @@ Settings:
     Profiles and subscriptions: "Profiilid ja tellimused"
     Backup exported: "Varunduse eksportimine õnnestus"
     Backup imported: "Varunduse importimine õnnestus"
+    Backup import incomplete: "Varukoopiat ei imporditud täielikult. Impordi see uuesti."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Impordi YouTube Takeouti ZIP"
     Select Takeout data: "Vali imporditavad andmed"
@@ -2426,6 +2428,15 @@ Video:
   Sponsor Block category:
     hook: Sissejuhatus/tervitus
   Player:
+    Controls:
+      Play: "Esita"
+      Pause: "Peata"
+      Replay: "Esita uuesti"
+      Mute: "Vaigista"
+      Unmute: "Taasta heli"
+      Auto: "Automaatne"
+      Recenter: "Tsentreeri uuesti"
+      Toggle stereoscopic: "Lülita stereoskoopiline vaade"
     Playing in Picture-in-Picture: Esitatakse pilt-pildis-režiimis
     Stream Recovery:
       DASH Fallback: "Helivoog ebaõnnestus, lülitun DASH-vormingutele: {error}"
@@ -3510,7 +3521,7 @@ App Icon:
 App Lock:
   Title: "Rakenduse lukk"
   Enable: "Nõua ekraanilukku"
-  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
+  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
   Lock After: "Lukusta pärast"
   Immediately: "Kohe"
   1 Minute: "1 minut"
@@ -3695,6 +3706,8 @@ Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versioon
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
 Donation Notice: 'Kas OpenTubeX meeldib teile? See on tasuta ja reklaamivaba. Annetus aitab rahastada selle arendamist. See on ühekordne teade ega ilmu pärast sulgemist uuesti.'
+Native Alpha Notice: 'Proovige uut Androidi omarakendust OpenTubeX Alpha. See paigaldatakse eraldi, nii et saate selle rakenduse alles jätta. Teie tagasiside aitab selle valmis saada.'
+Try Native Alpha: 'Proovi alfat'
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"

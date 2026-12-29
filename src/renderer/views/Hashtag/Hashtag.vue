@@ -137,6 +137,7 @@ import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { getHashtagLocal, getHashtagShortsLocal, getHashtagVideosLocal, HASHTAG_PAGE_SIZE, hasHashtagShortsTab, parseLocalHashtagHeader, parseLocalListVideo, parseShort } from '../../helpers/api/local'
 import { limitMediaList, MAX_PAGE_ENTRIES } from '../../../mediaLimits'
+import { decode } from '../../helpers/unloadedTabTitles'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import { formatNumber, getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../../helpers/utils'
 import { getHashtagInvidious } from '../../helpers/api/invidious'
@@ -278,9 +279,13 @@ async function getHashtag() {
   const generation = ++requestGeneration
   // Hashtag pages only exist in lowercase, querying them with the casing used in
   // a video description (e.g. `#ShiorinSketch`) returns no videos at all.
-  // The router already decoded the parameter, so decoding again would throw
-  // on a hashtag ending in "%" and turn a literal "%20" into a space.
-  hashtag.value = route.params.hashtag.toLowerCase()
+  // Decoding must not throw on a hashtag ending in "%", so fall back to the
+  // parameter as the router gave it.
+  try {
+    hashtag.value = decode(route.params.hashtag).toLowerCase()
+  } catch {
+    hashtag.value = route.params.hashtag.toLowerCase()
+  }
   if (process.env.SUPPORTS_LOCAL_API && backendPreference.value === 'local') {
     await getLocalHashtag(generation)
   } else {

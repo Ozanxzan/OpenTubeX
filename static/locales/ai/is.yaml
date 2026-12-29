@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Spila og gera hlé"
     Video Title: "Titill myndskeiðs"
     Title and Channel: "Titill og rás"
+    Lock Seek Bar: "Læsa framvindustiku"
     Desktop Hint: "Hnapparnir birtast í þessari röð neðst á smáspilaranum."
     Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
     Desktop Mini Player: "Smáspilari í tölvu"
@@ -1870,6 +1871,7 @@ Settings:
     Profiles and subscriptions: "Notandasnið og áskriftir"
     Backup exported: "Afritun hefur verið flutt út"
     Backup imported: "Afritun innflutt"
+    Backup import incomplete: "Öryggisafritið var ekki flutt inn að fullu. Flyttu það inn aftur."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Flytja inn YouTube Takeout ZIP"
     Select Takeout data: "Veldu gögnin sem á að flytja inn"
@@ -2570,6 +2572,15 @@ Video:
     music offtopic: Ekki tónlist
     filler: Útúrdúrar
   Player:
+    Controls:
+      Play: "Spila"
+      Pause: "Gera hlé"
+      Replay: "Spila aftur"
+      Mute: "Þagga"
+      Unmute: "Kveikja á hljóði"
+      Auto: "Sjálfvirkt"
+      Recenter: "Miðja aftur"
+      Toggle stereoscopic: "Víxla þrívíddarsýn"
     Playing in Picture-in-Picture: Spilast í mynd-í-mynd
     Stream Recovery:
       DASH Fallback: "Hljóðstreymið mistókst, skipt yfir í DASH-snið: {error}"
@@ -3653,7 +3664,7 @@ App Icon:
 App Lock:
   Title: "Forritalás"
   Enable: "Krefjast skjálássins"
-  Enable Tooltip: "Biður um fingrafar, andlit, PIN-númer, mynstur eða aðgangsorð þegar þú ferð aftur í OpenTubeX. Í Android 13 og nýrri er forskoðunin í nýlegum forritum líka falin."
+  Enable Tooltip: "Biður um fingrafar, andlit, PIN-númer, mynstur eða aðgangsorð þegar þú ferð aftur í OpenTubeX. Forskoðunin í nýlegum forritum er líka falin."
   Lock After: "Læsa eftir"
   Immediately: "Strax"
   1 Minute: "1 mínúta"
@@ -3868,6 +3879,8 @@ Download for Arm64: 'Sækja fyrir Arm64'
 Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
 Update WebView: Uppfæra
 Donation Notice: 'Líkar þér við OpenTubeX? Það er ókeypis og án auglýsinga. Styrkur hjálpar til við að fjármagna þróunina. Þessi skilaboð birtast aðeins einu sinni og koma ekki aftur eftir að þú lokar þeim.'
+Native Alpha Notice: 'Prófaðu OpenTubeX Alpha, nýja innfædda Android-forritið. Það er sett upp sérstaklega, svo þú getur haldið þessu forriti. Ábendingar þínar hjálpa til við að klára það.'
+Try Native Alpha: 'Prófa alfaútgáfuna'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} eftir af daglegu hámarki áhorfstíma"
   Shorts limit almost reached: "{duration} eftir af daglegu hámarki Shorts-myndbanda"

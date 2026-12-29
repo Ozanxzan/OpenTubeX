@@ -97,6 +97,7 @@
 <script setup>
 import { inject, nextTick, useId, useTemplateRef } from 'vue'
 
+import { isBackdropClick } from '../../helpers/backdropClick'
 import { getReturnFocus } from '../../helpers/menuReturnFocus'
 import { afterModalLeave, ModalLeaveTransition } from '../../helpers/modalTransition'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
@@ -318,8 +319,8 @@ const handleDocumentClick = inject('handleDocumentClick')
  * @param {MouseEvent} event
  */
 function handleClick(event) {
-  if (event.target === event.currentTarget) hide()
-  else handleDocumentClick(event)
+  if (event.target !== event.currentTarget) handleDocumentClick(event)
+  else if (isBackdropClick(event)) hide()
 }
 
 /**

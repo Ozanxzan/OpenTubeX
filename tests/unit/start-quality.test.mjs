@@ -24,6 +24,12 @@ test('a variant with unusable dimensions is not chosen to start playback', () =>
   assert.equal(chooseStartVariant([variant(0, 360), variant(-640, -360)], 720), null)
 })
 
+test('an ultrawide video does not start above the chosen quality', () => {
+  const lower = variant(1280, 512)
+  // Its height is below 1080, but it counts as 1440p.
+  assert.equal(chooseStartVariant([variant(2560, 1024), lower], 1080), lower)
+})
+
 test('a portrait video starts in the quality of its width', () => {
   const chosen = variant(720, 1280)
   assert.equal(chooseStartVariant([variant(1080, 1920), chosen, variant(480, 854)], 720), chosen)

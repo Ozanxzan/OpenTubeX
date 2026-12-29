@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Toista ja keskeytä"
     Video Title: "Videon nimi"
     Title and Channel: "Nimi ja kanava"
+    Lock Seek Bar: "Lukitse edistymispalkki"
     Desktop Hint: "Painikkeet näkyvät tässä järjestyksessä pienoissoittimen alareunassa."
     Mobile Hint: "Palaa videoon pyyhkäisemällä pienoissoitinta ylöspäin, tai toista seuraava tai edellinen video pyyhkäisemällä sivulle."
     Desktop Mini Player: "Tietokoneen pienoissoitin"
@@ -1869,6 +1870,7 @@ Settings:
     Profiles and subscriptions: "Profiilit ja tilaukset"
     Backup exported: "Varmuuskopion vienti onnistui"
     Backup imported: "Varmuuskopion tuonti onnistui"
+    Backup import incomplete: "Varmuuskopiota ei tuotu kokonaan. Tuo se uudelleen."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Tuo YouTube Takeout ZIP"
     Select Takeout data: "Valitse tuotavat tiedot"
@@ -2562,6 +2564,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Livechatin tallenne on käytössä.  Chat-viestit näkyvät tässä videon toiston aikana.
   Premiere started: Ensi-ilta on käynnissä. Alkoi {timeAgo}
   Player:
+    Controls:
+      Play: "Toista"
+      Pause: "Keskeytä"
+      Replay: "Toista uudelleen"
+      Mute: "Mykistä"
+      Unmute: "Poista mykistys"
+      Auto: "Automaattinen"
+      Recenter: "Keskitä uudelleen"
+      Toggle stereoscopic: "Stereoskooppi päälle/pois"
     Playing in Picture-in-Picture: Toistetaan kuva kuvassa -tilassa
     Stream Recovery:
       DASH Fallback: "Äänistriimi epäonnistui, vaihdetaan DASH-formaatteihin: {error}"
@@ -3661,7 +3672,7 @@ App Icon:
 App Lock:
   Title: "Sovelluslukitus"
   Enable: "Vaadi näytön lukitus"
-  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Android 13:ssa ja uudemmissa piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
+  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
   Lock After: "Lukitse viiveellä"
   Immediately: "Heti"
   1 Minute: "1 minuutti"
@@ -3861,6 +3872,8 @@ Download for Arm64: 'Lataa Arm64:lle'
 Outdated WebView: 'Android System WebView {version} on liian vanha OpenTubeX:lle, joten sovelluksen osat voivat näyttää rikkinäisiltä tai lakata toimimasta. Päivitä Android System WebView versioon {minimum} tai uudempaan tai valitse uudempi WebView-toteutus kehittäjäasetuksista.'
 Update WebView: Päivitä
 Donation Notice: 'Pidätkö OpenTubeX:stä? Se on ilmainen ja mainokseton. Lahjoitus auttaa rahoittamaan sen kehitystä. Tämä viesti on kertaluonteinen, eikä se palaa sulkemisen jälkeen.'
+Native Alpha Notice: 'Kokeile OpenTubeX Alphaa, uutta natiivia Android-sovellusta. Se asennetaan erikseen, joten voit pitää tämän sovelluksen. Palautteesi auttaa viimeistelemään sen.'
+Try Native Alpha: 'Kokeile alfaa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} jäljellä päivittäisestä katseluaikarajastasi"
   Shorts limit almost reached: "{duration} jäljellä päivittäisestä Shorts-rajastasi"

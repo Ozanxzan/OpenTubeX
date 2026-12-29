@@ -594,6 +594,7 @@ Settings:
     Play and Pause: "پخش و مکث"
     Video Title: "عنوان ویدیو"
     Title and Channel: "عنوان و کانال"
+    Lock Seek Bar: "قفل کردن نوار پیشرفت"
     Desktop Hint: "دکمه‌ها به همین ترتیب در پایین پخش‌کنندهٔ کوچک نمایش داده می‌شوند."
     Mobile Hint: "برای بازگشت به ویدیو، پخش‌کنندهٔ کوچک را به بالا بکشید، یا برای پخش ویدیوی بعدی یا قبلی آن را به کنار بکشید."
     Desktop Mini Player: "پخش‌کنندهٔ کوچک رایانه"
@@ -1912,6 +1913,7 @@ Settings:
     Profiles and subscriptions: "پروفایل‌ها و اشتراک‌ها"
     Backup exported: "پشتیبان با موفقیت صادر شد"
     Backup imported: "پشتیبان با موفقیت وارد شد"
+    Backup import incomplete: "پشتیبان به‌طور کامل درون‌ریزی نشد. دوباره آن را درون‌ریزی کنید."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "درون‌ریزی فایل ZIP ‏YouTube Takeout"
     Select Takeout data: "داده‌های مورد نظر برای درون‌ریزی را انتخاب کنید"
@@ -2643,6 +2645,15 @@ Video:
     interaction: یادآوری تعامل
     filler: حاشیه‌روی
   Player:
+    Controls:
+      Play: "پخش"
+      Pause: "مکث"
+      Replay: "بازپخش کردن"
+      Mute: "بی‌صدا کردن"
+      Unmute: "باصدا کردن"
+      Auto: "خودکار"
+      Recenter: "قرار دادن مجدد در مرکز"
+      Toggle stereoscopic: "روشن/خاموش کردن برجسته‌نمایی"
     Playing in Picture-in-Picture: در حال پخش در حالت تصویر در تصویر
     Stream Recovery:
       DASH Fallback: "پخش جریانی صدا ناموفق بود، در حال تغییر به قالب‌های DASH: {error}"
@@ -3759,7 +3770,7 @@ App Icon:
 App Lock:
   Title: "قفل برنامه"
   Enable: "نیاز به قفل صفحه"
-  Enable Tooltip: "هنگام بازگشت به OpenTubeX اثر انگشت، چهره، پین، الگو یا گذرواژه شما را می‌خواهد. در Android 13 و نسخه‌های جدیدتر، پیش‌نمایش برنامه را در برنامه‌های اخیر نیز پنهان می‌کند."
+  Enable Tooltip: "هنگام بازگشت به OpenTubeX اثر انگشت، چهره، پین، الگو یا گذرواژه شما را می‌خواهد. پیش‌نمایش برنامه را در برنامه‌های اخیر نیز پنهان می‌کند."
   Lock After: "قفل پس از"
   Immediately: "بلافاصله"
   1 Minute: "۱ دقیقه"
@@ -3945,6 +3956,8 @@ Download for Arm64: 'بارگیری برای Arm64'
 Outdated WebView: 'Android System WebView نسخهٔ {version} برای OpenTubeX خیلی قدیمی است، بنابراین ممکن است بخش‌هایی از برنامه خراب به نظر برسند یا کار نکنند. Android System WebView را به نسخهٔ {minimum} یا جدیدتر به‌روزرسانی کنید، یا در گزینه‌های برنامه‌نویسان پیاده‌سازی جدیدتری از WebView انتخاب کنید.'
 Update WebView: به‌روزرسانی
 Donation Notice: 'از OpenTubeX راضی هستید؟ رایگان و بدون تبلیغات است. کمک مالی شما به تأمین هزینهٔ توسعهٔ آن کمک می‌کند. این پیام فقط یک بار نمایش داده می‌شود و پس از بستن آن دیگر برنمی‌گردد.'
+Native Alpha Notice: 'OpenTubeX Alpha، برنامهٔ بومی جدید اندروید را امتحان کنید. جداگانه نصب می‌شود، پس می‌توانید این برنامه را نگه دارید. بازخورد شما به تکمیل آن کمک می‌کند.'
+Try Native Alpha: 'امتحان نسخهٔ آلفا'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} تا محدودیت روزانهٔ زمان تماشای شما باقی مانده است"
   Shorts limit almost reached: "{duration} تا محدودیت روزانهٔ Shorts شما باقی مانده است"

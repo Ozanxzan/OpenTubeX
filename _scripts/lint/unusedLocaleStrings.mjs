@@ -1,8 +1,9 @@
 // Fails on strings in en-US.yaml that nothing in the code names, so that a
 // removed feature takes its strings along before every language translates them.
 // A string counts as named when its full path, its own key, the start of its
-// path in front of a dynamic part, or a group read with tm() is in the code.
-// It also fails on human translations whose placeholders no longer match
+// path in front of a dynamic part, or a group read with tm() is in the code
+// or in the settings that the native Android app describes in JSON. It also
+// fails on human translations whose placeholders no longer match
 // en-US, in inactive locales too, so a Crowdin download cannot silently
 // bring back a translation that drops a name or count the code passes in,
 // and activating a locale cannot ship one either. In active locales it also
@@ -26,14 +27,18 @@ const codeSource = execFileSync('git', [
   'src', '_scripts', 'android/app/src', 'ios', 'tvos'
 ], { encoding: 'utf8' })
   .split('\n')
-  .filter(file => /\.(?:js|mjs|vue|java|swift)$/.test(file) && existsSync(file))
+  .filter(file => (/\.(?:js|mjs|vue|java|kt|swift)$/.test(file) || file.startsWith('_scripts/android/settings/')) && existsSync(file))
   .map(file => readFileSync(file, 'utf8'))
   .join('\n')
   .replaceAll("\\'", "'")
   .replaceAll('&quot;', '"')
 // Shared starts of paths, like `const general = 'Settings.General Settings.'` for `${general}Locale Preference`
 const prefixes = new Map(Array.from(codeSource.matchAll(/^const (\w+) = '([A-Z][^'\n]*\.)'$/gm), ([, name, prefix]) => [name, prefix]))
-const code = codeSource.replaceAll(/\$\{(\w+)\}/g, (placeholder, name) => prefixes.get(name) ?? placeholder)
+// Kotlin keeps the start of a path in a constant, as in "$SYNC.Sign In".
+const constants = Array.from(codeSource.matchAll(/\bval (\w+) = "([A-Z][^"$\n]*)"/g))
+const code = [codeSource.replaceAll(/\$\{(\w+)\}/g, (placeholder, name) => prefixes.get(name) ?? placeholder), ...Array.from(codeSource.matchAll(/"\$(\w+)(\.[^"\n]*")/g), ([, name, rest]) => (
+  constants.filter(constant => constant[1] === name).map(constant => `"${constant[2]}${rest}`)
+)).flat()].join('\n')
 
 const QUOTES = /['"`]/
 const texts = new Set(code.split(/['"`\n]/))

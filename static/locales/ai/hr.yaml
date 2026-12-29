@@ -568,6 +568,7 @@ Settings:
     Play and Pause: "Reprodukcija i pauza"
     Video Title: "Naslov videozapisa"
     Title and Channel: "Naslov i kanal"
+    Lock Seek Bar: "Zaključaj traku za premotavanje"
     Desktop Hint: "Gumbi se prikazuju ovim redoslijedom na dnu mini reproduktora."
     Mobile Hint: "Povucite mini reproduktor prema gore za povratak na videozapis ili u stranu za reprodukciju sljedećeg ili prethodnog videozapisa."
     Desktop Mini Player: "Mini reproduktor na računalu"
@@ -1873,6 +1874,7 @@ Settings:
     Profiles and subscriptions: "Profili i pretplate"
     Backup exported: "Sigurnosna kopija je uspješno izvezena"
     Backup imported: "Sigurnosna kopija uspješno je uvezena"
+    Backup import incomplete: "Sigurnosna kopija nije u potpunosti uvezena. Uvezi je ponovo."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Uvezi YouTube Takeout ZIP"
     Select Takeout data: "Odaberite podatke za uvoz"
@@ -2581,6 +2583,15 @@ Video:
   Sponsor Block category short:
     filler: Digresije
   Player:
+    Controls:
+      Play: "Reproduciraj"
+      Pause: "Pauziraj"
+      Replay: "Ponovi"
+      Mute: "Isključi zvuk"
+      Unmute: "Uključi zvuk"
+      Auto: "Automatski"
+      Recenter: "Ponovo centriraj"
+      Toggle stereoscopic: "Prebaci stereoskopski prikaz"
     Playing in Picture-in-Picture: Reproducira se u načinu slika u slici
     Stream Recovery:
       DASH Fallback: "Audio stream nije uspio, prebacivanje na DASH formate: {error}"
@@ -3686,7 +3697,7 @@ App Icon:
 App Lock:
   Title: "Zaključavanje aplikacije"
   Enable: "Zahtijevaj zaključavanje zaslona"
-  Enable Tooltip: "Traži otisak prsta, lice, PIN, uzorak ili lozinku kad se vratiš u OpenTubeX. Na Androidu 13 i novijima također skriva pregled aplikacije u nedavnim aplikacijama."
+  Enable Tooltip: "Traži otisak prsta, lice, PIN, uzorak ili lozinku kad se vratiš u OpenTubeX. Također skriva pregled aplikacije u nedavnim aplikacijama."
   Lock After: "Zaključaj nakon"
   Immediately: "Odmah"
   1 Minute: "1 minuta"
@@ -3886,6 +3897,8 @@ Download for Arm64: 'Preuzmi za Arm64'
 Outdated WebView: 'Android System WebView {version} prestar je za OpenTubeX, pa dijelovi aplikacije mogu izgledati neispravno ili ne raditi. Ažurirajte Android System WebView na verziju {minimum} ili noviju ili odaberite noviju implementaciju WebViewa u Opcijama za razvojne programere.'
 Update WebView: Ažuriraj
 Donation Notice: 'Sviđa vam se OpenTubeX? Besplatan je i nema oglasa. Donacija pomaže financirati njegov razvoj. Ovo je jednokratna poruka i neće se ponovno pojaviti nakon što je zatvorite.'
+Native Alpha Notice: 'Isprobajte OpenTubeX Alpha, novu izvornu aplikaciju za Android. Instalira se zasebno, pa možete zadržati ovu aplikaciju. Vaše povratne informacije pomažu da je dovršimo.'
+Try Native Alpha: 'Isprobaj alfu'
 Digital Wellbeing:
   Watch time limit almost reached: "Do dnevnog ograničenja vremena gledanja preostalo je {duration}"
   Shorts limit almost reached: "Do dnevnog ograničenja Shorts videozapisa preostalo je {duration}"

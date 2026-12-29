@@ -102,6 +102,8 @@ Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Donation Notice: 'Geniet jy OpenTubeX? Dit is gratis en het geen advertensies nie. ''n Skenking help om die ontwikkeling daarvan te befonds. Hierdie boodskap is eenmalig en kom nie terug nadat jy dit toegemaak het nie.'
+Native Alpha Notice: 'Probeer OpenTubeX Alpha, die nuwe inheemse Android-toep. Dit word apart geïnstalleer, so jy kan hierdie toep behou. Jou terugvoer help om dit te voltooi.'
+Try Native Alpha: 'Probeer die alfa'
 Global:
   Skip to Main Content: Spring na hoofinhoud
   Counts:
@@ -779,6 +781,7 @@ Settings:
     Play and Pause: Speel en pouseer
     Video Title: Videotitel
     Title and Channel: Titel en kanaal
+    Lock Seek Bar: "Sluit vorderingsbalk"
     Desktop Hint: Die knoppies verskyn in hierdie volgorde onderaan die minispeler.
     Mobile Hint: Swiep die minispeler op om na die video terug te keer, of sywaarts om die volgende of vorige video te speel.
     Desktop Mini Player: Rekenaar-minispeler
@@ -2110,6 +2113,7 @@ Settings:
     Profiles and subscriptions: Profiele en intekeninge
     Backup exported: Rugsteun suksesvol uitgestuur
     Backup imported: Rugsteun suksesvol ingevoer
+    Backup import incomplete: "Die rugsteun is nie volledig ingevoer nie. Voer dit weer in."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Voer YouTube Takeout-ZIP in
     Select Takeout data: Kies die data om in te voer
@@ -2882,6 +2886,15 @@ Video:
     music offtopic: Nie-musiek
     filler: Uitweidings
   Player:
+    Controls:
+      Play: "Speel"
+      Pause: "Onderbreek"
+      Replay: "Speel weer"
+      Mute: "Demp"
+      Unmute: "Ontdemp"
+      Auto: "Outomaties"
+      Recenter: "Sentreer weer"
+      Toggle stereoscopic: "Wissel stereoskopies"
     Stream Recovery:
       DASH Fallback: 'Die oudiostroom het misluk; skakel oor na DASH-formate: {error}'
       Error Copied: Fout na knipbord gekopieer
@@ -3936,7 +3949,7 @@ App Icon:
 App Lock:
   Title: "Toepslot"
   Enable: "Vereis skermslot"
-  Enable Tooltip: "Vra vir jou vingerafdruk, gesig, PIN, patroon of wagwoord wanneer jy na OpenTubeX terugkeer. Op Android 13 en later word sy voorskou ook in onlangse toepassings versteek."
+  Enable Tooltip: "Vra vir jou vingerafdruk, gesig, PIN, patroon of wagwoord wanneer jy na OpenTubeX terugkeer. Sy voorskou word ook in onlangse toepassings versteek."
   Lock After: "Sluit na"
   Immediately: "Onmiddellik"
   1 Minute: "1 minuut"

@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { formatIsoDateTime } from '../../src/renderer/helpers/dateFormat.js'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComponent, setUpComposable } from '../helpers/mount-component.mjs'
 
 // Saved and imported records can hold finite timestamps past the Date
 // range. The YouTube-format exports used to throw RangeError on the first
@@ -15,7 +15,7 @@ const WATCHED_AT = Date.parse('2026-11-09T14:00:00.000Z')
 
 async function loadDataSettings({ history = [], searches = [] } = {}) {
   const writes = []
-  const bindings = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+  const { dataItems, exportOptions } = await setUpComposable('src/renderer/composables/useDataTransfer.js', {
     stand: {
       formatIsoDateTime,
       getTodayDateStrLocalTimezone: () => '2026-12-26',
@@ -36,7 +36,17 @@ async function loadDataSettings({ history = [], searches = [] } = {}) {
       },
     },
   })
-  return { bindings, writes }
+  const exportYouTube = async (itemId) => {
+    dataItems.value.find(item => item.id === itemId).export()
+    await exportOptions.value.find(option => option.id === 'youtube').value()
+  }
+  return {
+    bindings: {
+      exportYouTubeWatchHistory: () => exportYouTube('history'),
+      exportYouTubeSearchHistory: () => exportYouTube('searchHistory'),
+    },
+    writes,
+  }
 }
 
 test('YouTube watch history export leaves out watch times outside the Date range', async () => {

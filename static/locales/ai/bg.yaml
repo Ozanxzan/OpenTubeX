@@ -557,6 +557,7 @@ Settings:
     Play and Pause: "Пускане и пауза"
     Video Title: "Заглавие на видеоклипа"
     Title and Channel: "Заглавие и канал"
+    Lock Seek Bar: "Заключване на лентата за превъртане"
     Desktop Hint: "Бутоните се показват в този ред в долната част на миниплейъра."
     Mobile Hint: "Плъзнете миниплейъра нагоре, за да се върнете към видеоклипа, или встрани, за да пуснете следващия или предишния видеоклип."
     Desktop Mini Player: "Миниплейър на компютър"
@@ -1864,6 +1865,7 @@ Settings:
     Profiles and subscriptions: "Профили и абонаменти"
     Backup exported: "Архивирането е експортирано успешно"
     Backup imported: "Архивирането е импортирано успешно"
+    Backup import incomplete: "Резервното копие не беше импортирано напълно. Импортирайте го отново."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Импортиране на ZIP от YouTube Takeout"
     Select Takeout data: "Изберете данните за импортиране"
@@ -2569,6 +2571,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Повторението на чата на живо е включено. Съобщенията от чата ще се показват тук при възпроизвеждането на видеоклипа.
   Premiere started: Премиерата е в ход. Започна {timeAgo}
   Player:
+    Controls:
+      Play: "Пускане"
+      Pause: "Поставяне на пауза"
+      Replay: "Повторно пускане"
+      Mute: "Заглушаване"
+      Unmute: "Включване на звука"
+      Auto: "Автоматично"
+      Recenter: "Повторно центриране"
+      Toggle stereoscopic: "Превключване на стереоскопичния режим"
     Playing in Picture-in-Picture: Възпроизвежда се в режим „Картина в картината“
     Stream Recovery:
       DASH Fallback: "Аудио потокът се провали, превключване към DASH формати: {error}"
@@ -3676,7 +3687,7 @@ App Icon:
 App Lock:
   Title: "Заключване на приложението"
   Enable: "Изискване на заключване на екрана"
-  Enable Tooltip: "Иска отпечатък, лице, ПИН, фигура или парола, когато се върнете в OpenTubeX. В Android 13 и по-нови версии също скрива визуализацията му в последните приложения."
+  Enable Tooltip: "Иска отпечатък, лице, ПИН, фигура или парола, когато се върнете в OpenTubeX. Също така скрива визуализацията му в последните приложения."
   Lock After: "Заключване след"
   Immediately: "Веднага"
   1 Minute: "1 минута"
@@ -3876,6 +3887,8 @@ Download for Arm64: 'Изтегляне за Arm64'
 Outdated WebView: 'Android System WebView {version} е твърде стар за OpenTubeX, затова части от приложението може да изглеждат повредени или да не работят. Актуализирайте Android System WebView до версия {minimum} или по-нова или изберете по-нова реализация на WebView в опциите за програмисти.'
 Update WebView: Актуализиране
 Donation Notice: 'Харесва ли ви OpenTubeX? Приложението е безплатно и без реклами. Дарението помага за финансиране на разработката му. Това съобщение е еднократно и няма да се появи отново, след като го затворите.'
+Native Alpha Notice: 'Изпробвайте OpenTubeX Alpha, новото нативно приложение за Android. То се инсталира отделно, така че можете да запазите това приложение. Отзивите ви помагат да го завършим.'
+Try Native Alpha: 'Изпробване на алфата'
 Digital Wellbeing:
   Watch time limit almost reached: "Остават {duration} до дневния ви лимит за време на гледане"
   Shorts limit almost reached: "Остават {duration} до дневния ви лимит за Shorts"

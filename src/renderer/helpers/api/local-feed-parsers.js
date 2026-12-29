@@ -4,6 +4,7 @@ import { extractNumberFromString, calculatePublishedDate, parseViewCountText, es
 import { getYouTubeTextLanguage, isLocalizedCountText, isLocalizedRelativeTime, isPremiereText, parseCompactNumber, parseYouTubeDate } from '../youtube-text.js'
 import { isCollaborativeVideoAuthor, parseLocalCollaboratorItems } from '../video-collaborators.js'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview.js'
+import { removeTrackingParameters } from '../../../trackingParameters.js'
 import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
 import { boundEntryTextValue, boundInvidiousEntryText, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers.js'
@@ -323,14 +324,6 @@ export function getTextVerification(text, iconName) {
  * @param {() => boolean} [preferOriginalChannelNames] use the untranslated name channel pages keep in their microformat
  */
 export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChannelNames = () => false) {
-  const TRACKING_PARAM_NAMES = [
-    'utm_source',
-    'utm_medium',
-    'utm_campaign',
-    'utm_term',
-    'utm_content',
-  ]
-
   // A playlist card without a readable count shows no count, not NaN.
   function parsePlaylistVideoCount(text) {
     const count = extractNumberFromString(text)
@@ -1654,7 +1647,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                 break
               }
               if (url.hostname === 'www.youtube.com' && url.pathname === '/redirect' && url.searchParams.has('q')) {
-                // remove utm tracking parameters
+                // remove tracking parameters
                 const realURLStr = url.searchParams.get('q')
                 let realURL = URL.parse(realURLStr)
                 let schemeless = !realURL
@@ -1676,18 +1669,13 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                   pushParsedRun(text)
                   break
                 }
-                let urlChanged = false
-
-                TRACKING_PARAM_NAMES.forEach((paramName) => {
-                  if (!realURL.searchParams.has(paramName)) { return }
-
-                  realURL.searchParams.delete(paramName)
-                  urlChanged = true
-                })
-
-                // `searchParams.delete` changes query string unnecessarily
-                // Using original unless there is any change
-                const cleanedUrl = urlChanged || schemeless ? realURL.toString() : realURLStr
+                // A mailto query holds headers, not tracking parameters.
+                // Otherwise the shared cleaner gets the original string
+                // where there is one, so an unchanged query is not
+                // re-encoded by `searchParams` on the way through.
+                const cleanedUrl = realURL.protocol === 'mailto:'
+                  ? realURLStr
+                  : removeTrackingParameters(schemeless ? realURL.toString() : realURLStr)
                 pushParsedRun(parseLocalIconLink(run, text, cleanedUrl, '/') ?? escapeHTML(cleanedUrl))
               } else {
                 // this is probably a special YouTube URL like http://www.youtube.com/approachingnirvana

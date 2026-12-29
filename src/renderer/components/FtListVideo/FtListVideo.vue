@@ -641,7 +641,7 @@ import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/origina
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
-import { isHistoryEntryWatched } from '../../helpers/history.js'
+import { isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
@@ -1902,7 +1902,13 @@ function handleOptionsClick(option) {
 
 function addToWatchQueue(playNext) {
   store.commit('addVideoToWatchQueue', {
-    video: deepCopy(props.data),
+    video: {
+      ...deepCopy(props.data),
+      // Like when adding the whole playlist
+      ...(props.playlistId
+        ? { fromPlaylist: { playlistId: props.playlistId, playlistType: props.playlistType, playlistItemId: props.playlistItemId } }
+        : {}),
+    },
     playNext
   })
   showToast({
@@ -2082,7 +2088,7 @@ const statusLabel = computed(() => {
   return null
 })
 
-/** @type {import('vue').ComputedRef<{ playlistId: string | undefined, playlistType: string | undefined, playlistItemId: string | undefined } | undefined>} */
+/** @type {import('vue').ComputedRef<{ playlistId?: string, playlistType?: string, playlistItemId?: string } | undefined>} */
 const playlistIdTypePairFinal = computed(() => {
   if (props.playlistId) {
     return {
@@ -2097,11 +2103,7 @@ const playlistIdTypePairFinal = computed(() => {
     return
   }
 
-  return {
-    playlistId: historyEntry.value?.lastViewedPlaylistId,
-    playlistType: historyEntry.value?.lastViewedPlaylistType,
-    playlistItemId: historyEntry.value?.lastViewedPlaylistItemId,
-  }
+  return lastViewedPlaylistQuery(historyEntry.value)
 })
 
 const playlistIdFinal = computed(() => playlistIdTypePairFinal.value?.playlistId)
@@ -2870,6 +2872,8 @@ watch([id, premiereTimestamp], ([_videoId, ts]) => {
   if (ts > 0 && !removeLiveReminderUpdatedListener) {
     removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
       if (videoId === id.value) {
+        // Also invalidates a pending sync, like a toggle on this card.
+        liveReminderLoadGeneration++
         liveReminderActive.value = scheduled
       }
     })

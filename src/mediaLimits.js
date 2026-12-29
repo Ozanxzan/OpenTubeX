@@ -68,11 +68,16 @@ export const MAX_RELATED_CHANNELS = 100
 export const MAX_POST_ATTACHMENTS = 32
 
 // Lists the server pages by continuation or page number: a channel tab,
-// channel search, search, hashtag, comments, replies, and community posts
-// each return a few dozen entries a page. The bound is per page and the
-// continuation is left as sent, so the next page still loads; entries past
-// the bound on one oversized page are skipped, not accumulated.
+// channel search, search, hashtag, and community posts each return a few
+// dozen entries a page. The bound is per page and the continuation is left
+// as sent, so the next page still loads; entries past the bound on one
+// oversized page are skipped, not accumulated.
 export const MAX_PAGE_ENTRIES = 100
+// A page of comments or replies holds more: a reply page can carry 120
+// entries, past the hundred a thread shows at once, and entries cut here
+// stay out of reach because the continuation already points past them. The
+// bound still caps a hostile page, at twice the shown step.
+export const MAX_COMMENT_PAGE_ENTRIES = 200
 // Invidious playlist pages advance by 100 positions but may hold up to 200
 // entries (see hasMoreInvidiousPlaylistPages), so a page is examined whole.
 export const MAX_PLAYLIST_PAGE_VIDEOS = 200

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ref } from 'vue'
 
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../../src/renderer/helpers/playlist-preferences-sync.js'
 import { mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
@@ -8,43 +7,32 @@ import { isRecord } from '../../src/sharedUtils.js'
 import { normalizeImportedPlaylistVideos } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { mergeImportedPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
 import { readImportFileText } from '../../src/renderer/helpers/import/records.js'
-import { forEachTakeoutPlaylistFile, nameImportedPlaylists } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
-import { isPlaylistSortOrder } from '../../src/renderer/helpers/playlists.js'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
-/** The real Data settings, with only the picked files, saved playlists and writes stood in. */
-function dataSettings({ files = [], playlists = [], dispatch, showToast = () => {}, getDataScope = () => null, normalizePlaylistThumbnail = async () => {} }) {
-  return setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
-    stand: {
-      // Only playlist databases
-      detectImportFormat: () => null,
-      isRecord,
-      normalizeImportedPlaylistVideos,
-      normalizeRemoveWatchedVideosThreshold,
-      stampPlaylistPreferenceEdits,
-      mergeSourceRead,
-      mergeImportedPlaylist,
-      readImportFileText,
-      forEachTakeoutPlaylistFile,
-      nameImportedPlaylists,
-      parseLineDelimitedJson,
-      isPlaylistSortOrder,
-      platformFiles: { pickFiles: async () => files },
-      getDataScope,
-      dataScopeLoading: () => null,
-      normalizePlaylistThumbnail,
-      store: {
-        getters: {
-          getActiveDataScope: null,
-          get getAllPlaylists() { return typeof playlists === 'function' ? playlists() : playlists },
-        },
-        dispatch,
-      },
-      showToast,
-    },
-  })
-}
+/**
+ * The data settings, which import playlist databases that `pickFiles` picks.
+ * Imports stop after a profile switch, which most of these tests do not make.
+ */
+const setUpImports = ({ dispatch, ...stand }) => setUpComposable('src/renderer/composables/useDataTransfer.js', {
+  stand: {
+    detectImportFormat: () => null,
+    isRecord,
+    normalizeImportedPlaylistVideos,
+    normalizeRemoveWatchedVideosThreshold,
+    stampPlaylistPreferenceEdits,
+    mergeSourceRead,
+    mergeImportedPlaylist,
+    readImportFileText,
+    getDataScope: () => null,
+    dataScopeLoading: () => null,
+    store: { getters: { getActiveDataScope: null }, dispatch },
+    parseImportedLineDelimitedJson: data => [JSON.parse(data)],
+    normalizeImportedPlaylistThumbnail: async () => {},
+    deepCopy: structuredClone,
+    ...stand,
+  },
+})
 
 for (const [preference, existing] of [[undefined, true], [false, true], [true, false]]) {
   test(`playlist import retains preference ${preference} with an existing playlist ${existing}`, async () => {
@@ -52,17 +40,18 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
     const current = { _id: 'custom', playlistName: 'My playlist', videos: [{ videoId: 'existing', title: 'Existing', lengthSeconds: 60, timeAdded: 1 }], addVideosToTop: true }
     const toasts = []
     const writes = []
-    const settings = await dataSettings({
-      files: [{ name: 'playlist.db', text: async () => JSON.stringify(imported) }],
-      playlists: existing ? [current] : [],
+    const { importPlaylists } = await setUpImports({
+      allPlaylists: { value: existing ? [current] : [] },
+      platformFiles: { pickFiles: async () => [{ name: 'playlist.db', text: async () => JSON.stringify(imported) }] },
       dispatch: async (action, payload) => {
         writes.push({ action, payload })
         // The datastore merges into the saved playlist when it writes.
         return action === 'mergeImportedPlaylist' ? mergeImportedPlaylist(current, payload.playlist, payload.mode) : true
       },
       showToast: value => toasts.push(value),
+      createImportWarnings: () => message => toasts.push({ message }),
     })
-    await settings.importPlaylists()
+    await importPlaylists()
     assert.equal(writes.length, 1)
     const playlist = existing ? mergeImportedPlaylist(current, writes[0].payload.playlist, writes[0].payload.mode) : writes[0].payload[0]
     assert.equal(playlist.addVideosToTop, preference === undefined && existing ? true : preference)
@@ -81,11 +70,11 @@ for (const addVideosToTop of [false, true]) {
       videos: [{ videoId: 'existing', timeAdded: 1, playlistItemId: 'first' }, { videoId: 'existing', timeAdded: 1, playlistItemId: 'duplicate' }],
     }
     let saved
-    const settings = await dataSettings({
-      playlists: [current],
+    const { importExternalPlaylist } = await setUpImports({
+      allPlaylists: { value: [current] },
       dispatch: async (action, payload) => { assert.equal(action, 'mergeImportedPlaylist'); saved = mergeImportedPlaylist(current, payload.playlist, payload.mode); return saved },
     })
-    await settings.importExternalPlaylist({ playlistName: 'My playlist', videos: [{ videoId: 'existing', timeAdded: 1 }, { videoId: 'new-a', timeAdded: 2 }, { videoId: 'new-b', timeAdded: 3 }, { videoId: 'new-a', timeAdded: 2 }] })
+    await importExternalPlaylist({ playlistName: 'My playlist', videos: [{ videoId: 'existing', timeAdded: 1 }, { videoId: 'new-a', timeAdded: 2 }, { videoId: 'new-b', timeAdded: 3 }, { videoId: 'new-a', timeAdded: 2 }] })
     const expected = addVideosToTop ? ['new-a', 'new-b', 'existing', 'existing'] : ['existing', 'existing', 'new-a', 'new-b']
     assert.deepEqual(Array.from(saved.videos, video => video.videoId), expected)
     assert.deepEqual(Array.from(saved.videos.filter(video => video.videoId === 'existing'), video => video.playlistItemId), ['first', 'duplicate'])
@@ -94,14 +83,14 @@ for (const addVideosToTop of [false, true]) {
 }
 
 test('playlist import applies each picked database file to the previous file\'s result', async () => {
-  const playlists = ref([{ _id: 'custom', playlistName: 'My playlist', videos: [] }])
+  const playlists = { value: [{ _id: 'custom', playlistName: 'My playlist', videos: [] }] }
   const file = videoId => ({
     name: `${videoId}.db`,
     text: async () => JSON.stringify({ _id: 'custom', playlistName: 'My playlist', videos: [{ videoId, title: videoId, lengthSeconds: 60, timeAdded: 1 }] }),
   })
-  const settings = await dataSettings({
-    files: [file('first'), file('second')],
-    playlists: () => playlists.value,
+  const { importPlaylists } = await setUpImports({
+    allPlaylists: playlists,
+    platformFiles: { pickFiles: async () => [file('first'), file('second')] },
     // Saves finish after the dispatch returns, like the datastore round trip
     dispatch: async (action, payload) => {
       await new Promise(resolve => setImmediate(resolve))
@@ -110,23 +99,29 @@ test('playlist import applies each picked database file to the previous file\'s 
       playlists.value = [saved]
       return saved
     },
+    createImportWarnings: () => () => {},
   })
-  await settings.importPlaylists()
+  await importPlaylists()
   assert.deepEqual(playlists.value[0].videos.map(video => video.videoId), ['first', 'second'])
 })
 
 test('playlist import reports a malformed database file and continues with the next one', async () => {
   const toasts = []
   const writes = []
-  const settings = await dataSettings({
-    files: [
-      { name: 'broken.db', text: async () => '[not json]' },
-      { name: 'valid.db', text: async () => JSON.stringify({ playlistName: 'Valid', videos: [] }) },
-    ],
-    dispatch: async (action, payload) => writes.push({ action, payload }),
+  const { importPlaylists } = await setUpImports({
+    allPlaylists: { value: [] },
+    platformFiles: {
+      pickFiles: async () => [
+        { name: 'broken.db', text: async () => '[not json]' },
+        { name: 'valid.db', text: async () => JSON.stringify({ playlistName: 'Valid', videos: [] }) },
+      ]
+    },
+    dispatch: async (action, payload) => { writes.push({ action, payload }); return true },
     showToast: value => toasts.push(value.message),
+    createImportWarnings: () => message => toasts.push(message),
+    console: { error: () => {} },
   })
-  await settings.importPlaylists()
+  await importPlaylists()
   assert.deepEqual(writes.map(({ payload }) => Array.from(payload, playlist => playlist.playlistName)), [['Valid']])
   assert.ok(toasts.includes('Settings.Data Settings.Unable to read file: broken.db'))
 })
@@ -135,14 +130,17 @@ test('playlist import stops without writing when the profile changes while thumb
   const toasts = []
   const writes = []
   let profileChanged = false
-  const settings = await dataSettings({
-    files: [{ name: 'playlist.db', text: async () => JSON.stringify({ playlistName: 'New', videos: [], customThumbnail: 'data:' }) }],
-    dispatch: async (action, payload) => writes.push({ action, payload }),
-    showToast: value => toasts.push(value.message),
+  const { importPlaylists } = await setUpImports({
     getDataScope: () => profileChanged ? 'other' : null,
-    normalizePlaylistThumbnail: async () => { profileChanged = true },
+    dispatch: async (action, payload) => writes.push({ action, payload }),
+    allPlaylists: { value: [] },
+    platformFiles: { pickFiles: async () => [{ name: 'playlist.db', text: async () => JSON.stringify({ playlistName: 'New', videos: [], customThumbnail: 'data:' }) }] },
+    normalizeImportedPlaylistThumbnail: async () => { profileChanged = true },
+    showToast: value => toasts.push(value.message),
+    createImportWarnings: () => message => toasts.push(message),
+    console: { error: () => {} },
   })
-  await settings.importPlaylists()
+  await importPlaylists()
   assert.deepEqual(writes, [])
   assert.deepEqual(toasts, ['Settings.Data Settings.Unable to read file: The profile changed during the import'])
 })
@@ -156,11 +154,16 @@ test('playlist database import merges duplicate records in one file instead of c
     { playlistName: 42, videos: [video('four')] },
   ]
   const writes = []
-  const settings = await dataSettings({
-    files: [{ name: 'playlists.db', text: async () => records.map(record => JSON.stringify(record)).join('\n') }],
+  const { importPlaylists } = await setUpImports({
+    allPlaylists: { value: [] },
+    platformFiles: { pickFiles: async () => [{ name: 'playlists.db', text: async () => records.map(record => JSON.stringify(record)).join('\n') }] },
+    parseImportedLineDelimitedJson: data => parseLineDelimitedJson(data).records,
     dispatch: async (action, payload) => { writes.push({ action, payload }); return true },
+    showToast: () => {},
+    createImportWarnings: () => () => {},
+    console: { error: () => {} },
   })
-  await settings.importPlaylists()
+  await importPlaylists()
   assert.equal(writes.length, 1)
   assert.equal(writes[0].action, 'addPlaylists')
   const playlists = writes[0].payload

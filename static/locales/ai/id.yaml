@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Putar dan jeda"
     Video Title: "Judul video"
     Title and Channel: "Judul dan saluran"
+    Lock Seek Bar: "Kunci bilah progres"
     Desktop Hint: "Tombol muncul dalam urutan ini di bagian bawah pemutar mini."
     Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
     Desktop Mini Player: "Pemutar mini desktop"
@@ -1869,6 +1870,7 @@ Settings:
     Profiles and subscriptions: "Profil dan langganan"
     Backup exported: "Cadangan berhasil diekspor"
     Backup imported: "Cadangan berhasil diimpor"
+    Backup import incomplete: "Cadangan tidak diimpor sepenuhnya. Impor lagi."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Impor ZIP YouTube Takeout"
     Select Takeout data: "Pilih data yang akan diimpor"
@@ -2566,6 +2568,15 @@ Video:
   Sponsor Block category:
     hook: Pembuka/Sapaan
   Player:
+    Controls:
+      Play: "Putar"
+      Pause: "Jeda"
+      Replay: "Putar ulang"
+      Mute: "Bisukan"
+      Unmute: "Bunyikan"
+      Auto: "Otomatis"
+      Recenter: "Pusatkan lagi"
+      Toggle stereoscopic: "Aktifkan/nonaktifkan stereoskop"
     Playing in Picture-in-Picture: Diputar dalam mode Gambar-dalam-Gambar
     Stream Recovery:
       DASH Fallback: "Streaming audio gagal, beralih ke format DASH: {error}"
@@ -3653,7 +3664,7 @@ App Icon:
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
+  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"
@@ -3868,6 +3879,8 @@ Download for Arm64: 'Unduh untuk Arm64'
 Outdated WebView: 'Android System WebView {version} terlalu lama untuk OpenTubeX, sehingga beberapa bagian aplikasi mungkin terlihat rusak atau tidak berfungsi. Perbarui Android System WebView ke versi {minimum} atau yang lebih baru, atau pilih implementasi WebView yang lebih baru di Opsi developer.'
 Update WebView: Perbarui
 Donation Notice: 'Suka OpenTubeX? Aplikasi ini gratis dan tanpa iklan. Donasi membantu mendanai pengembangannya. Pesan ini hanya muncul sekali dan tidak akan muncul lagi setelah ditutup.'
+Native Alpha Notice: 'Coba OpenTubeX Alpha, aplikasi Android native yang baru. Aplikasi ini dipasang terpisah, jadi Anda bisa tetap menyimpan aplikasi ini. Masukan Anda membantu menyelesaikannya.'
+Try Native Alpha: 'Coba versi alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Tersisa {duration} dari batas waktu tonton harian Anda"
   Shorts limit almost reached: "Tersisa {duration} dari batas Shorts harian Anda"

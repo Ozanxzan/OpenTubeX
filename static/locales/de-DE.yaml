@@ -729,6 +729,7 @@ Settings:
     Play and Pause: "Wiedergabe und Pause"
     Video Title: "Videotitel"
     Title and Channel: "Titel und Kanal"
+    Lock Seek Bar: "Zeitleiste sperren"
     Desktop Hint: "Die Schaltflächen erscheinen in dieser Reihenfolge unten im Mini-Player."
     Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
     Desktop Mini Player: "Mini-Player auf dem Desktop"
@@ -1967,6 +1968,7 @@ Settings:
     Profiles and subscriptions: Profile und Abonnements
     Backup exported: Sicherung erfolgreich exportiert
     Backup imported: Sicherung erfolgreich importiert
+    Backup import incomplete: Die Sicherung wurde nicht vollständig importiert. Importiere sie erneut.
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: YouTube-Takeout-ZIP importieren
     Takeout description: Abos, Playlists, Wiedergabeverlauf und Suchverlauf aus einer ZIP-Datei von Google Takeout importieren.
@@ -3175,6 +3177,15 @@ Video:
   More Options: Weitere Optionen
   Up Next Filters Hide All: Deine Filter blenden alle empfohlenen Videos aus.
   Player:
+    Controls:
+      Play: "Abspielen"
+      Pause: "Pause"
+      Replay: "Erneut abspielen"
+      Mute: "Stummschalten"
+      Unmute: "Stummschaltung aufheben"
+      Auto: "Automatisch"
+      Recenter: "Zentrieren"
+      Toggle stereoscopic: "Stereoskopische Ansicht umschalten"
     Stream Recovery:
       DASH Fallback: "Der Audiostream ist fehlgeschlagen, es wird zu DASH-Formaten gewechselt: {error}"
       Error Copied: "Fehler in die Zwischenablage kopiert"
@@ -3870,6 +3881,8 @@ Download for Arm64: Für Arm64 herunterladen
 Outdated WebView: Android System WebView {version} ist zu alt für OpenTubeX, daher können Teile der App fehlerhaft aussehen oder nicht funktionieren. Aktualisiere Android System WebView auf Version {minimum} oder neuer oder wähle in den Entwickleroptionen eine neuere WebView-Implementierung.
 Update WebView: Aktualisieren
 Donation Notice: Gefällt dir OpenTubeX? Es ist kostenlos und werbefrei. Mit einer Spende hilfst du, die Entwicklung zu finanzieren. Diese Nachricht erscheint nur einmal und kommt nach dem Ausblenden nicht wieder.
+Native Alpha Notice: Teste OpenTubeX Alpha, die neue native Android-App. Sie wird separat installiert, du kannst diese App also behalten. Dein Feedback hilft bei der Fertigstellung.
+Try Native Alpha: Alpha testen
 Version {versionNumber} is now available.: Version {versionNumber} ist jetzt verfügbar.
 See changes and update: Änderungen ansehen und aktualisieren
 Dismiss: Ausblenden
@@ -5003,7 +5016,7 @@ App Icon:
 App Lock:
   Title: "App-Sperre"
   Enable: "Displaysperre verlangen"
-  Enable Tooltip: "Fragt nach Fingerabdruck, Gesicht, PIN, Muster oder Passwort, wenn du zu OpenTubeX zurückkehrst. Ab Android 13 wird auch die Vorschau in den letzten Apps ausgeblendet."
+  Enable Tooltip: "Fragt nach Fingerabdruck, Gesicht, PIN, Muster oder Passwort, wenn du zu OpenTubeX zurückkehrst. Blendet auch die Vorschau in den letzten Apps aus."
   Lock After: "Sperren nach"
   Immediately: "Sofort"
   1 Minute: "1 Minute"

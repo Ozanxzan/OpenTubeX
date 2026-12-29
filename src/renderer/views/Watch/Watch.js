@@ -75,6 +75,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -98,13 +99,13 @@ import {
   generateAudioTrackField,
   getLocalVideoDescription,
   getLocalVideoInfo,
+  getLocalWatchNextPage,
   getPlayabilitySubreason,
   mapLocalLegacyFormat,
   parseLocalSubscriberCount,
   parseLocalEndscreen,
   parseLocalVideoCollaborators,
   parseLocalTextRuns,
-  parseLocalWatchNextVideo,
   prefetchLocalVideoStreams,
 } from '../../helpers/api/local'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
@@ -521,6 +522,8 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
+      /** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the queued video was added from */
+      queuedFromPlaylist: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -1197,6 +1200,8 @@ export default defineComponent({
         this.videoLoadGeneration++
         return
       }
+      // Playing on its own afterwards keeps this playlist
+      if (this.tabRoute.query.playlistId) this.queuedFromPlaylist = null
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===
@@ -1284,6 +1289,12 @@ export default defineComponent({
     },
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
+    },
+    // Playing the open video from the queue loads no page that takes the item.
+    '$store.state.watchQueue.playedVideo'(video) {
+      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      this.$store.commit('setPlayedQueueVideo', null)
+      this.handleQueuedReplay(video)
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1564,8 +1575,9 @@ export default defineComponent({
         const previousVideoId = this.videoId
         this.videoId = this.tabRoute.params.id
         const videoIdChanged = this.videoId !== previousVideoId
+        // The queue can also play the open video from another link
+        if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
-          this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
@@ -1915,7 +1927,11 @@ export default defineComponent({
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // Keep the metadata request queued for reconnect instead of abandoning
         // the watch page with its loading skeleton still visible.
       }
@@ -1952,6 +1968,8 @@ export default defineComponent({
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
                 (!process.env.IS_CAPACITOR || !this.isYtDlpPlaybackRequested())
             })
+        // The page can know its video before its downloads, such as of a tab restored at startup
+        if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2111,14 +2129,8 @@ export default defineComponent({
         if (result.page[1]) this.commentsDisabled = areLocalCommentsDisabled(result)
 
         // The settings can change the content language while the video loads
-        this.recommendedVideos = parseInRequestLanguage(result, () => limitMediaList(result.watch_next_feed, MAX_RECOMMENDED_VIDEOS)
-          .filter((item) => {
-            return item.type === 'CompactVideo' || item.type === 'CompactMovie' ||
-              (item.type === 'LockupView' && (item.content_type === 'VIDEO' || item.content_type === 'STATION' || item.content_type === 'MOVIE'))
-          })
-          .map(parseLocalWatchNextVideo).filter(_ => _)
-          // place watched recommended videos last
-          .sort(this.sortWatchedVideosLast) ?? [])
+        const watchNextPage = parseInRequestLanguage(result, () => getLocalWatchNextPage(result))
+        this.setRecommendedVideos(limitMediaList(watchNextPage.videos, MAX_RECOMMENDED_VIDEOS), watchNextPage.loadNext)
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
         if (this.$store.getters.getAvoidTranslation !== 'disabled') {
@@ -2369,7 +2381,14 @@ export default defineComponent({
             markersMap?.find(marker => marker.marker_key === 'AUTO_CHAPTERS')
           const rawChapters = chaptersMarker?.value.chapters
 
-          if (rawChapters && !avoidTranslation) {
+          // YouTube only translates chapters from the description, which has their original titles
+          if (avoidTranslation && chaptersMarker?.marker_key === 'DESCRIPTION_CHAPTERS') {
+            chapters = this.extractChaptersFromDescription(result.basic_info.short_description ?? '')
+          }
+
+          if (chapters.length > 0) {
+            // Already read from the original description
+          } else if (rawChapters) {
             if (chaptersMarker.marker_key === 'AUTO_CHAPTERS') chaptersKind = 'autoChapters'
             for (const chapter of rawChapters) {
               if (chapters.length >= MAX_VIDEO_CHAPTERS) break
@@ -2387,7 +2406,7 @@ export default defineComponent({
             const macroMarkersList = limitMediaList(result.page[1]?.engagement_panels, MAX_ENGAGEMENT_PANELS)
               .find(pannel => pannel?.panel_identifier === 'engagement-panel-macro-markers-auto-chapters')?.content
 
-            if (macroMarkersList && !avoidTranslation) {
+            if (macroMarkersList instanceof YTNodes.MacroMarkersList) {
               for (const item of macroMarkersList.contents) {
                 if (chapters.length >= MAX_VIDEO_CHAPTERS) break
                 if (item instanceof YTNodes.MacroMarkersListItem) {
@@ -2845,7 +2864,11 @@ export default defineComponent({
       await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // The shared network queue resumes this request when connectivity returns.
       }
       if (!metadataOnly) this.scheduleDownloadedPlaybackFallback(loadGeneration, videoId)
@@ -2862,6 +2885,8 @@ export default defineComponent({
         // As the preferred API, it fails at once when the server is unreachable, for the fallback
         : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
+          // The page can know its video before its downloads, such as of a tab restored at startup
+          if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2934,7 +2959,7 @@ export default defineComponent({
           this.videoDescriptionHtml = result.descriptionHtml
 
           // place watched recommended videos last
-          this.recommendedVideos = result.recommendedVideos.sort(this.sortWatchedVideosLast)
+          this.setRecommendedVideos(result.recommendedVideos)
 
           this.isLive = result.liveNow
           this.isUpcoming = result.isUpcoming === true
@@ -3191,9 +3216,15 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
+      // Any of these can use formatting around the time, the title or the whole line, such as **MM:SS** Text
+      const unformatted = description.replaceAll(
+        // URLs match on their own, so that they keep their underscores
+        /https?:\/\/\S+|(?<![\p{L}\p{N}*_])([*_])([*_]?)([*_]?)(?=[^\s*_])(.*?\S)\3\2\1(?![\p{L}\p{N}*_])/gu,
+        (match, _first, _second, _third, text) => text ?? match
+      )
       // Seconds (and minutes after hours) are two digits below 60, so a
       // line starting with a ratio or score such as `16:9` is no chapter
-      const chapterMatches = description.matchAll(/^(?:(?<hours>\d+):(?<hourMinutes>[0-5]\d)|(?<minutes>\d+)):(?<seconds>[0-5]\d)(?!:\d)(\s*[–—-]\s*\d+:[0-5]\d(?::[0-5]\d)?)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      const chapterMatches = unformatted.matchAll(/^(?:(?<hours>\d+):(?<hourMinutes>[0-5]\d)|(?<minutes>\d+)):(?<seconds>[0-5]\d)(?!:\d)(\s*[–—-]\s*\d+:[0-5]\d(?::[0-5]\d)?)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
         let start = 60 * Number(groups.hourMinutes ?? groups.minutes) + Number(groups.seconds)
@@ -3331,7 +3362,9 @@ export default defineComponent({
 
     handlePlaylistPersisting: function () {
       const playlist = this.lastViewedPlaylistUpdate()
-      if (playlist) this.updateLastViewedPlaylist(playlist)
+      if (!playlist) return
+      this.pendingLastViewedPlaylist = playlist
+      this.saveLastViewedPlaylist(playlist)
     },
 
     /**

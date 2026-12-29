@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Phát và tạm dừng"
     Video Title: "Tiêu đề video"
     Title and Channel: "Tiêu đề và kênh"
+    Lock Seek Bar: "Khóa thanh tua"
     Desktop Hint: "Các nút xuất hiện theo thứ tự này ở phía dưới trình phát thu nhỏ."
     Mobile Hint: "Vuốt trình phát thu nhỏ lên để quay lại video, hoặc vuốt sang ngang để phát video tiếp theo hoặc trước đó."
     Desktop Mini Player: "Trình phát thu nhỏ trên máy tính"
@@ -1869,6 +1870,7 @@ Settings:
     Profiles and subscriptions: "Hồ sơ và đăng ký"
     Backup exported: "Đã xuất bản sao lưu thành công"
     Backup imported: "Đã nhập bản sao lưu thành công"
+    Backup import incomplete: "Bản sao lưu chưa được nhập hoàn toàn. Hãy nhập lại."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Nhập ZIP YouTube Takeout"
     Select Takeout data: "Chọn dữ liệu cần nhập"
@@ -2566,6 +2568,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Đã bật bản phát lại trò chuyện trực tiếp. Tin nhắn trò chuyện sẽ xuất hiện ở đây khi video phát.
   Premiere started: Đang công chiếu. Bắt đầu {timeAgo}
   Player:
+    Controls:
+      Play: "Phát"
+      Pause: "Tạm dừng"
+      Replay: "Phát lại"
+      Mute: "Tắt tiếng"
+      Unmute: "Bật âm thanh"
+      Auto: "Tự động"
+      Recenter: "Căn lại chính giữa"
+      Toggle stereoscopic: "Bật/tắt chế độ hình nổi"
     Playing in Picture-in-Picture: Đang phát ở chế độ hình trong hình
     Stream Recovery:
       DASH Fallback: "Luồng âm thanh bị lỗi, đang chuyển sang định dạng DASH: {error}"
@@ -3670,7 +3681,7 @@ App Icon:
 App Lock:
   Title: "Khóa ứng dụng"
   Enable: "Yêu cầu khóa màn hình"
-  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
+  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
   Lock After: "Khóa sau"
   Immediately: "Ngay lập tức"
   1 Minute: "1 phút"
@@ -3870,6 +3881,8 @@ Download for Arm64: 'Tải xuống cho Arm64'
 Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
 Update WebView: Cập nhật
 Donation Notice: 'Bạn thích OpenTubeX chứ? Ứng dụng miễn phí và không có quảng cáo. Khoản quyên góp giúp tài trợ cho việc phát triển ứng dụng. Thông báo này chỉ xuất hiện một lần và sẽ không quay lại sau khi bạn đóng.'
+Native Alpha Notice: 'Hãy thử OpenTubeX Alpha, ứng dụng Android gốc mới. Ứng dụng được cài đặt riêng nên bạn vẫn có thể giữ ứng dụng này. Phản hồi của bạn giúp hoàn thiện ứng dụng.'
+Try Native Alpha: 'Dùng thử bản alpha'
 Digital Wellbeing:
   Watch time limit almost reached: "Còn {duration} là đạt giới hạn thời gian xem hằng ngày của bạn"
   Shorts limit almost reached: "Còn {duration} là đạt giới hạn Shorts hằng ngày của bạn"

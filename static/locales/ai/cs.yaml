@@ -566,6 +566,7 @@ Settings:
     Play and Pause: "Přehrát a pozastavit"
     Video Title: "Název videa"
     Title and Channel: "Název a kanál"
+    Lock Seek Bar: "Zamknout posuvník"
     Desktop Hint: "Tlačítka se zobrazují v tomto pořadí ve spodní části minipřehrávače."
     Mobile Hint: "Potažením minipřehrávače nahoru se vrátíte k videu, potažením do strany přehrajete další nebo předchozí video."
     Desktop Mini Player: "Minipřehrávač na počítači"
@@ -1867,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Profily a odběry"
     Backup exported: "Zálohování úspěšně exportováno"
     Backup imported: "Záloha úspěšně importována"
+    Backup import incomplete: "Záloha nebyla importována celá. Importujte ji znovu."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importovat ZIP z YouTube Takeout"
     Select Takeout data: "Vyberte data k importu"
@@ -2553,6 +2555,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Záznam živého chatu je zapnutý. Zprávy se zde budou zobrazovat během přehrávání videa.
   Premiere started: Probíhá premiéra. Začala {timeAgo}
   Player:
+    Controls:
+      Play: "Přehrát"
+      Pause: "Pozastavit"
+      Replay: "Přehrát znovu"
+      Mute: "Ztlumit"
+      Unmute: "Zapnout zvuk"
+      Auto: "Automaticky"
+      Recenter: "Znovu vycentrovat"
+      Toggle stereoscopic: "Přepnout stereoskopické zobrazení"
     Playing in Picture-in-Picture: Přehrává se v režimu obraz v obraze
     Stream Recovery:
       DASH Fallback: "Zvukový stream selhal, přepínám na formáty DASH: {error}"
@@ -3636,7 +3647,7 @@ App Icon:
 App Lock:
   Title: "Zámek aplikace"
   Enable: "Vyžadovat zámek obrazovky"
-  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. V Androidu 13 a novějším také skryje svůj náhled v nedávných aplikacích."
+  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. Také skryje svůj náhled v nedávných aplikacích."
   Lock After: "Zamknout po"
   Immediately: "Okamžitě"
   1 Minute: "1 minutě"
@@ -3851,6 +3862,8 @@ Download for Arm64: 'Stáhnout pro Arm64'
 Outdated WebView: 'Android System WebView {version} je pro OpenTubeX příliš starý, takže části aplikace mohou vypadat rozbitě nebo nefungovat. Aktualizujte Android System WebView na verzi {minimum} nebo novější, nebo v Možnostech pro vývojáře zvolte novější implementaci WebView.'
 Update WebView: Aktualizovat
 Donation Notice: 'Líbí se vám OpenTubeX? Je zdarma a bez reklam. Příspěvek pomáhá financovat jeho vývoj. Tato zpráva je jednorázová a po zavření se už neobjeví.'
+Native Alpha Notice: 'Vyzkoušejte OpenTubeX Alpha, novou nativní aplikaci pro Android. Instaluje se samostatně, takže si tuto aplikaci můžete ponechat. Vaše zpětná vazba ji pomáhá dokončit.'
+Try Native Alpha: 'Vyzkoušet alfu'
 Digital Wellbeing:
   Watch time limit almost reached: "Do denního limitu doby sledování zbývá {duration}"
   Shorts limit almost reached: "Do denního limitu Shorts zbývá {duration}"

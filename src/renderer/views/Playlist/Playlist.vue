@@ -296,6 +296,7 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { moveTileFocus } from '../../helpers/tileFocus'
@@ -717,10 +718,13 @@ function playlistBookmarkMetadata() {
 function refreshPlaylistBookmarkMetadata() {
   const id = playlistId.value
   const metadata = playlistBookmarkMetadata()
+  const scope = getDataScope()
 
   // The original owner name can arrive while an earlier save is still running.
   // Saving in order compares each refresh against what the previous one saved.
   const save = bookmarkMetadataSave.then(async () => {
+    // Another profile has its own bookmarks.
+    if (getDataScope() !== scope) return
     const bookmark = store.getters.getPlaylistBookmark(id)
     if (bookmark == null) return
 
@@ -808,12 +812,11 @@ async function preloadPlaylist() {
     })
     reserveYtDlpPlaybackSourceCache(videoIds.length)
 
-    const cacheKey = ytDlpPlaybackCacheKey.value
     const result = await preloadYtDlpPlaybackSources(videoIds, {
       concurrency: store.getters.getYtDlpPreloadConcurrency,
       loadSource: videoId => getYtDlpPlaybackSource(
         videoId,
-        cacheKey,
+        ytDlpPlaybackCacheKey.value,
         ytDlpPlaybackUseAuthentication.value,
         false,
         true,
