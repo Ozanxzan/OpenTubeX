@@ -40,3 +40,12 @@ test('scheduled, duplicated and undated items do not break announcements', () =>
   const previous = [{ id: 'bad', published: Number.NaN }]
   assert.deepEqual(ids(findAnnouncedPlatformItems([item('new')], previous, new Set(), { newerOnly: true, now: NOW })), ['new'])
 })
+
+test('a scheduled video is announced once it is out, and holds back no others until then', () => {
+  const options = { newerOnly: true, now: NOW }
+  const older = item('older', NOW - 3 * DAY)
+  const scheduled = { ...item('scheduled', NOW + DAY), isUpcoming: true }
+  assert.deepEqual(ids(findAnnouncedPlatformItems([scheduled, item('new'), older], [older], new Set(), options)), ['new'])
+  assert.deepEqual(ids(findAnnouncedPlatformItems([scheduled, item('new'), older], [scheduled, older], new Set(), options)), ['new'])
+  assert.deepEqual(ids(findAnnouncedPlatformItems([item('scheduled'), older], [scheduled, older], new Set(), options)), ['scheduled'])
+})

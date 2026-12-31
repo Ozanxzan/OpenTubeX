@@ -221,6 +221,8 @@ Home Page:
   Section moved: '{section}, {total} içinde {position}. konuma taşındı.'
   Nothing here yet: Burada henüz hiçbir şey yok
   Empty description: Başlattığınız videolar, kullandığınız oynatma listeleri, indirmeler ve hatırlatıcılar burada görünür.
+  All sections hidden: Tüm bölümler gizli
+  All sections hidden description: Bir bölümü yeniden göstermek için Ana Sayfayı özelleştirin.
   Hide subscribed channels: Abone olunan kanalları gizle
   Hide subscribed channels description: Abone olduğunuz kanalların videolarını gizler, böylece yeni kanallara daha fazla yer kalır.
 Subscriptions:
@@ -428,6 +430,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName} listesinde kullanılamayan videolar denetleniyor ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube oynatma listeleri yalnızca YouTube videolarını kabul eder
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} bir YouTube oynatma listesidir ve yalnızca YouTube videolarını kabul eder"
+  Video Moved: '{title}, {total} konum içinde {position}. konuma taşındı.'
 History:
   Empty Description: "İzlediğiniz videolar burada görünür."
   History Off: "İzleme geçmişi kapalı"
@@ -639,8 +642,8 @@ Settings:
     Label: Performans
   Indicators: Göstergeler
   New Settings:
-    Show New Settings: En son sürümde eklenen ayarları işaretle
-    Description: En son sürümde eklendi
+    Show New Settings: Yeni ayarları kullanana kadar bir noktayla işaretle
+    Description: Yeni ayar
   General Settings:
     Vim Navigation:
       Label: 'Vim tarzı gezinme'
@@ -1026,7 +1029,6 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
-      Valyrian: Valyria
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Açık"
       Tally Dark: "Tally Koyu"
@@ -1180,6 +1182,7 @@ Settings:
       Unavailable: Oynatma kontrolleri ayarlanamadı.
     yt-dlp Streaming: "yt-dlp Akışı"
     Continue Playback When Screen Is Locked: 'Ekran kilitliyken oynatmaya devam et'
+    Unrestricted Battery Use: "Kısıtlamasız pil kullanımı"
     Switch to Audio in Background: 'Arka planda ses biçimlerine geç'
     Ignore Headphone Controls: 'Kulaklık kontrollerini yok say'
     Seek With Headphone Controls: "Kulaklık düğmeleriyle geri ve ileri sar"
@@ -1253,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: YouTube Tarzı Kısa Videoları Kullan
     Loop Shorts: Kısa Videoları Döngüye Al
     Autoplay Next Short: Sonraki Kısa Videoyu Otomatik Oynat
+    Remember Playback Speed: "Oynatma Hızını Hatırla"
+    Remember Playback Speed Description: "Videoları oynatıcıda son seçtiğiniz hızda başlatır"
     Remember Volume: Ses Düzeyini Hatırla
     Skip Silence: Sessizliği Atla
     Enable Skip Silence by Default: Sessizliği Atlamayı Varsayılan Olarak Etkinleştir
@@ -1348,6 +1353,7 @@ Settings:
       Cast To: Yayınlama hedefi
       Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
       Rotate Screen Description: Döndürme kilitliyken bile tam ekranı dikey ve yatay arasında değiştirir
+    Prefer Stable Volume: "Stable Volume'u tercih et"
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
     Data Saver:
       Data Saver: "Veri tasarrufu"
@@ -1713,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: Yükleme yapmayan kanallar hakkında bildir
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Aramada ve önerilerde izlenmiş videoları gizle"
+    Hide Search Shorts: "Arama sonuçlarında kısa videoları gizle"
     Hide Full Screen Video Title: Tam Pencere / Tam Ekranda Video Başlığını Gizle
     Blocked Items:
       Blocked Items: Engellenen Öğeler
@@ -1800,6 +1807,7 @@ Settings:
       Sharing Actions: Paylaşım eylemleri
       Watched in Subscriptions: Aboneliklerde izlenmiş videolar
       Watched in Search and Recommendations: Aramada ve önerilerde izlenmiş videolar
+      Search Shorts: "Arama sonuçlarında kısa videolar"
       Startup Splash: Başlangıç ekranı
       Header Sync Indicator: "Eşitleme durumu"
       Featured Channels: Öne çıkan kanallar
@@ -2177,6 +2185,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Özensiz yapay zekâ videoları yayınlayan kanalları gizle"
     Hide AI Slop Channels Tooltip: Topluluk tarafından sürdürülen AiSList engelleme listesindeki (aisloplist.com) kanalları arama sonuçlarından, Öne Çıkanlar'dan ve önerilerden gizler; uyarı listesindeki kanalların videolarını ise etiketler. Abonelikler etkilenmez. Listeler günde bir kez GitHub'dan indirilir.
+    Label AI Slop Channels: "Özensiz yapay zekâ videoları yayınlayan kanalları gizlemek yerine etiketle"
     Downloading: Listeler indiriliyor…
     Failed to Download: Listeler indirilemedi
     Loaded Status: "Engellenen kanallar: {blocked} · İşaretlenen kanallar: {warned} · Güncellendi: {date}"
@@ -2344,7 +2353,6 @@ About:
   Documentation: Belgeler
   Downloads: İndirmeler
   Changelog: Değişiklik günlüğü
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Eğitimi göster
 Profile:
@@ -3171,7 +3179,7 @@ Tooltips:
     Remember Tab Navigation History: Her sekmenin geri ve ileri gezinme geçmişi kaydedilir ve OpenTubeX yeniden başlatıldığında geri yüklenir.
     Yattee Server: OpenTubeX'un videoları, kanalları, oynatma listelerini ve arama sonuçlarını yüklediği yattee-server örneği. Kullanıcı adı ve parola yalnızca bu cihazda saklanır.
     Proxy Videos Through Yattee Server: Video ve ses akışlarını sunucu üzerinden aktarır. Sunucu sizinle aynı internet bağlantısını kullanmıyorsa bunu açık bırakın, çünkü YouTube akışları yalnızca onları isteyen adrese sunar. Önizleme görselleri her zaman doğrudan YouTube'dan yüklenir.
-    Notifications: OpenTubeX’in sizi canlı yayınlar, yeni yüklemeler ve otomatik indirmeler hakkında nasıl bilgilendireceğini seçin. Sistem ve uygulama içi seçeneğinde bildirimler OpenTubeX’i kullanırken uygulamanın içinde, aksi hâlde sistem bildirimi olarak görünür ve zil onları saklar. Yalnızca uygulama içi seçeneğinde bildirimler yalnızca OpenTubeX’in içinde görünür ve zil kaçırdıklarınızı saklar. Kapalı, bildirim seçeneklerini de gizler.
+    Notifications: OpenTubeX’in sizi canlı yayınlar, yeni yüklemeler ve indirmeler hakkında nasıl bilgilendireceğini seçin. Sistem ve uygulama içi seçeneğinde bildirimler OpenTubeX’i kullanırken uygulamanın içinde, aksi hâlde sistem bildirimi olarak görünür ve zil onları saklar. Yalnızca uygulama içi seçeneğinde bildirimler yalnızca OpenTubeX’in içinde görünür ve zil kaçırdıklarınızı saklar. Kapalı, bildirim seçeneklerini de gizler.
     Ignore System Haptics Setting: Android ayarlarında dokunma geri bildirimi kapalı olsa bile uzun basmalarda ve hareketlerde titreşim ver.
     Share Menu Playlist: Sistem paylaşım menüsündeki oynatma listesi girişi videoları bu oynatma listesine kaydeder.
     Content Language: "YouTube'un çevrilmiş başlıklar ve açıklamalar, tarihler ve sayılar için kullandığı dil. Yalnızca yerel API."
@@ -3183,6 +3191,8 @@ Tooltips:
     Expanded Ambient Mode: "Işıltıyı tüm pencereye yayar ve gezinme çubuklarının ve oynatıcının çevresindeki kartların içinden görünmesini sağlar."
     Navigation Keys Follow Focus: Ok tuşları ve diğer gezinme tuşları oynatıcıyı kontrol eder; oynatıcının dışına tıkladıktan sonra sayfayı kaydırır.
     Video Volume Interval: "Yukarı veya aşağı ok tuşuna her bastığınızda ya da değiştirmek için kaydırdığınızda ses düzeyinin ne kadar artacağı veya azalacağı."
+    Remember Playback Speed: "Bir hız seçtiğinizde öntanımlı oynatma hızı da değişir. Kayıtlı hızı olan kanallar kendi hızını korur; müzik veya canlı yayınlar için seçilen hızlar hatırlanmaz."
+    Scroll Playback Rate While Remembering Speed: "“{setting}” açıkken tıklama bunun yerine 1x hızına döner."
     Rewind on Resume: "Duraklatılmış bir videoya devam ettiğinizde son anları tekrar görebilmeniz için bu kadar saniye geri gider. Kapatmak için 0 olarak ayarlayın."
     Minimum Pause Before Rewinding: "Yalnızca video en az bu kadar süre duraklatıldıysa geri sarar. Her duraklatmadan sonra geri sarmak için 0 olarak ayarlayın."
     Normalize Loudness: 'Çoğundan daha yüksek sesli videoların sesini kısar, böylece ses düzeyi videolar arasında sıçramaz. Sessiz videolar ses düzeylerini korur. Yalnızca Yerel API ile yüklenen videolarda çalışır.'
@@ -3190,6 +3200,7 @@ Tooltips:
     Pause When Muted: "Videonun sesini kapattığınızda veya ses düzeyini 0'a indirdiğinizde videoyu duraklatır, sesi yeniden açtığınızda devam ettirir. Android ve iOS'ta bu, cihazın medya ses düzeyi için de geçerlidir."
     Continue Playback When Screen Is Locked: 'Sesi arka planda çalmaya devam eder ve Android medya kontrolleri sağlar. Uygulama artık görünür olmadığında duraklatmak için bunu kapatın.'
     Picture in Picture Buttons: "Oynat ve Duraklat'ın yanındaki düğmeler. Bir videoda kullanılamıyorlarsa yerlerine diğerleri görünür."
+    Unrestricted Battery Use: "Telefonunuz arka planda oynatmayı durduruyorsa yardımcı olabilir."
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'
     Seek With Headphone Controls: "Bluetooth cihazlarındaki, kablolu kulaklıklardaki ve klavyelerdeki sonraki ve önceki düğmeleri, videoyu değiştirmek yerine video içinde ileri ve geri atlar. Bazı canlı yayınlar gibi sarılamayan videolarda videoyu değiştirmeye devam ederler. Medya bildirimindeki kontroller aynı kalır."
@@ -3221,6 +3232,7 @@ Tooltips:
     Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ekler; böylece notu sonra ekleyebilirsiniz. Her ikisinin de klavye kısayolları vardır. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
     Double-Tap the Sides to Skip: "Hızlı ileri sarmak için videonun sağ tarafına, geri sarmak için sol tarafına çift dokunun; atlama hızlı ileri / geri sarma aralığı kadardır. Aynı tarafa yapılan her ek dokunuş yeniden atlar."
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."
+    Prefer Stable Volume: "Videoda varsa YouTube'un yüksek ve alçak sesli bölümleri dengeleyen Stable Volume ses parçasını oynatır. Dublajlı videolar başladıktan kısa süre sonra bu parçaya geçer ve otomatik kalite bu durumda en fazla 1080p olan sabit bir kaliteye dönüşür. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz."
     Auto Select Dubs: Bir videonun orijinal sesi okuyamadığınız bir dildeyse, varsa okuyabildiğiniz bir dildeki dublajını oynatır. Uygulama dilini, içerik dilini ve "Çeviri" altında eklenen dilleri okuyabildiğiniz kabul edilir. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz.
     Rotate Wide Videos to Landscape in Fullscreen: '"Yalnızca tam ekran düğmesiyle" seçiliyken yukarı kaydırmak tam ekranı dikey olarak açar. Yataya döndürmek için orada tam ekran düğmesine dokunun.'
   Download Settings:
@@ -3246,6 +3258,7 @@ Tooltips:
     FFmpeg Executable Path: Ayrı video ve ses akışlarını birleştirmek ve ses dönüştürmek için FFmpeg gereklidir. OpenTubeX varsayılan olarak FFmpeg'in PATH ortam değişkeni üzerinden bulunabildiğini varsayar. Gerekirse buradan özel bir yol ayarlayabilirsiniz.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "İzlenmiş videoları arama sonuçlarından, izleme sayfasındaki Sonraki bölümünden ve Ana Sayfa’daki YouTube önerilerinden gizler. Otomatik oynatma da bunları atlar."
+    Hide Search Shorts: "Kısa videolara göre filtrelenen aramalar onları göstermeye devam eder. Invidious ve Yattee sunucuları kısa videoları işaretlemez, bu yüzden oradakiler görünür kalır."
     Hide Playlist Stats: Oynatma listesi sayfalarında video sayısını, görüntülenme sayısını, son güncelleme tarihini ve toplam süreyi gizler.
     Count Watch Time From: "\"Tüm cihazlar\" seçeneği, izleme istatistiklerini eşitleyen her cihazı sayar. \"Bu cihaz\" yalnızca burada izlediklerinizi sayar."
     When a Limit Is Reached: "\"Oynatmayı Duraklat\" seçeneği, 15 dakika eklemenize veya sınırı bugünlük yok saymanıza olanak tanır. \"Yalnızca Sığan Videoları Oynat\" seçeneği sınırı aşacak videoları başlatmaz ve oynayan bir videonun bitmesine izin verir, ancak canlı yayınlar ve döngüdeki videolar yine duraklatılır. Ayarlar parolası varsa bir sınırı yalnızca Ayarlar'dan artırabilirsiniz."
@@ -3410,6 +3423,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VOD''larının sohbet tekrarını kaydet'
   Chat Not Saved: 'Sohbet tekrarı kaydedilmedi.'
+  Import From App:
+    Title: 'Seal veya YTDLnis’ten içe aktar'
+    Description: 'Diğer uygulamadan dışa aktardığınız yedeği seçin. İndirmelerini burada oynatmak için bulundukları klasörü de seçin. Dosyalar oldukları yerde kalır.'
+    Backup File: 'Yedek dosyası'
+    Downloads Folder: 'İndirme klasörü'
+    Saved In: 'Kaydedildiği yer: {folder}'
+    Invalid Backup: 'Bu dosyada Seal veya YTDLnis indirmesi bulunamadı.'
+    Files Found: 'Bulunan dosyalar: {count}'
+    Files Not Found: 'Dosyası bulunamadı, yeniden indirmek için “İptal Edildi” altında: {count}'
+    Already Listed: 'Zaten listede: {count}'
+    Unsupported: 'Desteklenmiyor: {count}'
+    Imported: 'İçe aktarılan indirmeler: {count}'
   Saved Twitch VOD:
     Add: 'Kayıtlı bir Twitch VOD''u ekle'
     Description: 'Birlikte oynatmak için bu cihazdaki bir Twitch VOD''unu ve TwitchDownloader ile JSON olarak kaydedilmiş sohbetini seçin. Dosyalar bulundukları yerde kalır.'

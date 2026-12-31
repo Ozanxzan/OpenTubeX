@@ -289,6 +289,8 @@ Home Page:
   Section moved: '{section} geskuif na posisie {position} van {total}.'
   Nothing here yet: Nog niks hier nie
   Empty description: Video’s wat u begin, afspeellyste wat u gebruik, aflaaie en herinneringe sal hier verskyn.
+  All sections hidden: Alle afdelings is versteek
+  All sections hidden description: Pas Tuis aan om ’n afdeling weer te wys.
   Hide subscribed channels: Versteek ingetekende kanale
   Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
@@ -641,6 +643,7 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Skrap hierdie afspeellys hier en op YouTube? Dit kan nie ontdoen word nie."
   YouTube Playlists Only Take YouTube Videos: YouTube-snitlyste neem slegs YouTube-video's
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is 'n YouTube-snitlys wat slegs YouTube-video's neem"
+  Video Moved: '{title} geskuif na posisie {position} van {total}.'
 History:
   Empty Description: "Video’s wat jy kyk, sal hier verskyn."
   History Off: "Kykgeskiedenis is af"
@@ -854,8 +857,8 @@ Settings:
     Label: Werkverrigting
   Indicators: Aanwysers
   New Settings:
-    Show New Settings: Merk instellings wat in die nuutste weergawe bygevoeg is
-    Description: Bygevoeg in die nuutste weergawe
+    Show New Settings: Merk nuwe instellings met 'n kolletjie totdat jy hulle gebruik
+    Description: Nuwe instelling
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:
@@ -1461,6 +1464,8 @@ Settings:
     Upcoming RSS Episodes to Preload: "Komende RSS-episodes om vooraf te laai"
     Concurrent Preloads: Gelyktydige voorlaaie
     Concurrent Preloads Description: Die maksimum aantal yt-dlp-prosesse wat gelyktydig gebruik word om video’s en RSS-episodes vooraf te laai.
+    Remember Playback Speed: "Onthou afspeelspoed"
+    Remember Playback Speed Description: "Begin video's teen die spoed wat jy laas in die speler gekies het"
     Remember Volume: Onthou volume
     Mono Audio: Mono-oudio
     Normalize Loudness: 'Normaliseer luidheid'
@@ -1472,6 +1477,7 @@ Settings:
     Pause on Stream Recovery: "Pouseer ná afspeelfoute"
     Pause When Muted: "Pouseer wanneer gedemp"
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
+    Unrestricted Battery Use: "Onbeperkte batterygebruik"
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
     Ignore Headphone Controls: 'Ignoreer oorfoonkontroles'
     Seek With Headphone Controls: "Spoel met oorfoonknoppies terug en vorentoe"
@@ -1580,6 +1586,7 @@ Settings:
       Cast To: Saai uit na
       Hide Video Description: Maak die video swart terwyl dit aanhou speel
       Rotate Screen Description: Wissel volskerm tussen portret en landskap, selfs wanneer rotasie gesluit is
+    Prefer Stable Volume: "Verkies Stable Volume"
     Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
     Data Saver:
       Data Saver: "Databespaarder"
@@ -1951,6 +1958,7 @@ Settings:
     Notify About Inactive Channels: Stel in kennis oor kanale sonder oplaaie
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s in soektogte en aanbevelings"
+    Hide Search Shorts: "Versteek kortvideo’s in soekresultate"
     Hide Full Screen Video Title: Versteek videotitel in volle venster / volskerm
     Blocked Items:
       Blocked Items: Geblokkeerde items
@@ -2044,6 +2052,7 @@ Settings:
       Sharing Actions: Deel-aksies
       Watched in Subscriptions: Gekykte video’s in intekeninge
       Watched in Search and Recommendations: Gekykte video’s in soektogte en aanbevelings
+      Search Shorts: "Kortvideo’s in soekresultate"
       Startup Splash: Opstartskerm
       Header Sync Indicator: "Sinkroniseringstatus"
       Featured Channels: Uitgeligte kanale
@@ -2424,6 +2433,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Versteek kanale wat lae-moeite KI-video’s plaas"
     Hide AI Slop Channels Tooltip: Versteek kanale op die AiSList-bloklys (aisloplist.com), wat deur die gemeenskap onderhou word, uit soekresultate, stygend en aanbevelings, en merk video’s van kanale op die waarskuwingslys. Intekeninge word nie geraak nie. Die lyste word een keer per dag van GitHub afgelaai.
+    Label AI Slop Channels: "Merk kanale met lae-moeite KI-video’s in plaas daarvan om hulle te versteek"
     Downloading: Laai die lyste af…
     Failed to Download: Kon nie die lyste aflaai nie
     Loaded Status: 'Geblokkeerde kanale: {blocked} · Gemerkte kanale: {warned} · Bygewerk: {date}'
@@ -2619,7 +2629,6 @@ About:
   Documentation: Dokumentasie
   Downloads: Aflaaie
   Changelog: Veranderingslogboek
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Wys tutoriaal
 Profile:
@@ -3481,7 +3490,7 @@ Tooltips:
     Switch to New Tabs: ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop.
     Close Window With Last Tab: Wanneer af, maak die sluiting van die laaste oortjie eerder ’n nuwe oortjie oop, sodat die venster oop bly totdat u dit sluit.
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
-    Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Met Slegs in die app verskyn hulle net in OpenTubeX, en die klok hou dié wat jy gemis het. Af versteek ook die kennisgewingopsies.
+    Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Met Slegs in die app verskyn hulle net in OpenTubeX, en die klok hou dié wat jy gemis het. Af versteek ook die kennisgewingopsies.
     Ignore System Haptics Setting: Vibreer by lang drukke en gebare, selfs wanneer aanraakterugvoer in Android se instellings af is.
     Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: "Die taal wat YouTube vir vertaalde titels en beskrywings, datums en tellings gebruik. Slegs plaaslike API."
@@ -3493,6 +3502,8 @@ Tooltips:
     Expanded Ambient Mode: "Versprei die gloed oor die hele venster en laat dit deur die navigasie en die kaarte rondom die speler skyn."
     Navigation Keys Follow Focus: Pyltjies en ander navigasiesleutels beheer die speler, of rol die bladsy nadat jy buite die speler geklik het.
     Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
+    Remember Playback Speed: "Wanneer jy 'n spoed kies, verander die verstekafspeelspoed ook. Kanale met 'n gestoorde spoed behou hulle s'n, en spoed wat vir musiek of regstreekse strome gekies word, word nie onthou nie."
+    Scroll Playback Rate While Remembering Speed: "Terwyl “{setting}” aan is, stel die klik die spoed eerder na 1x terug."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
     Minimum Pause Before Rewinding: "Spoel net terug wanneer die video ten minste so lank gepouseer was. Stel op 0 om na elke pouse terug te spoel."
     Auto-select Translated Captions: Wanneer geaktiveer, word ’n outomaties vertaalde snit in die voorkeuronderskriftaal verkies wanneer jy onderskrifte aanskakel en die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.
@@ -3508,6 +3519,7 @@ Tooltips:
     Pause When Muted: "Pouseer die video wanneer jy dit demp of die volume na 0 draai, en hervat dit wanneer jy die volume weer harder draai. Op Android en iOS geld dit ook vir die toestel se mediavolume."
     Continue Playback When Screen Is Locked: Hou oudio in die agtergrond aan die speel en verskaf Android-mediakontroles. Skakel dit af om te pouseer wanneer die toep nie meer sigbaar is nie.
     Picture in Picture Buttons: "Die knoppies langs Speel en Onderbreek. As 'n video dit nie bied nie, verskyn die ander in hul plek."
+    Unrestricted Battery Use: "Kan help as jou foon afspeel in die agtergrond stop."
     Switch to Audio in Background: 'Speel klankformate terwyl die app in die agtergrond loop of die skerm af is, wat data en battery spaar. Prent-in-prent behou die video. Die video keer terug wanneer jy die app weer oopmaak. Vereis dat afspeel voortgaan wanneer die skerm gesluit is.'
     Ignore Headphone Controls: 'Ignoreer speel-, pouse- en oorslaanopdragte van Bluetooth-toestelle, bedrade oorfone en mediasleutels op sleutelborde, sodat onbedoelde tikke op oordopjies nie die afspeel onderbreek nie. Kontroles in die toepassing en in die mediakennisgewing werk steeds.'
     Seek With Headphone Controls: "Volgende en vorige op Bluetooth-toestelle, bedrade oorfone en sleutelborde spring vorentoe en terug in die video in plaas daarvan om van video te wissel. As ’n video nie kan spoel nie, soos sommige regstreekse uitsendings, wissel hulle steeds van video. Kontroles in die mediakennisgewing bly dieselfde."
@@ -3531,6 +3543,7 @@ Tooltips:
     Enable Timestamp Notes: "Voeg 'n spelerknoppie by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Albei het ook sleutelbordkortpaaie. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
     Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
+    Prefer Stable Volume: "Speel YouTube se Stable Volume-oudiosnit, wat harde en sagte dele gelykmaak, wanneer 'n video een het. Video's met oorklanking skakel kort ná die begin daarheen oor, en outomatiese gehalte word dan 'n vaste gehalte van hoogstens 1080p. Jy kan steeds 'n ander oudiosnit in die speler kies."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
     Rotate Wide Videos to Landscape in Fullscreen: 'Met "Slegs met die volskermknoppie" open ’n veeg na bo volskerm in portret. Tik daar op die volskermknoppie om na landskap te draai.'
   Download Settings:
@@ -3556,6 +3569,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg word benodig om afsonderlike video- en oudiostrome saam te voeg en vir oudio-omskakeling. By verstek sal OpenTubeX aanvaar dat FFmpeg via die PATH-omgewingsveranderlike gevind kan word. Indien nodig, kan ’n pasgemaakte pad hier gestel word.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s uit soekresultate, Volgende op die kykblad en YouTube-aanbevelings op die tuisblad. Outospeel slaan hulle ook oor."
+    Hide Search Shorts: "Soektogte wat na kortvideo’s gefiltreer is, wys hulle steeds. Invidious- en Yattee-bedieners merk nie kortvideo’s nie, so hulle s’n bly sigbaar."
     Hide Playlist Stats: Versteek die aantal video’s, die aantal kyke, die datum van die laaste opdatering en die totale duur op snitlysbladsye.
     Count Watch Time From: Alle toestelle tel elke toestel wat kykstatistieke sinkroniseer. Hierdie toestel tel slegs wat u hier kyk.
     When a Limit Is Reached: Pouseer afspeel laat u toe om 15 minute by te voeg of die limiet vir vandag te ignoreer. «Speel net video’s wat pas» begin nie video’s wat verby die limiet sou loop nie en laat ’n video wat speel klaar speel, terwyl regstreekse uitsendings en herhalende video’s steeds gepouseer word. Met ’n instellingswagwoord kan u ’n limiet slegs in Instellings verhoog.
@@ -3737,6 +3751,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Stoor die kletsherspeel van Twitch-VOD''s'
   Chat Not Saved: 'Die kletsherspeel is nie gestoor nie.'
+  Import From App:
+    Title: 'Voer in vanaf Seal of YTDLnis'
+    Description: 'Kies die rugsteun wat jy uit die ander program uitgevoer het. Om die aflaaie hier te speel, kies ook die vouer waarin hulle is. Die lêers bly waar hulle is.'
+    Backup File: 'Rugsteunlêer'
+    Downloads Folder: 'Aflaaivouer'
+    Saved In: 'Gestoor in: {folder}'
+    Invalid Backup: 'Geen aflaaie van Seal of YTDLnis is in hierdie lêer gevind nie.'
+    Files Found: 'Lêers gevind: {count}'
+    Files Not Found: 'Geen lêer gevind nie, onder “Gekanselleer” gelys om weer af te laai: {count}'
+    Already Listed: 'Reeds in die lys: {count}'
+    Unsupported: 'Nie ondersteun nie: {count}'
+    Imported: 'Ingevoerde aflaaie: {count}'
   Saved Twitch VOD:
     Add: 'Voeg ''n gestoorde Twitch-VOD by'
     Description: 'Kies ''n Twitch-VOD op hierdie toestel en sy klets, met TwitchDownloader as JSON gestoor, om hulle saam te speel. Die lêers bly waar hulle is.'

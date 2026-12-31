@@ -19,12 +19,15 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import kotlin.math.abs
@@ -65,6 +68,7 @@ class PlayerGestures internal constructor(
     private val actions = PlayerActions(model)
     private val controls get() = model.controls
     private val state: PlayerState get() = model.controller.state.value
+    private val hasEnded get() = state.phase == PlayerState.Phase.ENDED || model.endsHere
 
     /** How far the picture follows a swipe into or out of fullscreen, in dp. */
     internal val swipe = Animatable(0f)
@@ -97,7 +101,8 @@ class PlayerGestures internal constructor(
             val down = awaitFirstDown(requireUnconsumed = false)
             if (controls.isLocked || down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
             if (down.type == PointerType.Mouse && currentEvent.keyboardModifiers.isShiftPressed && !down.isConsumed && canPan) return@awaitEachGesture pan(down)
-            if (model.isVr(state) && !model.isShorts) {
+            // The end screen covers a panorama, and moves like that of any other video.
+            if (model.isVr(state) && !model.isShorts && !hasEnded) {
                 // The controls keep the touches on them, which move nothing else.
                 if (!down.isConsumed) look(down)
                 return@awaitEachGesture
@@ -112,10 +117,12 @@ class PlayerGestures internal constructor(
         val box = size.toSize()
         val start = down.position
         val showedControls = controls.isShown
+        val resetsSpeed = down.type == PointerType.Mouse && currentEvent.keyboardModifiers.let { it.isCtrlPressed || it.isMetaPressed } &&
+            Settings.get("videoPlaybackRateMouseScroll", false)
         val slop = SLOP.toPx()
         val side = side(start.x, box.width)
         val velocity = VelocityTracker()
-        velocity.addPosition(down.uptimeMillis, start)
+        velocity.addPointerInputChange(down)
         var drag = Drag.Undecided
         var hasMoved = false
         var position = start
@@ -153,7 +160,7 @@ class PlayerGestures internal constructor(
                 if (!change.pressed) {
                     stopHold()
                     val distance = change.position - start
-                    velocity.addPosition(change.uptimeMillis, change.position)
+                    velocity.addPointerInputChange(change)
                     val speed = velocity.calculateVelocity()
                     val elapsed = max(1L, change.uptimeMillis - down.uptimeMillis)
                     // A phone under load reports a flick without anything between its ends.
@@ -165,7 +172,7 @@ class PlayerGestures internal constructor(
                     when (drag) {
                         Drag.Undecided -> if (isOnSurface && !held && !hasMoved && elapsed <= MAX_TAP_MS) {
                             change.consume()
-                            onTap(!showedControls, side, change.uptimeMillis)
+                            if (resetsSpeed) Shortcuts.resetSpeed(model) else onTap(!showedControls, side, change.uptimeMillis)
                         } else if (held) change.consume()
                         Drag.Minimize -> {
                             change.consume()
@@ -192,7 +199,7 @@ class PlayerGestures internal constructor(
                 }
                 if (drag == Drag.None) continue
                 position = change.position
-                if (change.positionChanged()) velocity.addPosition(change.uptimeMillis, position)
+                if (change.positionChanged()) velocity.addPointerInputChange(change)
                 val distance = position - start
                 if (max(abs(distance.x), abs(distance.y)) > slop) {
                     hasMoved = true
@@ -334,7 +341,7 @@ class PlayerGestures internal constructor(
         var isTap = !camera.stop()
         val starts = hashMapOf(down.id to down.position)
         val velocity = VelocityTracker()
-        velocity.addPosition(down.uptimeMillis, down.position)
+        velocity.addPointerInputChange(down)
         down.consume()
         isPanning = true
         try {
@@ -347,7 +354,7 @@ class PlayerGestures internal constructor(
                 when (moved.size) {
                     1 -> {
                         camera.drag(moved[0].positionChange() / density)
-                        velocity.addPosition(moved[0].uptimeMillis, moved[0].position)
+                        velocity.addPointerInputChange(moved[0])
                     }
                     2 -> {
                         camera.pinch(((moved[0].position - moved[1].position).getDistance() - (moved[0].previousPosition - moved[1].previousPosition).getDistance()) / density)
@@ -357,7 +364,7 @@ class PlayerGestures internal constructor(
                 event.changes.forEach { it.consume() }
                 if (event.changes.any { it.pressed }) continue
                 val last = event.changes.first()
-                velocity.addPosition(last.uptimeMillis, last.position)
+                velocity.addPointerInputChange(last)
                 val x = starts.values.sumOf { it.x.toDouble() }.toFloat() / starts.size
                 val isQuick = last.uptimeMillis - down.uptimeMillis <= MAX_TAP_MS
                 when {
@@ -405,7 +412,6 @@ class PlayerGestures internal constructor(
             controls.closeMenu()
             return
         }
-        val hasEnded = state.phase == PlayerState.Phase.ENDED || model.endsHere
         if (side == 0 && !model.isShorts && !hasEnded) {
             val previous = lastTap
             if (previous?.side == 0 && timeMs - previous.timeMs <= DOUBLE_TAP_MS) {

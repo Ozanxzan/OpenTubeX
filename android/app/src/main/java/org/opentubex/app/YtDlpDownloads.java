@@ -4,8 +4,10 @@ import static java.util.Arrays.asList;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.UriPermission;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.provider.DocumentsContract;
 import android.util.AtomicFile;
 import android.util.Log;
 import androidx.documentfile.provider.DocumentFile;
@@ -261,6 +263,8 @@ final class YtDlpDownloads {
         DocumentFile target = DocumentFile.fromTreeUri(context, Uri.parse(folder));
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
+        boolean retriedByUser = retryId >= 0;
+        boolean failureNotified = false;
         if (payload.optBoolean("automatic")) {
             String videoId = payload.optString("videoId");
             if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
@@ -272,6 +276,7 @@ final class YtDlpDownloads {
                 // Every feed refresh can try a failed one again, which would add a record each time. One with files
                 // keeps its record, as removing it deletes those files and must not include the ones of the retry.
                 long id = record.getLong("id");
+                if (record.optBoolean("automatic")) failureNotified = record.optBoolean("failureNotified");
                 if (retryId < 0 && record.optBoolean("automatic") && !running.contains(id) &&
                     record.getJSONArray("destinations").length() == 0) retryId = id;
             }
@@ -291,6 +296,10 @@ final class YtDlpDownloads {
             .put("cookies", useCookies ? config.optString("cookies") : "");
         record.put("queuePosition", position).put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
         record.put("errorMessage", JSONObject.NULL).put("started", false);
+        if (retriedByUser) record.remove("failureNotified");
+        else if (previous == null && failureNotified) record.put("failureNotified", true);
+        // The app saves the files of a retried download itself
+        record.remove("imported");
         clearCurrentVideo(record);
         record.remove("waitingFor");
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
@@ -727,6 +736,83 @@ final class YtDlpDownloads {
         return id;
     }
 
+    /**
+     * Lists the downloads of another app, like addImportedDownloads in src/main/ytDlpDownloads.js.
+     * Those without a file are canceled ones, so that the user can download them again.
+     * @param files the ones in the folders that the user picked, by their path there
+     * @param replacedIds entries of earlier imports that the new ones replace
+     */
+    synchronized JSONObject importDownloads(JSONArray downloads, Map<String, ImportedFile> files, JSONArray replacedIds) throws Exception {
+        List<JSONObject> added = new ArrayList<>();
+        Set<Uri> folders = new HashSet<>();
+        for (int i = 0; i < downloads.length(); i++) {
+            JSONObject download = downloads.getJSONObject(i);
+            String videoId = download.optString("videoId");
+            String mode = "audio".equals(download.optString("mode")) ? "audio" : "video";
+            long id = ++counter;
+            JSONObject payload = new JSONObject();
+            JSONObject record = new JSONObject();
+            for (String key : asList("videoId", "title", "thumbnail")) {
+                payload.put(key, download.optString(key));
+                record.put(key, download.optString(key));
+            }
+            if (videoId.isEmpty()) payload.put("externalUrl", download.getString("externalUrl"));
+            JSONArray destinations = new JSONArray();
+            JSONArray media = new JSONArray();
+            long size = 0;
+            JSONArray paths = download.getJSONArray("files");
+            for (int n = 0; n < paths.length(); n++) {
+                ImportedFile file = files.get(paths.getString(n));
+                if (file == null) continue;
+                destinations.put(file.uri.toString());
+                folders.add(folderOf(file.uri));
+                size += file.size;
+                JSONObject item = new JSONObject().put("videoId", videoId).put("path", file.uri.toString()).put("name", file.name).put("title", download.optString("title"))
+                    .put("author", download.optString("author")).put("extension", file.extension).put("available", true);
+                if (download.optDouble("duration") > 0) item.put("duration", download.get("duration"));
+                media.put(item);
+            }
+            boolean hasFiles = media.length() > 0;
+            for (String key : asList("playlistId", "playlistKey", "template")) record.put(key, "");
+            record.put("id", id).put("imported", true).put("retryPayload", payload.put("mode", mode)).put("mode", mode)
+                .put("status", hasFiles ? "completed" : "cancelled").put("started", hasFiles).put("percent", hasFiles ? 100 : 0)
+                .put("queuePosition", id).put("destinations", destinations).put("files", media).put("errorMessage", JSONObject.NULL);
+            if (hasFiles) {
+                long completedAt = download.optLong("completedAt");
+                record.put("destination", destinations.getString(0)).put("sizeBytes", size)
+                    .put("completedAt", completedAt > 0 ? completedAt : System.currentTimeMillis());
+            }
+            added.add(record);
+        }
+        Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
+        JSONArray removedIds = new JSONArray();
+        for (int i = 0; i < replacedIds.length(); i++) {
+            long id = replacedIds.getLong(i);
+            JSONObject record = records.get(id);
+            // One that was retried meanwhile, or got a chat and is now a saved Twitch VOD, stays
+            if (record == null || !record.optBoolean("imported") || record.has("chatFile")) continue;
+            records.remove(id);
+            removedIds.put(id);
+        }
+        for (JSONObject record : added) records.put(record.getLong("id"), record);
+        try {
+            for (Uri folder : folders) context.getContentResolver().takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            save();
+        } catch (IllegalStateException | SecurityException error) {
+            records.clear();
+            records.putAll(previous);
+            releaseImportedFolders();
+            throw error;
+        }
+        releaseImportedFolders();
+        JSONArray ids = new JSONArray();
+        for (JSONObject record : added) {
+            ids.put(record.getLong("id"));
+            publish(record);
+        }
+        return new JSONObject().put("ids", ids).put("removedIds", removedIds);
+    }
+
     /** The files of a record that the user added, which the app keeps a permission for. */
     private static List<String> importedFiles(JSONObject record) {
         return record.optBoolean("imported") ? asList(record.optString("destination"), record.optString("chatFile")) : List.of();
@@ -739,6 +825,27 @@ final class YtDlpDownloads {
         for (String path : paths) {
             try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
             catch (SecurityException ignored) { /* It was revoked already. */ }
+        }
+    }
+
+    private static Uri folderOf(Uri file) {
+        return DocumentsContract.buildTreeDocumentUri(file.getAuthority(), DocumentsContract.getTreeDocumentId(file));
+    }
+
+    /** Gives up the permissions for the folders of imported downloads that no record uses. The app may write to its other folders. */
+    private void releaseImportedFolders() {
+        Set<Uri> used = new HashSet<>();
+        for (JSONObject record : records.values()) {
+            JSONArray destinations = record.optJSONArray("destinations");
+            for (int i = 0; destinations != null && i < destinations.length(); i++) {
+                Uri file = Uri.parse(destinations.optString(i));
+                if (DocumentsContract.isTreeUri(file)) used.add(folderOf(file));
+            }
+        }
+        for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
+            Uri folder = permission.getUri();
+            if (!DocumentsContract.isTreeUri(folder) || permission.isWritePermission() || used.contains(folder)) continue;
+            context.getContentResolver().releasePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
     }
 
@@ -1227,7 +1334,21 @@ final class YtDlpDownloads {
 
     private synchronized void updateStatus(long id, String status, String error) {
         setStatus(id, status, error);
+        JSONObject record = records.get(id);
+        JSONObject notifications = configuration.optJSONObject("notifications");
+        boolean enabled = notifications != null && !notifications.optString("mode", "off").equals("off");
+        boolean notify = false;
+        if (status.equals("completed")) {
+            notify = enabled;
+            record.remove("failureNotified");
+        } else if (status.equals("failed") && enabled) {
+            // Feed refreshes keep retrying a failed automatic download, which is no news each time.
+            notify = !record.optBoolean("failureNotified");
+            try { record.put("failureNotified", true); }
+            catch (org.json.JSONException exception) { throw new IllegalStateException(exception); }
+        }
         save();
+        if (notify) UploadNotifications.deliverDownload(context, record, notifications);
     }
 
     /** The caller saves, so that one write can cover several downloads. */
@@ -1346,6 +1467,7 @@ final class YtDlpDownloads {
             for (JSONObject record : records.values()) {
                 if (!record.optString("status").equals("failed")) continue;
                 clearCurrentVideo(record);
+                record.remove("failureNotified");
                 setStatus(record.getLong("id"), paused ? "paused" : "queued", null);
             }
         } else if (!action.equals("refresh")) return false;
@@ -1465,6 +1587,7 @@ final class YtDlpDownloads {
             removed.put(id);
         }
         releaseImportedFiles(releasedFiles);
+        releaseImportedFolders();
         return removed;
     }
 

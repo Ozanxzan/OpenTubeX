@@ -853,6 +853,23 @@ export default {
   },
 
   /**
+   * Picks the folder with the files of downloads from another app.
+   * @param {{ names: string[], folder: string }} request the names of the files to find in it,
+   *   and where they were on the other device, which only Android opens first
+   */
+  chooseImportedDownloadsFolder: ({ names }) => {
+    return ipcRenderer.invoke(IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, names)
+  },
+
+  /**
+   * Lists downloads from another app.
+   * @param {import('../renderer/helpers/downloadImportPlan').ImportedDownload[]} downloads
+   */
+  importDownloads: (downloads, replacedIds) => {
+    return ipcRenderer.invoke(IpcChannels.IMPORT_DOWNLOADS, downloads, replacedIds)
+  },
+
+  /**
    * @param {number[]} ids
    */
   ytDlpClearDownloads: (ids) => {
@@ -1286,6 +1303,25 @@ export default {
      * @param {import('../notificationHistory').NotificationHistoryInput} notification
      */
     record: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_RECORD, notification),
+
+    /**
+     * Sets the buttons of system notifications about videos for this window's profile.
+     * @param {import('../main/notificationActions').NotificationButtons} buttons
+     */
+    configureActions: (buttons) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, buttons),
+
+    /**
+     * Also tells that the last one this window took ran.
+     * @param {string | null | undefined} scope the data scope this window shows, or undefined for no other one
+     * @returns {Promise<import('../main/notificationActions').QueuedNotificationAction | null>} what a pressed button does, for this window to run
+     */
+    takeAction: (scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTION_TAKE, scope),
+
+    /**
+     * @param {() => void} handler
+     * @returns {() => void}
+     */
+    onActionsQueued: handler => subscribe(IpcChannels.NOTIFICATION_ACTIONS_QUEUED, handler),
 
     /**
      * Notifications read or removed on this device, for other devices.

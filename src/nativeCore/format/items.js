@@ -4,7 +4,6 @@
 import { computed, toRaw } from 'vue'
 import store from '../../renderer/store/index'
 import { youtubeImageUrlToInvidious } from '../../renderer/helpers/api/invidious-image-url'
-import { isOnAiSlopList } from '../../renderer/helpers/aiSlopList'
 import { cardDownloadId } from '../../renderer/helpers/downloadPlayback.js'
 import {
   externalMediaHistoryItem,
@@ -22,6 +21,7 @@ import { getStreamTogetherRows } from '../../renderer/helpers/streamTogether'
 import { getUpcomingPremiereTimestamp } from '../../renderer/helpers/subscription-entries.js'
 import { isSubscriptionEntryNew } from '../../renderer/helpers/subscription-seen-videos'
 import { getSavedVideoThumbnailUrl, getShortThumbnailUrl, getVideoThumbnailUrl, toDistractionFreeTitle } from '../../renderer/helpers/utils'
+import { getDeArrowThumbnail, getDeArrowTitle } from '../../renderer/helpers/sponsorblock.js'
 import { getVideoBadgeState } from '../../renderer/helpers/videoBadge.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import {
@@ -206,7 +206,7 @@ function audienceText(video, { isLive, isUpcoming, isStation }, count) {
 function videoTags(video) {
   const labels = sharedVideoCardLabels.value
   return [
-    isOnAiSlopList(store.getters.getAiSlopWarnedChannels, video) && { id: 'ai', label: labels.possiblyAiGenerated, icon: 'robot' },
+    store.getters.getIsAiSlopLabeled(video) && { id: 'ai', label: labels.possiblyAiGenerated, icon: 'robot' },
     video.isMembersOnly && { id: 'members', label: labels.membersOnly, icon: 'users' },
     video.isNew && { id: 'new', label: labels.newLabel },
     video.is4k && { id: '4k', label: labels.label4k },
@@ -267,9 +267,7 @@ function videoChannel(video, context) {
 
 /** The title a video's page and tab show. @param {any} video */
 export function videoTitle(video) {
-  const { getters } = store
-  return (getters.getUseDeArrowTitles && getters.getDeArrowCache[video.videoId]?.title) ||
-    (originalTexts.get(video.videoId)?.title ?? video.title ?? '')
+  return getDeArrowTitle(video.videoId) ?? originalTexts.get(video.videoId)?.title ?? video.title ?? ''
 }
 
 /** @param {any} data @param {ItemContext} context @param {boolean} short */
@@ -288,7 +286,7 @@ function formatVideo(data, context, short) {
     String(video.title).localeCompare(deArrow.title, undefined, { sensitivity: 'accent' }) !== 0
     ? deArrow.title
     : null
-  const deArrowImage = getters.getUseDeArrowThumbnails && getters.getThumbnailPreference !== 'hidden' ? deArrow?.thumbnail ?? null : null
+  const deArrowImage = getDeArrowThumbnail(id)
   const title = !showOriginal && getters.getUseDeArrowTitles && deArrow?.title ? deArrow.title : ownTitle
   const usesDeArrowImage = deArrowImage !== null && !showOriginal
   const hasDuration = typeof length === 'number' && length > 0
@@ -308,9 +306,7 @@ function formatVideo(data, context, short) {
     ? t('Video.Premiere')
     : badge.isLive ? t('Video.Live') : badge.isUpcoming ? t('Video.Upcoming') : badge.isStation ? t('Video.Station') : null
   const badgeText = status ?? duration.text
-  const isNew = getters.getShowNewSubscriptionFeedIndicators && isNewInFeed(video, context) &&
-    video.hideNewSubscriptionFeedIndicator !== true && !watched
-  const hiddenCount = Number.isInteger(video.subscriptionHiddenVideoCount) ? video.subscriptionHiddenVideoCount : 0
+  const isNew = getters.getShowNewSubscriptionFeedIndicators && isNewInFeed(video, context) && !context.newFeed && !watched
   // As in useThumbnailPlayback.js.
   const previews = getters.getThumbnailPreviewMode !== 'off' && getters.getThumbnailPreference !== 'hidden' && !short &&
     !getters.getUseDataSaverThumbnails && !getters.getShowFamilyFriendlyOnly && !getters.getWellbeingStopsAutoplay
@@ -339,7 +335,7 @@ function formatVideo(data, context, short) {
     isNew,
     views: getters.getHideVideoViews ? undefined : audienceText(video, badge, toNumber(shownViewCount(video, context))),
     date: publishedText(video, badge, context),
-    hiddenVideos: hiddenCount > 0 ? t('Channel.More videos hidden', { count: formatNumber(hiddenCount) }, hiddenCount) : undefined,
+    hiddenVideos: hiddenVideosText(video.subscriptionHiddenVideoCount),
     watchDate: watched ? watchDateText(history) : undefined,
     tags: videoTags(video),
     description: typeof video.description === 'string' && video.description !== '' ? video.description.slice(0, MAX_DESCRIPTION_LENGTH) : undefined,
@@ -386,6 +382,9 @@ function streamTogether(item, avatar) {
 export function isMediaUpcoming(item) {
   return item.isUpcoming === true && !item.isLive && (item.published === null || item.published > now.value)
 }
+
+/** How many others the limit of a channel hides from a feed. @param {number | undefined} count */
+const hiddenVideosText = (count = 0) => count > 0 ? t('Channel.More videos hidden', { count: formatNumber(count) }, count) : undefined
 
 /** Items of other sites and feeds. @param {any} data @param {ItemContext} context */
 function formatMedia(data, context) {
@@ -465,6 +464,7 @@ function formatMedia(data, context) {
     date: item.published == null || item.isLive
       ? undefined
       : context.page === 'history' || (getters.getShowExactPublishDates && item.published <= now.value) ? dateText(item.published) : relativeText(item.published),
+    hiddenVideos: hiddenVideosText(item.subscriptionHiddenVideoCount),
     category,
     watchDate: watched ? watchDateText(history) : undefined,
     chapters: chapters.map((/** @type {any} */ chapter, /** @type {number} */ index) => {
@@ -519,7 +519,7 @@ function formatChannel(channel, context) {
       : handle || videos == null ? undefined : videosText(videos),
     description: (local ? channel.descriptionShort : channel.description) || undefined,
     canSubscribe: !getters.getHideUnsubscribeButton && channel.isGame !== true,
-    tags: isOnAiSlopList(getters.getAiSlopWarnedChannels, { authorId: id })
+    tags: getters.getIsAiSlopLabeled({ authorId: id })
       ? [{ id: 'ai', label: sharedVideoCardLabels.value.possiblyAiGenerated, icon: 'robot' }]
       : [],
   }

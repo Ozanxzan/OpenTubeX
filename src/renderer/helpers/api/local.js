@@ -48,7 +48,7 @@ import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVi
 import { encodeNestedProtoParams, encodeProtoParams } from './protobufParams.js'
 import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
-import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
+import { anyRequestSignal, fetchFromBackend, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
 import { extractAssignedJsonObject, extractCallJsonObject } from '../assigned-json.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
@@ -109,7 +109,7 @@ export async function localApiFetch(input, init) {
     // The browser extension allows any origin to read YouTube's responses,
     // which browsers only accept for requests without credentials. It also
     // keeps the browser's YouTube cookies out of these requests.
-    response = await fetch(input, { ...init, headers, credentials: 'omit' })
+    response = await fetchFromBackend(input, { ...init, headers, credentials: 'omit' })
   } else {
     response = await fetch(input, init)
   }
@@ -1446,6 +1446,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       fallbackVideoCodec: store.getters.getFallbackVideoCodec,
       networkQualityLimit,
       audioLanguage: typeof audioLanguage === 'string' ? audioLanguage : null,
+      stableVolume: store.getters.getPreferStableVolume,
     }).catch(() => {})
     return
   }
@@ -3644,8 +3645,9 @@ function handleSearchResponse(response) {
 
   const results = pageResults
     .filter((item) => {
-      return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView'
+      return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView' || item.type === 'GridShelfView'
     })
+    .flatMap((item) => item.type === 'GridShelfView' ? item.contents : item)
     .map((item) => {
       const parsedItem = parseListItem(item)
 

@@ -183,7 +183,7 @@ export function mergeImportedPlaylist(current, imported, mode = 'external') {
   for (const field of [
     'playlistName', 'description', 'customThumbnail', 'addVideosToTop', 'shuffleByDefault',
     'removeWatchedVideos', 'removeWatchedVideosThreshold', 'audioOnly', 'musicMode',
-    'sortOrder', 'sourcePlaylistId', 'addNewSourceVideos',
+    'sortOrder', 'sourcePlaylistId', 'addNewSourceVideos', 'quickBookmarkIcon',
   ]) {
     if (Object.hasOwn(imported, field) && imported[field] !== undefined) fields[field] = imported[field]
   }

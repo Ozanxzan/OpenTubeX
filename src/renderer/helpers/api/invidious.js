@@ -15,7 +15,7 @@ import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { createAbortError } from './requestErrors.js'
 import { createInvalidApiResponseError, createInvidiousHttpError, formatApiFetchError } from './invidiousErrors.js'
 import { waitForRequest } from './requestWait.js'
-import { isRecoverableNetworkError, markNonNetworkError } from '../networkRecovery.js'
+import { fetchFromBackend, isRecoverableNetworkError, markNonNetworkError } from '../networkRecovery.js'
 import {
   YatteeUnsupportedError,
   createYatteeResponseError,
@@ -235,7 +235,7 @@ export async function invidiousFetch(url, signal) {
   }
 
   if (authorization) {
-    return fetch(requestUrl, {
+    return fetchFromBackend(requestUrl, {
       signal,
       // Electron's response-header hook runs too late to control the HTTP cache.
       cache: 'no-store',
@@ -244,7 +244,7 @@ export async function invidiousFetch(url, signal) {
       }
     })
   } else {
-    return fetch(requestUrl, { signal })
+    return fetchFromBackend(requestUrl, { signal })
   }
 }
 

@@ -1,6 +1,5 @@
 package org.opentubex.app.design
 
-import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -22,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,8 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -138,17 +134,16 @@ fun FtPromptDialog(
  * How a dialog looks and moves.
  *
  * @property scrim how dark it is behind
- * @property fadesIn whether that comes with the dialog, instead of with the first frame of its window
  * @property smallest the size that it grows from
  * @property rise the way that it comes up, and [sink] the one that it leaves by
  */
-internal enum class DialogLook(val scrim: Float, val fadesIn: Boolean, val smallest: Float, val rise: Dp, val sink: Dp) {
-    Compact(0.55f, fadesIn = false, 1f, 24.dp, 24.dp),
-    Prompt(0.7f, fadesIn = true, 0.9f, 16.dp, 8.dp),
+internal enum class DialogLook(val scrim: Float, val smallest: Float, val rise: Dp, val sink: Dp) {
+    Compact(0.55f, 1f, 24.dp, 24.dp),
+    Prompt(0.7f, 0.9f, 16.dp, 8.dp),
     /** Pictures that fill the window. */
-    Viewer(0.92f, fadesIn = true, 0.95f, 12.dp, 12.dp),
+    Viewer(0.92f, 0.95f, 12.dp, 12.dp),
     /** Leaves the interface behind it as it is. */
-    Bare(0f, fadesIn = false, 0.95f, 12.dp, 12.dp),
+    Bare(0f, 0.95f, 12.dp, 12.dp),
 }
 
 /**
@@ -184,23 +179,18 @@ internal fun FtDialogWindow(
     val density = LocalDensity.current
     // Its margin for TVs is in the insets of the main window only.
     val outer = WindowInsets.systemBars
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val window = (LocalView.current.parent as DialogWindowProvider).window
-        SideEffect {
-            // The system would dim what is behind in an animation of its own, which starts late.
-            window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            window.setWindowAnimations(0)
-            // The scrim is dark behind the bars of light themes too.
-            window.setBarIcons(dark = false)
-        }
-        LaunchedEffect(window) { window.drawBehindCutout() }
-        val dim = remember { Animatable(if (look.fadesIn) 0f else 1f) }
+    val takesFocus = takesFocusFromField()
+    FullWindowDialog(close, takesFocus) {
+        val scrim = Color.Black.copy(alpha = if (isOpen) look.scrim else 0f)
+        BehindSystemBars(BarLevel.Dialog, scrim, scrim)
+        BarIcons((LocalView.current.parent as DialogWindowProvider).window, Otx.colors.background)
+        val dim = remember { Animatable(0f) }
         val entered = remember { Animatable(0f) }
         var hasContent by remember { mutableStateOf(false) }
         LaunchedEffect(isOpen) {
             if (isOpen) {
                 launch { dim.animateTo(1f, OtxMotion.defaultEffects()) }
-                // The scrim shows at once, also where the content takes long to compose.
+                // The scrim starts at once, also where the content takes long to compose.
                 withFrameNanos {}
                 hasContent = true
                 withFrameNanos {}
@@ -215,21 +205,24 @@ internal fun FtDialogWindow(
         }
         GrayscaleWindow()
         CompositionLocalProvider(LocalDensity provides density, LocalContentColor provides Otx.colors.text, LocalBackdrop provides (LocalBackdrop.current ?: LocalWindowBackdrop.current)) {
-            Box(
-                Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = look.scrim * dim.value.coerceIn(0f, 1f)) }
-                    .pointerInput(Unit) { detectTapGestures { close() } }.windowInsetsPadding(WindowInsets.safeDrawing.union(outer)).padding(LocalShellLayout.current.tvMargin),
-                Alignment.Center,
-            ) {
-                if (hasContent) content(
-                    close,
-                    Modifier.graphicsLayer {
-                        val hidden = 1f - entered.value
-                        alpha = entered.value.coerceIn(0f, 1f)
-                        scaleX = 1f - hidden * (1f - if (isOpen) look.smallest else (1f + look.smallest) / 2)
-                        scaleY = scaleX
-                        translationY = hidden * (if (isOpen) look.rise else look.sink).toPx()
-                    },
+            Box(Modifier.fillMaxSize()) {
+                // Beside the dialog instead of around it, where it would also get the taps that nothing in the dialog takes.
+                Box(
+                    Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = look.scrim * dim.value.coerceIn(0f, 1f)) }
+                        .pointerInput(Unit) { detectTapGestures { close() } },
                 )
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.union(outer)).padding(LocalShellLayout.current.tvMargin), Alignment.Center) {
+                    if (hasContent) content(
+                        close,
+                        Modifier.graphicsLayer {
+                            val hidden = 1f - entered.value
+                            alpha = entered.value.coerceIn(0f, 1f)
+                            scaleX = 1f - hidden * (1f - if (isOpen) look.smallest else (1f + look.smallest) / 2)
+                            scaleY = scaleX
+                            translationY = hidden * (if (isOpen) look.rise else look.sink).toPx()
+                        },
+                    )
+                }
             }
         }
     }

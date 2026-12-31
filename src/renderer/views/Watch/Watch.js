@@ -10,6 +10,7 @@ import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { useWatchPageLayout } from '../../composables/useWatchPageLayout'
 import { vPanelSlots } from '../../directives/vPanelSlots'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
@@ -21,7 +22,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { webDownloadOptions } from '../../helpers/webDownloads'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
-import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { releaseAndroidRotationFullscreenHandoff, setAndroidRotationFullscreenPosterShown } from '../../helpers/player/androidFullscreen'
 import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 import { defineComponent, getCurrentInstance, inject, markRaw, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -125,7 +126,7 @@ import {
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
 import { createCleanupSignal } from '../../helpers/abortable'
-import { loadDeArrowBranding } from '../../helpers/sponsorblock'
+import { getDeArrowThumbnail, getDeArrowTitle, loadDeArrowBranding, loadDeArrowDetails, usesDeArrowThumbnails } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
   sortCaptions,
@@ -547,6 +548,8 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
+      /** @type {Set<string>} the IDs of the videos that change to the WEB streams for the Stable Volume setting, not for a picked track */
+      automaticAudioTracks: markRaw(new Set()),
       /**
        * The labels of the audio tracks that need the WEB client's streams, by the ID of the videos that changed to those
        * @type {Map<string, Set<string>>}
@@ -607,6 +610,12 @@ export default defineComponent({
       videoMetadataIncomplete: false,
       /** @type {Set<string>} videos whose watched mark is still being written */
       watchedMarkPendingVideoIds: new Set(),
+      /**
+       * The data scopes whose history this playback marked the video watched in.
+       * Each playback marks it once, so unmarking it stays.
+       * @type {Set<string | null>}
+       */
+      watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
     }
@@ -788,13 +797,16 @@ export default defineComponent({
         !this.waitingForConnection && !this.customShortsPlayerActive && this.isTabPresented !== false &&
         (this.isFamilyFriendly !== false || !this.showFamilyFriendlyOnly)
     },
+    posterShownInFullWindow: function () {
+      return this.loadingInFullWindow && this.streamPlaceholderShown
+    },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.
       if (this.tvLayout) return 'fullwindow_always_on'
       const mode = this.$store.getters.getDefaultViewingMode
       // Android offers its rotation fullscreen, which needs no user gesture.
-      const capacitorModes = process.env.IS_IOS ? ['theatre'] : ['theatre', 'fullscreen', 'fullscreen_always_on']
-      return process.env.IS_CAPACITOR && !capacitorModes.includes(mode)
+      const mobileModes = process.env.IS_ANDROID ? ['theatre', 'fullscreen', 'fullscreen_always_on'] : ['theatre']
+      return usesMobilePlayer && !mobileModes.includes(mode)
         ? 'default'
         : mode
     },
@@ -947,10 +959,36 @@ export default defineComponent({
     deArrowLookupVideoId: function () {
       return this.useDeArrowTitles && !this.isOffline ? this.videoId : null
     },
+    /**
+     * The other videos the page and player show outside of cards, and whether
+     * they need thumbnails. As text, so that equal lists aren't looked up again.
+     */
+    deArrowLookupOtherVideos: function () {
+      const thumbnails = usesDeArrowThumbnails()
+      if ((!this.useDeArrowTitles && !thumbnails) || this.isOffline) return ''
+      return [
+        thumbnails ? 'thumbnails' : 'titles',
+        this.nextQueuedVideo?.videoId,
+        this.upNextPromptVideo?.videoId,
+        this.autoplayCountdown?.video.videoId,
+        ...this.endScreenRecommendations.map(video => video.videoId),
+        ...(this.hideEndScreenAnnotations ? [] : this.videoAnnotations).map(annotation => annotation.videoId),
+      ].join(' ')
+    },
+    shownVideoAnnotations: function () {
+      return this.videoAnnotations.map(annotation => {
+        const title = getDeArrowTitle(annotation.videoId) ?? annotation.title
+        const thumbnail = getDeArrowThumbnail(annotation.videoId) ?? annotation.thumbnail
+        return { ...annotation, title, thumbnail }
+      })
+    },
+    nextQueuedVideoTitle: function () {
+      return getDeArrowTitle(this.nextQueuedVideo?.videoId) ?? this.nextQueuedVideo?.title
+    },
     /** DeArrow's title, when it differs from the creator's */
     deArrowTitle: function () {
-      if (!this.useDeArrowTitles || !this.videoTitle) return null
-      const title = this.$store.getters.getDeArrowCache[this.videoId]?.title
+      if (!this.videoTitle) return null
+      const title = getDeArrowTitle(this.videoId)
       return title && this.videoTitle.localeCompare(title, undefined, { sensitivity: 'accent' }) !== 0 ? title : null
     },
     /**
@@ -1009,6 +1047,9 @@ export default defineComponent({
         if (videoId !== null && !this.isIncognitoTab) markVideoNotificationsRead(videoId)
       }
     },
+    // The tracks that the streams lack can arrive before or after the player reports its own.
+    webStableVolumeTrack: 'playPreferredStableVolume',
+    '$store.getters.getPreferStableVolume': 'forgetPreferredStableVolume',
     // The late /next response can replace the description chapters of the
     // /player response with a different list, even while the video is paused.
     videoChapters() {
@@ -1065,6 +1106,13 @@ export default defineComponent({
     deArrowLookupVideoId: {
       handler(videoId, _previous, onCleanup) {
         if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId, createCleanupSignal(onCleanup))
+      },
+      immediate: true
+    },
+    deArrowLookupOtherVideos: {
+      handler(videos, _previous, onCleanup) {
+        const signal = createCleanupSignal(onCleanup)
+        for (const videoId of videos.split(' ')) loadDeArrowDetails(videoId, signal)
       },
       immediate: true
     },
@@ -1180,6 +1228,13 @@ export default defineComponent({
       handler(covers) {
         if (covers) this.fullWindowCover.show(this.handleBackWhileLoading, this.startInline)
         else this.fullWindowCover.hide()
+      }
+    },
+    posterShownInFullWindow: {
+      // The previous player hands its fullscreen over in the same render.
+      flush: 'post',
+      handler(shown) {
+        setAndroidRotationFullscreenPosterShown(this.$el, shown)
       }
     },
     isTabPresented: {
@@ -1579,6 +1634,7 @@ export default defineComponent({
         if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
           this.watchedPlaylistVideoRemoval = null
+          this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
           this.playbackRecovery.resetForVideo()
@@ -3333,8 +3389,7 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        // Like the watched mark still on its way, which this record must not undo
-        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
+        this.addToHistory(currentTime)
         return
       }
       const payload = {

@@ -51,6 +51,7 @@ function audioChoice(vm) {
     picked: vm.pickedAudioTracks.get(vm.videoId) ?? null,
     channelLanguage: typeof channelLanguage === 'string' && channelLanguage !== '' ? channelLanguage : null,
     dubLanguages: store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null,
+    stableVolume: store.getters.getPreferStableVolume,
   }
 }
 
@@ -184,6 +185,6 @@ export function mediaInfo(vm) {
     popularity: vm.videoPopularity,
     annotations: vm.hideEndScreenAnnotations
       ? []
-      : vm.videoAnnotations.map((/** @type {any} */ annotation) => ({ ...annotation, route: resolveRoute(annotation.route).fullPath })),
+      : vm.shownVideoAnnotations.map((/** @type {any} */ annotation) => ({ ...annotation, route: resolveRoute(annotation.route).fullPath })),
   }
 }

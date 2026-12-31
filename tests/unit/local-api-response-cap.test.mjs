@@ -47,7 +47,7 @@ function makeLocalApiFetch(fetch) {
     warmLocalVisitorData: () => {},
     limitResponseBody,
     MAX_PLATFORM_RESPONSE_BYTES,
-    fetch
+    fetchFromBackend: fetch
   })
 }
 

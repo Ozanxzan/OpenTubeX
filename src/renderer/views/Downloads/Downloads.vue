@@ -192,6 +192,8 @@
         :key="download.id"
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
+        windowed
+        :first-screen="index < FIRST_SCREEN_ROWS"
         @focusin="onCanceledRowFocus(index)"
         @clear="clearDownloads([download.id])"
         @retry="retryDownload(download)"
@@ -262,6 +264,14 @@
             :icon="['fas', 'folder-open']"
             @click="openLocalVodPrompt"
           />
+          <!-- Both apps only exist for Android, so iOS doesn't offer it -->
+          <FtButton
+            v-if="!IS_IOS"
+            variant="text"
+            :label="t('Downloads.Import From App.Title')"
+            :icon="['fas', 'file-arrow-down']"
+            @click="openImportPrompt"
+          />
         </FtFlexBox>
       </div>
     </FtPrompt>
@@ -269,6 +279,10 @@
       v-if="showLocalVodPrompt && enableDownloads"
       @added="handleLocalVodAdded"
       @close="showLocalVodPrompt = false"
+    />
+    <ImportDownloadsPrompt
+      v-if="showImportPrompt && enableDownloads"
+      @close="showImportPrompt = false"
     />
     <WatchVideoDownloadPrompt
       v-if="enableDownloads && selectedDownloadUrl"
@@ -292,6 +306,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AddLocalTwitchVodPrompt from './AddLocalTwitchVodPrompt.vue'
 import DownloadRow from './DownloadRow.vue'
+import ImportDownloadsPrompt from './ImportDownloadsPrompt.vue'
 import DownloadRemovePrompt from '../../components/DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
@@ -325,12 +340,14 @@ const FIRST_SCREEN_ROWS = 20
 // hold far more rows than a window shows. Finished rows also window on
 // native, but the web build mounts every rendered row in full.
 const DOWNLOADS_PER_PAGE = 50
+const IS_IOS = !!process.env.IS_IOS
 
 const { locale, t } = useI18n()
 const router = useRouter()
 const pendingRemoval = ref(null)
 const showUrlPrompt = ref(false)
 const showLocalVodPrompt = ref(false)
+const showImportPrompt = ref(false)
 const downloadUrl = ref('')
 const selectedDownloadUrl = ref('')
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -560,6 +577,11 @@ function openLocalVodPrompt() {
   showLocalVodPrompt.value = true
 }
 
+function openImportPrompt() {
+  showUrlPrompt.value = false
+  showImportPrompt.value = true
+}
+
 function handleLocalVodAdded() {
   showLocalVodPrompt.value = false
   refreshDownloads().catch(error => console.warn('Could not refresh download history', error))
@@ -569,6 +591,7 @@ watch(enableDownloads, enabled => {
   if (!enabled) {
     showUrlPrompt.value = false
     showLocalVodPrompt.value = false
+    showImportPrompt.value = false
     selectedDownloadUrl.value = ''
   }
 })
@@ -586,6 +609,7 @@ watch(() => store.getters.getSettingsWindowOpen, open => {
   } else if (!store.getters.getSettingsWindowMinimized) {
     showUrlPrompt.value = false
     showLocalVodPrompt.value = false
+    showImportPrompt.value = false
     selectedDownloadUrl.value = ''
     pendingRemoval.value = null
     // The cached window keeps this view, so its paged sections start from

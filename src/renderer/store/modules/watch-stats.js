@@ -1,13 +1,16 @@
 import { DBWatchStatsHandlers, getDataScope } from '../../../datastores/handlers/index'
 
-import { createWatchStatsReset, savedWatchStatsReset } from '../../helpers/sync-watch-stats'
+import { createWatchStatsReset, replacedWatchStatsDays, savedWatchStatsReset, syncedWatchStatsAvailable, syncedWatchStatsImports } from '../../helpers/sync-watch-stats'
 import { addChannelWatchTime, channelWatchDaysFromRecords, normalizeWatchTimeSource } from '../../helpers/watchStatsChannels'
 import { isValidDateKey } from '../../helpers/watchStatsPeriods'
+import { channelsWithoutSyncedImports, daysWithoutSyncedImports } from '../../helpers/watchStatsImports'
 
 const state = {
   watchSecondsByDate: {},
   /** @type {Record<string, import('../../helpers/watchStatsChannels').ChannelWatchTime[]>} */
   watchChannelsByDate: {},
+  // The days that backups added watch time to
+  importedWatchStats: [],
   watchStatsLoaded: false,
   syncedWatchStats: [],
   hasHistoricalWatchTimeEstimate: false,
@@ -22,12 +25,33 @@ const getters = {
     return savedWatchStatsReset(rootState.settings, rootGetters.getActiveDataScope ?? null)
   },
 
-  getWatchSecondsByDate(state) {
+  getSyncedWatchStatsImports(state, getters, rootState) {
+    return state.importedWatchStats.length > 0 && syncedWatchStatsAvailable(getters)
+      ? syncedWatchStatsImports(state.importedWatchStats, state.syncedWatchStats, rootState.settings.syncServerDeviceId, getters.getActiveWatchStatsReset)
+      : new Map()
+  },
+
+  /** Everything saved on this device, including imported time that another synced device counts */
+  getSavedWatchSecondsByDate(state) {
     return state.watchSecondsByDate
   },
 
-  getWatchChannelsByDate(state) {
-    return state.watchChannelsByDate
+  /** This device's watch time. Imported time that another synced device counts belongs to that one. */
+  getWatchSecondsByDate(state, getters) {
+    return daysWithoutSyncedImports(state.watchSecondsByDate, getters.getSyncedWatchStatsImports)
+  },
+
+  getWatchChannelsByDate(state, getters) {
+    return channelsWithoutSyncedImports(state.watchChannelsByDate, getters.getSyncedWatchStatsImports)
+  },
+
+  /** This device's days after replacing a synced one. Only then do its larger totals include imported time. */
+  getWatchSecondsAfterReplacing(state, getters, rootState) {
+    return (deviceId, overlap) => replacedWatchStatsDays(state.syncedWatchStats, rootState.settings.syncServerDeviceId, deviceId, overlap, {
+      days: state.watchSecondsByDate,
+      imports: state.importedWatchStats,
+      reset: getters.getActiveWatchStatsReset,
+    })
   },
 
   getSyncedWatchStats(state) {
@@ -141,6 +165,7 @@ const mutations = {
         .map(({ date, seconds }) => [date, seconds])
     )
     state.watchChannelsByDate = channelWatchDaysFromRecords(records)
+    state.importedWatchStats = records.flatMap(({ date, imports }) => imports && isValidDateKey(date) ? [{ date, imports }] : [])
     state.watchStatsLoaded = true
   },
 
@@ -170,6 +195,7 @@ const mutations = {
   clearWatchStats(state) {
     state.watchSecondsByDate = {}
     state.watchChannelsByDate = {}
+    state.importedWatchStats = []
     state.watchStatsLoaded = false
     state.hasHistoricalWatchTimeEstimate = false
     state.historicalWatchTimePlaybackSpeed = null
@@ -178,6 +204,7 @@ const mutations = {
   resetWatchStats(state, resetAt) {
     state.watchSecondsByDate = {}
     state.watchChannelsByDate = {}
+    state.importedWatchStats = []
     state.hasHistoricalWatchTimeEstimate = false
     state.historicalWatchTimePlaybackSpeed = null
     state.watchStatsResetAt = resetAt

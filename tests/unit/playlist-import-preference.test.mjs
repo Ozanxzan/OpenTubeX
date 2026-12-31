@@ -8,6 +8,7 @@ import { normalizeImportedPlaylistVideos } from '../../src/renderer/helpers/exte
 import { mergeImportedPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
 import { readImportFileText } from '../../src/renderer/helpers/import/records.js'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
+import { getQuickBookmarkIconValue } from '../../src/renderer/helpers/quickBookmarkIcons.js'
 import { setUpComposable } from '../helpers/mount-component.mjs'
 
 /**
@@ -24,6 +25,7 @@ const setUpImports = ({ dispatch, ...stand }) => setUpComposable('src/renderer/c
     mergeSourceRead,
     mergeImportedPlaylist,
     readImportFileText,
+    getQuickBookmarkIconValue,
     getDataScope: () => null,
     dataScopeLoading: () => null,
     store: { getters: { getActiveDataScope: null }, dispatch },
@@ -36,7 +38,8 @@ const setUpImports = ({ dispatch, ...stand }) => setUpComposable('src/renderer/c
 
 for (const [preference, existing] of [[undefined, true], [false, true], [true, false]]) {
   test(`playlist import retains preference ${preference} with an existing playlist ${existing}`, async () => {
-    const imported = { _id: 'custom', playlistName: 'My playlist', videos: [{ videoId: 'new-a', title: 'A', lengthSeconds: 60, timeAdded: 1 }, { videoId: 'new-b', title: 'B', lengthSeconds: 60, timeAdded: 1 }], ...(preference === undefined ? {} : { addVideosToTop: preference }) }
+    const quickBookmarkIcon = { type: 'emoji', value: '🎵' }
+    const imported = { _id: 'custom', playlistName: 'My playlist', quickBookmarkIcon, videos: [{ videoId: 'new-a', title: 'A', lengthSeconds: 60, timeAdded: 1 }, { videoId: 'new-b', title: 'B', lengthSeconds: 60, timeAdded: 1 }], ...(preference === undefined ? {} : { addVideosToTop: preference }) }
     const current = { _id: 'custom', playlistName: 'My playlist', videos: [{ videoId: 'existing', title: 'Existing', lengthSeconds: 60, timeAdded: 1 }], addVideosToTop: true }
     const toasts = []
     const writes = []
@@ -55,6 +58,7 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
     assert.equal(writes.length, 1)
     const playlist = existing ? mergeImportedPlaylist(current, writes[0].payload.playlist, writes[0].payload.mode) : writes[0].payload[0]
     assert.equal(playlist.addVideosToTop, preference === undefined && existing ? true : preference)
+    assert.deepEqual(playlist.quickBookmarkIcon, quickBookmarkIcon)
     assert.ok(toasts.every(toast => !toast.message.includes('Unknown data key')))
     const expected = !existing ? ['new-a', 'new-b'] : playlist.addVideosToTop ? ['new-a', 'new-b', 'existing'] : ['existing', 'new-a', 'new-b']
     assert.deepEqual(Array.from(playlist.videos, video => video.videoId), expected)

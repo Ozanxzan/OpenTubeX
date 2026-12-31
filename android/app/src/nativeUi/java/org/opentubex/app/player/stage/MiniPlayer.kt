@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -70,6 +71,7 @@ import org.opentubex.app.design.Otx
 import org.opentubex.app.design.awaitEventOf
 import org.opentubex.app.design.elevation
 import org.opentubex.app.design.iconSizeFor
+import org.opentubex.app.design.inert
 import org.opentubex.app.design.rememberHaptics
 import org.opentubex.app.design.userText
 import org.opentubex.app.player.WatchHandle
@@ -77,11 +79,15 @@ import org.opentubex.app.player.WatchSessions
 import org.opentubex.app.player.controls.ExactTouchTarget
 import org.opentubex.app.player.controls.FollowPosition
 import org.opentubex.app.player.controls.formatTime
+import org.opentubex.app.player.controls.hasEnded
 import org.opentubex.app.player.controls.rememberLook
 import org.opentubex.app.player.engine.PlayerState
 import org.opentubex.app.player.menu.PlayerActions
 import org.opentubex.app.player.model.PlayerModel
 import org.opentubex.app.player.overlays.Artwork
+import org.opentubex.app.player.overlays.AutoplayCountdown
+import org.opentubex.app.player.overlays.END_SCREEN_BOTTOM
+import org.opentubex.app.player.overlays.EndScreen
 import org.opentubex.app.player.overlays.Poster
 import org.opentubex.app.shell.PlayerSlot
 import org.opentubex.app.shell.keys.entersPageAbove
@@ -165,9 +171,41 @@ private fun MovingPicture(model: PlayerModel, state: PlayerState) {
                 val placeable = measurable.measure(Constraints.fixed(max(1, bounds.width.roundToInt()), max(1, bounds.height.roundToInt())))
                 layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(bounds.left.roundToInt(), bounds.top.roundToInt()) }
             },
-        ) { Picture(model, state, isActive = true, covers = PlayerStage.mini.progress > 0.02f) }
+        ) {
+            Picture(model, state, isActive = true, covers = PlayerStage.mini.progress > 0.02f)
+            MovingEnd(model, state)
+        }
     }
 }
+
+/** What the page shows over the picture at the end of the video, which leaves with it. The bar has no room for it. */
+@Composable
+private fun MovingEnd(model: PlayerModel, state: PlayerState) {
+    val countdown = model.page.countdown
+    if (countdown == null && (model.isShorts || !hasEnded(model, state))) return
+    Box(Modifier.fillMaxSize().clipToBounds().graphicsLayer { alpha = ((1 - PlayerStage.mini.progress) / END_FADE).coerceIn(0f, 1f) }) {
+        Box(
+            // Keeps the layout that it has on the page, and only gets smaller.
+            Modifier.layout { measurable, constraints ->
+                val page = PlayerStage.mini.pageBounds
+                val placeable = measurable.measure(Constraints.fixed(max(1, page.width.roundToInt()), max(1, page.height.roundToInt())))
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    val scale = max(constraints.maxWidth / placeable.width.toFloat(), constraints.maxHeight / placeable.height.toFloat())
+                    placeable.placeWithLayer((constraints.maxWidth - placeable.width) / 2, (constraints.maxHeight - placeable.height) / 2) {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                }
+            }.inert(),
+        ) {
+            if (countdown != null) AutoplayCountdown(countdown, onCancel = {}, onPlay = {})
+            else EndScreen(model, top = 0.dp, bottom = END_SCREEN_BOTTOM, onOpen = {}, onReplay = {})
+        }
+    }
+}
+
+/** The part of the way at the bar in which the end screen gives way to the picture. */
+private const val END_FADE = 0.4f
 
 @Composable
 private fun Picture(model: PlayerModel, state: PlayerState, isActive: Boolean, covers: Boolean) {
@@ -214,7 +252,7 @@ private fun Bar(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     if (!resting) return@awaitEachGesture
                     val onButton = down.isConsumed
-                    val velocity = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+                    val velocity = VelocityTracker().apply { addPointerInputChange(down) }
                     var way = Way.Undecided
                     var moved = Offset.Zero
                     var isPast = false
@@ -222,7 +260,7 @@ private fun Bar(
                         while (true) {
                             val event = awaitEventOf(down.id) ?: return@awaitEachGesture undo(way)
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            velocity.addPosition(change.uptimeMillis, change.position)
+                            velocity.addPointerInputChange(change)
                             moved = change.position - down.position
                             if (!change.pressed) {
                                 val elapsed = max(1L, change.uptimeMillis - down.uptimeMillis)

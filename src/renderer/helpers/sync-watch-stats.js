@@ -2,6 +2,7 @@ import { DBWatchStatsHandlers } from '../../datastores/handlers/index.js'
 import { getCurrentSyncServerDeviceInfo } from './sync-server-sessions.js'
 import { channelWatchDaysFromRecords, combineChannelWatchDays, normalizeChannelWatchDays } from './watchStatsChannels.js'
 import { isValidDateKey } from './watchStatsPeriods.js'
+import { channelsWithoutSyncedImports, daysWithoutSyncedImports, findSyncedImports } from './watchStatsImports.js'
 
 function findWatchStatsDevice(device, deviceId) {
   if (device.deviceId === deviceId) return device
@@ -12,7 +13,49 @@ export function containsWatchStatsDevice(device, deviceId) {
   return Boolean(findWatchStatsDevice(device, deviceId))
 }
 
-export function combineWatchStatsDays(current, previous, overlap) {
+/**
+ * What the other synced devices already count of the watch time that backups
+ * brought to this one. Devices that this one replaced with the larger total of
+ * each day are compared with all of its time instead.
+ * @param {{ date: string, imports?: import('./watchStatsImports.js').WatchStatsImport[] }[]} records
+ * @param {object[]} devices
+ * @param {string} currentDeviceId
+ * @param {object | null} [localReset] the last reset of this device, which it may not have synced yet
+ */
+export function syncedWatchStatsImports(records, devices, currentDeviceId, localReset = null) {
+  localReset = resolveWatchStatsReset(devices, currentDeviceId, localReset)
+  const sources = []
+  const countedDays = (device, groupReset = null) => watchStatsDeviceDays(device, undefined, undefined, null, groupReset)
+  // Time that this device's own group adds up counts in full, so it has no shared total.
+  const collect = (device, groupReset, group) => {
+    if (device.deviceId !== currentDeviceId) {
+      const own = countedDays({ ...device, replacedDevices: [] },
+        groupReset && Object.hasOwn(groupReset.baselines, device.deviceId) ? groupReset : null)
+      sources.push({ deviceId: device.deviceId, resetId: device.reset?.id ?? null, days: DAYS.read(device), counted: own, free: {}, group: group ?? { days: own, used: {} } })
+    }
+    for (const replaced of device.replacedDevices ?? []) {
+      if (group || replaced.overlap === 'sum') collect(replaced, groupReset, group)
+    }
+  }
+  for (const device of devices) {
+    collect(device, watchStatsGroupReset(device, currentDeviceId, localReset),
+      containsWatchStatsDevice(device, currentDeviceId) ? null : { days: countedDays(device), used: {} })
+  }
+  return findSyncedImports(records, sources)
+}
+
+/** This device's seconds per day, without imported ones that another synced device counts. */
+export function ownWatchStatsDays(records, devices, currentDeviceId, localReset) {
+  // A day an old restore or a corrupt datastore holds is not a day the
+  // statistics can show, and an impossible one hangs the Stats period.
+  const valid = records.filter(({ date, seconds }) => isValidDateKey(date) && Number.isFinite(seconds) && seconds >= 0)
+  return daysWithoutSyncedImports(
+    Object.fromEntries(valid.map(({ date, seconds }) => [date, seconds])),
+    syncedWatchStatsImports(valid, devices, currentDeviceId, localReset)
+  )
+}
+
+function combineWatchStatsDays(current, previous, overlap) {
   if (!['max', 'sum'].includes(overlap)) throw new Error('Invalid watch stats overlap rule')
   const days = { ...current }
   for (const [date, seconds] of Object.entries(previous)) {
@@ -193,11 +236,11 @@ function withoutChannels({ channels: _channels, ...device }) {
 }
 
 export function mergeWatchStats(remote, localRecords, deviceId, deviceName, platform, reset = null) {
-  const days = Object.fromEntries(localRecords
-    .filter(({ date, seconds }) => isValidDateKey(date) && Number.isFinite(seconds) && seconds >= 0)
-    .map(({ date, seconds }) => [date, seconds]))
-  const channels = channelWatchDaysFromRecords(localRecords)
-  reset = resolveWatchStatsReset(Array.isArray(remote) ? remote : [], deviceId, reset)
+  const remoteDevices = Array.isArray(remote) ? remote : []
+  reset = resolveWatchStatsReset(remoteDevices, deviceId, reset)
+  const days = ownWatchStatsDays(localRecords, remoteDevices, deviceId, reset)
+  const channels = channelsWithoutSyncedImports(channelWatchDaysFromRecords(localRecords),
+    syncedWatchStatsImports(localRecords, remoteDevices, deviceId, reset))
   const ownDevice = {
     deviceId,
     deviceName,
@@ -227,6 +270,24 @@ export function replaceWatchStatsDevice(devices, currentDeviceId, sourceDeviceId
   return devices.filter(device => device !== source).map(device => device === target
     ? { ...target, replacedDevices: [...(target.replacedDevices ?? []), { ...source, overlap, replacedAt }] }
     : device)
+}
+
+/**
+ * What this device's days would be after replacing another one.
+ * @param {object[]} devices
+ * @param {string} currentDeviceId
+ * @param {string} sourceDeviceId
+ * @param {'max' | 'sum'} overlap
+ * @param {{ days: Record<string, number>, imports: object[], reset: object | null }} local
+ */
+export function replacedWatchStatsDays(devices, currentDeviceId, sourceDeviceId, overlap, { days, imports, reset }) {
+  const contains = device => containsWatchStatsDevice(device, currentDeviceId)
+  // An offline reset clears only what was combined before the replacement.
+  reset = resolveWatchStatsReset(devices, currentDeviceId, reset)
+  const synced = devices.some(contains) ? devices : [...devices, { deviceId: currentDeviceId, days: {} }]
+  const replaced = replaceWatchStatsDevice(synced, currentDeviceId, sourceDeviceId, overlap, 0)
+  const own = daysWithoutSyncedImports(days, syncedWatchStatsImports(imports, replaced, currentDeviceId, reset))
+  return watchStatsDeviceDays(replaced.find(contains), currentDeviceId, own, reset)
 }
 
 /**

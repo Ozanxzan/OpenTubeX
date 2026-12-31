@@ -19,7 +19,7 @@ test('the web build requests YouTube without cookies or a script User-Agent', as
     limitResponseBody,
     MAX_PLATFORM_RESPONSE_BYTES,
     URL,
-    fetch: async (input, init) => {
+    fetchFromBackend: async (input, init) => {
       requests.push({ input, init })
       return new Response('{}')
     }

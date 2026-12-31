@@ -180,6 +180,14 @@
               "icon": ["fas", "lock"]
             },
             {
+              "id": "batteryExemption",
+              "control": "switch",
+              "labelKey": "Settings.Player Settings.Unrestricted Battery Use",
+              "descriptionKey": "Tooltips.Player Settings.Unrestricted Battery Use",
+              "icon": ["fas", "battery-charging"],
+              "visibleWhen": "!getters.getTelevisionDevice"
+            },
+            {
               "id": "switchToAudioInBackground",
               "control": "switch",
               "settingId": "switchToAudioInBackground",
@@ -227,6 +235,14 @@
               "labelKey": "Settings.Player Settings.Normalize Loudness",
               "tooltipKey": "Tooltips.Player Settings.Normalize Loudness",
               "icon": ["fas", "bars-progress"]
+            },
+            {
+              "id": "preferStableVolume",
+              "control": "switch",
+              "settingId": "preferStableVolume",
+              "labelKey": "Settings.Player Settings.Prefer Stable Volume",
+              "tooltipKey": "Tooltips.Player Settings.Prefer Stable Volume",
+              "icon": ["fas", "sliders"]
             },
             {
               "id": "pauseWhenMuted",
@@ -387,6 +403,16 @@
               "max": 10,
               "step": 0.05,
               "unit": "x"
+            },
+            {
+              "id": "rememberPlaybackSpeed",
+              "control": "switch",
+              "settingId": "rememberPlaybackSpeed",
+              "labelKey": "Settings.Player Settings.Remember Playback Speed",
+              "descriptionKey": "Settings.Player Settings.Remember Playback Speed Description",
+              "tooltipKey": "Tooltips.Player Settings.Remember Playback Speed",
+              "icon": ["fas", "clock-rotate-left"],
+              "enabledWhen": "!(getters.getEnableChannelSettings && getters.getAutoUpdateChannelPlaybackSpeeds)"
             },
             {
               "id": "maxVideoPlaybackRate",

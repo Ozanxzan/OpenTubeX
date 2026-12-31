@@ -640,15 +640,14 @@ import { createCleanupSignal } from '../../helpers/abortable.js'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
-import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
-import { withThumbnail } from '../../helpers/notificationHistory'
+import { removeWatchedVideoNotifications, withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
-import { getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
+import { getDeArrowTitle, getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
@@ -822,8 +821,7 @@ const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
   : uploadedTime.value)
 const isLive = ref(false)
 const isPremiere = ref(false)
-/** Channels on the AiSList warnlist are labelled instead of being hidden */
-const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, props.data))
+const isAiSlopWarned = computed(() => store.getters.getIsAiSlopLabeled(props.data))
 const isUpcoming = ref(false)
 const isStation = ref(false)
 const showDownloadPrompt = ref(false)
@@ -2183,7 +2181,7 @@ const watchPageLinkQuery = computed(() => {
 })
 
 // The title the watch page shows, which follows DeArrow even after this card's toggle
-const watchTabTitle = computed(() => (useDeArrowTitles.value && deArrowCache.value?.title) || title.value)
+const watchTabTitle = computed(() => getDeArrowTitle(id.value) ?? title.value)
 
 const watchVideoRouterLink = computed(() => ({
   path: `/watch/${id.value}`,
@@ -2363,6 +2361,8 @@ function handleChannelLinkClick(event) {
 
 function fetchDeArrowThumbnail(signal) {
   if (thumbnailPreference.value === 'hidden' || !showDeArrowThumbnail.value || !deArrowCache.value) { return }
+  // The player can have loaded it during the delay
+  if (deArrowCache.value.thumbnail != null) return
 
   loadDeArrowThumbnail(toRaw(deArrowCache.value), signal)
 }
@@ -2723,6 +2723,7 @@ async function markAsWatched(fullySeen = false) {
     showHistoryUpdateFailed()
     return
   }
+  removeWatchedVideoNotifications([videoId])
   // The card shows another video now, whose thumbnail the toast would show.
   if (id.value !== videoId) return
 

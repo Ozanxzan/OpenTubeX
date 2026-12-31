@@ -20,6 +20,7 @@ import { isPlaylistSortOrder } from '../helpers/playlists'
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../helpers/playlist-preferences-sync'
 import { mergeSourceRead } from '../helpers/playlist-source'
 import { normalizePlaylistThumbnail } from '../helpers/playlist-thumbnails'
+import { getQuickBookmarkIconValue } from '../helpers/quickBookmarkIcons'
 import {
   convertLibreTubeSubscriptions,
   detectSubscriptionJsonFormat,
@@ -1428,8 +1429,17 @@ export function useDataTransfer() {
   async function importExternalPlaylist(playlist, matchByVideoId = false) {
     const existing = allPlaylists.value.find(item => item.playlistName === playlist.playlistName)
     if (existing !== undefined) {
+      const hasOwnDescription = existing.description !== undefined &&
+        !store.state.playlists.defaultPlaylists.some(item => item._id === existing._id && item.description === existing.description)
       const saved = await store.dispatch('mergeImportedPlaylist', {
-        playlist: { ...playlist, _id: existing._id },
+        playlist: {
+          ...playlist,
+          _id: existing._id,
+          createdAt: Math.min(existing.createdAt, playlist.createdAt ?? Infinity),
+          // An edited description stays. Leaving it out keeps the saved one
+          // when the merge writes, over the file's and any stale copy here.
+          ...(hasOwnDescription ? {} : { description: playlist.description ?? existing.description ?? '' }),
+        },
         mode: matchByVideoId ? 'videoId' : 'external',
       })
       if (saved) return
@@ -1622,6 +1632,7 @@ export function useDataTransfer() {
       'sortOrder',
       'sourcePlaylistId',
       'addNewSourceVideos',
+      'quickBookmarkIcon',
     ]
 
     const optionalKeys = ['_id', 'description', 'createdAt', ...optionKeys, 'sourceRead']
@@ -1711,6 +1722,8 @@ export function useDataTransfer() {
           }
         } else if (key === 'removeWatchedVideosThreshold') {
           playlistObject.removeWatchedVideosThreshold = normalizeRemoveWatchedVideosThreshold(playlistData.removeWatchedVideosThreshold)
+        } else if (key === 'quickBookmarkIcon') {
+          playlistObject.quickBookmarkIcon = getQuickBookmarkIconValue(playlistData)
         } else if (key === 'sourcePlaylistId') {
           if (typeof playlistData.sourcePlaylistId === 'string' && playlistData.sourcePlaylistId !== '') {
             playlistObject.sourcePlaylistId = playlistData.sourcePlaylistId

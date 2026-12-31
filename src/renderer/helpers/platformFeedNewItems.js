@@ -12,8 +12,9 @@ const LIMIT_PER_CHANNEL = 3
 /**
  * The videos or clips of a freshly loaded channel to announce: those that
  * appeared since its previous load. A channel that never loaded them has
- * nothing to compare to, so it announces nothing.
- * @template {{ id: string, published?: number | null }} T
+ * nothing to compare to, so it announces nothing. Scheduled videos are only
+ * announced by the first load after their release.
+ * @template {{ id: string, published?: number | null, isUpcoming?: boolean }} T
  * @param {T[]} items the loaded videos or clips of the channel
  * @param {T[]} previousItems the cached ones of its previous load
  * @param {ReadonlySet<string> | null} knownIds the IDs of the ones it listed
@@ -29,16 +30,17 @@ const LIMIT_PER_CHANNEL = 3
  */
 export function findAnnouncedPlatformItems(items, previousItems, knownIds, { newerOnly = false, isMarked = () => false, now = Date.now() } = {}) {
   if (knownIds === null) return []
-  const previousIds = new Set(previousItems.map(item => item.id))
+  const released = previousItems.filter(item => !item.isUpcoming)
+  const previousIds = new Set(released.map(item => item.id))
   const newestBefore = newerOnly
-    ? Math.max(-Infinity, ...previousItems.map(item => typeof item.published === 'number' && Number.isFinite(item.published) ? item.published : -Infinity))
+    ? Math.max(-Infinity, ...released.map(item => typeof item.published === 'number' && Number.isFinite(item.published) ? item.published : -Infinity))
     : -Infinity
   const announcedIds = new Set()
   return items
     .filter(item => {
       const published = item.published
       // A scheduled item is not news yet, and a page can list an item twice.
-      if (announcedIds.has(item.id) || previousIds.has(item.id) || knownIds.has(item.id) || isMarked(item) ||
+      if (item.isUpcoming || announcedIds.has(item.id) || previousIds.has(item.id) || knownIds.has(item.id) || isMarked(item) ||
         typeof published !== 'number' || !Number.isFinite(published) || published <= newestBefore ||
         now - published > MAXIMUM_AGE_MS || published - now > MAXIMUM_FUTURE_MS) return false
       announcedIds.add(item.id)

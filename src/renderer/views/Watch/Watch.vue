@@ -154,7 +154,7 @@
               :captions="captions"
               :caption-translations="captionTranslations"
               :storyboard-src="videoStoryboardSrc"
-              :annotations="videoAnnotations"
+              :annotations="shownVideoAnnotations"
               :hide-annotations="hideEndScreenAnnotations"
               :end-screen-recommendations="endScreenRecommendations"
               :format="activeFormat"
@@ -259,7 +259,7 @@
               @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
               @video-quality-updated="updateVideoQuality"
               @video-quality-user-set="handleVideoQualityUserSet"
-              @audio-track-updated="value => currentAudioTrack = value"
+              @audio-track-updated="handleAudioTrackUpdated"
               @audio-track-user-set="handleAudioTrackUserSet"
               @subtitles-state-updated="updateSubtitlesState"
               @subtitles-state-user-set="handleSubtitlesStateUserSet"
@@ -1016,11 +1016,11 @@
           class="watchVideo"
         />
         <PhonePanelButton
-          v-if="phonePanelsEnabled && $store.getters.getNextQueuedVideo && !isLoading"
+          v-if="phonePanelsEnabled && nextQueuedVideo && !isLoading"
           class="watchVideo phoneQueueButton"
           :icon="['fas', 'queue']"
           :label="$t('Video.Queue')"
-          :preview="$store.getters.getNextQueuedVideo.title"
+          :preview="nextQueuedVideoTitle"
           :expanded="mobilePanel === 'queue'"
           @open="openPhonePanel('queue')"
         />

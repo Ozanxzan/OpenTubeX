@@ -9,6 +9,8 @@ import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.opentubex.app.core.tCount
+import org.opentubex.app.player.WatchSessions
+import org.opentubex.app.player.stage.PlayerStage.Place
 import org.opentubex.app.shell.Toast
 import org.opentubex.app.shell.overlays.ShellOverlays
 import org.opentubex.app.shell.tabs.TabStore
@@ -61,9 +63,30 @@ class BackgroundTabTest {
             assertFalse("The tab unloads at level $level", onMain { TabStore.session!!.tab(background)!!.isUnloaded })
         }
         @Suppress("DEPRECATION") app.onActivity { it.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
-        app.screen.waitFor(onMain { tCount("Tabs Unloaded To Free Memory", 1L) })
+        app.awaitMessage(onMain { tCount("Tabs Unloaded To Free Memory", 1L) })
         waitUntil("The tab unloads") { TabStore.session!!.tab(background)!!.isUnloaded }
         onMain { TabStore.activate(background) }
         app.screen.waitFor("Sample video 1")
+    }
+
+    /** Without its tab, the video would end. */
+    @Test fun theTabOfAPausedMiniPlayerStaysWhenMemoryIsShort() {
+        val route = app.player.addDownload()
+        app.launch()
+        app.open(route)
+        app.player.awaitPlaying()
+        val video = onMain { TabStore.active!!.id }
+        val other = onMain { TabStore.create("/history")!! }
+        app.player.awaitPlace(Place.Mini)
+        onMain { WatchSessions.player.pause() }
+        waitUntil("The tab no longer plays") { TabStore.session!!.tab(video)!!.let { !it.isPlaying && !it.isLoading } }
+        onMain { TabStore.create("/userplaylists") }
+        waitUntil("The other pages have loaded") { TabStore.session!!.tabs.none { it.isLoading } }
+
+        app.set("autoUnloadTabPercentage", 100)
+        @Suppress("DEPRECATION") app.onActivity { it.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
+        waitUntil("The other tab unloads") { TabStore.session!!.tab(other)!!.isUnloaded }
+        assertFalse("The tab of the video stays", onMain { TabStore.session!!.tab(video)!!.isUnloaded })
+        assertEquals(Place.Mini, app.player.place)
     }
 }
