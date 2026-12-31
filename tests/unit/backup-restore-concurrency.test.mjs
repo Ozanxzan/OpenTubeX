@@ -226,3 +226,43 @@ test('importing into a deleted playlist does not recreate it', async (t) => {
   assert.equal(saved, null)
   assert.equal(await db.playlists.findOneAsync({ _id: 'gone' }), null)
 })
+
+test('imported playlist saves keep the decided time, the edited description, and no import stamp', async (t) => {
+  const { db, Playlists } = await loadDatastoreHandlers(t)
+  await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', description: 'Edited here', createdAt: 1, lastUpdatedAt: 80, videos: [{ videoId: 'saved', playlistItemId: 'saved-item', timeAdded: 1 }] })
+  const imported = { _id: 'list', playlistName: 'List', lastUpdatedAt: 80, importedAt: 100, videos: [{ videoId: 'saved', timeAdded: 1 }] }
+  let saved = await Playlists.mergeImported(imported, 'external')
+  assert.equal(saved.lastUpdatedAt, 80)
+  assert.equal(saved.description, 'Edited here')
+  assert.equal(Object.hasOwn(saved, 'importedAt'), false)
+
+  saved = await Playlists.mergeImported({ ...imported, videos: [...imported.videos, { videoId: 'new', timeAdded: 2 }] }, 'external')
+  assert.equal(saved.lastUpdatedAt, 100)
+  assert.equal(Object.hasOwn(await db.playlists.findOneAsync({ _id: 'list' }), 'importedAt'), false)
+
+  await db.playlists.insertAsync({ _id: 'empty', playlistName: 'Empty', createdAt: 1, lastUpdatedAt: 80, videos: [] })
+  saved = await Playlists.mergeImported({ _id: 'empty', playlistName: 'Empty', lastUpdatedAt: 80, importedAt: 100, videos: [{ videoId: 'new', timeAdded: 2 }] }, 'external')
+  assert.equal(saved.lastUpdatedAt, 80)
+
+  // A fresher edit in another window is a floor the import cannot lower.
+  await db.playlists.updateAsync({ _id: 'list' }, { $set: { lastUpdatedAt: 120 } })
+  saved = await Playlists.mergeImported(imported, 'external')
+  assert.equal(saved.lastUpdatedAt, 120)
+  saved = await Playlists.mergeImported({ ...imported, videos: [...imported.videos, { videoId: 'newer', timeAdded: 3 }] }, 'external')
+  assert.equal(saved.lastUpdatedAt, 121)
+
+  // A corrupt saved time is repaired, not concatenated or kept as NaN.
+  await db.playlists.updateAsync({ _id: 'list' }, { $set: { lastUpdatedAt: '80' } })
+  saved = await Playlists.mergeImported({ ...imported, videos: [...imported.videos, { videoId: 'repair', timeAdded: 4 }] }, 'external')
+  assert.equal(saved.lastUpdatedAt, 100)
+})
+
+test('restoring a playlist description is authoritative only when the backup has one', async (t) => {
+  const { db, Playlists } = await loadDatastoreHandlers(t)
+  await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', description: 'Edited here', createdAt: 1, lastUpdatedAt: 80, videos: [] })
+  let saved = await Playlists.mergeBackup({ _id: 'list', playlistName: 'List', lastUpdatedAt: 90, importedAt: 100, videos: [] })
+  assert.equal(saved.description, 'Edited here')
+  assert.equal(Object.hasOwn(saved, 'importedAt'), false)
+  saved = await Playlists.mergeBackup({ _id: 'list', playlistName: 'List', description: '', lastUpdatedAt: 91, videos: [] })
+  assert.equal(saved.description, '')
+})

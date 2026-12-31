@@ -1428,25 +1428,29 @@ export function useDataTransfer() {
    */
   async function importExternalPlaylist(playlist, matchByVideoId = false) {
     const existing = allPlaylists.value.find(item => item.playlistName === playlist.playlistName)
+    let fallback = playlist
     if (existing !== undefined) {
-      const hasOwnDescription = existing.description !== undefined &&
+      const hasOwnDescription = typeof existing.description === 'string' &&
         !store.state.playlists.defaultPlaylists.some(item => item._id === existing._id && item.description === existing.description)
+      const { description: importedDescription, ...playlistWithoutDescription } = playlist
+      fallback = { ...playlist, description: hasOwnDescription ? existing.description : importedDescription ?? existing.description ?? '' }
       const saved = await store.dispatch('mergeImportedPlaylist', {
         playlist: {
-          ...playlist,
+          ...(hasOwnDescription ? playlistWithoutDescription : playlist),
           _id: existing._id,
           createdAt: Math.min(existing.createdAt, playlist.createdAt ?? Infinity),
-          // An edited description stays. Leaving it out keeps the saved one
-          // when the merge writes, over the file's and any stale copy here.
-          ...(hasOwnDescription ? {} : { description: playlist.description ?? existing.description ?? '' }),
+          // An edited description stays. Leaving the key out keeps the saved
+          // one when the merge writes, over the file's and any stale copy here.
+          ...(hasOwnDescription ? {} : { description: fallback.description }),
         },
         mode: matchByVideoId ? 'videoId' : 'external',
       })
       if (saved) return
       if (saved === false) throw new Error('Unable to save playlist')
-      // Deleted in another window meanwhile: import it as a new playlist.
+      // Deleted in another window meanwhile: recreate it with the edited
+      // description, not the file's.
     }
-    if (await store.dispatch('addPlaylist', playlist) !== true) {
+    if (await store.dispatch('addPlaylist', fallback) !== true) {
       throw new Error('Unable to save playlist')
     }
   }

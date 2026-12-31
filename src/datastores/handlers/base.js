@@ -1754,10 +1754,10 @@ class Playlists {
    * @returns {Promise<object | null>} the merged playlist as saved, or null when it is gone
    */
   static mergeImported(imported, mode = 'external') {
-    return this._mergePlaylist(imported, current => mergeImportedPlaylist(current, imported, mode))
+    return this._mergePlaylist(imported, current => mergeImportedPlaylist(current, imported, mode), true)
   }
 
-  static _mergePlaylist(imported, merge) {
+  static _mergePlaylist(imported, merge, trustMergedLastUpdatedAt = false) {
     return saveRestoredRecord(this.db.playlists, imported._id, current => {
       const merged = merge(current)
       if (merged === null) return { record: null }
@@ -1772,8 +1772,25 @@ class Playlists {
       // The restore stamps the time it started, so keep a later edit's time. Added
       // videos still change it, so that an addition checks its duplicates again.
       const addsVideos = current !== null && videos.length > (current.videos?.length ?? 0)
-      const record = { ...merged, videos, lastUpdatedAt: Math.max((current?.lastUpdatedAt ?? 0) + Number(addsVideos), merged.lastUpdatedAt ?? 0) }
-      if (!Number.isFinite(record.createdAt)) record.createdAt = record.lastUpdatedAt
+      const stamp = value => Number.isFinite(value) && value >= 0 ? value : undefined
+      const currentAt = stamp(current?.lastUpdatedAt)
+      const mergedAt = stamp(merged.lastUpdatedAt)
+      // An imported playlist's decided time is exact, unless another window
+      // edited it since: that fresher time is a floor, and added videos move
+      // it so a concurrent addition checks its duplicates again. Filling an
+      // empty playlist keeps the file time the helper decided.
+      const lastUpdatedAt = trustMergedLastUpdatedAt && addsVideos && (current?.videos?.length ?? 0) === 0
+        ? mergedAt ?? currentAt ?? now
+        : Math.max((currentAt ?? 0) + Number(addsVideos), mergedAt ?? currentAt ?? now)
+      const record = { ...merged, videos, lastUpdatedAt }
+      // An absent description has no opinion: keep the saved one, read fresh
+      // here. A backup's empty string still clears it, as a restore is authoritative.
+      if (record.description === undefined) {
+        if (typeof current?.description === 'string') record.description = current.description
+        else delete record.description
+      }
+      delete record.importedAt
+      if (!Number.isFinite(record.createdAt)) record.createdAt = Number.isFinite(current?.createdAt) ? current.createdAt : record.lastUpdatedAt
       const { videos: currentVideos = [], ...currentFields } = current ?? {}
       const fieldSnapshot = JSON.stringify(currentFields)
       return {

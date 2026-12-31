@@ -492,7 +492,7 @@ async function pullPlaylist(account, summary, force, restore = { name: false, de
   else if (previous?.youTube.description !== undefined) youTube.description = previous.youTube.description
 
   if (!previous) {
-    await store.dispatch('importPlaylist', {
+    if (!await store.dispatch('importPlaylist', {
       // The ID leads, as in the saved document, so later conditional saves can
       // compare the two.
       _id: `ft-playlist--${generateRandomUniqueId()}`,
@@ -503,7 +503,7 @@ async function pullPlaylist(account, summary, force, restore = { name: false, de
       // YouTube adds new likes at the start.
       ...(summary.playlistId === LIKED_VIDEOS ? { addVideosToTop: true } : {}),
       youTube
-    })
+    })) throw new Error('Could not save the playlist')
     return
   }
 

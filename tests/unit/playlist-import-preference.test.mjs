@@ -184,6 +184,7 @@ test('merging an imported playlist keeps its protection and tells duplicates apa
     playlistName: 'List',
     protected: true,
     createdAt: 1,
+    lastUpdatedAt: 20,
     videos: [
       { videoId: 'dup', playlistItemId: 'item-1', timeAdded: 1 },
       { videoId: 'dup', playlistItemId: 'item-2', timeAdded: 2 },
@@ -194,6 +195,7 @@ test('merging an imported playlist keeps its protection and tells duplicates apa
     playlistName: 'List',
     protected: false,
     createdAt: 99,
+    lastUpdatedAt: 80,
     videos: [
       { videoId: 'dup', playlistItemId: 'item-2', timeAdded: 2 },
       { videoId: 'dup', timeAdded: 1 },
@@ -202,15 +204,52 @@ test('merging an imported playlist keeps its protection and tells duplicates apa
   }
   const database = mergeImportedPlaylist(current, imported, 'database')
   assert.equal(database.protected, true)
+  // Without a separate import time, the imported stamp dates added videos in every mode.
+  assert.equal(database.lastUpdatedAt, 80)
+  assert.equal(mergeImportedPlaylist({ ...current, lastUpdatedAt: 80 }, { ...imported, lastUpdatedAt: 20 }, 'database').lastUpdatedAt, 20)
   assert.deepEqual(database.videos.map(video => video.playlistItemId), ['item-1', 'item-2', 'item-3'])
 
   const external = mergeImportedPlaylist(current, imported, 'external')
   assert.equal(external.protected, true)
   assert.equal(external.createdAt, 1)
   assert.equal(mergeImportedPlaylist({ ...current, createdAt: 99 }, { ...imported, createdAt: 1 }, 'external').createdAt, 1)
+  assert.equal(external.lastUpdatedAt, 80)
   assert.deepEqual(external.videos.map(video => video.timeAdded), [1, 2, 3])
 
   const byVideoId = mergeImportedPlaylist(current, imported, 'videoId')
   assert.equal(byVideoId.videos.length, 2)
+  assert.equal(byVideoId.lastUpdatedAt, 80)
   assert.equal(mergeImportedPlaylist(null, imported, 'external'), null)
+})
+
+test('imported playlist time and description follow the file, the edit, and the added videos', () => {
+  for (const mode of ['external', 'videoId', 'database']) {
+    const current = { _id: 'list', playlistName: 'List', description: 'Edited here', lastUpdatedAt: 80, videos: [{ videoId: 'saved', timeAdded: 1 }] }
+    const imported = { _id: 'list', playlistName: 'List', lastUpdatedAt: 80, importedAt: 100, videos: [{ videoId: 'saved', timeAdded: 1 }] }
+    const unchanged = mergeImportedPlaylist(current, imported, mode)
+    assert.equal(unchanged.lastUpdatedAt, 80, mode)
+    assert.equal(unchanged.description, 'Edited here', mode)
+    assert.equal(Object.hasOwn(unchanged, 'importedAt'), false, mode)
+
+    const added = mergeImportedPlaylist(current, { ...imported, videos: [...imported.videos, { videoId: 'new', timeAdded: 2 }] }, mode)
+    assert.equal(added.lastUpdatedAt, 100, mode)
+    assert.equal(added.description, 'Edited here', mode)
+
+    const filled = mergeImportedPlaylist({ ...current, videos: [] }, imported, mode)
+    assert.equal(filled.lastUpdatedAt, 80, mode)
+
+    const emptyImport = mergeImportedPlaylist(current, { ...imported, description: '' }, mode)
+    assert.equal(emptyImport.description, 'Edited here', mode)
+    const filledDescription = mergeImportedPlaylist({ ...current, description: '' }, { ...imported, description: 'From YouTube' }, mode)
+    assert.equal(filledDescription.description, 'From YouTube', mode)
+    const noDescription = mergeImportedPlaylist({ ...current, description: undefined }, { ...imported, description: undefined }, mode)
+    assert.equal(Object.hasOwn(noDescription, 'description'), false, mode)
+  }
+  const current = { _id: 'list', playlistName: 'List', lastUpdatedAt: 80, videos: [{ videoId: 'saved', timeAdded: 1 }] }
+  for (const bad of [Number.NaN, Infinity, '100', -1]) {
+    const merged = mergeImportedPlaylist(current, { _id: 'list', playlistName: 'List', lastUpdatedAt: bad, importedAt: bad, videos: [{ videoId: 'new', timeAdded: 2 }] }, 'external')
+    assert.equal(merged.lastUpdatedAt, 80)
+  }
+  const repaired = mergeImportedPlaylist({ ...current, lastUpdatedAt: '80' }, { _id: 'list', playlistName: 'List', lastUpdatedAt: 80, importedAt: 100, videos: [{ videoId: 'new', timeAdded: 2 }] }, 'external')
+  assert.equal(repaired.lastUpdatedAt, 100)
 })

@@ -299,10 +299,9 @@ function keepVideosPlaylistTakes(playlist, linkedTo) {
 
 /** Adds a playlist, see the `addPlaylist` action, which first waits for the deferred load */
 async function addPlaylistNow({ state, commit, getters, dispatch }, payload) {
-  processNewPlayist(payload)
-  keepVideosPlaylistTakes(payload, payload)
-
   try {
+    processNewPlayist(payload)
+    keepVideosPlaylistTakes(payload, payload)
     const scope = getDataScope()
     await DBPlaylistHandlers.create([payload])
     // Saved in a profile whose playlists are no longer shown
@@ -336,11 +335,17 @@ const actions = {
   },
 
   async importPlaylist({ commit, dispatch, state }, playlist) {
-    await whenPlaylistsWritable({ dispatch, state })
-    processNewPlayist(playlist)
-    keepVideosPlaylistTakes(playlist, playlist.youTube ? playlist : state.playlists.find(item => item._id === playlist._id))
-    await DBPlaylistHandlers.upsert(playlist)
-    commit('upsertPlaylistToList', playlist)
+    try {
+      await whenPlaylistsWritable({ dispatch, state })
+      processNewPlayist(playlist)
+      keepVideosPlaylistTakes(playlist, playlist.youTube ? playlist : state.playlists.find(item => item._id === playlist._id))
+      await DBPlaylistHandlers.upsert(playlist)
+      commit('upsertPlaylistToList', playlist)
+      return true
+    } catch (errMessage) {
+      console.error(errMessage)
+      return false
+    }
   },
 
   /**
@@ -360,17 +365,21 @@ const actions = {
   },
 
   async addPlaylist(context, payload) {
-    await whenPlaylistsWritable(context)
+    try {
+      await whenPlaylistsWritable(context)
+    } catch (errMessage) {
+      console.error(errMessage)
+      return false
+    }
     return addPlaylistNow(context, payload)
   },
 
   async addPlaylists({ state, commit, getters, dispatch }, payload) {
-    payload.forEach(processNewPlayist)
-    payload.forEach(playlist => keepVideosPlaylistTakes(playlist, playlist))
-
     // Read the scope before waiting, which ends any `withDataScope` call.
     const scope = getDataScope()
     try {
+      payload.forEach(processNewPlayist)
+      payload.forEach(playlist => keepVideosPlaylistTakes(playlist, playlist))
       await whenPlaylistsWritable({ dispatch, state })
       await withDataScope(scope, () => DBPlaylistHandlers.create(payload))
       // Saved in a profile whose playlists are no longer shown
@@ -444,10 +453,11 @@ const actions = {
     const lastUpdatedAt = Date.now()
     try {
       for (const playlist of playlists) {
+        const { description, ...rest } = playlist
         const saved = await withDataScope(scope, () => DBPlaylistHandlers.mergeBackup({
-          ...playlist,
+          ...rest,
           playlistName: playlist.playlistName.trim(),
-          ...(typeof playlist.description === 'string' ? { description: playlist.description.trim() } : {}),
+          ...(typeof description === 'string' ? { description: description.trim() } : {}),
           lastUpdatedAt,
         }))
         if (scope === (rootGetters.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
@@ -469,13 +479,14 @@ const actions = {
    */
   async mergeImportedPlaylist({ commit, dispatch, rootGetters, state }, { playlist, mode = 'external' }) {
     const scope = getDataScope()
-    if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
     try {
+      if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
+      const { description, ...rest } = playlist
       const saved = await withDataScope(scope, () => DBPlaylistHandlers.mergeImported({
-        ...playlist,
+        ...rest,
         ...(typeof playlist.playlistName === 'string' ? { playlistName: playlist.playlistName.trim() } : {}),
-        ...(typeof playlist.description === 'string' ? { description: playlist.description.trim() } : {}),
-        lastUpdatedAt: Date.now(),
+        ...(typeof description === 'string' ? { description: description.trim() } : {}),
+        importedAt: Date.now(),
       }, mode))
       if (saved && scope === (rootGetters?.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
       return saved

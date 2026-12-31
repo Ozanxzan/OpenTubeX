@@ -106,6 +106,10 @@ export function mergeBackupPlaylist(current, backup) {
   // opens, and playlists synced with YouTube only take YouTube videos.
   const linkedTo = { ...current, ...backup }
   const imported = { ...backup, videos: normalizeImportedPlaylistVideos(backup.videos).filter(video => playlistTakesVideo(linkedTo, video.videoId)) }
+  // A restore is authoritative, so an empty description clears the saved
+  // one; an absent one has no opinion and keeps it.
+  if (imported.description === undefined) delete imported.description
+  delete imported.importedAt
   if (!current) return withRestoredPreferencesTime(imported)
   const videos = [...current.videos]
   // Indexed, as comparing every imported video with every saved one takes
@@ -172,25 +176,47 @@ export function mergeImportedPlaylist(current, imported, mode = 'external') {
     ? imported.addVideosToTop === true
     : current.addVideosToTop === true
   const videos = addVideosToTop ? [...added, ...current.videos] : [...current.videos, ...added]
+  const { description: importedDescription, importedAt: rawImportedAt, lastUpdatedAt: rawFileAt, ...importedFields } = imported
+  const stamp = value => Number.isFinite(value) && value >= 0 ? value : undefined
+  const currentAt = stamp(current.lastUpdatedAt)
+  const importedAt = stamp(rawImportedAt) ?? stamp(rawFileAt)
+  const fileAt = stamp(rawFileAt)
+  // Adding videos to a playlist that has some is an edit at import time.
+  // Adding none, or filling an empty one, keeps the file's time.
+  const lastUpdatedAt = added.length > 0 && current.videos.length > 0
+    ? importedAt ?? currentAt ?? fileAt
+    : fileAt ?? currentAt ?? importedAt
+  // An absent description has no opinion, which is how an edited one is
+  // kept; a present one fills or replaces, and an empty one never clears.
+  const keptDescription = typeof importedDescription === 'string' && importedDescription.trim() !== ''
+    ? importedDescription
+    : typeof current.description === 'string' && current.description.trim() !== '' ? current.description : undefined
+  const finish = playlist => {
+    const restored = withRestoredPreferencesTime(playlist, current)
+    if (keptDescription === undefined) delete restored.description
+    else restored.description = keptDescription
+    if (lastUpdatedAt === undefined) delete restored.lastUpdatedAt
+    else restored.lastUpdatedAt = lastUpdatedAt
+    delete restored.importedAt
+    return restored
+  }
   if (mode !== 'database') {
     const createdAts = [current.createdAt, imported.createdAt].filter(Number.isFinite)
-    return withRestoredPreferencesTime(
-      { ...current, ...imported, ...mergeSourceRead(current, imported), createdAt: createdAts.length ? Math.min(...createdAts) : current.createdAt, protected: current.protected, videos },
-      current
+    return finish(
+      { ...current, ...importedFields, ...mergeSourceRead(current, imported), createdAt: createdAts.length ? Math.min(...createdAts) : current.createdAt, protected: current.protected, videos }
     )
   }
   // A playlist database only updates these attributes, besides the videos.
   const fields = {}
   for (const field of [
-    'playlistName', 'description', 'customThumbnail', 'addVideosToTop', 'shuffleByDefault',
+    'playlistName', 'customThumbnail', 'addVideosToTop', 'shuffleByDefault',
     'removeWatchedVideos', 'removeWatchedVideosThreshold', 'audioOnly', 'musicMode',
     'sortOrder', 'sourcePlaylistId', 'addNewSourceVideos', 'quickBookmarkIcon',
   ]) {
     if (Object.hasOwn(imported, field) && imported[field] !== undefined) fields[field] = imported[field]
   }
-  return withRestoredPreferencesTime(
-    { ...current, ...fields, ...mergeSourceRead(current, imported), protected: current.protected, videos },
-    current
+  return finish(
+    { ...current, ...fields, ...mergeSourceRead(current, imported), protected: current.protected, videos }
   )
 }
 

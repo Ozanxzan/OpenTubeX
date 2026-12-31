@@ -228,7 +228,7 @@ test('merging a Takeout playlist keeps the edited description and dates the adde
 })
 
 for (const [kind, action, failedName] of [
-  ['existing', 'importPlaylist', 'Favorites'],
+  ['existing', 'mergeImportedPlaylist', 'Favorites'],
   ['new', 'addPlaylist', 'Failed empty list'],
 ]) {
   test(`reports a failed ${kind} playlist save and continues without claiming complete success`, async ({ page }) => {
@@ -239,9 +239,13 @@ for (const [kind, action, failedName] of [
     await page.evaluate(({ action, failedName }) => {
       const store = window.$store
       const dispatch = store.dispatch.bind(store)
+      window.__failedSaveCalls = 0
       store.dispatch = (type, payload, options) => {
-        if (type === action && payload.playlistName === failedName) {
-          return action === 'addPlaylist' ? Promise.resolve(false) : Promise.reject(new Error('Simulated playlist write failure'))
+        const name = payload.playlist?.playlistName ?? payload.playlistName
+        if (type === action && name === failedName) {
+          window.__failedSaveCalls++
+          // The store turns a failed datastore write into false.
+          return Promise.resolve(false)
         }
         return dispatch(type, payload, options)
       }
@@ -254,5 +258,6 @@ for (const [kind, action, failedName] of [
     await expect(page.locator('.takeoutSelectionCentered')).toBeHidden()
     await expect(page.locator('.toast', { hasText: `Unable to read file: Takeout/YouTube/playlists/${failedName}-videos.csv` })).toBeVisible()
     await expect(page.locator('.toast', { hasText: /playlists? ha(?:s|ve) been successfully imported/ })).toHaveCount(0)
+    expect(await page.evaluate(() => window.__failedSaveCalls)).toBe(1)
   })
 }
