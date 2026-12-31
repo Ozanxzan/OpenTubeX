@@ -173,8 +173,9 @@ export function mergeImportedPlaylist(current, imported, mode = 'external') {
     : current.addVideosToTop === true
   const videos = addVideosToTop ? [...added, ...current.videos] : [...current.videos, ...added]
   if (mode !== 'database') {
+    const createdAts = [current.createdAt, imported.createdAt].filter(Number.isFinite)
     return withRestoredPreferencesTime(
-      { ...current, ...imported, ...mergeSourceRead(current, imported), createdAt: current.createdAt, protected: current.protected, videos },
+      { ...current, ...imported, ...mergeSourceRead(current, imported), createdAt: createdAts.length ? Math.min(...createdAts) : current.createdAt, protected: current.protected, videos },
       current
     )
   }

@@ -207,6 +207,7 @@ test('merging an imported playlist keeps its protection and tells duplicates apa
   const external = mergeImportedPlaylist(current, imported, 'external')
   assert.equal(external.protected, true)
   assert.equal(external.createdAt, 1)
+  assert.equal(mergeImportedPlaylist({ ...current, createdAt: 99 }, { ...imported, createdAt: 1 }, 'external').createdAt, 1)
   assert.deepEqual(external.videos.map(video => video.timeAdded), [1, 2, 3])
 
   const byVideoId = mergeImportedPlaylist(current, imported, 'videoId')
