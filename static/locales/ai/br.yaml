@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Meskañ ar videoioù dre ziouer"
   Remove videos once watched: "Dilemel ar videoioù goude bezañ sellet outo"
   Remove videos once watched Tooltip: "Pa lennit ar roll-lenn-mañ, e vez dilamet pep video diouti kerkent ha ma tizh ar gwehin dilemel."
+  Also remove videos watched elsewhere: "Dilemel ivez pa vez lennet er-maez eus ar roll-lenn-mañ"
+  Also remove videos watched elsewhere Tooltip: "Dilemel a ra ur video eus ar roll-lenn-mañ ha pa lennfec'h anezhi eus ul lec'h all, evel ar roll istor, an enklask pe ur roll-lenn all."
   Use global watched threshold: "Implijout ar gwehin hollek evit dregantad sellet"
   Use global watched threshold Tooltip: "Dilemel a ra ar videoioù kerkent ha ma tizhont ar gwehin evit dregantad sellet termenet en arventennoù prevezded."
   Removal threshold: "Gwehin dilemel"
@@ -578,7 +580,7 @@ Settings:
     Customize: "Personelaat kemenn ar media"
     Add Button: "Ouzhpennañ ur bouton"
     Empty: "Bouton ouzhpenn ebet dibabet"
-    Hint: "Diskouez a ra Android ar boutonoù kentañ a c’hell bezañ lakaet e-kichen A-raok, Lenn ha Goude. Pa n’eus video kent na video war-lerc’h ebet, e kemer ar boutonoù kentañ o lec’h. N’en em ziskouez ar boutonoù nemet war ar videoioù a sell outo."
+    Hint: "Diskouez a ra Android boutonoù kentañ ar roll-mañ a c’hell bezañ lakaet e-kichen Lenn. N’en em ziskouez ar boutonoù nemet war ar videoioù a sell outo, evel A-raok ha Goude en ur roll-seniñ pe er steudad."
     Playlist: "Roll-videoioù"
     Single Video: "Video unel"
     Rewind: "Distreiñ war-gil"
@@ -885,6 +887,10 @@ Settings:
       Tooltip: Lakait al logodenn war ur skeudennig evit gwelet ar pad boutin. Ma’z eus un tizh enrollet evit ur chadenn e vez implijet hennezh, ha kontet e vez ar sonerezh gant an tizh boutin.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
+    Google TV Videos:
+      Label: 'Digeriñ videoioù Google TV e OpenTubeX'
+      Description: 'Lemel a ra arload YouTube hag e roadennoù diouzh ar skinwel-mañ hag ouzhpennañ un arload skoazell, evit ma tigoro amañ videoioù ar skramm degemer.'
+      Tooltip: 'Ma ne aotre ket ho skinwel distaliañ YouTube, pe ma''z eus YouTube c''hoazh gant ur profil all warnañ, ne c''hallit ket gweredekaat an dra-mañ. Evit adkavout YouTube, lazhit an dra-mañ ha staliit YouTube en-dro.'
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
     Sections:
       Language and Region: Yezh ha rannvro
@@ -1295,7 +1301,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Niver a rannoù RSS da rakgargañ"
     Concurrent Preloads: "Rakgargadennoù war un dro"
     Concurrent Preloads Description: Niver brasañ a argerzhioù yt-dlp a vez implijet evit rakgargañ videoioù ha rannoù RSS war un dro.
-    Ignore System Rotation Lock for Fullscreen: Na ober van eus prenn troadur ar reizhiad evit ar skramm leun
+    Ignore System Rotation Lock for Fullscreen: Treiñ evit ar skramm leun zoken pa vez diweredekaet an troadur emgefreek
     Keep Status Bar Hidden in Fullscreen: "Kuzhat ar varrenn-stad atav e skramm a-bezh"
     Swipe Left or Right to Seek in Fullscreen: Riklañ a-gleiz pe a-zehou evit mont war-raok pe war-gil e skramm leun
     Show Swipe to Seek Preview: Diskouez ar rakwel pa rikler evit mont en a-raok pe war-gil
@@ -1322,6 +1328,8 @@ Settings:
     Timestamp Notes:
       Enable: "Gweredekaat an notennoù gant merk-amzer"
       Show Notes: "Diskouez an notennoù"
+    Fast-Forward Interval: "Esaouenn evit mont war-raok"
+    Rewind Interval: "Esaouenn evit mont war-gil"
     Double-Tap the Sides to Skip: "Daou-stokañ war kostezioù ar video evit lammat"
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokañ gant daou viz evit tremen ar chabistroù"
     Player Controls:
@@ -1826,6 +1834,8 @@ Settings:
       Playlist Actions: Oberoù gant ar rolloù-videoioù
     Show Watch Dates: Diskouez deiziadoù ar sellout
     Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
+    Minimum Views in Recommendations: "Niver gweladennoù izelañ en erbedadennoù"
+    Minimum Views in Recommendations Description: "Kuzhat a ra ar videoioù erbedet gant nebeutoc’h a weladennoù war an Degemer hag e Da-heul, nemet re ar chadennoù koumanantet."
     Level:
       Level: "Kuzhat an traoù a zisoursi"
       Description: "Skañv a guzh an erbedadennoù. Strizh a guzh ivez an evezhiadennoù, ar flap war-eeun, an niver a selloù, a blijadurioù hag a goumananterien, hag ar videoioù berr."
@@ -2650,6 +2660,7 @@ Video:
       Positions: '{count} lec''hiadur | {count} lec''hiadur | {count} lec''hiadur | {count} a lec''hiadurioù | {count} lec''hiadur'
       Nothing to undo: Netra da zizober
       Nothing to redo: Netra da adober
+      Forget: Ankouaat
     Zoom:
       Zoom: "Zoum"
       'Off': "Lazhet"
@@ -2934,6 +2945,7 @@ Context Menu:
   Copy {service} link without playlist: "Eilañ al liamm {service} hep ar roll-lenn"
   Context Menu: "Roll lañser"
   Select All: "Diuzañ pep tra"
+  Paste and Search: Pegañ ha klask
   Save Image As…: "Enrollañ ar skeudenn evel…"
   Copy Image: "Eilañ ar skeudenn"
   Copy Image Address: "Eilañ chomlec'h ar skeudenn"
@@ -3234,7 +3246,7 @@ Tooltips:
     Upcoming Videos to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a videoioù a c'hall bezañ lennet da-heul. Ar steudad sellet a zo kentoc’h eget ar rolloù lenn hag an erbedadennoù."
     Upcoming RSS Episodes to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a rannoù RSS a c'hall bezañ lennet da-heul eus ar steudad sellet pe eus ur roll lenn, evit ma kregint buanoc'h. Gallout a ra herberc'hierien ar podkastoù kontañ pep rann rakgarget evel ur pellgargadur."
     Concurrent Preloads: An talvoudoù uheloc'h a implij muioc'h a c'halloud ar c'hewerier, a vemor hag a ledander rouedad.
-    Ignore System Rotation Lock for Fullscreen: Troit an trevnad evit mont e skramm leun hag er-maez anezhañ, zoken pa vez diweredekaet an troadur emgefreek en Android.
+    Ignore System Rotation Lock for Fullscreen: Implijout a ra detektour troadur an trevnad evit mont e skramm leun hag er-maez anezhañ.
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
     Pause Preloading on Metered Networks: Ehanañ a ra da rakgargañ ar videoioù hag ar rannoù RSS da zont war ar roadennoù hezoug hag ar rouedadoù muzuliet all.
@@ -3283,6 +3295,7 @@ Tooltips:
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. En daou zegouezh ne gasont kemenn ebet. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
+    Minimum Views in Recommendations: "Ar lenn emgefre a lamm dreist dezho ivez. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
     Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
     Hidden Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto, an erbedadennoù hag ar c’houmanantoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
     Hide Playlist Actions: Kuzhat a ra «Ouzhpennañ d'ar roll-videoioù», ar sined prim hag o berradennoù, hag enrollañ hag eilañ ar rolloù-videoioù e-barzh an arload a-bezh. «Personelaat ar merdeiñ» a ziskouez pe a guzh pajenn ar rolloù-videoioù.
@@ -3481,12 +3494,15 @@ Downloads:
   Open Downloads: "Digeriñ ar pellgargadennoù"
   No Downloads: "Pellgargadenn ebet c'hoazh"
   No Downloads Description: "Diskouezet e vo amañ ar pellgargadennoù a loc'hit."
+  Clean Up List: Naetaat ar roll
   Clear Failed Canceled Skipped And Missing: "Skarzhañ ar re c'hwitet, nullet, lammet hag a vank"
   Clear From List: "Tennañ kuit eus ar roll"
   Show in Folder: "Diskouez en teuliad"
   Share: Rannañ
   Open With: Digeriñ gant…
   Play Download: "Lenn ar pellgargadenn"
+  Play All: Lenn pep tra
+  Play From Here: Lenn adalek amañ
   Retry Download: "Adloc'hañ ar pellgargadenn"
   Pause Download: "Lakaat ar pellgargadenn en ehan"
   Resume Download: "Adkregiñ gant ar pellgargadenn"
@@ -3537,6 +3553,7 @@ Downloads:
   Subtitle Languages: "Yezhoù an istitloù"
   Subtitle Languages Help: "Diuzerioù yezh yt-dlp dispartiet gant skejoù, da skouer: en.*,de.*"
   No Subtitles Available: 'N''eus istitloù ebet'
+  Details Not Loaded: 'N''eus ket bet gallet kargañ ar furmadoù, mentoù ar restroù ha yezhoù an istitloù.'
   Audio Track:
     Original: '{language} (orin)'
     Dubbed: '{language} (advouezet)'
@@ -3625,6 +3642,14 @@ Downloads:
     Subtitles Format: "Istitloù: {format}"
   Waiting for Unmetered Network: "O c'hortoz ur rouedad hep muzuliañ"
   Waiting for Charging: "O c'hortoz ur garger"
+  Select Downloads: 'Dibab pellgargadennoù'
+  Remove Files: 'Dilemel ar restroù'
+  Remove Files Confirmation: 'Dilemel restroù {count} bellgargadenn? | Dilemel restroù {count} bellgargadenn? | Dilemel restroù {count} fellgargadenn? | Dilemel restroù {count} a bellgargadennoù? | Dilemel restroù {count} pellgargadenn?'
+  Remove Files Choice: 'Kasit anezho da lastez ho trevnad, e-lec’h ma c’hallit o adtapout, pe dilamit anezho da viken.'
+  Remove Files Permanently Warning: 'Dilamet e vo ar restroù pellgarget da viken.'
+  Downloads Without Removable Files Stay: 'Chom a ra er roll ar pellgargadennoù dibabet n’o deus restr ebet a c’hall an arload dilemel.'
+  Remove Files Failed: 'N’eus ket bet gallet dilemel an holl restroù.'
+  Cleared Files Stay: 'Chom a ra ar restroù pellgarget war ho trevnad.'
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
   Removed Listened Episode: Dilamet eo bet pellgargadur "{title}" goude ma ho peus selaouet outañ
   Removed Watched Video: Dilamet eo bet pellgargadur "{title}" goude ma ho peus sellet outañ
@@ -3809,6 +3834,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Krouiñ ur verradenn war ar burev
+  Play File: 'Lenn gant {appName}'
+  Queue File: 'Ouzhpennañ da lost {appName}'
 Older Version Changes:
   Title: "Kemmoù eus ur stumm koshoc'h"
   Message: "Ar c'hemmoù graet ganeoc'h en ur stumm koshoc'h eus OpenTubeX a zo bet lakaet en ho levraoueg."
@@ -3890,10 +3917,16 @@ App Update:
   Download Failed: N'haller ket pellgargañ an hizivadur.
   Verification Failed: N'eo ket bet gwiriet an hizivadur pellgarget, n'eo ket bet staliet neuze.
   Install Failed: 'N''en deus ket gallet Android staliañ an hizivadur: {error}'
+  Preparing: O prientiñ an hizivadur…
+  Ready: Prest eo an hizivadur da vezañ staliet. Adloc'hañ a raio OpenTubeX evit echuiñ.
+  Restart and Update: Adloc'hañ hag hizivaat
+  Prepare Failed: 'N''haller ket prientiñ an hizivadur: {error}'
+  Not Installed: N'eo ket bet staliet an hizivadur diwezhañ. Klaskit en-dro pe pellgargit anezhañ diwar al lec'hienn.
 Intel Build on Apple Silicon: 'Implijout a rit stumm Intel war ur Mac gant Apple silicon, setu e ya an arload gorrekoc’h. Staliit stumm Apple silicon e-lec’h.'
 Download for Apple Silicon: 'Pellgargañ evit Apple silicon'
 x64 Build on Windows on Arm: 'Implijout a rit stumm x64 war un urzhiataer Windows gant ur prosesor Arm, setu e ya an arload gorrekoc’h. Staliit stumm Arm64 e-lec’h.'
 Download for Arm64: 'Pellgargañ evit Arm64'
+Install OpenTubeX: 'Staliit OpenTubeX evit digeriñ liammoù YouTube.'
 Outdated WebView: 'Re gozh eo Android System WebView {version} evit OpenTubeX, neuze e c''hall lodennoù eus an arload bezañ torret pe chom hep mont en-dro. Hizivait Android System WebView d''ar stumm {minimum} pe nevesoc''h, pe dibabit un implementadur WebView nevesoc''h en dibarzhioù an diorroerien.'
 Update WebView: Hizivaat
 Donation Notice: 'Plijout a ra OpenTubeX deoc''h? Digoust eo ha n''eus bruderezh ebet ennañ. Un donezon a sikour da arc''hantaouiñ e ziorren. Ur wech hepken e teu ar gemennadenn-mañ ha ne zeuio ket en-dro goude bezañ serret.'
@@ -4247,3 +4280,20 @@ Restart Confirmation:
   Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
 Video Hidden From Lists: Video kuzhet diouzh ar c’hlask, an erbedadennoù hag ar c’houmanantoù
 Video Shown In Lists Again: Video diskouezet en-dro er c’hlask, en erbedadennoù hag er c’houmanantoù
+Local Files:
+  No Sound: 'Lennet e vez ar restr-mañ hep son. N’eo ket skoret he furmad klevet.'
+  No Picture: 'Lennet e vez ar restr-mañ hep skeudenn. N’eo ket skoret he furmad video.'
+  Open File: 'Digeriñ ur restr'
+  Description: 'Chom a ra ar restroù war an trevnad-mañ ha biken ne zeuont war wel en ho roll istor.'
+  Choose Files: 'Dibab restroù'
+  Choose File: 'Dibab ur restr'
+  Open Folder: 'Digeriñ un teuliad'
+  Recent Files: 'Restroù nevesañ'
+  Clear Recent Files: 'Skarzhañ ar restroù nevesañ'
+  No Media Files: 'N’eo bet kavet restr video pe son ebet'
+  Blocked by Flatpak: 'Stanket eo ar moned d’ar restroù-mañ gant boest-traezh Flatpak. Dibabit anezho amañ evit aotren ar moned.'
+  File Gone: 'N’haller ket kavout ar restr-mañ ken. Dibabit anezhi en-dro evit kenderc’hel da lenn.'
+  Cannot Play: 'N’haller ket lenn ar restr-mañ. Marteze n’eo ket skoret he furmad.'
+  Media Files: 'Restroù video ha son'
+  All Files: 'An holl restroù'
+  Drop Files: 'Laoskit restroù amañ evit o lenn'

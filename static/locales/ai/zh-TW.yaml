@@ -389,6 +389,8 @@ User Playlists:
   Shuffle videos by default: "預設隨機播放影片"
   Remove videos once watched: "觀看後移除影片"
   Remove videos once watched Tooltip: "播放此播放清單時，每部影片一旦達到移除門檻，就會從清單中移除。"
+  Also remove videos watched elsewhere: "在此播放清單以外播放時也移除"
+  Also remove videos watched elsewhere Tooltip: "即使您從其他位置（例如歷史記錄、搜尋或其他播放清單）播放影片，也會將其從此播放清單中移除。"
   Use global watched threshold: "使用全域已觀看百分比門檻"
   Use global watched threshold Tooltip: "影片達到隱私設定中設定的已觀看百分比門檻後即會移除。"
   Removal threshold: "移除門檻"
@@ -579,7 +581,7 @@ Settings:
     Customize: "自訂媒體通知"
     Add Button: "新增按鈕"
     Empty: "未選取額外按鈕"
-    Hint: "Android 會在「上一部」、「播放」和「下一個」旁邊顯示放得下的前幾個按鈕。如果影片沒有上一部或下一部影片，前幾個按鈕會取代它們的位置。按鈕只會在適用的影片上顯示。"
+    Hint: "Android 會在「播放」旁邊顯示此清單中放得下的前幾個按鈕。按鈕只會在適用的影片上顯示，例如播放清單或佇列中的「上一部」和「下一個」。"
     Playlist: "播放清單"
     Single Video: "單一影片"
     Rewind: "倒帶"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: 將滑鼠停在縮圖上即可查看一般的時間長度。如果頻道有自己儲存的速度，就會使用該速度；音樂則以一般速度計算。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
+    Google TV Videos:
+      Label: '在 OpenTubeX 中開啟 Google TV 影片'
+      Description: '從這台電視移除 YouTube 應用程式及其資料，並加入輔助應用程式，讓主畫面上的影片在這裡開啟。'
+      Tooltip: '如果你的電視不允許解除安裝 YouTube，或電視上的其他個人資料仍有 YouTube，就無法開啟此項。若要恢復 YouTube，請關閉此項，然後重新安裝 YouTube。'
     Share Menu Playlist: 用於分享影片的播放清單
     Sections:
       Language and Region: 語言與地區
@@ -1297,7 +1303,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "要預先載入的 RSS 單集數量"
     Concurrent Preloads: "同時預先載入數量"
     Concurrent Preloads Description: 同時用於預先載入影片和 RSS 單集的 yt-dlp 處理程序數量上限。
-    Ignore System Rotation Lock for Fullscreen: 全螢幕時忽略系統旋轉鎖定
+    Ignore System Rotation Lock for Fullscreen: 即使自動旋轉已關閉，也可旋轉進入全螢幕
     Keep Status Bar Hidden in Fullscreen: "全螢幕時保持狀態列隱藏"
     Swipe Left or Right to Seek in Fullscreen: 全螢幕時向左或向右滑動以快轉或倒轉
     Show Swipe to Seek Preview: 滑動快轉或倒轉時顯示預覽
@@ -1324,6 +1330,8 @@ Settings:
     Timestamp Notes:
       Enable: "啟用時間戳記筆記"
       Show Notes: '顯示筆記'
+    Fast-Forward Interval: "快轉間隔"
+    Rewind Interval: "倒帶間隔"
     Double-Tap the Sides to Skip: "輕觸影片兩側兩下以快轉或倒帶"
     Double-Tap With Two Fingers to Skip Chapters: "雙指輕觸兩下以跳轉章節"
     Player Controls:
@@ -1828,6 +1836,8 @@ Settings:
       Playlist Actions: 播放清單動作
     Show Watch Dates: 顯示觀看日期
     Minimum Views in Search Results: 搜尋結果的最低觀看次數
+    Minimum Views in Recommendations: "推薦的最低觀看次數"
+    Minimum Views in Recommendations Description: "在首頁和「觀看其他類似影片」中隱藏觀看次數較少的推薦影片，已訂閱頻道的影片除外。"
     Level:
       Level: "隱藏干擾內容"
       Description: "輕度會隱藏推薦內容。嚴格還會隱藏留言、直播聊天室、觀看次數、喜歡數、訂閱者數和短片。"
@@ -2645,6 +2655,7 @@ Video:
       Positions: '{count} 個位置'
       Nothing to undo: 沒有可復原的操作
       Nothing to redo: 沒有可重做的操作
+      Forget: 清除
     Zoom:
       Zoom: 縮放
       'Off': '關閉'
@@ -2929,6 +2940,7 @@ Context Menu:
   Copy {service} link without playlist: "複製不含播放清單的 {service} 連結"
   Context Menu: 內容功能表
   Select All: 全選
+  Paste and Search: 貼上並搜尋
   Save Image As…: 將圖片另存為…
   Copy Image: 複製圖片
   Copy Image Address: 複製圖片位址
@@ -3229,7 +3241,7 @@ Tooltips:
     Upcoming Videos to Preload: "為最多這麼多部可接著播放的影片取得並快取 yt-dlp 串流網址。觀看佇列優先於播放清單和推薦。"
     Upcoming RSS Episodes to Preload: "為最多這麼多個可從觀看佇列或播放清單接著播放的 RSS 單集取得並快取 yt-dlp 串流網址，讓它們更快開始播放。Podcast 託管平台可能會將每個預先載入的單集計為一次下載。"
     Concurrent Preloads: 數值越高，使用的 CPU、記憶體和網路頻寬越多。
-    Ignore System Rotation Lock for Fullscreen: 透過轉動裝置進入和退出全螢幕，即使 Android 的自動旋轉已關閉。
+    Ignore System Rotation Lock for Fullscreen: 使用裝置的旋轉感應器進入和退出全螢幕。
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
     Pause Preloading on Metered Networks: 使用行動數據和其他計量付費網路時，暫停預先載入即將播放的影片和 RSS 單集。
@@ -3278,6 +3290,7 @@ Tooltips:
     Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。兩種情況下都不會傳送相關通知。「顯示」會忽略這些清單。
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
     Minimum Views in Search Results: "從搜尋結果中隱藏觀看次數較少的影片。直播、即將到來的首映和觀看次數未知的影片仍會顯示。"
+    Minimum Views in Recommendations: "自動播放也會略過這些影片。直播、即將到來的首映和觀看次數未知的影片仍會顯示。"
     Hide Subscribed in Up Next: 在播放頁面的「觀看其他類似影片」中隱藏你已訂閱頻道的影片，包括片尾畫面和全螢幕推薦。自動播放也會略過這些影片。
     Hidden Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎、推薦和訂閱內容中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
     Hide Playlist Actions: 在整個應用程式中隱藏「新增至播放清單」、快速書籤及其快速鍵，以及儲存和複製播放清單。「自訂導覽」可顯示或隱藏播放清單頁面。
@@ -3476,12 +3489,15 @@ Downloads:
   Open Downloads: 開啟下載項目
   No Downloads: 尚無下載項目
   No Downloads Description: 您開始的下載項目會顯示在這裡。
+  Clean Up List: 清理清單
   Clear Failed Canceled Skipped And Missing: 清除失敗、已取消、已略過及遺失的項目
   Clear From List: 從清單中清除
   Show in Folder: 在資料夾中顯示
   Share: 分享
   Open With: 開啟方式…
   Play Download: 播放下載項目
+  Play All: 全部播放
+  Play From Here: 從這裡開始播放
   Retry Download: 重試下載
   Pause Download: 暫停下載
   Resume Download: 繼續下載
@@ -3532,6 +3548,7 @@ Downloads:
   Subtitle Languages: 字幕語言
   Subtitle Languages Help: '以逗號分隔的 yt-dlp 語言選擇器，例如：en.*,de.*'
   No Subtitles Available: 沒有可用的字幕
+  Details Not Loaded: 無法載入格式、檔案大小和字幕語言。
   Audio Track:
     Original: '{language}（原音）'
     Dubbed: '{language}（配音）'
@@ -3620,6 +3637,14 @@ Downloads:
     Subtitles Format: 字幕 - {format}
   Waiting for Unmetered Network: "正在等待非計量付費網路"
   Waiting for Charging: "正在等待充電器"
+  Select Downloads: '選取下載項目'
+  Remove Files: '移除檔案'
+  Remove Files Confirmation: '要移除 {count} 個下載項目的檔案嗎？'
+  Remove Files Choice: '將其移至裝置的垃圾桶（可從中還原），或將其永久刪除。'
+  Remove Files Permanently Warning: '已下載的檔案將被永久刪除。'
+  Downloads Without Removable Files Stay: '所選下載項目中沒有可由應用程式移除的檔案的，會保留在清單中。'
+  Remove Files Failed: '無法移除所有檔案。'
+  Cleared Files Stay: '已下載的檔案會保留在您的裝置上。'
   Remove File Failed: 無法移除已下載的檔案。
   Removed Listened Episode: 已在收聽後移除「{title}」的下載
   Removed Watched Video: 已在觀看後移除「{title}」的下載
@@ -3804,6 +3829,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: 建立桌面捷徑
+  Play File: '使用 {appName} 播放'
+  Queue File: '加入 {appName} 佇列'
 Older Version Changes:
   Title: "來自舊版本的變更"
   Message: "你在舊版 OpenTubeX 中所做的變更已套用到你的媒體庫。"
@@ -3885,10 +3912,16 @@ App Update:
   Download Failed: 無法下載更新。
   Verification Failed: 下載的更新未通過驗證，因此未安裝。
   Install Failed: Android 無法安裝更新：{error}
+  Preparing: 正在準備更新…
+  Ready: 更新已準備好安裝。OpenTubeX 將重新啟動以完成更新。
+  Restart and Update: 重新啟動並更新
+  Prepare Failed: 無法準備更新：{error}
+  Not Installed: 上次更新未安裝。請再試一次，或從網站下載。
 Intel Build on Apple Silicon: '你正在搭載 Apple 晶片的 Mac 上使用 Intel 版本，因此 App 執行速度較慢。請改為安裝 Apple 晶片版本。'
 Download for Apple Silicon: '下載 Apple 晶片版本'
 x64 Build on Windows on Arm: '你正在搭載 Arm 處理器的 Windows 電腦上使用 x64 版本，因此 App 執行速度較慢。請改為安裝 Arm64 版本。'
 Download for Arm64: '下載 Arm64 版本'
+Install OpenTubeX: '請安裝 OpenTubeX 以開啟 YouTube 連結。'
 Outdated WebView: 'Android System WebView {version} 對 OpenTubeX 而言太舊，應用程式的部分內容可能顯示異常或無法運作。請將 Android System WebView 更新至 {minimum} 或更新版本，或在開發人員選項中選擇較新的 WebView 實作。'
 Update WebView: 更新
 Donation Notice: '喜歡 OpenTubeX 嗎？它免費且沒有廣告。捐款有助於資助它的開發。此訊息僅顯示一次，關閉後不會再出現。'
@@ -4242,3 +4275,20 @@ Restart Confirmation:
   Message: '仍有 {count} 個下載正在進行。仍要重新啟動 OpenTubeX 嗎？'
 Video Hidden From Lists: 已在搜尋、推薦和訂閱內容中隱藏此影片
 Video Shown In Lists Again: 已在搜尋、推薦和訂閱內容中重新顯示此影片
+Local Files:
+  No Sound: '此檔案播放時沒有聲音。其音訊格式不受支援。'
+  No Picture: '此檔案播放時沒有畫面。其視訊格式不受支援。'
+  Open File: '開啟檔案'
+  Description: '檔案會保留在此裝置上，絕不會出現在您的歷史記錄中。'
+  Choose Files: '選擇檔案'
+  Choose File: '選擇檔案'
+  Open Folder: '開啟資料夾'
+  Recent Files: '最近的檔案'
+  Clear Recent Files: '清除最近的檔案'
+  No Media Files: '找不到影片或音訊檔案'
+  Blocked by Flatpak: 'Flatpak 沙箱封鎖了對這些檔案的存取。請在此處選擇它們以允許存取。'
+  File Gone: '此檔案已無法使用。請重新選擇以繼續播放。'
+  Cannot Play: '無法播放此檔案。其格式可能不受支援。'
+  Media Files: '影片和音訊檔案'
+  All Files: '所有檔案'
+  Drop Files: '拖放檔案即可播放'

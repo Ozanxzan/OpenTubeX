@@ -46,6 +46,8 @@ function field({ removeable = true, rtl = false, ...props } = {}) {
       getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
       handleClick: (event, index) => calls.push(['option', index, event?.ctrlKey === true, event?.shiftKey === true]),
       handleInput: value => calls.push(['input', value]),
+      focusedWithoutOptions: false,
+      openOptions: () => { searchState.showOptions = true },
     }
   )
   const press = (key, modifiers = {}) => {

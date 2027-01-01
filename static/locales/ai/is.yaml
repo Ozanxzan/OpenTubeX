@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Spila myndskeið í slembiröð sjálfgefið"
   Remove videos once watched: "Fjarlægja myndskeið eftir áhorf"
   Remove videos once watched Tooltip: "Þegar þú spilar þennan spilunarlista er hvert myndskeið fjarlægt af honum um leið og það nær mörkum fyrir fjarlægingu."
+  Also remove videos watched elsewhere: "Fjarlægja líka við spilun utan þessa spilunarlista"
+  Also remove videos watched elsewhere Tooltip: "Fjarlægir myndskeið af þessum spilunarlista jafnvel þegar þú spilar það annars staðar frá, svo sem úr ferlinum, leitinni eða öðrum spilunarlista."
   Use global watched threshold: "Nota almenn prósentumörk fyrir áhorf"
   Use global watched threshold Tooltip: "Fjarlægir myndskeið um leið og þau ná prósentumörkum fyrir áhorf sem stillt eru í persónuverndarstillingum."
   Removal threshold: "Mörk fyrir fjarlægingu"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Sérsníða margmiðlunartilkynningu"
     Add Button: "Bæta við hnappi"
     Empty: "Engir aukahnappar valdir"
-    Hint: "Android sýnir fyrstu hnappana sem komast fyrir við hliðina á Fyrra, Spila og Næsta. Þegar myndskeið hefur ekkert fyrra eða næsta myndskeið taka fyrstu hnapparnir sæti þeirra. Hnappar birtast aðeins á myndskeiðum sem þeir eiga við."
+    Hint: "Android sýnir fyrstu hnappana á þessum lista sem komast fyrir við hliðina á Spila. Hnappar birtast aðeins á myndskeiðum sem þeir eiga við, svo sem Fyrra og Næsta á spilunarlista eða í biðröð."
     Playlist: "Spilunarlisti"
     Single Video: "Stakt myndskeið"
     Rewind: "Spóla til baka"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Haltu bendlinum yfir smámynd til að sjá venjulega tímalengd. Ef rás er með eigin vistaðan hraða er hann notaður, og tónlist reiknast á venjulegum hraða.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
+    Google TV Videos:
+      Label: 'Opna Google TV-myndbönd í OpenTubeX'
+      Description: 'Fjarlægir YouTube-forritið og gögn þess af þessu sjónvarpi og bætir við hjálparforriti, svo að myndbönd á heimaskjánum opnist hér.'
+      Tooltip: 'Ef sjónvarpið þitt leyfir þér ekki að fjarlægja YouTube, eða annar prófíll á því er enn með YouTube, geturðu ekki kveikt á þessu. Til að fá YouTube aftur skaltu slökkva á þessu og setja YouTube upp á ný.'
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
     Sections:
       Language and Region: Tungumál og svæði
@@ -1299,7 +1305,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Fjöldi RSS-þátta til að forhlaða"
     Concurrent Preloads: "Samtímis forhleðslur"
     Concurrent Preloads Description: Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum og RSS-þáttum samtímis.
-    Ignore System Rotation Lock for Fullscreen: Hunsa snúningslæsingu kerfisins fyrir allan skjáinn
+    Ignore System Rotation Lock for Fullscreen: Snúa í allan skjáinn jafnvel þótt slökkt sé á sjálfvirkum snúningi
     Keep Status Bar Hidden in Fullscreen: "Halda stöðustikunni falinni á öllum skjánum"
     Swipe Left or Right to Seek in Fullscreen: Strjúktu til vinstri eða hægri til að spóla á öllum skjánum
     Show Swipe to Seek Preview: Sýna forskoðun þegar strokið er til að spóla
@@ -1326,6 +1332,8 @@ Settings:
     Timestamp Notes:
       Enable: "Virkja tímamerktar glósur"
       Show Notes: 'Sýna glósur'
+    Fast-Forward Interval: "Millibil hraðspólunar áfram"
+    Rewind Interval: "Millibil spólunar til baka"
     Double-Tap the Sides to Skip: "Tvísmella á hliðar myndskeiðsins til að spóla"
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmella með tveimur fingrum til að hoppa á milli kafla"
     Player Controls:
@@ -1830,6 +1838,8 @@ Settings:
       Playlist Actions: Aðgerðir spilunarlista
     Show Watch Dates: Sýna áhorfsdagsetningar
     Minimum Views in Search Results: Lágmarksáhorf í leitarniðurstöðum
+    Minimum Views in Recommendations: "Lágmarksáhorf í meðmælum"
+    Minimum Views in Recommendations Description: "Felur meðmæld myndskeið með færri áhorfum á heimasíðunni og í Næst í spilun, nema frá áskriftarrásum þínum."
     Level:
       Level: "Fela truflanir"
       Description: "Vægt felur tillögur. Strangt felur líka athugasemdir, spjall í beinni, fjölda áhorfa, líkana og áskrifenda, og Símamyndir."
@@ -2658,6 +2668,7 @@ Video:
       Positions: '{count} staðsetning | {count} staðsetningar'
       Nothing to undo: Ekkert til að afturkalla
       Nothing to redo: Ekkert til að endurtaka
+      Forget: Gleyma
     Zoom:
       Zoom: Aðdráttur
       'Off': 'Slökkt'
@@ -2942,6 +2953,7 @@ Context Menu:
   Copy {service} link without playlist: "Afrita {service}-tengil án spilunarlista"
   Context Menu: Samhengisvalmynd
   Select All: Velja allt
+  Paste and Search: Líma og leita
   Save Image As…: Vista mynd sem…
   Copy Image: Afrita mynd
   Copy Image Address: Afrita myndslóð
@@ -3242,7 +3254,7 @@ Tooltips:
     Upcoming Videos to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda myndskeiða sem geta spilast næst. Áhorfsbiðröðin hefur forgang fram yfir spilunarlista og tillögur."
     Upcoming RSS Episodes to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda RSS-þátta sem geta spilast næst úr áhorfsbiðröðinni eða spilunarlista, svo þeir byrji fyrr. Hlaðvarpshýslar kunna að telja hvern forhlaðinn þátt sem niðurhal."
     Concurrent Preloads: Hærri gildi nota meira örgjörvaafl, minni og netbandvídd.
-    Ignore System Rotation Lock for Fullscreen: Snúðu tækinu til að opna og loka öllum skjánum, jafnvel þótt slökkt sé á sjálfvirkum snúningi í Android.
+    Ignore System Rotation Lock for Fullscreen: Notar snúningsskynjara tækisins til að opna og loka öllum skjánum.
     Keep Status Bar Hidden in Fullscreen: "Sýna stöðustikuna aðeins þegar þú strýkur frá skjábrúninni og fela hana aftur eftir smástund. Að ýta á spilarann sýnir hana ekki lengur."
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
     Pause Preloading on Metered Networks: Gerir hlé á forhleðslu væntanlegra myndskeiða og RSS-þátta á farsímagögnum og öðrum mældum netum.
@@ -3291,6 +3303,7 @@ Tooltips:
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Í báðum tilvikum senda þau engar tilkynningar. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
+    Minimum Views in Recommendations: "Sjálfvirk spilun sleppir þeim líka. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
     Hide Subscribed in Up Next: Felur myndskeið frá rásum sem þú ert áskrifandi að í Næst í spilun á áhorfssíðunni, þar á meðal tillögur á lokaskjá og í fullum skjá. Sjálfvirk spilun sleppir þeim líka.
     Hidden Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast, meðmælum og áskriftum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
     Hide Playlist Actions: Felur Bæta við spilunarlista, flýtibókamerki og flýtilykla þeirra, og vistun og afritun spilunarlista í öllu forritinu. Sérsníða leiðsögn sýnir eða felur síðuna Spilunarlistar.
@@ -3489,12 +3502,15 @@ Downloads:
   Open Downloads: Opna niðurhal
   No Downloads: Engin niðurhöl enn
   No Downloads Description: Niðurhal sem þú byrjar á birtist hér.
+  Clean Up List: Taka til í listanum
   Clear Failed Canceled Skipped And Missing: Hreinsa misheppnuð niðurhöl, niðurhöl sem hætt var við eða var sleppt og skrár sem vantar
   Clear From List: Fjarlægja af lista
   Show in Folder: Sýna í möppu
   Share: Deila
   Open With: Opna með…
   Play Download: Spila niðurhal
+  Play All: Spila allt
+  Play From Here: Spila héðan
   Retry Download: Reyna niðurhal aftur
   Pause Download: Gera hlé á niðurhali
   Resume Download: Halda niðurhali áfram
@@ -3545,6 +3561,7 @@ Downloads:
   Subtitle Languages: Tungumál skjátexta
   Subtitle Languages Help: 'Tungumálsveljarar yt-dlp aðskildir með kommum, til dæmis: en.*,de.*'
   No Subtitles Available: Engir skjátextar í boði
+  Details Not Loaded: Ekki tókst að hlaða sniðum, skráarstærðum og tungumálum skjátexta.
   Audio Track:
     Original: '{language} (upprunalegt)'
     Dubbed: '{language} (talsett)'
@@ -3633,6 +3650,14 @@ Downloads:
     Subtitles Format: Skjátextar – {format}
   Waiting for Unmetered Network: "Bíður eftir ómældu neti"
   Waiting for Charging: "Bíður eftir hleðslutæki"
+  Select Downloads: 'Velja niðurhal'
+  Remove Files: 'Fjarlægja skrár'
+  Remove Files Confirmation: 'Fjarlægja skrár {count} niðurhals? | Fjarlægja skrár {count} niðurhala?'
+  Remove Files Choice: 'Færðu þær í ruslakörfu tækisins, þaðan sem þú getur endurheimt þær, eða eyddu þeim varanlega.'
+  Remove Files Permanently Warning: 'Þetta eyðir sóttu skránum varanlega.'
+  Downloads Without Removable Files Stay: 'Valin niðurhöl án skráa sem forritið getur fjarlægt verða áfram á listanum.'
+  Remove Files Failed: 'Ekki tókst að fjarlægja allar skrárnar.'
+  Cleared Files Stay: 'Sóttar skrár verða áfram á tækinu þínu.'
   Remove File Failed: Ekki tókst að fjarlægja sóttu skrána.
   Removed Listened Episode: Niðurhal „{title}“ var fjarlægt eftir að þú hlustaðir á það
   Removed Watched Video: Niðurhal „{title}“ var fjarlægt eftir að þú horfðir á það
@@ -3817,6 +3842,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Búa til flýtileið á skjáborði
+  Play File: 'Spila með {appName}'
+  Queue File: 'Bæta í biðröð {appName}'
 Older Version Changes:
   Title: "Breytingar úr eldri útgáfu"
   Message: "Breytingar sem þú gerðir í eldri útgáfu af OpenTubeX hafa verið færðar inn í safnið þitt."
@@ -3898,10 +3925,16 @@ App Update:
   Download Failed: Ekki tókst að sækja uppfærsluna.
   Verification Failed: Sótta uppfærslan stóðst ekki sannprófun og var því ekki sett upp.
   Install Failed: 'Android gat ekki sett upp uppfærsluna: {error}'
+  Preparing: Undirbý uppfærsluna…
+  Ready: Uppfærslan er tilbúin til uppsetningar. OpenTubeX endurræsir sig til að ljúka henni.
+  Restart and Update: Endurræsa og uppfæra
+  Prepare Failed: 'Ekki tókst að undirbúa uppfærsluna: {error}'
+  Not Installed: Síðasta uppfærsla var ekki sett upp. Reyndu aftur eða sæktu hana af vefsvæðinu.
 Intel Build on Apple Silicon: 'Þú notar Intel-útgáfuna á Mac með Apple silicon, svo forritið keyrir hægar. Settu frekar upp Apple silicon-útgáfuna.'
 Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'
 Download for Arm64: 'Sækja fyrir Arm64'
+Install OpenTubeX: 'Settu upp OpenTubeX til að opna YouTube-tengla.'
 Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
 Update WebView: Uppfæra
 Donation Notice: 'Líkar þér við OpenTubeX? Það er ókeypis og án auglýsinga. Styrkur hjálpar til við að fjármagna þróunina. Þessi skilaboð birtast aðeins einu sinni og koma ekki aftur eftir að þú lokar þeim.'
@@ -4255,3 +4288,20 @@ Restart Confirmation:
   Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'
 Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
 Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum
+Local Files:
+  No Sound: 'Þessi skrá spilast án hljóðs. Hljóðsnið hennar er ekki stutt.'
+  No Picture: 'Þessi skrá spilast án myndar. Myndbandssnið hennar er ekki stutt.'
+  Open File: 'Opna skrá'
+  Description: 'Skrár haldast á þessu tæki og birtast aldrei í ferlinum þínum.'
+  Choose Files: 'Velja skrár'
+  Choose File: 'Velja skrá'
+  Open Folder: 'Opna möppu'
+  Recent Files: 'Nýlegar skrár'
+  Clear Recent Files: 'Hreinsa nýlegar skrár'
+  No Media Files: 'Engar mynd- eða hljóðskrár fundust'
+  Blocked by Flatpak: 'Sandkassi Flatpak lokar á aðgang að þessum skrám. Veldu þær hér til að leyfa hann.'
+  File Gone: 'Þessi skrá er ekki lengur tiltæk. Veldu hana aftur til að halda áfram að spila.'
+  Cannot Play: 'Ekki er hægt að spila þessa skrá. Snið hennar er hugsanlega ekki stutt.'
+  Media Files: 'Mynd- og hljóðskrár'
+  All Files: 'Allar skrár'
+  Drop Files: 'Slepptu skrám hér til að spila þær'

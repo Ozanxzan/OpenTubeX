@@ -202,6 +202,16 @@
                 <FtIcon :icon="['fas', 'arrows-rotate']" />
               </button>
               <button
+                v-if="showOpenFileShortcut"
+                type="button"
+                class="quickSettingsShortcut openFileShortcut"
+                :aria-label="t('Local Files.Open File')"
+                :title="t('Local Files.Open File')"
+                @click="openFile"
+              >
+                <FtIcon :icon="['fas', 'folder-open']" />
+              </button>
+              <button
                 v-if="showDownloadsShortcut"
                 type="button"
                 class="quickSettingsShortcut downloadsShortcut"
@@ -361,6 +371,7 @@
 <script setup>
 import { CAPACITOR_UI_SCALE_MIN, CAPACITOR_UI_SCALE_MAX } from '../../helpers/capacitorUiScale'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { canChooseLocalFiles } from '../../platform/localFiles'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -570,6 +581,10 @@ const selectProps = computed(() => {
 // startup proxy URL, brackets around an IPv6 host included.
 const proxyUrl = computed(() => (
   `${store.getters.getProxyProtocol}://${proxyHostnameForUrl(store.getters.getProxyHostname)}:${normalizeProxyPort(store.getters.getProxyPort)}`
+))
+// Elsewhere, the downloads have a button for it
+const showOpenFileShortcut = computed(() => (
+  canChooseLocalFiles.value && !(supportsYtDlp && store.getters.getEnableDownloads)
 ))
 const showDownloadsShortcut = computed(() => (
   supportsYtDlp &&
@@ -896,6 +911,10 @@ async function runSettingUpdate(update) {
 
 function openSettings() {
   runPhoneAction(() => store.dispatch('toggleSettingsWindow'), { keepBehind: true })
+}
+
+function openFile() {
+  runPhoneAction(() => store.commit('setShowOpenFilePrompt', true))
 }
 
 function openDownloads() {

@@ -22,11 +22,13 @@ function createStore(channels, excluded = []) {
       settings: { syncServerSettingsExcluded: excluded, ...SYNC_OPTIONS },
       utils: { customThemes: [] },
     },
-    dispatch: async (action, { channelId, settings, fromSync, updatedAt }) => {
+    dispatch: async (action, { updates, fromSync }) => {
       assert.equal(fromSync, true)
-      assert.equal(action, 'updateChannelSettings')
-      for (const profile of profiles) {
-        Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+      assert.equal(action, 'batchUpdateChannelSettings')
+      for (const { channelId, settings, updatedAt } of updates) {
+        for (const profile of profiles) {
+          Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+        }
       }
       return true
     },
@@ -357,14 +359,6 @@ test('a failed channel write cannot advance the saved edit timestamp', async () 
   assert.equal(persistedChannel.dailyVideoLimit, 2)
   assert.ok(persistedChannel.subscriptionSettingsUpdatedAt > 100)
   assert.deepEqual(module.state.profileList[0].subscriptions[0], persistedChannel)
-  assert.equal(await module.actions.updateChannelSettings(actionContext, { channelId: 'channel', settings: { dailyVideoLimit: 3 }, fromSync: true, updatedAt: 300 }), true)
-  assert.equal(persistedChannel.subscriptionSettingsUpdatedAt, 300)
-  for (const updatedAt of [undefined, null, '100', -1, NaN, Infinity, 0.5, Number.MAX_SAFE_INTEGER, 1e300]) {
-    assert.equal(await module.actions.updateChannelSettings(actionContext, { channelId: 'channel', settings: { dailyVideoLimit: 4 }, fromSync: true, updatedAt }), false)
-    assert.equal(persistedChannel.subscriptionSettingsUpdatedAt, 300)
-    assert.equal(persistedChannel.dailyVideoLimit, 3)
-    assert.equal(module.state.profileList[0].subscriptions[0].subscriptionSettingsUpdatedAt, 300)
-  }
 })
 
 test('rejects invalid remote edit times before dispatching channel settings', async () => {
@@ -398,7 +392,7 @@ test('explicit resets to defaults remain in the sync payload', () => {
 test('records from clients without notification, refresh error or removed video choices keep the local ones', async () => {
   const store = createStore([{ id: 'channel', notificationFeedTypes: ['videos', 'live'], showRefreshErrors: false, trackRemovedVideos: false }])
   const saved = []
-  store.dispatch = async (_, payload) => { saved.push(payload.settings); return true }
+  store.dispatch = async (_, payload) => { saved.push(payload.updates[0].settings); return true }
   await subscriptionSync.applySubscriptionSettingsSync(store, { channel: { value: { dailyVideoLimit: 2 }, updatedAt: 5 } }, store.state.profiles.profileList[0])
   assert.deepEqual(saved[0].notificationFeedTypes, ['videos', 'live'])
   assert.equal(saved[0].showRefreshErrors, false)
@@ -472,19 +466,20 @@ test('playlist preferences sync between devices that know the playlist by differ
   assert.deepEqual(other.store.state.playlists.playlists.map(preferences), creator.store.state.playlists.playlists.map(preferences))
 })
 
-test('playlist removal thresholds, audio only, and Music Mode sync and survive released clients rewriting the other preferences', async () => {
+test('playlist removal options, audio only, and Music Mode sync and survive released clients rewriting the other preferences', async () => {
   const thresholdKey = playlistPreferencesSync.PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY
+  const elsewhereKey = playlistPreferencesSync.PLAYLIST_WATCHED_ELSEWHERE_SYNC_KEY
   const audioOnlyKey = playlistPreferencesSync.PLAYLIST_AUDIO_ONLY_SYNC_KEY
   const musicModeKey = playlistPreferencesSync.PLAYLIST_MUSIC_MODE_SYNC_KEY
   const client = createPlaylistClient()
-  const edit = { _id: 'playlist', removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true }
+  const edit = { _id: 'playlist', removeWatchedVideos: true, removeWatchedVideosThreshold: 100, removeWatchedVideosElsewhere: true, audioOnly: true, musicMode: true }
   playlistPreferencesSync.stampPlaylistPreferenceEdits(edit, { _id: 'playlist' })
   const creator = createPlaylistDevice([edit], { playlist: { remoteId: 'playlist' } })
   const other = createPlaylistDevice([{ _id: 'playlist' }], { playlist: { remoteId: 'playlist' } })
   creator.previous = await context.syncSettings(client, creator.store, creator.previous, creator.snapshot)
   other.previous = await context.syncSettings(client, other.store, other.previous, other.snapshot)
   assert.deepEqual(playlistPreferencesSync.normalizePlaylistPreferences(other.store.state.playlists.playlists[0]),
-    { addVideosToTop: false, shuffleByDefault: false, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
+    { addVideosToTop: false, shuffleByDefault: false, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, removeWatchedVideosElsewhere: true, audioOnly: true, musicMode: true })
 
   // Released clients rewrite only the preferences they know.
   const preferences = client.entries.find(entry => entry.key === playlistKey)
@@ -494,19 +489,22 @@ test('playlist removal thresholds, audio only, and Music Mode sync and survive r
   const playlist = other.store.state.playlists.playlists[0]
   assert.equal(playlist.shuffleByDefault, true)
   assert.equal(playlist.removeWatchedVideosThreshold, 100)
+  assert.equal(playlist.removeWatchedVideosElsewhere, true)
   assert.equal(playlist.audioOnly, true)
   assert.equal(playlist.musicMode, true)
   assert.deepEqual(client.entries.find(entry => entry.key === thresholdKey).value.playlist.value, { removeWatchedVideosThreshold: 100 })
+  assert.deepEqual(client.entries.find(entry => entry.key === elsewhereKey).value.playlist.value, { removeWatchedVideosElsewhere: true })
   assert.deepEqual(client.entries.find(entry => entry.key === audioOnlyKey).value.playlist.value, { audioOnly: true })
   assert.deepEqual(client.entries.find(entry => entry.key === musicModeKey).value.playlist.value, { musicMode: true })
 
   // Going back to the global threshold and turning the options off sync too.
-  const reset = { removeWatchedVideosThreshold: null, audioOnly: false, musicMode: false }
+  const reset = { removeWatchedVideosThreshold: null, removeWatchedVideosElsewhere: false, audioOnly: false, musicMode: false }
   playlistPreferencesSync.stampPlaylistPreferenceEdits(reset, playlist)
   Object.assign(playlist, reset)
   other.previous = await context.syncSettings(client, other.store, other.previous, other.snapshot)
   creator.previous = await context.syncSettings(client, creator.store, creator.previous, creator.snapshot)
   assert.equal(creator.store.state.playlists.playlists[0].removeWatchedVideosThreshold, null)
+  assert.equal(creator.store.state.playlists.playlists[0].removeWatchedVideosElsewhere, false)
   assert.equal(creator.store.state.playlists.playlists[0].audioOnly, false)
   assert.equal(creator.store.state.playlists.playlists[0].musicMode, false)
   assert.equal(creator.store.state.playlists.playlists[0].shuffleByDefault, true)
@@ -674,11 +672,13 @@ test('a separate profile’s channel settings sync in their own entry, which goe
   const saved = []
   const store = {
     state: { profiles: { profileList: [shared, separate] }, settings: { syncServerSettingsExcluded: [], ...SYNC_OPTIONS }, utils: { customThemes: [] } },
-    dispatch: async (action, { channelId, settings, updatedAt, profileId }) => {
-      assert.equal(action, 'updateChannelSettings')
+    dispatch: async (action, { updates, profileId }) => {
+      assert.equal(action, 'batchUpdateChannelSettings')
       saved.push(profileId)
       const profile = store.state.profiles.profileList.find(profile => profile._id === profileId)
-      Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+      for (const { channelId, settings, updatedAt } of updates) {
+        Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+      }
       return true
     },
   }

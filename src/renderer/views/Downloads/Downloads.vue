@@ -16,9 +16,28 @@
           theme="primary"
           @click="showUrlPrompt = true"
         />
-        <div class="bulkActions">
+        <template v-if="canChooseLocalFiles">
           <FtButton
-            v-for="item in bulkMenuItems"
+            class="openFileButton"
+            :label="t('Local Files.Open File')"
+            :icon="['fas', 'folder-open']"
+            variant="tonal"
+            @click="openFile"
+          />
+          <FtIconButton
+            class="openFileIconButton"
+            :title="t('Local Files.Open File')"
+            :icon="['fas', 'folder-open']"
+            theme="base-no-default"
+            @click="openFile"
+          />
+        </template>
+        <div
+          ref="queueActions"
+          class="queueActions"
+        >
+          <FtButton
+            v-for="item in queueMenuItems"
             :key="item.label"
             :label="item.label"
             :icon="item.icon"
@@ -28,9 +47,10 @@
           />
         </div>
         <FtIconButton
-          v-if="bulkMenuItems.length > 0"
+          v-if="queueMenuItems.length > 0 || cleanupMenuItems.length > 0"
           ref="bulkMenuButton"
           class="bulkMenuButton"
+          :class="{ onlyQueueActions: cleanupMenuItems.length === 0 }"
           :title="t('Video.More Options')"
           aria-haspopup="menu"
           :icon="['fas', 'ellipsis-vertical']"
@@ -96,14 +116,38 @@
     >
       <div class="downloadSectionHeading">
         <h2>{{ t('Downloads.Downloaded') }}</h2>
-        <FtIconButton
-          v-if="completedDownloads.length > 0"
-          :title="t('Search Filters.Search Filters')"
-          :icon="['fas', 'filter']"
-          :aria-expanded="showDownloadFilters"
-          theme="secondary"
-          @click="showDownloadFilters = !showDownloadFilters"
-        />
+        <div class="downloadSectionActions">
+          <!-- iOS plays downloads in its own player, which has no queue -->
+          <FtButton
+            v-if="!IS_IOS && visibleFinishedDownloads.some(canPlayDownload)"
+            class="playAllButton"
+            :aria-label="t('Downloads.Play All')"
+            :title="t('Downloads.Play All')"
+            :icon="['fas', 'play']"
+            variant="tonal"
+            @click="playDownloadsFrom(0)"
+          >
+            <template #label>
+              <span class="playAllLabel">{{ t('Downloads.Play All') }}</span>
+            </template>
+          </FtButton>
+          <FtIconButton
+            ref="selectButton"
+            :title="t('Downloads.Select Downloads')"
+            :icon="['fas', 'check-double']"
+            :aria-pressed="selecting"
+            theme="secondary"
+            @click="selecting ? endSelection() : startSelection()"
+          />
+          <FtIconButton
+            v-if="completedDownloads.length > 0"
+            :title="t('Search Filters.Search Filters')"
+            :icon="['fas', 'filter']"
+            :aria-expanded="showDownloadFilters"
+            theme="secondary"
+            @click="showDownloadFilters = !showDownloadFilters"
+          />
+        </div>
       </div>
       <div
         v-if="showDownloadFilters"
@@ -151,6 +195,60 @@
       >
         {{ t('Downloads.No Matching Downloads') }}
       </p>
+      <div
+        v-if="selecting"
+        class="selectionToolbar"
+        data-android-back-selection
+        role="toolbar"
+        :aria-label="selectedCountText"
+      >
+        <FtCheckboxList
+          class="selectionCheckbox"
+          hide-labels
+          :model-value="allShownSelected === true ? ['all'] : []"
+          :labels="[t('Profile.Select All')]"
+          :values="['all']"
+          :indeterminate-values="allShownSelected === 'mixed' ? ['all'] : []"
+          :disabled="visibleFinishedDownloads.length === 0"
+          @update:model-value="toggleAllShown"
+        />
+        <span
+          class="selectedCount"
+          aria-live="polite"
+        >{{ selectedCountText }}</span>
+        <FtButton
+          v-for="action in selectionActions"
+          :key="action.id"
+          class="selectionAction"
+          :class="action.id"
+          :aria-label="action.label"
+          :title="action.label"
+          :icon="action.icon"
+          :theme="action.id === 'remove' ? 'destructive' : null"
+          :disabled="!action.enabled"
+          variant="text"
+          @click="action.run"
+        >
+          <template #label>
+            <span class="selectionActionLabel">{{ action.label }}</span>
+          </template>
+        </FtButton>
+        <FtIconButton
+          ref="selectionMenuButton"
+          :title="t('Video.More Options')"
+          :icon="['fas', 'ellipsis-vertical']"
+          theme="base-no-default"
+          :aria-expanded="false"
+          :disabled="selectedDownloads.length === 0"
+          @click="openSelectionMenu"
+        />
+        <FtIconButton
+          :title="t('Tutorial.Done')"
+          :icon="['fas', 'check']"
+          theme="base-no-default"
+          @click="endSelection"
+        />
+      </div>
       <!-- Progress updates of running downloads re-render the page, which
            skips these rows unless their own download changed. On native,
            rows far from the viewport keep only their height; on web the
@@ -158,8 +256,10 @@
       <DownloadRow
         v-for="(download, index) in displayedFinishedDownloads"
         :key="download.id"
-        v-memo="[download, retryingDownloadIds.includes(download.id)]"
+        v-memo="[download, retryingDownloadIds.includes(download.id), selecting, selectedIds.has(download.id)]"
         :download="download"
+        :selecting="selecting"
+        :selected="selectedIds.has(download.id)"
         :retrying="retryingDownloadIds.includes(download.id)"
         windowed
         :first-screen="index < FIRST_SCREEN_ROWS"
@@ -167,11 +267,14 @@
         @clear="clearDownloads([download.id])"
         @open="openDownload(download.id)"
         @play="playDownload(download)"
-        @queue="queueDownload(download)"
-        @queue-next="queueDownload(download, true)"
-        @remove="pendingRemoval = download"
+        @play-from-here="playDownloadsFrom(visibleFinishedDownloads.findIndex(({ id }) => id === download.id))"
+        @queue="queueDownloads([download])"
+        @queue-next="queueDownloads([download], true)"
+        @remove="pendingRemoval = [download]"
         @retry="retryDownload(download)"
         @share="shareDownload(download.id)"
+        @toggle="toggleRow(download.id)"
+        @click.capture="rememberRangeClick"
       />
       <div
         v-if="hasMoreFinishedDownloads"
@@ -220,6 +323,13 @@
         :icon="['fas', 'plus']"
         theme="primary"
         @click="showUrlPrompt = true"
+      />
+      <FtButton
+        v-if="canChooseLocalFiles"
+        :label="t('Local Files.Open File')"
+        :icon="['fas', 'folder-open']"
+        variant="tonal"
+        @click="openFile"
       />
     </FtStatusMessage>
     <FtPrompt
@@ -293,8 +403,19 @@
     />
     <DownloadRemovePrompt
       v-if="pendingRemoval !== null"
-      :download="pendingRemoval"
+      :downloads="pendingRemoval"
       @close="pendingRemoval = null"
+    />
+    <FtPrompt
+      v-if="pendingClear !== null"
+      autosize
+      is-first-option-destructive
+      :label="t('Downloads.Clear From List')"
+      :extra-labels="[t('Profile.{number} selected', { number: pendingClear.length }), t('Downloads.Cleared Files Stay')]"
+      :option-names="[t('Downloads.Clear From List'), t('Cancel')]"
+      :option-values="['clear', 'cancel']"
+      :option-icons="[['fas', 'xmark'], ['fas', 'arrow-left']]"
+      @click="answerClearPrompt"
     />
   </div>
 </template>
@@ -309,6 +430,7 @@ import DownloadRow from './DownloadRow.vue'
 import ImportDownloadsPrompt from './ImportDownloadsPrompt.vue'
 import DownloadRemovePrompt from '../../components/DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
@@ -317,14 +439,17 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
+import { canChooseLocalFiles } from '../../platform/localFiles'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
-import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
-import { downloadFormats, downloadSizeBytes, filterCompletedDownloads } from '../../helpers/downloadFilters'
+import { canPlayDownload, playableQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { downloadFormats, downloadSizeBytes, downloadSortOrders, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
-import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
+import { addDownloadsToPlaylist, canSaveDownloadInPlaylist } from '../../helpers/downloadLinkSwipes'
+import { canRemoveDownloadFiles, UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useRowSelection } from '../../composables/useRowSelection'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { vVisibility } from '../../directives/vVisibility.js'
 
@@ -359,7 +484,6 @@ const formatFilter = ref('')
 const dateFilter = ref('')
 const sortOrder = ref('date-desc')
 const dateValues = ['', 'week', 'month', 'year']
-const sortValues = ['date-desc', 'date-asc', 'size-desc', 'size-asc']
 // Only adding or removing downloads changes the keys, so the newest first order
 // is sorted once for them. Progress updates replace a download under its key.
 const downloadKeys = computed(() => Object.keys(store.getters.getYtDlpDownloads).sort((a, b) => Number(b) - Number(a)))
@@ -492,7 +616,9 @@ const otherFinishedDownloads = computed(() => finishedDownloads.value.filter(dow
 const formatValues = computed(() => ['', ...new Set(completedDownloads.value.flatMap(downloadFormats))].sort((a, b) => a.localeCompare(b)))
 const formatNames = computed(() => formatValues.value.map(format => format === '' ? t('Downloads.All Formats') : format.toUpperCase()))
 const dateNames = computed(() => [t('Search Filters.Time.Any Time'), t('Search Filters.Time.This Week'), t('Search Filters.Time.This Month'), t('Search Filters.Time.This Year')])
-const sortNames = computed(() => [t('Subscriptions.Newest First'), t('Subscriptions.Oldest First'), t('Downloads.Largest First'), t('Downloads.Smallest First')])
+const sortOrders = computed(() => downloadSortOrders(t))
+const sortValues = computed(() => sortOrders.value.map(({ value }) => value))
+const sortNames = computed(() => sortOrders.value.map(({ label }) => label))
 const visibleCompletedDownloads = computed(() => filterCompletedDownloads(completedDownloads.value, {
   query: downloadQuery.value,
   format: formatFilter.value,
@@ -533,6 +659,96 @@ watch(() => completedDownloads.value.length, count => {
     sortOrder.value = 'date-desc'
   }
 })
+// region selection
+
+const selecting = ref(false)
+const pendingClear = ref(null)
+const {
+  selectedIds, allShownSelected, clearSelection, toggleAllShown, rememberRangeClick, toggleRow,
+} = useRowSelection(() => visibleFinishedDownloads.value.map(({ id }) => id))
+// Only what the filters show counts as selected, so that nothing out of sight is removed
+const selectedDownloads = computed(() => selecting.value
+  ? visibleFinishedDownloads.value.filter(({ id }) => selectedIds.value.has(id))
+  : [])
+const selectedCountText = computed(() => t('Profile.{number} selected', { number: selectedDownloads.value.length }))
+
+function startSelection() {
+  selecting.value = true
+}
+
+const selectButton = useTemplateRef('selectButton')
+/** @returns {boolean} whether there was a selection to end */
+function endSelection() {
+  const ended = selecting.value
+  // The focused control goes away, and without focus in the window its keys would stop working
+  if (ended && document.activeElement?.closest('.selectionToolbar, .selectionCheckbox')) {
+    selectButton.value?.$el.querySelector('button').focus({ preventScroll: true })
+  }
+  selecting.value = false
+  pendingClear.value = null
+  clearSelection()
+  return ended
+}
+defineExpose({ endSelection })
+
+// Once the selected downloads left the list, such as after removing them, the others get their actions back
+watch(() => selecting.value && selectedIds.value.size > 0 && !finishedDownloads.value.some(({ id }) => selectedIds.value.has(id)), gone => {
+  if (gone) endSelection()
+})
+watch(() => finishedDownloads.value.length === 0, none => { if (none) endSelection() })
+
+const selectionActions = computed(() => [
+  !store.getters.getHidePlaylists && {
+    id: 'playlist',
+    label: t('User Playlists.Add to Playlist'),
+    icon: ['fac', 'playlist-add'],
+    enabled: selectedDownloads.value.some(canSaveDownloadInPlaylist),
+    run: () => addDownloadsToPlaylist(selectedDownloads.value),
+  },
+  // iOS plays downloads in its own player, which has no queue
+  !IS_IOS && {
+    id: 'queue',
+    label: t('Video.Add to Queue'),
+    icon: ['fas', 'add-to-queue'],
+    enabled: selectedDownloads.value.some(canPlayDownload),
+    run: () => queueDownloads(selectedDownloads.value),
+  },
+  {
+    id: 'remove',
+    label: t('Downloads.Remove Files'),
+    icon: ['fas', 'trash'],
+    enabled: selectedDownloads.value.some(canRemoveDownloadFiles),
+    run: () => { pendingRemoval.value = selectedDownloads.value },
+  },
+].filter(Boolean))
+// Narrow pages have no room for the button of the queue, so the menu has it there
+const menuHasQueueAction = ref(false)
+const selectionMenuItems = computed(() => [
+  ...(menuHasQueueAction.value ? selectionActions.value.filter(({ id }) => id === 'queue') : []),
+  {
+    label: t('Downloads.Clear From List'),
+    icon: ['fas', 'xmark'],
+    enabled: true,
+    run: () => { pendingClear.value = selectedDownloads.value.map(({ id }) => id) },
+  },
+])
+const selectionMenuButton = useTemplateRef('selectionMenuButton')
+function openSelectionMenu() {
+  const button = selectionMenuButton.value.$el
+  const queueButton = button.parentElement.querySelector('.selectionAction.queue')
+  menuHasQueueAction.value = queueButton !== null && getComputedStyle(queueButton).display === 'none'
+  openButtonMenu(button.querySelector('button'), selectionMenuItems, t('Video.More Options'))
+}
+
+/** @param {'clear' | 'cancel' | null} option */
+function answerClearPrompt(option) {
+  const ids = pendingClear.value
+  pendingClear.value = null
+  if (option === 'clear') return clearDownloads(ids)
+}
+
+// endregion selection
+
 // Pausing all leaves live recordings running
 const pausableDownloads = computed(() => downloads.value.filter(download => (
   ['queued', 'preparing', 'downloading', 'processing'].includes(download.status) && download.live !== true
@@ -543,22 +759,30 @@ const clearableDownloads = computed(() => downloads.value.filter(download => (
   ['failed', 'cancelled', 'skipped'].includes(download.status) ||
   (download.status === 'completed' && download.availability === 'missing')
 )))
-// narrow pages move the bulk actions into this menu instead of wrapping them
-const bulkMenuItems = computed(() => [
+const queueMenuItems = computed(() => [
   pausableDownloads.value.length > 0 && { label: t('Downloads.Pause All'), icon: ['fas', 'pause'], run: () => queueAction('pause-all') },
   resumableDownloads.value.length > 0 && { label: t('Downloads.Resume All'), icon: ['fas', 'play'], run: () => queueAction('resume-all') },
-  failedDownloads.value.length > 0 && { label: t('Downloads.Retry All'), icon: ['fas', 'arrows-rotate'], run: () => queueAction('retry-all') },
-  clearableDownloads.value.length > 0 && { label: t('Downloads.Clear Failed Canceled Skipped And Missing'), icon: ['fas', 'trash'], run: clearFailedAndMissing },
 ].filter(Boolean).map(item => ({ enabled: true, ...item })))
+const cleanupMenuItems = computed(() => [
+  failedDownloads.value.length > 0 && { label: t('Downloads.Retry All'), icon: ['fas', 'arrows-rotate'], run: () => queueAction('retry-all') },
+  clearableDownloads.value.length > 0 && { label: t('Downloads.Clean Up List'), detail: t('Downloads.Clear Failed Canceled Skipped And Missing'), icon: ['fas', 'trash'], run: clearFailedAndMissing },
+].filter(Boolean).map(item => ({ enabled: true, ...item })))
+// Narrow pages hide the buttons for the queue, so the menu has them there
+const menuHasQueueActions = ref(false)
+const bulkMenuItems = computed(() => [...(menuHasQueueActions.value ? queueMenuItems.value : []), ...cleanupMenuItems.value])
+const queueActions = useTemplateRef('queueActions')
 const bulkMenuButton = useTemplateRef('bulkMenuButton')
 function openBulkMenu() {
+  menuHasQueueActions.value = getComputedStyle(queueActions.value).display === 'none'
   openButtonMenu(bulkMenuButton.value.$el.querySelector('button'), bulkMenuItems, t('Video.More Options'))
 }
-function closeBulkMenu() {
-  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: bulkMenuItems }))
+function closeMenus() {
+  for (const items of [bulkMenuItems, selectionMenuItems]) {
+    window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: items }))
+  }
 }
-useSettingsOverlay(closeBulkMenu)
-onBeforeUnmount(closeBulkMenu)
+useSettingsOverlay(closeMenus)
+onBeforeUnmount(closeMenus)
 // iOS and Android keep the size recorded at download time after the files are deleted.
 const totalSizeBytes = computed(() => downloads.value.reduce((total, download) => (
   download.availability === 'missing' ? total : total + downloadSizeBytes(download)
@@ -570,6 +794,10 @@ function openDownloadOptions() {
   selectedDownloadUrl.value = downloadUrl.value.trim()
   showUrlPrompt.value = false
   downloadUrl.value = ''
+}
+
+function openFile() {
+  store.commit('setShowOpenFilePrompt', true)
 }
 
 function openLocalVodPrompt() {
@@ -612,6 +840,7 @@ watch(() => store.getters.getSettingsWindowOpen, open => {
     showImportPrompt.value = false
     selectedDownloadUrl.value = ''
     pendingRemoval.value = null
+    endSelection()
     // The cached window keeps this view, so its paged sections start from
     // the first page again instead of remounting every grown row; a
     // sentinel still in view on reopening grows its section back.
@@ -659,26 +888,40 @@ async function shareDownload(id) {
     showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
   }
 }
-async function queueDownload(download, playNext = false) {
-  const refreshedDownload = (await refreshDownloads([download.id])).find(record => record.id === download.id)
-  const videos = refreshedDownload ? downloadQueueVideos(refreshedDownload) : []
+/** @param {object[]} downloads @param {boolean} [playNext] */
+async function queueDownloads(downloads, playNext = false) {
+  const videos = await playableQueueVideos(downloads.map(({ id }) => id), refreshDownloads)
   if (videos.length === 0) {
     showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
     return
   }
 
-  for (const video of playNext ? videos.toReversed() : videos) store.commit('addVideoToWatchQueue', { video, playNext })
-  showToast({ message: playNext ? t('Video.Added to Play Next') : t('Video.Added to Queue'), icon: ['fas', 'queue'] })
+  store.commit('addVideosToWatchQueue', { videos, playNext })
+  const message = downloads.length > 1
+    ? t('Search Bar.Videos Added to Queue', { count: videos.length }, videos.length)
+    : playNext ? t('Video.Added to Play Next') : t('Video.Added to Queue')
+  showToast({ message, icon: ['fas', 'queue'] })
+}
+const playbackActions = {
+  refreshDownloads,
+  navigate: route => {
+    store.dispatch('hideSettingsWindow')
+    return router.push(route)
+  },
+  fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
 }
 async function playDownload(download) {
   return playDownloadedFile(download.id, null, {
-    refreshDownloads,
+    ...playbackActions,
     playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
-    navigate: route => {
-      store.dispatch('hideSettingsWindow')
-      return router.push(route)
-    },
-    fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
+  })
+}
+/** Plays the list as it is filtered and sorted. @param {number} index the first download to play */
+async function playDownloadsFrom(index) {
+  return playDownloadsInOrder(visibleFinishedDownloads.value.slice(index).map(({ id }) => id), {
+    ...playbackActions,
+    store,
+    toFullPath: route => router.resolve(route).fullPath,
   })
 }
 async function retryDownload(download) {

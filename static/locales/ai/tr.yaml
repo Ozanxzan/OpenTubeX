@@ -389,6 +389,8 @@ User Playlists:
   Shuffle videos by default: "Videoları varsayılan olarak karışık oynat"
   Remove videos once watched: "Videoları izlendikten sonra kaldır"
   Remove videos once watched Tooltip: "Bu oynatma listesini oynattığınızda, her video kaldırma eşiğine ulaştığı anda listeden kaldırılır."
+  Also remove videos watched elsewhere: "Bu oynatma listesi dışında oynatıldığında da kaldır"
+  Also remove videos watched elsewhere Tooltip: "Bir videoyu geçmiş, arama veya başka bir oynatma listesi gibi başka bir yerden oynattığınızda da bu oynatma listesinden kaldırır."
   Use global watched threshold: "Genel izlenmiş sayılma yüzdesi eşiğini kullan"
   Use global watched threshold Tooltip: "Videoları, Gizlilik ayarlarında belirlenen izlenmiş sayılma yüzdesi eşiğine ulaştıkları anda kaldırır."
   Removal threshold: "Kaldırma eşiği"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Medya bildirimini özelleştir"
     Add Button: "Düğme ekle"
     Empty: "Ek düğme seçilmedi"
-    Hint: "Android, Önceki, Oynat ve Sonraki düğmelerinin yanına sığan ilk düğmeleri gösterir. Bir videonun önceki veya sonraki videosu olmadığında, ilk düğmeler onların yerini alır. Düğmeler yalnızca geçerli oldukları videolarda görünür."
+    Hint: "Android, bu listede Oynat düğmesinin yanına sığan ilk düğmeleri gösterir. Düğmeler yalnızca geçerli oldukları videolarda görünür; örneğin Önceki ve Sonraki bir oynatma listesinde veya kuyrukta görünür."
     Playlist: "Oynatma listesi"
     Single Video: "Tek video"
     Rewind: "Geri sar"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Normal süreyi görmek için imleci küçük resmin üzerine getirin. Bir kanalın kendi kayıtlı hızı varsa o kullanılır, müzik ise normal hızda hesaplanır.
     Haptic Feedback: Dokunsal geri bildirim
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
+    Google TV Videos:
+      Label: 'Google TV videolarını OpenTubeX''te aç'
+      Description: 'YouTube uygulamasını ve verilerini bu TV''den kaldırır ve ana ekrandaki videoların burada açılması için yardımcı bir uygulama ekler.'
+      Tooltip: 'Televizyonunuz YouTube''u kaldırmanıza izin vermiyorsa veya başka bir profilde hâlâ YouTube varsa bunu açamazsınız. YouTube''u geri almak için bunu kapatın ve YouTube''u yeniden yükleyin.'
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi
     Sections:
       Language and Region: Dil ve bölge
@@ -1296,7 +1302,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Önceden yüklenecek RSS bölümü sayısı"
     Concurrent Preloads: "Eş Zamanlı Ön Yüklemeler"
     Concurrent Preloads Description: Videoları ve RSS bölümlerini aynı anda önceden yüklemek için kullanılan en fazla yt-dlp işlemi sayısı.
-    Ignore System Rotation Lock for Fullscreen: Tam ekran için sistem döndürme kilidini yok say
+    Ignore System Rotation Lock for Fullscreen: Otomatik döndürme kapalıyken bile döndürerek tam ekrana geç
     Keep Status Bar Hidden in Fullscreen: "Tam ekranda durum çubuğunu gizli tut"
     Swipe Left or Right to Seek in Fullscreen: Tam ekranda ileri veya geri sarmak için sola veya sağa kaydırın
     Show Swipe to Seek Preview: Kaydırarak sararken önizlemeyi göster
@@ -1323,6 +1329,8 @@ Settings:
     Timestamp Notes:
       Enable: "Zaman Damgalı Notları Etkinleştir"
       Show Notes: 'Notları göster'
+    Fast-Forward Interval: "İleri sarma aralığı"
+    Rewind Interval: "Geri sarma aralığı"
     Double-Tap the Sides to Skip: "Atlamak için videonun kenarlarına çift dokunun"
     Double-Tap With Two Fingers to Skip Chapters: "Bölümleri atlamak için iki parmakla çift dokunun"
     Player Controls:
@@ -1827,6 +1835,8 @@ Settings:
       Playlist Actions: Oynatma listesi eylemleri
     Show Watch Dates: İzlenme Tarihlerini Göster
     Minimum Views in Search Results: Arama sonuçlarında minimum görüntüleme
+    Minimum Views in Recommendations: "Önerilerde minimum görüntüleme"
+    Minimum Views in Recommendations Description: "Ana Sayfa’da ve Sonraki bölümünde daha az görüntülemesi olan önerilen videoları gizler; abone olduğunuz kanallar hariç."
     Level:
       Level: "Dikkat dağıtıcıları gizle"
       Description: "Hafif, önerileri gizler. Sıkı ayrıca yorumları, canlı sohbeti, izlenme, beğeni ve abone sayılarını ve Shorts'u da gizler."
@@ -2641,6 +2651,7 @@ Video:
       Positions: '{count} konum | {count} konum'
       Nothing to undo: Geri alınacak bir şey yok
       Nothing to redo: Yinelenecek bir şey yok
+      Forget: Unut
     Zoom:
       Zoom: Yakınlaştırma
       'Off': Kapalı
@@ -2925,6 +2936,7 @@ Context Menu:
   Copy {service} link without playlist: "Oynatma listesi olmadan {service} bağlantısını kopyala"
   Context Menu: Bağlam menüsü
   Select All: Tümünü Seç
+  Paste and Search: Yapıştır ve ara
   Save Image As…: Görseli Farklı Kaydet…
   Copy Image: Görseli Kopyala
   Copy Image Address: Görsel Adresini Kopyala
@@ -3225,7 +3237,7 @@ Tooltips:
     Upcoming Videos to Preload: "Sonra oynatılabilecek en fazla bu sayıda video için yt-dlp akış adreslerini alıp önbelleğe kaydeder. İzleme kuyruğu, oynatma listeleri ve önerilerden önce gelir."
     Upcoming RSS Episodes to Preload: "İzleme kuyruğundan veya bir oynatma listesinden sonra oynatılabilecek en fazla bu sayıda RSS bölümü için yt-dlp akış adreslerini alıp önbelleğe kaydeder, böylece daha hızlı başlarlar. Podcast barındırma hizmetleri önceden yüklenen her bölümü bir indirme olarak sayabilir."
     Concurrent Preloads: Daha yüksek değerler daha fazla CPU, bellek ve ağ bant genişliği kullanır.
-    Ignore System Rotation Lock for Fullscreen: Android otomatik döndürmesi kapalı olsa bile tam ekrana girmek ve çıkmak için cihazı fiziksel olarak döndürün.
+    Ignore System Rotation Lock for Fullscreen: Tam ekrana girmek ve çıkmak için cihazın döndürme sensörünü kullanır.
     Keep Status Bar Hidden in Fullscreen: "Durum çubuğunu yalnızca ekranın kenarından kaydırdığınızda göster ve kısa bir süre sonra yeniden gizle. Oynatıcıya dokunmak artık onu göstermez."
     Ask Before Preloading Large Playlists: "{count} videodan fazla içeren bir oynatma listesinin tüm videolarını önceden yüklemeden önce onay ister."
     Pause Preloading on Metered Networks: Mobil veride ve diğer sınırlı ağlarda sonraki videoların ve RSS bölümlerinin önceden yüklenmesini duraklatır.
@@ -3274,6 +3286,7 @@ Tooltips:
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Her iki durumda da bildirim göndermezler. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
+    Minimum Views in Recommendations: "Otomatik oynatma da bunları atlar. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
     Hidden Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da, önerilerde ve aboneliklerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
     Hide Playlist Actions: Uygulamanın tamamında Oynatma Listesine Ekle, Hızlı Yer İmi ve kısayollarını, ayrıca oynatma listelerini kaydetmeyi ve kopyalamayı gizler. Gezinmeyi özelleştir, Oynatma Listeleri sayfasını gösterir veya gizler.
@@ -3472,12 +3485,15 @@ Downloads:
   Open Downloads: İndirilenleri Aç
   No Downloads: Henüz indirme yok
   No Downloads Description: Başlattığınız indirmeler burada görünecek.
+  Clean Up List: Listeyi temizle
   Clear Failed Canceled Skipped And Missing: Başarısız, iptal edilmiş, atlanmış ve eksik olanları temizle
   Clear From List: Listeden Temizle
   Show in Folder: Klasörde Göster
   Share: Paylaş
   Open With: Birlikte aç…
   Play Download: İndirilen dosyayı oynat
+  Play All: Tümünü oynat
+  Play From Here: Buradan itibaren oynat
   Retry Download: İndirmeyi yeniden dene
   Pause Download: İndirmeyi duraklat
   Resume Download: İndirmeyi sürdür
@@ -3528,6 +3544,7 @@ Downloads:
   Subtitle Languages: Alt Yazı Dilleri
   Subtitle Languages Help: 'Virgülle ayrılmış yt-dlp dil seçicileri, örneğin: en.*,de.*'
   No Subtitles Available: Kullanılabilir altyazı yok
+  Details Not Loaded: Biçimler, dosya boyutları ve alt yazı dilleri yüklenemedi.
   Audio Track:
     Original: '{language} (orijinal)'
     Dubbed: '{language} (dublaj)'
@@ -3616,6 +3633,14 @@ Downloads:
     Subtitles Format: Alt Yazılar - {format}
   Waiting for Unmetered Network: "Sınırsız bir ağ bekleniyor"
   Waiting for Charging: "Şarj cihazı bekleniyor"
+  Select Downloads: 'İndirmeleri seç'
+  Remove Files: 'Dosyaları Kaldır'
+  Remove Files Confirmation: '{count} indirmenin dosyaları kaldırılsın mı? | {count} indirmenin dosyaları kaldırılsın mı?'
+  Remove Files Choice: 'Onları geri yükleyebileceğiniz cihaz çöp kutusuna taşıyın veya kalıcı olarak silin.'
+  Remove Files Permanently Warning: 'İndirilen dosyalar kalıcı olarak silinecek.'
+  Downloads Without Removable Files Stay: 'Uygulamanın kaldırabileceği dosyası olmayan seçili indirmeler listede kalır.'
+  Remove Files Failed: 'Dosyaların tümü kaldırılamadı.'
+  Cleared Files Stay: 'İndirilen dosyalar cihazınızda kalır.'
   Remove File Failed: İndirilen dosya kaldırılamadı.
   Removed Listened Episode: '"{title}" dinlendikten sonra indirmesi kaldırıldı'
   Removed Watched Video: '"{title}" izlendikten sonra indirmesi kaldırıldı'
@@ -3800,6 +3825,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Masaüstü kısayolu oluştur
+  Play File: '{appName} ile oynat'
+  Queue File: '{appName} kuyruğuna ekle'
 Older Version Changes:
   Title: "Eski bir sürümdeki değişiklikler"
   Message: "OpenTubeX'in eski bir sürümünde yaptığınız değişiklikler kitaplığınıza uygulandı."
@@ -3881,10 +3908,16 @@ App Update:
   Download Failed: Güncelleme indirilemedi.
   Verification Failed: İndirilen güncelleme doğrulamayı geçemediği için yüklenmedi.
   Install Failed: 'Android güncellemeyi yükleyemedi: {error}'
+  Preparing: Güncelleme hazırlanıyor…
+  Ready: Güncelleme yüklenmeye hazır. OpenTubeX tamamlamak için yeniden başlatılır.
+  Restart and Update: Yeniden başlat ve güncelle
+  Prepare Failed: 'Güncelleme hazırlanamadı: {error}'
+  Not Installed: Son güncelleme yüklenmedi. Tekrar deneyin veya siteden indirin.
 Intel Build on Apple Silicon: 'Apple silicon''lu bir Mac''te Intel sürümünü kullanıyorsunuz, bu yüzden uygulama daha yavaş çalışıyor. Bunun yerine Apple silicon sürümünü yükleyin.'
 Download for Apple Silicon: 'Apple silicon için indir'
 x64 Build on Windows on Arm: 'Arm işlemcili bir Windows bilgisayarda x64 sürümünü kullanıyorsunuz, bu yüzden uygulama daha yavaş çalışıyor. Bunun yerine Arm64 sürümünü yükleyin.'
 Download for Arm64: 'Arm64 için indir'
+Install OpenTubeX: 'YouTube bağlantılarını açmak için OpenTubeX''i yükleyin.'
 Outdated WebView: 'Android System WebView {version}, OpenTubeX için çok eski olduğundan uygulamanın bazı bölümleri bozuk görünebilir veya çalışmayabilir. Android System WebView''u {minimum} veya daha yeni bir sürüme güncelleyin ya da Geliştirici seçeneklerinden daha yeni bir WebView uygulaması seçin.'
 Update WebView: Güncelle
 Donation Notice: 'OpenTubeX''i beğendiniz mi? Ücretsizdir ve reklam içermez. Bağışlar, geliştirilmesini finanse etmeye yardımcı olur. Bu mesaj tek seferliktir ve kapattıktan sonra tekrar görünmez.'
@@ -4238,3 +4271,20 @@ Restart Confirmation:
   Message: 'Bir indirme hâlâ sürüyor. OpenTubeX yine de yeniden başlatılsın mı? | Hâlâ süren indirmeler: {count}. OpenTubeX yine de yeniden başlatılsın mı?'
 Video Hidden From Lists: Video aramadan, önerilerden ve aboneliklerden gizlendi
 Video Shown In Lists Again: Video aramada, önerilerde ve aboneliklerde yeniden gösteriliyor
+Local Files:
+  No Sound: 'Bu dosya ses olmadan oynatılıyor. Ses biçimi desteklenmiyor.'
+  No Picture: 'Bu dosya görüntü olmadan oynatılıyor. Video biçimi desteklenmiyor.'
+  Open File: 'Dosya aç'
+  Description: 'Dosyalar bu cihazda kalır ve geçmişinizde hiçbir zaman görünmez.'
+  Choose Files: 'Dosyaları seç'
+  Choose File: 'Dosya seç'
+  Open Folder: 'Klasör aç'
+  Recent Files: 'Son dosyalar'
+  Clear Recent Files: 'Son dosyaları temizle'
+  No Media Files: 'Video veya ses dosyası bulunamadı'
+  Blocked by Flatpak: 'Flatpak korumalı alanı bu dosyalara erişimi engelliyor. İzin vermek için onları burada seçin.'
+  File Gone: 'Bu dosya artık kullanılamıyor. Oynatmaya devam etmek için yeniden seçin.'
+  Cannot Play: 'Bu dosya oynatılamıyor. Biçimi desteklenmiyor olabilir.'
+  Media Files: 'Video ve ses dosyaları'
+  All Files: 'Tüm dosyalar'
+  Drop Files: 'Oynatmak için dosyaları bırakın'

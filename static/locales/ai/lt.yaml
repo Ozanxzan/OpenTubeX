@@ -426,6 +426,8 @@ User Playlists:
   Shuffle videos by default: "Pagal numatytuosius nustatymus maišyti vaizdo įrašus"
   Remove videos once watched: "Šalinti vaizdo įrašus po peržiūros"
   Remove videos once watched Tooltip: "Kai leidžiate šį grojaraštį, kiekvienas vaizdo įrašas iš jo pašalinamas, kai tik pasiekia šalinimo slenkstį."
+  Also remove videos watched elsewhere: "Šalinti ir leidžiant ne iš šio grojaraščio"
+  Also remove videos watched elsewhere Tooltip: "Pašalina vaizdo įrašą iš šio grojaraščio net tada, kai leidžiate jį iš kitur, pavyzdžiui, iš istorijos, paieškos ar kito grojaraščio."
   Use global watched threshold: "Naudoti bendrą peržiūrėjimo procento slenkstį"
   Use global watched threshold Tooltip: "Šalina vaizdo įrašus, kai tik jie pasiekia privatumo nustatymuose nustatytą peržiūrėjimo procento slenkstį."
   Removal threshold: "Šalinimo slenkstis"
@@ -694,7 +696,7 @@ Settings:
     Customize: "Tinkinti medijos pranešimą"
     Add Button: "Pridėti mygtuką"
     Empty: "Nepasirinkta jokių papildomų mygtukų"
-    Hint: "Android rodo pirmuosius mygtukus, kurie telpa šalia „Ankstesnis“, „Leisti“ ir „Kitas“. Kai vaizdo įrašas neturi ankstesnio ar kito vaizdo įrašo, jų vietas užima pirmieji mygtukai. Mygtukai rodomi tik tiems vaizdo įrašams, kuriems jie taikomi."
+    Hint: "Android rodo pirmuosius šio sąrašo mygtukus, kurie telpa šalia „Leisti“. Mygtukai rodomi tik tiems vaizdo įrašams, kuriems jie taikomi, pavyzdžiui, „Ankstesnis“ ir „Kitas“ grojaraštyje arba eilėje."
     Playlist: "Grojaraštis"
     Single Video: "Pavienis vaizdo įrašas"
     Rewind: "Atsukti atgal"
@@ -1007,6 +1009,10 @@ Settings:
       Tooltip: Užveskite žymeklį ant miniatiūros, kad pamatytumėte įprastą trukmę. Jei kanalas turi savo išsaugotą greitį, naudojamas jis, o muzika skaičiuojama įprastu greičiu.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
+    Google TV Videos:
+      Label: 'Atverti „Google TV“ vaizdo įrašus „OpenTubeX“'
+      Description: 'Pašalina „YouTube“ programėlę ir jos duomenis iš šio televizoriaus ir prideda pagalbinę, kad pradžios ekrano vaizdo įrašai būtų atveriami čia.'
+      Tooltip: 'Jei jūsų televizorius neleidžia pašalinti „YouTube“ arba kitame jo profilyje dar yra „YouTube“, šio nustatymo įjungti negalite. Norėdami susigrąžinti „YouTube“, išjunkite šį nustatymą ir vėl įdiekite „YouTube“.'
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
     Sections:
       Language and Region: Kalba ir regionas
@@ -1143,7 +1149,6 @@ Settings:
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Latte: Catppuccin Latte
       Pastel Pink: Pastel Pink
-      Hot Pink: Hot Pink
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1500,7 +1505,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Iš anksto įkeliamų RSS epizodų skaičius"
     Concurrent Preloads: "Vienalaikiai išankstiniai įkėlimai"
     Concurrent Preloads Description: Didžiausias yt-dlp procesų, vienu metu naudojamų vaizdo įrašams ir RSS epizodams iš anksto įkelti, skaičius.
-    Ignore System Rotation Lock for Fullscreen: Nepaisyti sistemos sukimo užrakto visam ekranui
+    Ignore System Rotation Lock for Fullscreen: Pasukus įjungti visą ekraną, net kai automatinis sukimas išjungtas
     Keep Status Bar Hidden in Fullscreen: "Viso ekrano režimu laikyti būsenos juostą paslėptą"
     Swipe Left or Right to Seek in Fullscreen: Perbraukite į kairę arba dešinę, kad persuktumėte viso ekrano režimu
     Show Swipe to Seek Preview: Rodyti peržiūrą persukant braukimu
@@ -1524,6 +1529,8 @@ Settings:
     Timestamp Notes:
       Enable: "Įjungti laiko žymų pastabas"
       Show Notes: 'Rodyti pastabas'
+    Fast-Forward Interval: "Persukimo pirmyn intervalas"
+    Rewind Interval: "Atsukimo atgal intervalas"
     Double-Tap the Sides to Skip: "Dukart bakstelėkite vaizdo įrašo šonus, kad persuktumėte"
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais, kad praleistumėte skyrius"
     Player Controls:
@@ -2064,6 +2071,8 @@ Settings:
       Playlist Actions: Grojaraščių veiksmai
     Show Watch Dates: Rodyti žiūrėjimo datas
     Minimum Views in Search Results: Mažiausias peržiūrų skaičius paieškos rezultatuose
+    Minimum Views in Recommendations: "Mažiausias peržiūrų skaičius rekomendacijose"
+    Minimum Views in Recommendations Description: "Slepia mažiau peržiūrų turinčius rekomenduojamus vaizdo įrašus pagrindiniame puslapyje ir skiltyje „Sekantis“, išskyrus prenumeruojamų kanalų."
     Level:
       Level: "Slėpti blaškančius elementus"
       Description: "Lengvas slepia rekomendacijas. Griežtas taip pat slepia komentarus, tiesioginę diskusiją, peržiūrų, patiktukų ir prenumeratorių skaičius bei šortus."
@@ -2995,6 +3004,7 @@ Video:
       Positions: '{count} vieta | {count} vietos | {count} vietų'
       Nothing to undo: Nėra ką atšaukti
       Nothing to redo: Nėra ką pakartoti
+      Forget: Pamiršti
     Zoom:
       Zoom: Mastelis
       'Off': 'Išjungta'
@@ -3327,6 +3337,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopijuoti {service} nuorodą be grojaraščio"
   Context Menu: Kontekstinis meniu
   Select All: Pasirinkti viską
+  Paste and Search: Įklijuoti ir ieškoti
   Save Image As…: Išsaugoti paveikslą kaip…
   Copy Image: Kopijuoti paveikslą
   Copy Image Address: Kopijuoti paveikslo adresą
@@ -3639,7 +3650,7 @@ Tooltips:
     Upcoming Videos to Preload: "Gauna ir talpykloje išsaugo yt-dlp srautų adresus iki tiek vaizdo įrašų, kurie gali būti paleisti toliau. Žiūrėjimo eilė yra svarbesnė už grojaraščius ir rekomendacijas."
     Upcoming RSS Episodes to Preload: "Gauna ir talpykloje išsaugo yt-dlp srautų adresus iki tiek RSS epizodų, kurie gali būti paleisti toliau iš žiūrėjimo eilės ar grojaraščio, kad jie prasidėtų greičiau. Tinklalaidžių talpinimo paslaugos kiekvieną iš anksto įkeltą epizodą gali skaičiuoti kaip atsisiuntimą."
     Concurrent Preloads: Didesnės reikšmės naudoja daugiau procesoriaus, atminties ir tinklo pralaidumo.
-    Ignore System Rotation Lock for Fullscreen: Fiziškai pasukite įrenginį, kad įjungtumėte arba išjungtumėte visą ekraną, net kai automatinis sukimas sistemoje „Android“ išjungtas.
+    Ignore System Rotation Lock for Fullscreen: Naudoja įrenginio sukimo jutiklį visam ekranui įjungti ir išjungti.
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
     Pause Preloading on Metered Networks: Pristabdo būsimų vaizdo įrašų ir RSS epizodų išankstinį įkėlimą naudojant mobiliuosius duomenis ir kitus matuojamus tinklus.
@@ -3694,6 +3705,7 @@ Tooltips:
     Hide Videos on Watch: Prenumeratų ir kanalų puslapių kortelėse Vaizdo įrašai, Shorts ir Tiesiogiai slepia peržiūrėtus vaizdo įrašus. Tai neturi įtakos kanalų puslapių kortelei Pradžia
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
     Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
+    Minimum Views in Recommendations: "Automatinis paleidimas juos taip pat praleidžia. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
     Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
     Hidden Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“, rekomendacijose ir prenumeratose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
     Hide Playlist Actions: Visoje programoje paslepia „Pridėti prie grojaraščio“, sparčiąją žymę ir jų sparčiuosius klavišus, taip pat grojaraščių įrašymą ir kopijavimą. „Tinkinti naršymą“ rodo arba paslepia grojaraščių puslapį.
@@ -3971,12 +3983,15 @@ Downloads:
   Open Downloads: Atverti atsisiuntimus
   No Downloads: Atsisiuntimų dar nėra
   No Downloads Description: Pradėti atsisiuntimai bus rodomi čia.
+  Clean Up List: Sutvarkyti sąrašą
   Clear Failed Canceled Skipped And Missing: Pašalinti nepavykusius, atšauktus, praleistus ir trūkstamus atsisiuntimus
   Clear From List: Pašalinti iš sąrašo
   Show in Folder: Rodyti aplanke
   Share: Bendrinti
   Open With: Atidaryti naudojant…
   Play Download: Leisti atsisiųstą failą
+  Play All: Leisti viską
+  Play From Here: Leisti nuo čia
   Retry Download: Bandyti atsisiųsti dar kartą
   Pause Download: Pristabdyti atsisiuntimą
   Resume Download: Tęsti atsisiuntimą
@@ -4027,6 +4042,7 @@ Downloads:
   Subtitle Languages: Subtitrų kalbos
   Subtitle Languages Help: 'Kableliais atskirti yt-dlp kalbų parinkikliai, pavyzdžiui: en.*,de.*'
   No Subtitles Available: Subtitrų nėra
+  Details Not Loaded: Nepavyko įkelti formatų, failų dydžių ir subtitrų kalbų.
   Audio Track:
     Original: '{language} (originalas)'
     Dubbed: '{language} (dubliuota)'
@@ -4115,6 +4131,14 @@ Downloads:
     Subtitles Format: Subtitrai - {format}
   Waiting for Unmetered Network: "Laukiama nematuojamo tinklo"
   Waiting for Charging: "Laukiama įkroviklio"
+  Select Downloads: 'Pasirinkti atsisiuntimus'
+  Remove Files: 'Pašalinti failus'
+  Remove Files Confirmation: 'Pašalinti {count} atsisiuntimo failus? | Pašalinti {count} atsisiuntimų failus? | Pašalinti {count} atsisiuntimų failus?'
+  Remove Files Choice: 'Perkelkite juos į įrenginio šiukšlinę, iš kurios galėsite atkurti, arba ištrinkite visam laikui.'
+  Remove Files Permanently Warning: 'Atsisiųsti failai bus ištrinti visam laikui.'
+  Downloads Without Removable Files Stay: 'Pasirinkti atsisiuntimai be failų, kuriuos programa gali pašalinti, lieka sąraše.'
+  Remove Files Failed: 'Nepavyko pašalinti visų failų.'
+  Cleared Files Stay: 'Atsisiųsti failai lieka jūsų įrenginyje.'
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
   Removed Listened Episode: „{title}“ atsisiuntimas pašalintas jums jį išklausius
   Removed Watched Video: „{title}“ atsisiuntimas pašalintas jums jį peržiūrėjus
@@ -4286,6 +4310,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Sukurti darbalaukio nuorodą
+  Play File: 'Leisti su {appName}'
+  Queue File: 'Pridėti į {appName} eilę'
 Older Version Changes:
   Title: "Pakeitimai iš senesnės versijos"
   Message: "Senesnėje OpenTubeX versijoje atlikti pakeitimai pritaikyti jūsų bibliotekai."
@@ -4367,10 +4393,16 @@ App Update:
   Download Failed: Nepavyko atsisiųsti naujinio.
   Verification Failed: Atsisiųstas naujinys nepraėjo patikros, todėl nebuvo įdiegtas.
   Install Failed: 'Android nepavyko įdiegti naujinio: {error}'
+  Preparing: Ruošiamas naujinys…
+  Ready: Naujinys paruoštas diegti. Kad jį užbaigtų, OpenTubeX pasileidžia iš naujo.
+  Restart and Update: Paleisti iš naujo ir atnaujinti
+  Prepare Failed: 'Nepavyko paruošti naujinio: {error}'
+  Not Installed: Paskutinis naujinys nebuvo įdiegtas. Bandykite dar kartą arba atsisiųskite jį iš svetainės.
 Intel Build on Apple Silicon: 'Naudojate „Intel“ versiją „Mac“ kompiuteryje su „Apple silicon“, todėl programa veikia lėčiau. Vietoj jos įdiekite „Apple silicon“ versiją.'
 Download for Apple Silicon: 'Atsisiųsti „Apple silicon“ versiją'
 x64 Build on Windows on Arm: 'Naudojate x64 versiją „Windows“ kompiuteryje su „Arm“ procesoriumi, todėl programa veikia lėčiau. Vietoj jos įdiekite Arm64 versiją.'
 Download for Arm64: 'Atsisiųsti Arm64 versiją'
+Install OpenTubeX: 'Įdiekite „OpenTubeX“, kad galėtumėte atverti „YouTube“ nuorodas.'
 Outdated WebView: 'Android System WebView {version} yra per sena OpenTubeX programai, todėl kai kurios programos dalys gali atrodyti sugadintos arba neveikti. Atnaujinkite Android System WebView į {minimum} ar naujesnę versiją arba kūrėjo parinktyse pasirinkite naujesnį WebView diegimą.'
 Update WebView: Atnaujinti
 Donation Notice: 'Patinka „OpenTubeX“? Programa nemokama ir be reklamų. Parama padeda finansuoti jos kūrimą. Tai vienkartinis pranešimas ir jį uždarius jis daugiau nebepasirodys.'
@@ -4722,3 +4754,20 @@ Restart Confirmation:
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
 Video Hidden From Lists: Vaizdo įrašas paslėptas iš paieškos, rekomendacijų ir prenumeratų
 Video Shown In Lists Again: Vaizdo įrašas vėl rodomas paieškoje, rekomendacijose ir prenumeratose
+Local Files:
+  No Sound: 'Šis failas atkuriamas be garso. Jo garso formatas nepalaikomas.'
+  No Picture: 'Šis failas atkuriamas be vaizdo. Jo vaizdo formatas nepalaikomas.'
+  Open File: 'Atidaryti failą'
+  Description: 'Failai lieka šiame įrenginyje ir niekada nerodomi jūsų istorijoje.'
+  Choose Files: 'Pasirinkti failus'
+  Choose File: 'Pasirinkti failą'
+  Open Folder: 'Atidaryti aplanką'
+  Recent Files: 'Naujausi failai'
+  Clear Recent Files: 'Išvalyti naujausius failus'
+  No Media Files: 'Vaizdo ar garso failų nerasta'
+  Blocked by Flatpak: '„Flatpak“ izoliuota aplinka blokuoja prieigą prie šių failų. Pasirinkite juos čia, kad ją leistumėte.'
+  File Gone: 'Šis failas nebepasiekiamas. Pasirinkite jį dar kartą, kad tęstumėte atkūrimą.'
+  Cannot Play: 'Šio failo negalima atkurti. Jo formatas gali būti nepalaikomas.'
+  Media Files: 'Vaizdo ir garso failai'
+  All Files: 'Visi failai'
+  Drop Files: 'Vilkite failus čia, kad juos atkurtumėte'

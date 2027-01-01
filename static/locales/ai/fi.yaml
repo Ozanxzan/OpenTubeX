@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Toista videot oletuksena satunnaisessa järjestyksessä"
   Remove videos once watched: "Poista videot, kun ne on katsottu"
   Remove videos once watched Tooltip: "Kun toistat tätä soittolistaa, jokainen video poistetaan siitä heti, kun se saavuttaa poistorajan."
+  Also remove videos watched elsewhere: "Poista myös, kun video toistetaan tämän soittolistan ulkopuolella"
+  Also remove videos watched elsewhere Tooltip: "Poistaa videon tästä soittolistasta, vaikka toistaisit sen muualta, kuten historiasta, hausta tai toisesta soittolistasta."
   Use global watched threshold: "Käytä yleistä katsotuksi merkitsemisen rajaa"
   Use global watched threshold Tooltip: "Poistaa videot heti, kun ne saavuttavat tietosuoja-asetuksissa määritetyn katsotuksi merkitsemisen rajan."
   Removal threshold: "Poistoraja"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Muokkaa mediailmoitusta"
     Add Button: "Lisää painike"
     Empty: "Lisäpainikkeita ei ole valittu"
-    Hint: "Android näyttää ensimmäiset painikkeet, jotka mahtuvat Edellinen-, Toista- ja Seuraava-painikkeiden viereen. Kun videolla ei ole edellistä tai seuraavaa videota, ensimmäiset painikkeet tulevat niiden paikalle. Painikkeet näkyvät vain videoissa, joihin ne soveltuvat."
+    Hint: "Android näyttää tämän luettelon ensimmäiset painikkeet, jotka mahtuvat Toista-painikkeen viereen. Painikkeet näkyvät vain videoissa, joihin ne soveltuvat, kuten Edellinen ja Seuraava soittolistassa tai jonossa."
     Playlist: "Soittolista"
     Single Video: "Yksittäinen video"
     Rewind: "Kelaa taaksepäin"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Vie osoitin pikkukuvan päälle nähdäksesi tavallisen keston. Jos kanavalla on oma tallennettu nopeus, käytetään sitä, ja musiikki lasketaan normaalinopeudella.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
+    Google TV Videos:
+      Label: 'Avaa Google TV:n videot OpenTubeX:ssä'
+      Description: 'Poistaa YouTube-sovelluksen ja sen tiedot tästä televisiosta ja lisää apusovelluksen, jotta aloitusnäytön videot avautuvat täällä.'
+      Tooltip: 'Jos televisiosi ei anna poistaa YouTubea tai toisella profiililla on yhä YouTube, et voi ottaa tätä käyttöön. Jos haluat YouTuben takaisin, poista tämä käytöstä ja asenna YouTube uudelleen.'
     Share Menu Playlist: Soittolista jaetuille videoille
     Sections:
       Language and Region: Kieli ja alue
@@ -1300,7 +1306,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Esiladattavien RSS-jaksojen määrä"
     Concurrent Preloads: "Samanaikaiset esilataukset"
     Concurrent Preloads Description: Videoiden ja RSS-jaksojen samanaikaiseen esilataukseen käytettävien yt-dlp-prosessien enimmäismäärä.
-    Ignore System Rotation Lock for Fullscreen: Ohita järjestelmän kiertolukitus koko näytössä
+    Ignore System Rotation Lock for Fullscreen: Siirry koko näyttöön kääntämällä, vaikka automaattinen kierto olisi pois käytöstä
     Keep Status Bar Hidden in Fullscreen: "Pidä tilarivi piilossa koko näytön tilassa"
     Swipe Left or Right to Seek in Fullscreen: Kelaa koko näytössä pyyhkäisemällä vasemmalle tai oikealle
     Show Swipe to Seek Preview: Näytä esikatselu pyyhkäisemällä kelattaessa
@@ -1324,6 +1330,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ota aikaleimamuistiinpanot käyttöön"
       Show Notes: "Näytä muistiinpanot"
+    Fast-Forward Interval: "Eteenpäin kelauksen intervalli"
+    Rewind Interval: "Taaksepäin kelauksen intervalli"
     Double-Tap the Sides to Skip: "Kelaa kaksoisnapauttamalla videon reunoja"
     Double-Tap With Two Fingers to Skip Chapters: "Siirry lukuihin kaksoisnapauttamalla kahdella sormella"
     Player Controls:
@@ -1829,6 +1837,8 @@ Settings:
       Playlist Actions: Soittolistatoiminnot
     Show Watch Dates: Näytä katselupäivät
     Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
+    Minimum Views in Recommendations: "Suositusten vähimmäiskatselukerrat"
+    Minimum Views in Recommendations Description: "Piilottaa etusivulta ja Seuraavaksi-osiosta suositellut videot, joilla on vähemmän katselukertoja, paitsi tilattujen kanavien videot."
     Level:
       Level: "Piilota häiriötekijät"
       Description: "Kevyt piilottaa suositukset. Tiukka piilottaa lisäksi kommentit, live-keskustelun, katselu-, tykkäys- ja tilaajamäärät sekä Shortsit."
@@ -2650,6 +2660,7 @@ Video:
       Positions: '{count} kohta | {count} kohtaa'
       Nothing to undo: Ei mitään kumottavaa
       Nothing to redo: Ei mitään uudelleen tehtävää
+      Forget: Poista
     Zoom:
       Zoom: Zoomaus
       'Off': 'Pois käytöstä'
@@ -2935,6 +2946,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopioi {service}-linkki ilman soittolistaa"
   Context Menu: Pikavalikko
   Select All: Valitse kaikki
+  Paste and Search: Liitä ja etsi
   Save Image As…: Tallenna kuva nimellä…
   Copy Image: Kopioi kuva
   Copy Image Address: Kopioi kuvan osoite
@@ -3235,7 +3247,7 @@ Tooltips:
     Upcoming Videos to Preload: "Noutaa ja tallentaa välimuistiin yt-dlp-suoratoisto-osoitteet enintään näin monelle seuraavaksi toistettavalle videolle. Katselujono on etusijalla soittolistoihin ja suosituksiin nähden."
     Upcoming RSS Episodes to Preload: "Noutaa ja tallentaa välimuistiin yt-dlp-suoratoisto-osoitteet enintään näin monelle RSS-jaksolle, joka voidaan toistaa seuraavaksi katselujonosta tai soittolistalta, jotta ne alkavat nopeammin. Podcast-palveluntarjoajat voivat laskea jokaisen esiladatun jakson lataukseksi."
     Concurrent Preloads: Suuremmat arvot käyttävät enemmän suoritinta, muistia ja verkon kaistanleveyttä.
-    Ignore System Rotation Lock for Fullscreen: Käännä laitetta siirtyäksesi koko näyttöön ja poistuaksesi siitä, vaikka Androidin automaattinen kierto olisi pois käytöstä.
+    Ignore System Rotation Lock for Fullscreen: Käyttää laitteen kiertotunnistinta koko näyttöön siirtymiseen ja siitä poistumiseen.
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
     Pause Preloading on Metered Networks: Keskeyttää tulevien videoiden ja RSS-jaksojen esilatauksen mobiilidatalla ja muissa rajoitetuissa verkoissa.
@@ -3284,6 +3296,7 @@ Tooltips:
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Kummassakaan tapauksessa niistä ei lähetetä ilmoituksia. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
+    Minimum Views in Recommendations: "Automaattinen toisto ohittaa ne myös. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
     Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
     Hidden Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa, suosituksissa eivätkä tilauksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
     Hide Playlist Actions: Piilottaa koko sovelluksesta Lisää soittolistalle -toiminnon, nopean kirjanmerkin ja niiden pikanäppäimet sekä soittolistojen tallentamisen ja kopioimisen. Mukauta navigointia näyttää tai piilottaa Soittolistat-sivun.
@@ -3482,12 +3495,15 @@ Downloads:
   Open Downloads: Avaa lataukset
   No Downloads: Ei vielä latauksia
   No Downloads Description: Aloittamasi lataukset näkyvät täällä.
+  Clean Up List: Siivoa luettelo
   Clear Failed Canceled Skipped And Missing: Poista epäonnistuneet, peruutetut, ohitetut ja puuttuvat
   Clear From List: Poista luettelosta
   Show in Folder: Näytä kansiossa
   Share: Jaa
   Open With: Avaa sovelluksella…
   Play Download: Toista ladattu tiedosto
+  Play All: Toista kaikki
+  Play From Here: Toista tästä alkaen
   Retry Download: Yritä latausta uudelleen
   Pause Download: Keskeytä lataus
   Resume Download: Jatka latausta
@@ -3538,6 +3554,7 @@ Downloads:
   Subtitle Languages: Tekstityskielet
   Subtitle Languages Help: 'Pilkuilla erotetut yt-dlp:n kielivalitsimet, esimerkiksi: en.*,de.*'
   No Subtitles Available: Tekstityksiä ei ole saatavilla
+  Details Not Loaded: Muotoja, tiedostokokoja ja tekstityskieliä ei voitu ladata.
   Audio Track:
     Original: '{language} (alkuperäinen)'
     Dubbed: '{language} (jälkiäänitetty)'
@@ -3626,6 +3643,14 @@ Downloads:
     Subtitles Format: Tekstitykset - {format}
   Waiting for Unmetered Network: "Odotetaan rajoittamatonta verkkoa"
   Waiting for Charging: "Odotetaan laturia"
+  Select Downloads: 'Valitse lataukset'
+  Remove Files: 'Poista tiedostot'
+  Remove Files Confirmation: 'Poistetaanko {count} latauksen tiedostot? | Poistetaanko {count} latauksen tiedostot?'
+  Remove Files Choice: 'Siirrä ne laitteen roskakoriin, josta voit palauttaa ne, tai poista ne pysyvästi.'
+  Remove Files Permanently Warning: 'Ladatut tiedostot poistetaan pysyvästi.'
+  Downloads Without Removable Files Stay: 'Valitut lataukset, joilla ei ole sovelluksen poistettavissa olevia tiedostoja, jäävät luetteloon.'
+  Remove Files Failed: 'Kaikkia tiedostoja ei voitu poistaa.'
+  Cleared Files Stay: 'Ladatut tiedostot jäävät laitteellesi.'
   Remove File Failed: Ladattua tiedostoa ei voitu poistaa.
   Removed Listened Episode: Jakson ”{title}” lataus poistettiin kuuntelun jälkeen
   Removed Watched Video: Kohteen ”{title}” lataus poistettiin katselun jälkeen
@@ -3810,6 +3835,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Luo työpöydälle pikakuvake
+  Play File: 'Toista {appName}-sovelluksella'
+  Queue File: 'Lisää {appName}-jonoon'
 Older Version Changes:
   Title: "Muutokset vanhemmasta versiosta"
   Message: "OpenTubeX:n vanhemmassa versiossa tekemäsi muutokset otettiin käyttöön kirjastossasi."
@@ -3891,10 +3918,16 @@ App Update:
   Download Failed: Päivitystä ei voitu ladata.
   Verification Failed: Ladattu päivitys ei läpäissyt tarkistusta, joten sitä ei asennettu.
   Install Failed: 'Android ei voinut asentaa päivitystä: {error}'
+  Preparing: Valmistellaan päivitystä…
+  Ready: Päivitys on valmis asennettavaksi. OpenTubeX käynnistyy uudelleen sen viimeistelemiseksi.
+  Restart and Update: Käynnistä uudelleen ja päivitä
+  Prepare Failed: 'Päivitystä ei voitu valmistella: {error}'
+  Not Installed: Viimeisintä päivitystä ei asennettu. Yritä uudelleen tai lataa se sivustolta.
 Intel Build on Apple Silicon: 'Käytät Intel-versiota Macissa, jossa on Apple silicon, joten sovellus toimii hitaammin. Asenna sen sijaan Apple silicon -versio.'
 Download for Apple Silicon: 'Lataa Apple siliconille'
 x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa on Arm-suoritin, joten sovellus toimii hitaammin. Asenna sen sijaan Arm64-versio.'
 Download for Arm64: 'Lataa Arm64:lle'
+Install OpenTubeX: 'Asenna OpenTubeX avataksesi YouTube-linkkejä.'
 Outdated WebView: 'Android System WebView {version} on liian vanha OpenTubeX:lle, joten sovelluksen osat voivat näyttää rikkinäisiltä tai lakata toimimasta. Päivitä Android System WebView versioon {minimum} tai uudempaan tai valitse uudempi WebView-toteutus kehittäjäasetuksista.'
 Update WebView: Päivitä
 Donation Notice: 'Pidätkö OpenTubeX:stä? Se on ilmainen ja mainokseton. Lahjoitus auttaa rahoittamaan sen kehitystä. Tämä viesti on kertaluonteinen, eikä se palaa sulkemisen jälkeen.'
@@ -4248,3 +4281,20 @@ Restart Confirmation:
   Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'
 Video Hidden From Lists: Video piilotettu hausta, suosituksista ja tilauksista
 Video Shown In Lists Again: Video näkyy taas haussa, suosituksissa ja tilauksissa
+Local Files:
+  No Sound: 'Tämä tiedosto toistetaan ilman ääntä. Sen äänimuotoa ei tueta.'
+  No Picture: 'Tämä tiedosto toistetaan ilman kuvaa. Sen videomuotoa ei tueta.'
+  Open File: 'Avaa tiedosto'
+  Description: 'Tiedostot pysyvät tällä laitteella eivätkä koskaan näy historiassasi.'
+  Choose Files: 'Valitse tiedostot'
+  Choose File: 'Valitse tiedosto'
+  Open Folder: 'Avaa kansio'
+  Recent Files: 'Viimeisimmät tiedostot'
+  Clear Recent Files: 'Tyhjennä viimeisimmät tiedostot'
+  No Media Files: 'Video- tai äänitiedostoja ei löytynyt'
+  Blocked by Flatpak: 'Flatpakin hiekkalaatikko estää pääsyn näihin tiedostoihin. Salli pääsy valitsemalla ne tässä.'
+  File Gone: 'Tämä tiedosto ei ole enää käytettävissä. Valitse se uudelleen jatkaaksesi toistoa.'
+  Cannot Play: 'Tätä tiedostoa ei voi toistaa. Sen muotoa ei ehkä tueta.'
+  Media Files: 'Video- ja äänitiedostot'
+  All Files: 'Kaikki tiedostot'
+  Drop Files: 'Pudota tiedostot tähän toistaaksesi ne'

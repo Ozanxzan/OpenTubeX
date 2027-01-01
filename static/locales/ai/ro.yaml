@@ -389,6 +389,8 @@ User Playlists:
   Shuffle videos by default: "Redă videoclipurile în ordine aleatorie în mod implicit"
   Remove videos once watched: "Elimină videoclipurile după vizionare"
   Remove videos once watched Tooltip: "Când redai acest playlist, fiecare videoclip este eliminat din el imediat ce atinge pragul de eliminare."
+  Also remove videos watched elsewhere: "Elimină și la redarea în afara acestui playlist"
+  Also remove videos watched elsewhere Tooltip: "Elimină un videoclip din acest playlist chiar și când îl redai din altă parte, cum ar fi din istoric, din căutare sau din alt playlist."
   Use global watched threshold: "Folosește pragul procentual global pentru vizionare"
   Use global watched threshold Tooltip: "Elimină videoclipurile imediat ce ating pragul procentual pentru vizionare setat în setările de confidențialitate."
   Removal threshold: "Prag de eliminare"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Personalizează notificarea media"
     Add Button: "Adaugă buton"
     Empty: "Niciun buton suplimentar selectat"
-    Hint: "Android afișează primele butoane care încap lângă Înapoi, Redă și Înainte. Când un videoclip nu are videoclip anterior sau următor, primele butoane le iau locul. Butoanele apar doar la videoclipurile cărora li se aplică."
+    Hint: "Android afișează primele butoane din această listă care încap lângă Redă. Butoanele apar doar la videoclipurile cărora li se aplică, cum ar fi Înapoi și Înainte într-un playlist sau într-o coadă."
     Playlist: "Listă de redare"
     Single Video: "Videoclip individual"
     Rewind: "Derulează înapoi"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Treceți cursorul peste o miniatură pentru a vedea durata obișnuită. Dacă un canal are propria viteză salvată, se folosește aceea, iar muzica se calculează la viteză normală.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
+    Google TV Videos:
+      Label: 'Deschide videoclipurile din Google TV în OpenTubeX'
+      Description: 'Elimină aplicația YouTube și datele ei de pe acest televizor și adaugă una ajutătoare, ca videoclipurile de pe ecranul principal să se deschidă aici.'
+      Tooltip: 'Dacă televizorul tău nu permite dezinstalarea YouTube sau alt profil de pe el are încă YouTube, nu poți activa această opțiune. Pentru a recupera YouTube, dezactiveaz-o și instalează din nou YouTube.'
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite
     Sections:
       Language and Region: Limbă și regiune
@@ -1296,7 +1302,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Numărul de episoade RSS de preîncărcat"
     Concurrent Preloads: "Preîncărcări simultane"
     Concurrent Preloads Description: Numărul maxim de procese yt-dlp utilizate pentru a preîncărca videoclipuri și episoade RSS simultan.
-    Ignore System Rotation Lock for Fullscreen: Ignoră blocarea rotirii sistemului pentru ecran complet
+    Ignore System Rotation Lock for Fullscreen: Rotește pentru ecran complet chiar dacă rotirea automată este dezactivată
     Keep Status Bar Hidden in Fullscreen: "Păstrează bara de stare ascunsă pe ecran complet"
     Swipe Left or Right to Seek in Fullscreen: Glisați la stânga sau la dreapta pentru a derula pe tot ecranul
     Show Swipe to Seek Preview: Afișează previzualizarea la derulare prin glisare
@@ -1323,6 +1329,8 @@ Settings:
     Timestamp Notes:
       Enable: "Activează notele cu marcaj temporal"
       Show Notes: 'Afișează notele'
+    Fast-Forward Interval: "Interval de derulare înainte"
+    Rewind Interval: "Interval de derulare înapoi"
     Double-Tap the Sides to Skip: "Atingeți de două ori marginile videoclipului pentru a derula"
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete pentru a sări între capitole"
     Player Controls:
@@ -1827,6 +1835,8 @@ Settings:
       Playlist Actions: Acțiunile listelor de redare
     Show Watch Dates: Afișează datele vizionării
     Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
+    Minimum Views in Recommendations: "Număr minim de vizionări în recomandări"
+    Minimum Views in Recommendations Description: "Ascunde videoclipurile recomandate cu mai puține vizionări pe pagina principală și în În continuare, cu excepția canalelor abonate."
     Level:
       Level: "Ascunde distragerile"
       Description: "Ușor ascunde recomandările. Strict ascunde și comentariile, chatul live, numărul de vizionări, aprecieri și abonați, precum și Shorturile."
@@ -2646,6 +2656,7 @@ Video:
       Positions: '{count} poziție | {count} poziții | {count} de poziții'
       Nothing to undo: Nu există nimic de anulat
       Nothing to redo: Nu există nimic de refăcut
+      Forget: Uită
     Zoom:
       Zoom: Zoom
       'Off': 'Dezactivat'
@@ -2930,6 +2941,7 @@ Context Menu:
   Copy {service} link without playlist: "Copiază linkul {service} fără lista de redare"
   Context Menu: Meniu contextual
   Select All: Selectează tot
+  Paste and Search: Lipește și caută
   Save Image As…: Salvează imaginea ca…
   Copy Image: Copiază imaginea
   Copy Image Address: Copiază adresa imaginii
@@ -3231,7 +3243,7 @@ Tooltips:
     Upcoming Videos to Preload: "Obține și memorează în cache adresele fluxurilor yt-dlp pentru cel mult atâtea videoclipuri care pot fi redate în continuare. Coada de vizionare are prioritate față de playlisturi și recomandări."
     Upcoming RSS Episodes to Preload: "Obține și memorează în cache adresele fluxurilor yt-dlp pentru cel mult atâtea episoade RSS care pot fi redate în continuare din coada de vizionare sau dintr-un playlist, pentru a porni mai repede. Serviciile de găzduire a podcasturilor pot număra fiecare episod preîncărcat ca descărcare."
     Concurrent Preloads: Valorile mai mari folosesc mai mult procesor, memorie și lățime de bandă a rețelei.
-    Ignore System Rotation Lock for Fullscreen: Rotește fizic dispozitivul pentru a intra și ieși din ecranul complet, chiar dacă rotirea automată din Android este dezactivată.
+    Ignore System Rotation Lock for Fullscreen: Folosește senzorul de rotație al dispozitivului pentru a intra și ieși din ecranul complet.
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
     Pause Preloading on Metered Networks: Întrerupe preîncărcarea videoclipurilor și episoadelor RSS următoare pe date mobile și alte rețele contorizate.
@@ -3280,6 +3292,7 @@ Tooltips:
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. În ambele cazuri, nu trimit notificări. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
+    Minimum Views in Recommendations: "Redarea automată le omite și ea. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
     Hidden Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare, recomandări și abonamente. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
     Hide Playlist Actions: Ascunde în toată aplicația Adaugă la lista de redare, marcarea rapidă și scurtăturile lor, precum și salvarea și copierea listelor de redare. Personalizează navigarea afișează sau ascunde pagina Liste de redare.
@@ -3478,12 +3491,15 @@ Downloads:
   Open Downloads: Deschide Descărcări
   No Downloads: Nicio descărcare
   No Downloads Description: Descărcările pornite vor apărea aici.
+  Clean Up List: Curăță lista
   Clear Failed Canceled Skipped And Missing: Șterge descărcările eșuate, anulate, omise și lipsă
   Clear From List: Elimină din listă
   Show in Folder: Afișează în folder
   Share: Partajează
   Open With: Deschide cu…
   Play Download: Redă descărcarea
+  Play All: Redă tot
+  Play From Here: Redă de aici
   Retry Download: Reîncearcă descărcarea
   Pause Download: Întrerupe descărcarea
   Resume Download: Reia descărcarea
@@ -3534,6 +3550,7 @@ Downloads:
   Subtitle Languages: Limbile subtitrărilor
   Subtitle Languages Help: 'Selectoare de limbă yt-dlp separate prin virgule, de exemplu: en.*,de.*'
   No Subtitles Available: Nu există subtitrări disponibile
+  Details Not Loaded: Formatele, dimensiunile fișierelor și limbile subtitrărilor nu au putut fi încărcate.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dublat)'
@@ -3622,6 +3639,14 @@ Downloads:
     Subtitles Format: Subtitrări - {format}
   Waiting for Unmetered Network: "Se așteaptă o rețea necontorizată"
   Waiting for Charging: "Se așteaptă un încărcător"
+  Select Downloads: 'Selectează descărcări'
+  Remove Files: 'Elimină fișierele'
+  Remove Files Confirmation: 'Eliminați fișierele pentru {count} descărcare? | Eliminați fișierele pentru {count} descărcări? | Eliminați fișierele pentru {count} de descărcări?'
+  Remove Files Choice: 'Mutați-le în coșul de gunoi al dispozitivului, de unde le puteți restaura, sau ștergeți-le definitiv.'
+  Remove Files Permanently Warning: 'Fișierele descărcate vor fi șterse definitiv.'
+  Downloads Without Removable Files Stay: 'Descărcările selectate fără fișiere pe care aplicația le poate elimina rămân în listă.'
+  Remove Files Failed: 'Nu s-au putut elimina toate fișierele.'
+  Cleared Files Stay: 'Fișierele descărcate rămân pe dispozitiv.'
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
   Removed Listened Episode: Descărcarea „{title}” a fost eliminată după ce l-ai ascultat
   Removed Watched Video: Descărcarea „{title}” a fost eliminată după ce l-ai vizionat
@@ -3805,6 +3830,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Creează o scurtătură pe desktop
+  Play File: 'Redă cu {appName}'
+  Queue File: 'Adaugă în coada {appName}'
 Older Version Changes:
   Title: "Modificări dintr-o versiune mai veche"
   Message: "Modificările făcute într-o versiune mai veche a OpenTubeX au fost aplicate în biblioteca ta."
@@ -3886,10 +3913,16 @@ App Update:
   Download Failed: Actualizarea nu a putut fi descărcată.
   Verification Failed: Actualizarea descărcată nu a trecut verificarea, așa că nu a fost instalată.
   Install Failed: 'Android nu a putut instala actualizarea: {error}'
+  Preparing: Se pregătește actualizarea…
+  Ready: Actualizarea este gata de instalare. OpenTubeX repornește pentru a o finaliza.
+  Restart and Update: Repornește și actualizează
+  Prepare Failed: 'Actualizarea nu a putut fi pregătită: {error}'
+  Not Installed: Ultima actualizare nu a fost instalată. Încearcă din nou sau descarc-o de pe site.
 Intel Build on Apple Silicon: 'Folosești versiunea pentru Intel pe un Mac cu Apple silicon, așa că aplicația rulează mai lent. Instalează în schimb versiunea pentru Apple silicon.'
 Download for Apple Silicon: 'Descarcă pentru Apple silicon'
 x64 Build on Windows on Arm: 'Folosești versiunea x64 pe un PC cu Windows și procesor Arm, așa că aplicația rulează mai lent. Instalează în schimb versiunea Arm64.'
 Download for Arm64: 'Descarcă pentru Arm64'
+Install OpenTubeX: 'Instalează OpenTubeX pentru a deschide linkuri YouTube.'
 Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot părea defecte sau pot să nu funcționeze. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
 Update WebView: Actualizează
 Donation Notice: 'Vă place OpenTubeX? Este gratuit și fără reclame. O donație ajută la finanțarea dezvoltării sale. Acest mesaj apare o singură dată și nu va reveni după ce îl închideți.'
@@ -4243,3 +4276,20 @@ Restart Confirmation:
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
 Video Hidden From Lists: Videoclip ascuns din căutare, recomandări și abonamente
 Video Shown In Lists Again: Videoclipul apare din nou în căutare, recomandări și abonamente
+Local Files:
+  No Sound: 'Acest fișier este redat fără sunet. Formatul său audio nu este acceptat.'
+  No Picture: 'Acest fișier este redat fără imagine. Formatul său video nu este acceptat.'
+  Open File: 'Deschide fișier'
+  Description: 'Fișierele rămân pe acest dispozitiv și nu apar niciodată în istoric.'
+  Choose Files: 'Alege fișiere'
+  Choose File: 'Alege fișier'
+  Open Folder: 'Deschide dosar'
+  Recent Files: 'Fișiere recente'
+  Clear Recent Files: 'Șterge fișierele recente'
+  No Media Files: 'Nu s-au găsit fișiere video sau audio'
+  Blocked by Flatpak: 'Mediul izolat Flatpak blochează accesul la aceste fișiere. Alege-le aici pentru a-l permite.'
+  File Gone: 'Acest fișier nu mai este disponibil. Alege-l din nou pentru a continua redarea.'
+  Cannot Play: 'Acest fișier nu poate fi redat. Este posibil ca formatul să nu fie acceptat.'
+  Media Files: 'Fișiere video și audio'
+  All Files: 'Toate fișierele'
+  Drop Files: 'Plasează fișiere pentru a le reda'

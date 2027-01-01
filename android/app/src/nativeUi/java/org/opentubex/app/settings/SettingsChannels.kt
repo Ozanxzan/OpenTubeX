@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +51,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.items.cards.pressLink
 import org.opentubex.app.items.pageLink
 import org.opentubex.app.items.sheets.FollowForm
@@ -286,7 +286,7 @@ private data class SubscriptionChannel(
     val limit: JsonPrimitive? = null,
     val showMembersOnly: Boolean = false,
     val hidesRefreshErrors: Boolean = false,
-    /** The other site that it is followed on, whose channels only have a [limit] and [notifications]. */
+    /** The other site that it is followed on, whose channels only have a [limit], [hidesRefreshErrors] and [notifications]. */
     val platform: ChannelPlatform? = null,
     val notifications: List<FollowNotification> = emptyList(),
 )
@@ -340,7 +340,7 @@ internal fun SubscriptionChannelsPage() {
                             if (hasBoth) PlatformHeading(listOf(YouTube), isCentered = true)
                             if (subscribed.isNotEmpty()) ChannelPreferences(subscribed, state, isCentered = true) { change -> update(change.forChannels(subscribed.map { it.id })) }
                             if (hasBoth) PlatformHeading(followed.mapNotNull { it.platform }.distinctBy { it.name }, isCentered = true)
-                            if (followed.isNotEmpty()) FollowForm(followed.map { it.id }, sharedNotifications(followed), sharedLimit(followed), isCentered = true)
+                            if (followed.isNotEmpty()) FollowForm(followed.map { it.id }, sharedNotifications(followed), sharedLimit(followed), followed.any { it.hidesRefreshErrors }, isCentered = true)
                         }
                     }
                 }
@@ -366,7 +366,7 @@ internal fun SubscriptionChannelsPage() {
                     }
                 }
                 if (channel.platform == null) ChannelPreferences(listOf(channel), state) { update(it.forChannels(listOf(channel.id))) }
-                else FollowForm(listOf(channel.id), channel.notifications, sharedLimit(listOf(channel)))
+                else FollowForm(listOf(channel.id), channel.notifications, sharedLimit(listOf(channel)), channel.hidesRefreshErrors)
             }
         }
     }

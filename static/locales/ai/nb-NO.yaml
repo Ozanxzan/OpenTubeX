@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Spill av videoer i tilfeldig rekkefølge som standard"
   Remove videos once watched: "Fjern videoer når de er sett"
   Remove videos once watched Tooltip: "Når du spiller av denne spillelisten, fjernes hver video fra den så snart den når terskelen for fjerning."
+  Also remove videos watched elsewhere: "Fjern også ved avspilling utenfor denne spillelisten"
+  Also remove videos watched elsewhere Tooltip: "Fjerner en video fra denne spillelisten selv når du spiller den av fra et annet sted, for eksempel historikken, søket eller en annen spilleliste."
   Use global watched threshold: "Bruk den globale prosentgrensen for sett video"
   Use global watched threshold Tooltip: "Fjerner videoer så snart de når prosentgrensen for sett video som er angitt i personverninnstillingene."
   Removal threshold: "Terskel for fjerning"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Tilpass medievarselet"
     Add Button: "Legg til knapp"
     Empty: "Ingen ekstra knapper valgt"
-    Hint: "Android viser de første knappene som får plass ved siden av Forrige, Spill av og Neste. Når en video ikke har en forrige eller neste video, tar de første knappene plassen deres. Knapper vises bare på videoer de gjelder for."
+    Hint: "Android viser de første knappene på denne listen som får plass ved siden av Spill av. Knapper vises bare på videoer de gjelder for, for eksempel Forrige og Neste i en spilleliste eller kø."
     Playlist: "Spilleliste"
     Single Video: "Enkeltvideo"
     Rewind: "Spol tilbake"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Hold pekeren over et miniatyrbilde for å se den vanlige varigheten. Hvis en kanal har sin egen lagrede hastighet, brukes den, og musikk regnes ved normal hastighet.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systemets innstilling for haptisk tilbakemelding
+    Google TV Videos:
+      Label: 'Åpne Google TV-videoer i OpenTubeX'
+      Description: 'Fjerner YouTube-appen og dataene dens fra denne TV-en og legger til en hjelpeapp, slik at videoer på startskjermen åpnes her.'
+      Tooltip: 'Hvis TV-en din ikke lar deg avinstallere YouTube, eller en annen profil på den fortsatt har YouTube, kan du ikke slå på dette. Slå av dette og installer YouTube på nytt for å få YouTube tilbake.'
     Share Menu Playlist: Spilleliste for delte videoer
     Sections:
       Language and Region: Språk og region
@@ -1297,7 +1303,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Antall RSS-episoder som skal forhåndslastes"
     Concurrent Preloads: "Samtidige forhåndslastinger"
     Concurrent Preloads Description: Det høyeste antallet yt-dlp-prosesser som brukes til å forhåndslaste videoer og RSS-episoder samtidig.
-    Ignore System Rotation Lock for Fullscreen: Ignorer systemets rotasjonslås for fullskjerm
+    Ignore System Rotation Lock for Fullscreen: Roter til fullskjerm selv når automatisk rotasjon er slått av
     Keep Status Bar Hidden in Fullscreen: "Hold statuslinjen skjult i fullskjerm"
     Swipe Left or Right to Seek in Fullscreen: Sveip til venstre eller høyre for å spole i fullskjerm
     Show Swipe to Seek Preview: Vis forhåndsvisning ved spoling med sveip
@@ -1324,6 +1330,8 @@ Settings:
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotater"
       Show Notes: 'Vis notater'
+    Fast-Forward Interval: "Intervall for spoling fremover"
+    Rewind Interval: "Intervall for spoling bakover"
     Double-Tap the Sides to Skip: "Dobbelttrykk på sidene av videoen for å spole"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre for å hoppe mellom kapitler"
     Player Controls:
@@ -1828,6 +1836,8 @@ Settings:
       Playlist Actions: Spillelistehandlinger
     Show Watch Dates: Vis seerdatoer
     Minimum Views in Search Results: Minste antall visninger i søkeresultater
+    Minimum Views in Recommendations: "Minste antall visninger i anbefalinger"
+    Minimum Views in Recommendations Description: "Skjuler anbefalte videoer med færre visninger på Hjem og i Neste, unntatt fra kanaler du abonnerer på."
     Level:
       Level: "Skjul distraksjoner"
       Description: "Lett skjuler anbefalinger. Streng skjuler også kommentarer, direktechat, antall visninger, liker og abonnenter, og Shorts-videoer."
@@ -2647,6 +2657,7 @@ Video:
       Positions: '{count} posisjon | {count} posisjoner'
       Nothing to undo: Ingenting å angre
       Nothing to redo: Ingenting å gjøre om
+      Forget: Glem
     Zoom:
       Zoom: Forstørring
       'Off': 'Av'
@@ -2931,6 +2942,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopier {service}-lenke uten spilleliste"
   Context Menu: Kontekstmeny
   Select All: Merk alt
+  Paste and Search: Lim inn og søk
   Save Image As…: Lagre bildet som…
   Copy Image: Kopier bildet
   Copy Image Address: Kopier bildeadressen
@@ -3231,7 +3243,7 @@ Tooltips:
     Upcoming Videos to Preload: "Henter og mellomlagrer yt-dlp-strømadresser for opptil så mange videoer som kan spilles av som neste. Visningskøen prioriteres foran spillelister og anbefalinger."
     Upcoming RSS Episodes to Preload: "Henter og mellomlagrer yt-dlp-strømadresser for opptil så mange RSS-episoder som kan spilles av som neste fra visningskøen eller en spilleliste, slik at de starter raskere. Podkastverter kan telle hver forhåndslastet episode som en nedlasting."
     Concurrent Preloads: Høyere verdier bruker mer prosessorkraft, minne og nettverksbåndbredde.
-    Ignore System Rotation Lock for Fullscreen: Roter enheten fysisk for å åpne og avslutte fullskjerm, selv når automatisk rotasjon er slått av i Android.
+    Ignore System Rotation Lock for Fullscreen: Bruker enhetens rotasjonssensor til å åpne og avslutte fullskjerm.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinjen bare når du sveiper fra skjermkanten, og skjul den igjen etter et øyeblikk. Å trykke på avspilleren viser den ikke lenger."
     Ask Before Preloading Large Playlists: "Ber om bekreftelse før alle videoene i en spilleliste med mer enn {count} videoer forhåndslastes."
     Pause Preloading on Metered Networks: Setter forhåndslasting av kommende videoer og RSS-episoder på pause på mobildata og andre nettverk med datamåling.
@@ -3280,6 +3292,7 @@ Tooltips:
     Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. I begge tilfeller sender de ingen varsler. Vis ignorerer listene.
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
+    Minimum Views in Recommendations: "Automatisk avspilling hopper også over dem. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler du abonnerer på i Neste på avspillingssiden, også anbefalinger på sluttskjermen og i fullskjerm. Automatisk avspilling hopper også over dem.
     Hidden Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære, anbefalinger og abonnementer. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
     Hide Playlist Actions: Skjuler Legg til i spilleliste, hurtigbokmerket og snarveiene deres, samt lagring og kopiering av spillelister i hele appen. Tilpass navigasjon viser eller skjuler Spillelister-siden.
@@ -3478,12 +3491,15 @@ Downloads:
   Open Downloads: Åpne nedlastinger
   No Downloads: Ingen nedlastinger ennå
   No Downloads Description: Nedlastinger du starter, vises her.
+  Clean Up List: Rydd opp i listen
   Clear Failed Canceled Skipped And Missing: Fjern mislykkede, avbrutte og manglende nedlastinger samt nedlastinger som ble hoppet over
   Clear From List: Fjern fra listen
   Show in Folder: Vis i mappe
   Share: Del
   Open With: Åpne med…
   Play Download: Spill av nedlastingen
+  Play All: Spill av alle
+  Play From Here: Spill av herfra
   Retry Download: Prøv nedlastingen på nytt
   Pause Download: Sett nedlastingen på pause
   Resume Download: Fortsett nedlastingen
@@ -3534,6 +3550,7 @@ Downloads:
   Subtitle Languages: Undertekstspråk
   Subtitle Languages Help: 'Kommaseparerte språkvelgere for yt-dlp, for eksempel: en.*,de.*'
   No Subtitles Available: Ingen undertekster tilgjengelig
+  Details Not Loaded: Formater, filstørrelser og undertekstspråk kunne ikke lastes inn.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dubbet)'
@@ -3622,6 +3639,14 @@ Downloads:
     Subtitles Format: Undertekster – {format}
   Waiting for Unmetered Network: "Venter på et nettverk uten datamåling"
   Waiting for Charging: "Venter på en lader"
+  Select Downloads: 'Velg nedlastinger'
+  Remove Files: 'Fjern filer'
+  Remove Files Confirmation: 'Vil du fjerne filene fra {count} nedlasting? | Vil du fjerne filene fra {count} nedlastinger?'
+  Remove Files Choice: 'Flytt dem til enhetens papirkurv, der du kan gjenopprette dem, eller slett dem permanent.'
+  Remove Files Permanently Warning: 'Dette sletter de nedlastede filene permanent.'
+  Downloads Without Removable Files Stay: 'Valgte nedlastinger uten filer som appen kan fjerne, blir værende i listen.'
+  Remove Files Failed: 'Kunne ikke fjerne alle filene.'
+  Cleared Files Stay: 'Nedlastede filer blir værende på enheten.'
   Remove File Failed: Kunne ikke fjerne den nedlastede filen.
   Removed Listened Episode: Nedlastingen av «{title}» ble fjernet etter at du lyttet til den
   Removed Watched Video: Nedlastingen av «{title}» ble fjernet etter at du så den
@@ -3805,6 +3830,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Opprett en snarvei på skrivebordet
+  Play File: 'Spill av med {appName}'
+  Queue File: 'Legg i {appName}-køen'
 Older Version Changes:
   Title: "Endringer fra en eldre versjon"
   Message: "Endringer du gjorde i en eldre versjon av OpenTubeX, er tatt i bruk i biblioteket ditt."
@@ -3886,10 +3913,16 @@ App Update:
   Download Failed: Kunne ikke laste ned oppdateringen.
   Verification Failed: Den nedlastede oppdateringen besto ikke kontrollen, så den ble ikke installert.
   Install Failed: 'Android kunne ikke installere oppdateringen: {error}'
+  Preparing: Forbereder oppdateringen…
+  Ready: Oppdateringen er klar til å installeres. OpenTubeX starter på nytt for å fullføre den.
+  Restart and Update: Start på nytt og oppdater
+  Prepare Failed: 'Kunne ikke forberede oppdateringen: {error}'
+  Not Installed: Den siste oppdateringen ble ikke installert. Prøv igjen, eller last den ned fra nettstedet.
 Intel Build on Apple Silicon: 'Du bruker Intel-versjonen på en Mac med Apple silicon, så appen kjører tregere. Installer Apple silicon-versjonen i stedet.'
 Download for Apple Silicon: 'Last ned for Apple silicon'
 x64 Build on Windows on Arm: 'Du bruker x64-versjonen på en Windows-PC med Arm-prosessor, så appen kjører tregere. Installer Arm64-versjonen i stedet.'
 Download for Arm64: 'Last ned for Arm64'
+Install OpenTubeX: 'Installer OpenTubeX for å åpne YouTube-lenker.'
 Outdated WebView: 'Android System WebView {version} er for gammel for OpenTubeX, så deler av appen kan se ødelagte ut eller ikke fungere. Oppdater Android System WebView til versjon {minimum} eller nyere, eller velg en nyere WebView-implementering i Utvikleralternativer.'
 Update WebView: Oppdater
 Donation Notice: 'Liker du OpenTubeX? Appen er gratis og uten reklame. En donasjon bidrar til å finansiere utviklingen. Dette er en engangsmelding, og den kommer ikke tilbake etter at du har lukket den.'
@@ -4243,3 +4276,20 @@ Restart Confirmation:
   Message: 'En nedlasting pågår fortsatt. Starte OpenTubeX på nytt likevel? | Nedlastinger som fortsatt pågår: {count}. Starte OpenTubeX på nytt likevel?'
 Video Hidden From Lists: Video skjult fra søk, anbefalinger og abonnementer
 Video Shown In Lists Again: Video vises igjen i søk, anbefalinger og abonnementer
+Local Files:
+  No Sound: 'Denne filen spilles av uten lyd. Lydformatet støttes ikke.'
+  No Picture: 'Denne filen spilles av uten bilde. Videoformatet støttes ikke.'
+  Open File: 'Åpne fil'
+  Description: 'Filer blir værende på denne enheten og vises aldri i historikken din.'
+  Choose Files: 'Velg filer'
+  Choose File: 'Velg fil'
+  Open Folder: 'Åpne mappe'
+  Recent Files: 'Nylige filer'
+  Clear Recent Files: 'Fjern nylige filer'
+  No Media Files: 'Fant ingen video- eller lydfiler'
+  Blocked by Flatpak: 'Flatpak-sandkassen blokkerer tilgangen til disse filene. Velg dem her for å tillate den.'
+  File Gone: 'Denne filen er ikke lenger tilgjengelig. Velg den på nytt for å fortsette avspillingen.'
+  Cannot Play: 'Denne filen kan ikke spilles av. Formatet støttes kanskje ikke.'
+  Media Files: 'Video- og lydfiler'
+  All Files: 'Alle filer'
+  Drop Files: 'Slipp filer for å spille dem av'

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 
 import { appendPlatformResults, platformResultKey } from '../../src/platforms/results.js'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../src/renderer/helpers/api/invidious-playlists.js'
@@ -502,6 +502,7 @@ test('Playlist preload does not restart the empty-page pause it waited on', asyn
     isUserPlaylistRequested: ref(false),
     moreVideoDataAvailable: ref(true),
     nextPageError: ref(''),
+    remainingPagesAvailable: computed(() => !context.isUserPlaylistRequested.value && context.moreVideoDataAvailable.value),
     isLoadingMore: ref(true),
     startProgressBarOperation: () => ({ update() {}, finish() {} }),
     showTabToast: () => { toasts++ },

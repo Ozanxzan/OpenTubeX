@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { computed, effectScope, ref, shallowRef, watch } from 'vue'
+import { hasTooFewViews } from '../../src/renderer/helpers/minimum-views.js'
 
 const source = (await readFile(new URL('../../src/renderer/composables/useHomeYouTubeRecommendations.js', import.meta.url), 'utf8'))
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
@@ -30,7 +31,8 @@ function createFeed(pages) {
         getVideosHiddenIdsToRemove: new Set(),
         getAiSlopBlockedChannels: new Set(),
         getForbiddenTitlesToRemove: [],
-        getYouTubeAccount: null
+        getYouTubeAccount: null,
+        getRecommendationMinimumViews: 0
       }
     },
     getYouTubeAccountRecommendations: async (continuation) => {
@@ -44,7 +46,8 @@ function createFeed(pages) {
     isBlurredByBlockLists: () => false,
     withoutWatchedDiscoveryVideos: items => items,
     getYouTubeChannelKey: () => 'account',
-    findLiveMusic: async () => new Set()
+    findLiveMusic: async () => new Set(),
+    hasTooFewViews
   }
   const useHomeYouTubeRecommendations = compileFunction(
     `${source}\nreturn useHomeYouTubeRecommendations`,

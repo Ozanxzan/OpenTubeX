@@ -296,7 +296,7 @@ test('plain FtIconButton menu triggers announce their menu', () => {
     ['../../src/renderer/components/FtListFeedItem/FtListFeedItem.vue', 'openOptionsMenu'],
     ['../../src/renderer/components/FtListPlatformPlaylist/FtListPlatformPlaylist.vue', 'openOptionsMenu'],
     ['../../src/renderer/components/FtListPlaylist/FtListPlaylist.vue', 'openOptionsMenu'],
-    ['../../src/renderer/components/FtListVideoNumbered/FtListVideoNumbered.vue', 'openPlaylistItemMenu'],
+    ['../../src/renderer/components/FtListVideoNumbered/FtListVideoNumbered.vue', 'listVideo.openOptionsMenu'],
     ['../../src/renderer/views/Downloads/DownloadRow.vue', 'openMenu'],
     ['../../src/renderer/views/Downloads/Downloads.vue', 'openBulkMenu'],
     ['../../src/renderer/components/WatchVideoInfo/WatchVideoInfo.vue', 'openDownloadMenu'],

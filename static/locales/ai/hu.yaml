@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Videók alapértelmezetten véletlenszerű sorrendben"
   Remove videos once watched: "Videók eltávolítása megnézés után"
   Remove videos once watched Tooltip: "Amikor lejátssza ezt a lejátszási listát, minden videó lekerül róla, amint eléri az eltávolítási küszöböt."
+  Also remove videos watched elsewhere: "Eltávolítás a listán kívüli lejátszáskor is"
+  Also remove videos watched elsewhere Tooltip: "Akkor is eltávolítja a videót erről a lejátszási listáról, ha máshonnan játssza le, például az előzményekből, a keresésből vagy egy másik lejátszási listából."
   Use global watched threshold: "A globális megtekintési százalékküszöb használata"
   Use global watched threshold Tooltip: "Eltávolítja a videókat, amint elérik az adatvédelmi beállításokban megadott megtekintési százalékküszöböt."
   Removal threshold: "Eltávolítási küszöb"
@@ -578,7 +580,7 @@ Settings:
     Customize: "Médiaértesítés testreszabása"
     Add Button: "Gomb hozzáadása"
     Empty: "Nincs kiválasztva további gomb"
-    Hint: "Az Android az első olyan gombokat jeleníti meg, amelyek elférnek az Előző, a Lejátszás és a Következő mellett. Ha egy videónak nincs előző vagy következő videója, az első gombok kerülnek a helyükre. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
+    Hint: "Az Android a lista első olyan gombjait jeleníti meg, amelyek elférnek a Lejátszás mellett. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak, például az Előző és a Következő egy lejátszási listában vagy várólistában."
     Playlist: "Lejátszási lista"
     Single Video: "Egyetlen videó"
     Rewind: "Visszatekerés"
@@ -885,6 +887,10 @@ Settings:
       Tooltip: A normál időtartam megtekintéséhez vidd az egérmutatót egy bélyegkép fölé. Ha egy csatornának saját mentett sebessége van, az érvényes, a zene pedig normál sebességgel számít.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
+    Google TV Videos:
+      Label: 'Google TV-videók megnyitása az OpenTubeX-ben'
+      Description: 'Eltávolítja a YouTube alkalmazást és az adatait erről a tévéről, és egy segédalkalmazást ad hozzá, hogy a kezdőképernyő videói itt nyíljanak meg.'
+      Tooltip: 'Ha a tévéd nem engedi eltávolítani a YouTube-ot, vagy egy másik profilban még megvan a YouTube, ezt nem tudod bekapcsolni. Ha vissza szeretnéd kapni a YouTube-ot, kapcsold ki ezt, majd telepítsd újra a YouTube-ot.'
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
       Language and Region: Nyelv és régió
@@ -1295,7 +1301,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Előtöltendő RSS-epizódok száma"
     Concurrent Preloads: "Egyidejű előtöltések"
     Concurrent Preloads Description: A videók és RSS-epizódok egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma.
-    Ignore System Rotation Lock for Fullscreen: Rendszerszintű forgatászár figyelmen kívül hagyása teljes képernyőhöz
+    Ignore System Rotation Lock for Fullscreen: Váltás teljes képernyőre elforgatáskor kikapcsolt automatikus forgatás mellett is
     Keep Status Bar Hidden in Fullscreen: "Állapotsor rejtve tartása teljes képernyőn"
     Swipe Left or Right to Seek in Fullscreen: Húzás balra vagy jobbra a tekeréshez teljes képernyőn
     Show Swipe to Seek Preview: Előnézet megjelenítése csúsztatásos tekeréskor
@@ -1322,6 +1328,8 @@ Settings:
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
       Show Notes: 'Jegyzetek megjelenítése'
+    Fast-Forward Interval: "Előretekerés időköze"
+    Rewind Interval: "Visszatekerés időköze"
     Double-Tap the Sides to Skip: "Tekerés dupla koppintással a videó szélein"
     Double-Tap With Two Fingers to Skip Chapters: "Fejezetek léptetése két ujjal való dupla koppintással"
     Player Controls:
@@ -1826,6 +1834,8 @@ Settings:
       Playlist Actions: Lejátszási lista műveletek
     Show Watch Dates: Megtekintési dátumok megjelenítése
     Minimum Views in Search Results: Minimális megtekintésszám a keresési találatokban
+    Minimum Views in Recommendations: "Minimális megtekintésszám az ajánlásokban"
+    Minimum Views in Recommendations Description: "Elrejti a kevesebb megtekintéssel rendelkező ajánlott videókat a kezdőlapon és a Következő részben, kivéve a feliratkozott csatornákét."
     Level:
       Level: "Zavaró elemek elrejtése"
       Description: "Az Enyhe szint elrejti az ajánlásokat. A Szigorú szint ezen felül elrejti a hozzászólásokat, az élő csevegést, a megtekintések, kedvelések és feliratkozók számát, valamint a Rövideket."
@@ -2640,6 +2650,7 @@ Video:
       Positions: '{count} pozíció | {count} pozíció'
       Nothing to undo: Nincs mit visszavonni
       Nothing to redo: Nincs mit újra végrehajtani
+      Forget: Elfelejtés
     Zoom:
       Zoom: Nagyítás
       'Off': 'Ki'
@@ -2924,6 +2935,7 @@ Context Menu:
   Copy {service} link without playlist: "{service}-hivatkozás másolása lejátszási lista nélkül"
   Context Menu: Helyi menü
   Select All: Összes kijelölése
+  Paste and Search: Beillesztés és keresés
   Save Image As…: Kép mentése másként…
   Copy Image: Kép másolása
   Copy Image Address: Kép címének másolása
@@ -3225,7 +3237,7 @@ Tooltips:
     Upcoming Videos to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi következőként lejátszható videóhoz. A megtekintési várólista elsőbbséget élvez a lejátszási listákkal és ajánlásokkal szemben."
     Upcoming RSS Episodes to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi, a megtekintési várólistából vagy egy lejátszási listából következőként lejátszható RSS-epizódhoz, hogy gyorsabban induljanak. A podcastszolgáltatók minden előtöltött epizódot letöltésnek számolhatnak."
     Concurrent Preloads: A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak.
-    Ignore System Rotation Lock for Fullscreen: A készülék fizikai elforgatásával léphet teljes képernyőre és ki onnan akkor is, ha az Android automatikus forgatása ki van kapcsolva.
+    Ignore System Rotation Lock for Fullscreen: A készülék forgásérzékelőjével lép teljes képernyőre és ki onnan.
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
     Pause Preloading on Metered Networks: Szünetelteti a következő videók és RSS-epizódok előtöltését mobilinterneten és más forgalomkorlátos hálózatokon.
@@ -3274,6 +3286,7 @@ Tooltips:
     Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. Egyik esetben sem küldenek értesítést. A Megjelenítés figyelmen kívül hagyja a listákat.
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
     Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
+    Minimum Views in Recommendations: "Az automatikus lejátszás is kihagyja őket. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
     Hidden Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb, az ajánlások és a feliratkozások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
     Hide Playlist Actions: Elrejti az egész alkalmazásban a Hozzáadás a lejátszási listához és a gyors könyvjelző gombot és billentyűparancsaikat, valamint a lejátszási listák mentését és másolását. A Navigáció testreszabása megjeleníti vagy elrejti a Lejátszási listák oldalt.
@@ -3472,12 +3485,15 @@ Downloads:
   Open Downloads: Letöltések megnyitása
   No Downloads: Még nincs letöltés
   No Downloads Description: Az elindított letöltések itt jelennek meg.
+  Clean Up List: Lista megtisztítása
   Clear Failed Canceled Skipped And Missing: Sikertelen, megszakított, kihagyott és hiányzó elemek törlése
   Clear From List: Törlés a listáról
   Show in Folder: Megjelenítés a mappában
   Share: Megosztás
   Open With: Megnyitás ezzel…
   Play Download: Letöltés lejátszása
+  Play All: Összes lejátszása
+  Play From Here: Lejátszás innentől
   Retry Download: Letöltés újrapróbálása
   Pause Download: Letöltés szüneteltetése
   Resume Download: Letöltés folytatása
@@ -3528,6 +3544,7 @@ Downloads:
   Subtitle Languages: Feliratok nyelve
   Subtitle Languages Help: 'Vesszővel elválasztott yt-dlp nyelvválasztók, például: en.*,de.*'
   No Subtitles Available: Nincs elérhető felirat
+  Details Not Loaded: A formátumok, a fájlméretek és a feliratok nyelvei nem tölthetők be.
   Audio Track:
     Original: '{language} (eredeti)'
     Dubbed: '{language} (szinkronizált)'
@@ -3616,6 +3633,14 @@ Downloads:
     Subtitles Format: Feliratok - {format}
   Waiting for Unmetered Network: "Várakozás nem forgalomkorlátos hálózatra"
   Waiting for Charging: "Várakozás töltőre"
+  Select Downloads: 'Letöltések kijelölése'
+  Remove Files: 'Fájlok eltávolítása'
+  Remove Files Confirmation: 'Eltávolítja {count} letöltés fájljait? | Eltávolítja {count} letöltés fájljait?'
+  Remove Files Choice: 'Helyezze át őket az eszköz kukájába, ahonnan visszaállíthatja, vagy törölje véglegesen.'
+  Remove Files Permanently Warning: 'A letöltött fájlok véglegesen törlődnek.'
+  Downloads Without Removable Files Stay: 'Azok a kijelölt letöltések, amelyeknek nincs az alkalmazás által eltávolítható fájlja, a listán maradnak.'
+  Remove Files Failed: 'Nem sikerült az összes fájlt eltávolítani.'
+  Cleared Files Stay: 'A letöltött fájlok az eszközön maradnak.'
   Remove File Failed: A letöltött fájl nem távolítható el.
   Removed Listened Episode: „{title}” letöltése meghallgatás után eltávolítva
   Removed Watched Video: „{title}” letöltése megtekintés után eltávolítva
@@ -3800,6 +3825,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Asztali parancsikon létrehozása
+  Play File: 'Lejátszás ezzel: {appName}'
+  Queue File: 'Hozzáadás a(z) {appName} lejátszási sorához'
 Older Version Changes:
   Title: "Módosítások egy régebbi verzióból"
   Message: "Az OpenTubeX egy régebbi verziójában végzett módosításaid érvénybe léptek a könyvtáradban."
@@ -3881,10 +3908,16 @@ App Update:
   Download Failed: Nem sikerült letölteni a frissítést.
   Verification Failed: A letöltött frissítés nem ment át az ellenőrzésen, ezért nem lett telepítve.
   Install Failed: 'Az Android nem tudta telepíteni a frissítést: {error}'
+  Preparing: A frissítés előkészítése…
+  Ready: A frissítés készen áll a telepítésre. Az OpenTubeX újraindul a befejezéshez.
+  Restart and Update: Újraindítás és frissítés
+  Prepare Failed: 'Nem sikerült előkészíteni a frissítést: {error}'
+  Not Installed: A legutóbbi frissítés nem lett telepítve. Próbálja újra, vagy töltse le a webhelyről.
 Intel Build on Apple Silicon: 'Az Intel-verziót használod egy Apple siliconos Macen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Apple silicon-verziót.'
 Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'
 Download for Arm64: 'Letöltés Arm64-re'
+Install OpenTubeX: 'Telepítsd az OpenTubeX-et a YouTube-linkek megnyitásához.'
 Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Update WebView: Frissítés
 Donation Notice: 'Tetszik az OpenTubeX? Ingyenes és reklámmentes. Az adományok segítenek a fejlesztés finanszírozásában. Ez egy egyszeri üzenet, és a bezárása után nem jelenik meg újra.'
@@ -4238,3 +4271,20 @@ Restart Confirmation:
   Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'
 Video Hidden From Lists: Videó elrejtve a keresésből, az ajánlásokból és a feliratkozásokból
 Video Shown In Lists Again: A videó újra megjelenik a keresésben, az ajánlásokban és a feliratkozásokban
+Local Files:
+  No Sound: 'Ez a fájl hang nélkül játszódik le. A hangformátuma nem támogatott.'
+  No Picture: 'Ez a fájl kép nélkül játszódik le. A videóformátuma nem támogatott.'
+  Open File: 'Fájl megnyitása'
+  Description: 'A fájlok ezen az eszközön maradnak, és soha nem jelennek meg az előzményekben.'
+  Choose Files: 'Fájlok kiválasztása'
+  Choose File: 'Fájl kiválasztása'
+  Open Folder: 'Mappa megnyitása'
+  Recent Files: 'Legutóbbi fájlok'
+  Clear Recent Files: 'Legutóbbi fájlok törlése'
+  No Media Files: 'Nem található video- vagy hangfájl'
+  Blocked by Flatpak: 'A Flatpak homokozója blokkolja a hozzáférést ezekhez a fájlokhoz. Az engedélyezéshez válaszd ki őket itt.'
+  File Gone: 'Ez a fájl már nem érhető el. A lejátszás folytatásához válaszd ki újra.'
+  Cannot Play: 'Ez a fájl nem játszható le. Lehet, hogy a formátuma nem támogatott.'
+  Media Files: 'Video- és hangfájlok'
+  All Files: 'Minden fájl'
+  Drop Files: 'Húzd ide a fájlokat a lejátszáshoz'

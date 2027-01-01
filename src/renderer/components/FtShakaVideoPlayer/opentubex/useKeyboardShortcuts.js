@@ -8,6 +8,7 @@ import { matchesKeyboardShortcut } from '../../../helpers/keyboardShortcuts'
 import { isMenuTarget, moveMenuFocus } from '../../../helpers/player/menuFocus'
 import { AB_REPEAT_ICON } from '../player-components/AbRepeatControl'
 import { playMedia } from './playMedia'
+import { takesTimestampNotes } from './takesTimestampNotes'
 
 const TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE = 'keyboard'
 
@@ -350,8 +351,7 @@ export function useKeyboardShortcuts({
    * @param {boolean} [held] Whether a held key repeats the seek, which then waits for its release
    */
   function seekBySkipInterval(direction, intervals = 1, held = false) {
-    const multiplier = store.getters.getSeekIntervalMultiplyByPlaybackRate ? playbackSpeed.getCurrentPlaybackRate() : 1
-    seeking.seekBySeconds(direction * store.getters.getDefaultSkipInterval * multiplier * intervals, false, true, true, held)
+    seeking.seekBySeconds(seeking.getSkipDistance(direction) * intervals, false, true, true, held)
   }
 
   /**
@@ -678,12 +678,12 @@ export function useKeyboardShortcuts({
         valueChangePopup.showValueChange(t('Video.Player.A-B Repeat.Cleared'), AB_REPEAT_ICON)
         break
       case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND):
-        // Rewind by 2x the time-skip interval (in seconds)
+        // Rewind by 2x the rewind interval (in seconds)
         event.preventDefault()
         seekByShortcut(event, -1, 2)
         break
       case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_FAST_FORWARD):
-        // Fast-Forward by 2x the time-skip interval (in seconds)
+        // Fast-Forward by 2x the fast-forward interval (in seconds)
         event.preventDefault()
         seekByShortcut(event, 1, 2)
         break
@@ -842,12 +842,12 @@ export function useKeyboardShortcuts({
         event.preventDefault()
         if (!event.repeat) fullscreenActions.toggleQuickBookmark()
         break
-      case store.getters.getEnableTimestampNotes && !isLive.value && !store.getters.isAnyPromptOpen &&
+      case takesTimestampNotes(props, isLive) && !store.getters.isAnyPromptOpen &&
         matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_TIMESTAMP_NOTE):
         event.preventDefault()
         if (!event.repeat) timestampNotes.takeTimestampNote()
         break
-      case store.getters.getEnableTimestampNotes && !isLive.value && !store.getters.isAnyPromptOpen &&
+      case takesTimestampNotes(props, isLive) && !store.getters.isAnyPromptOpen &&
         matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ADD_TIMESTAMP_MARKER):
         event.preventDefault()
         if (!event.repeat) timestampNotes.addTimestampMarker()

@@ -788,6 +788,7 @@ function handleActionAuxClick(event) {
 }
 
 function handleNativeClick(event) {
+  if (focusedWithoutOptions) openOptions()
   if (props.selectOnClick) {
     inputRef.value?.focus()
     inputRef.value?.select()
@@ -823,7 +824,7 @@ function handleInput(data) {
     }
   }
   inputData.value = text
-  searchState.showOptions = true
+  openOptions()
 
   // Native cancel can clear a keyboard preview while inputData is already empty.
   if (text === '') updateVisibleDataList()
@@ -858,6 +859,9 @@ function insertText(text, asWord = false) {
   }
   if (input.maxLength >= 0 && input.value.length - (end - start) + insertion.length > input.maxLength) return false
   input.setRangeText(insertion, start, end, 'end')
+  // A selected suggestion with the same text would keep the change from being emitted
+  searchState.selectedOption = -1
+  searchState.keyboardSelectedOptionIndex = -1
   handleInput()
   return true
 }
@@ -1154,7 +1158,7 @@ function handleKeyDown(event) {
     (event.shiftKey && (event.key.startsWith('Arrow') ||
       ['Home', 'End', 'PageUp', 'PageDown'].includes(event.key)))) return
 
-  searchState.showOptions = true
+  if (!focusedWithoutOptions || event.key === 'ArrowUp' || event.key === 'ArrowDown') openOptions()
 
   // A TV remote moves the focus into the list instead of highlighting an
   // option: its center button opens the keyboard on a text field, so it could
@@ -1255,13 +1259,24 @@ function handleFocusOut(event) {
   }
 }
 
+// The suggestions stay closed until the user types, clicks the field, or
+// presses an arrow key, also when the focus returns with the window.
+let focusedWithoutOptions = false
+
+function openOptions() {
+  focusedWithoutOptions = false
+  searchState.showOptions = true
+}
+
 function handleInputBlur() {
+  // The field stays the active element while only the window loses the focus.
+  if (document.activeElement !== inputRef.value) focusedWithoutOptions = false
   emit('blur', inputData.value)
 }
 
 function handleFocus() {
   emit('focus')
-  searchState.showOptions = true
+  if (!focusedWithoutOptions) openOptions()
 }
 
 /**
@@ -1358,7 +1373,14 @@ defineExpose({
   focus: () => {
     inputRef.value?.focus()
   },
+  focusWithoutOptions: () => {
+    if (!inputRef.value || document.activeElement === inputRef.value) return
+    focusedWithoutOptions = true
+    inputRef.value.focus()
+  },
   blur: () => {
+    // Under the pointer, the list would stay open
+    closeOptions()
     inputRef.value?.blur()
   },
   select: () => {

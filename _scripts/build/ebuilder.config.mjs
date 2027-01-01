@@ -1,8 +1,10 @@
 import path from 'node:path'
 
+import { LOCAL_MEDIA_MIME_TYPES } from '../../src/localFiles.js'
 import packageDetails from '../../package.json' with { type: 'json' }
 import { linuxPackageScripts } from '../linux/packageScripts.mjs'
 import { patchLinuxMprisName } from '../linux/patchMprisName.mjs'
+import { prepareWindowsInstallerFileTypes } from '../windows/installerFileTypes.mjs'
 import { prepareWindowsInstallerTranslations } from '../windows/installerTranslations.mjs'
 
 // Release builds write the deb and rpm changelogs here with storeReleaseNotes.mjs.
@@ -45,6 +47,7 @@ export default {
   afterPack: async context => {
     await patchLinuxMprisName(context)
     await prepareWindowsInstallerTranslations(context)
+    await prepareWindowsInstallerFileTypes(context)
   },
   dmg: {
     contents: [
@@ -68,6 +71,13 @@ export default {
   linux: {
     category: 'AudioVideo;Video;Player;Feed;Network',
     synopsis: packageDetails.description,
+    // The desktop files in the aur and flatpak repositories list them too
+    mimeTypes: [...new Set([
+      ...Object.values(LOCAL_MEDIA_MIME_TYPES),
+      // What shared-mime-info calls some of these files, newer versions differently
+      'audio/matroska', 'audio/vnd.wave', 'audio/x-m4b', 'audio/x-opus+ogg', 'audio/x-vorbis+ogg', 'audio/x-wav',
+      'video/matroska', 'video/x-theora+ogg',
+    ])],
     icon: '_icons/icon.svg',
     target: ['deb', 'zip', '7z', 'rpm', 'pacman'], // 'flatpak'],
   },
@@ -154,6 +164,16 @@ export default {
       ],
       CFBundleURLSchemes: [
         'opentubex'
+      ],
+      // Offers the app in "Open With" without making it the default. `fileAssociations`
+      // would also take over the file types on Windows.
+      CFBundleDocumentTypes: [
+        {
+          CFBundleTypeName: 'Media file',
+          CFBundleTypeRole: 'Viewer',
+          LSHandlerRank: 'Alternate',
+          CFBundleTypeExtensions: Object.keys(LOCAL_MEDIA_MIME_TYPES),
+        }
       ],
 
       // Clear the default usage descriptions in the Info.plist file set by Electron that we don't need

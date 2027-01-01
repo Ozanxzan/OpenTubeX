@@ -10,7 +10,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -56,6 +55,7 @@ import kotlinx.coroutines.withContext
 import org.opentubex.app.SettingsSystem
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.ftScrollbar
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.shell.PromptButton
@@ -73,7 +73,10 @@ internal fun AppIconPage() {
     val activity = LocalActivity.current
     val pixels = with(LocalDensity.current) { ICON_SIZE.roundToPx() }
     val presets = SettingsTree.loaded?.row("appIconPreset")?.options.orEmpty()
-    var selected by remember { mutableStateOf(runCatching { SettingsSystem.appIcon(context) }.getOrNull()) }
+    // The launcher of a removed preset shows the default icon.
+    fun current() = runCatching { SettingsSystem.appIcon(context) }.getOrNull()
+        ?.let { name -> if (presets.any { it.value.text == name }) name else "default" }
+    var selected by remember { mutableStateOf(current()) }
     var failed by remember { mutableStateOf(selected == null) }
     val icons by produceState<Map<String, ImageBitmap>>(emptyMap()) {
         value = withContext(Dispatchers.IO) {
@@ -85,7 +88,7 @@ internal fun AppIconPage() {
         if (activity == null || name == selected) return
         failed = runCatching { SettingsSystem.selectAppIcon(activity, name) }.isFailure
         // A failed change can still have taken effect in part.
-        selected = runCatching { SettingsSystem.appIcon(context) }.getOrNull()
+        selected = current()
         if (failed) return
         scope.overlays.prompt(
             title = t("App Icon.Title"),

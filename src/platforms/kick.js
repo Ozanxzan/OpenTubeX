@@ -1,7 +1,7 @@
 // @ts-check
 import { getKickChannelUrl, isKickSlug, KICK_STREAM_ID_PATTERN, parseKickChannelSlug } from '../kickUrls.js'
 import { boundedText, channelResults, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from './normalize.js'
-import { platformFetch, readPlatformResponse } from './request.js'
+import { PlatformChannelNotFoundError, platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { sleep } from '../sharedUtils.js'
 
@@ -417,7 +417,7 @@ const kick = {
     const options = { signal, perWindow: FEED_REQUESTS_PER_WINDOW }
     const data = await requestChannel(fetch, channel.id, options)
     // Such as a renamed channel, which keeps the items it had
-    if (!data) throw new Error('Kick returned no channel')
+    if (!data) throw new PlatformChannelNotFoundError('Kick')
     return (await loadVideos(fetch, data, channel, options)).results.flatMap(result => result.kind === 'item' ? [result.item] : [])
   },
 

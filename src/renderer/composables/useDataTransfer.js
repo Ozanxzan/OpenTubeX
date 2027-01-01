@@ -3,7 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import i18n from '../i18n/index'
 import store from '../store/index'
 import { defaultUpdaterId, NON_TRANSFERABLE_SETTINGS, saveSettingsTogether, withSharedSettings } from '../store/modules/settings'
-import { migrateLegacySettings } from '../../datastores/settingsMigrations.js'
+import { migrateLegacySettings, withSplitOutProfileSettings } from '../../datastores/settingsMigrations.js'
 import { holdAndroidBackgroundWork } from '../helpers/androidBackgroundSync.js'
 import { startProgressBarOperation } from '../helpers/progressBar'
 import { MAIN_PROFILE_ID } from '../../constants'
@@ -1630,6 +1630,7 @@ export function useDataTransfer() {
       'addVideosToTop',
       'shuffleByDefault',
       'removeWatchedVideos',
+      'removeWatchedVideosElsewhere',
       'removeWatchedVideosThreshold',
       'audioOnly',
       'musicMode',
@@ -1641,7 +1642,7 @@ export function useDataTransfer() {
 
     const optionalKeys = ['_id', 'description', 'createdAt', ...optionKeys, 'sourceRead']
 
-    const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode', 'addNewSourceVideos']
+    const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'removeWatchedVideosElsewhere', 'audioOnly', 'musicMode', 'addNewSourceVideos']
 
     const ignoredKeys = [
       'title',
@@ -1651,6 +1652,7 @@ export function useDataTransfer() {
       'lastPlayedAt',
       'preferencesUpdatedAt',
       'watchedThresholdUpdatedAt',
+      'watchedElsewhereUpdatedAt',
       'audioOnlyUpdatedAt',
       'musicModeUpdatedAt',
       'removeOnWatched',
@@ -2047,7 +2049,9 @@ export function useDataTransfer() {
         if (!store.getters.profileById(profileId)) continue
         total++
         if (!isValidSettingValue('profileSettings', { [profileId]: settings })) { failed++; continue }
-        if (await store.dispatch('restoreProfileSettings', { profileId, settings }) !== true) failed++
+        const restored = { profileId, settings: withSplitOutProfileSettings(settings, sharedSettings) }
+        if (!isValidSettingValue('profileSettings', { [profileId]: restored.settings })) { failed++; continue }
+        if (await store.dispatch('restoreProfileSettings', restored) !== true) failed++
       }
     }
     return { total, failed }

@@ -144,6 +144,7 @@ const state = {
   progressOperations: [],
   showAddToPlaylistPrompt: false,
   showCreatePlaylistPrompt: false,
+  showOpenFilePrompt: false,
   isKeyboardShortcutPromptShown: false,
   settingsWindowOpen: false,
   settingsWindowMinimized: false,
@@ -308,6 +309,10 @@ const getters = {
 
   getShowAddToPlaylistPrompt(state) {
     return state.showAddToPlaylistPrompt
+  },
+
+  getShowOpenFilePrompt(state) {
+    return state.showOpenFilePrompt
   },
 
   getShowCreatePlaylistPrompt(state) {
@@ -1071,6 +1076,10 @@ const mutations = {
 
   setShowAddToPlaylistPrompt (state, payload) {
     state.showAddToPlaylistPrompt = payload
+  },
+
+  setShowOpenFilePrompt (state, payload) {
+    state.showOpenFilePrompt = payload
   },
 
   setShowCreatePlaylistPrompt (state, payload) {

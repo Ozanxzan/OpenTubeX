@@ -339,6 +339,8 @@ User Playlists:
   Shuffle videos by default: "Reproduzir vídeos por ordem aleatória por predefinição"
   Remove videos once watched: "Remover vídeos depois de vistos"
   Remove videos once watched Tooltip: "Quando reproduz esta lista de reprodução, cada vídeo é removido dela assim que atinge o limiar de remoção."
+  Also remove videos watched elsewhere: "Remover também ao reproduzir fora desta lista"
+  Also remove videos watched elsewhere Tooltip: "Remove um vídeo desta lista de reprodução mesmo quando o reproduz a partir de outro local, como o histórico, a pesquisa ou outra lista de reprodução."
   Use global watched threshold: "Usar a percentagem global para marcar como reproduzido"
   Use global watched threshold Tooltip: "Remove os vídeos assim que atingem a percentagem para marcar como reproduzido definida nas definições de privacidade."
   Removal threshold: "Limiar de remoção"
@@ -529,7 +531,7 @@ Settings:
     Customize: "Personalizar notificação multimédia"
     Add Button: "Adicionar botão"
     Empty: "Nenhum botão adicional selecionado"
-    Hint: "O Android mostra os primeiros botões que cabem ao lado de Anterior, Reproduzir e Seguinte. Quando um vídeo não tem vídeo anterior ou seguinte, os primeiros botões ocupam o lugar deles. Os botões só aparecem nos vídeos a que se aplicam."
+    Hint: "O Android mostra os primeiros botões desta lista que cabem ao lado de Reproduzir. Os botões só aparecem nos vídeos a que se aplicam, como Anterior e Seguinte numa lista de reprodução ou fila."
     Playlist: "Lista de reprodução"
     Single Video: "Vídeo individual"
     Rewind: "Recuar"
@@ -836,6 +838,10 @@ Settings:
       Tooltip: Passe o cursor sobre uma miniatura para ver a duração normal. Se um canal tiver a sua própria velocidade guardada, é essa que é usada, e a música conta à velocidade normal.
     Haptic Feedback: Feedback háptico
     Ignore System Haptics Setting: Ignorar a definição háptica do sistema
+    Google TV Videos:
+      Label: 'Abrir os vídeos do Google TV no OpenTubeX'
+      Description: 'Remove a aplicação do YouTube e os respetivos dados deste televisor e adiciona uma auxiliar, para que os vídeos do ecrã principal abram aqui.'
+      Tooltip: 'Se o seu televisor não permitir desinstalar o YouTube, ou outro perfil ainda tiver o YouTube, não é possível ativar. Para recuperar o YouTube, desative e volte a instalar o YouTube.'
     Share Menu Playlist: Lista de reprodução para vídeos partilhados
     Sections:
       Language and Region: Idioma e região
@@ -1247,7 +1253,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Número de episódios RSS a pré-carregar"
     Concurrent Preloads: "Pré-carregamentos simultâneos"
     Concurrent Preloads Description: O número máximo de processos do yt-dlp utilizados para pré-carregar vídeos e episódios RSS ao mesmo tempo.
-    Ignore System Rotation Lock for Fullscreen: Ignorar o bloqueio de rotação do sistema para ecrã inteiro
+    Ignore System Rotation Lock for Fullscreen: Rodar para ecrã inteiro mesmo com a rotação automática desligada
     Keep Status Bar Hidden in Fullscreen: "Manter a barra de estado oculta em ecrã inteiro"
     Swipe Left or Right to Seek in Fullscreen: Deslizar para a esquerda ou direita para avançar ou recuar em ecrã inteiro
     Show Swipe to Seek Preview: Mostrar pré-visualização ao deslizar para avançar ou recuar
@@ -1274,6 +1280,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ativar notas com marca temporal"
       Show Notes: 'Mostrar notas'
+    Fast-Forward Interval: "Tempo a avançar"
+    Rewind Interval: "Tempo a recuar"
     Double-Tap the Sides to Skip: "Tocar duas vezes nos lados do vídeo para saltar"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar duas vezes com dois dedos para saltar capítulos"
     Player Controls:
@@ -1778,6 +1786,8 @@ Settings:
       Playlist Actions: Ações das listas
     Show Watch Dates: Mostrar datas de visualização
     Minimum Views in Search Results: Visualizações mínimas nos resultados de pesquisa
+    Minimum Views in Recommendations: "Visualizações mínimas nas recomendações"
+    Minimum Views in Recommendations Description: "Oculta os vídeos recomendados com menos visualizações no Início e em Próximo, exceto os dos canais subscritos."
     Level:
       Level: "Ocultar distrações"
       Description: "Leve oculta as recomendações. Rigoroso também oculta comentários, conversas em direto, contagens de visualizações, gostos e subscritores, e Curtos."
@@ -2593,6 +2603,7 @@ Video:
       Positions: '{count} posição | {count} de posições | {count} posições'
       Nothing to undo: Nada para anular
       Nothing to redo: Nada para refazer
+      Forget: Esquecer
     Zoom:
       Zoom: Ampliação
       'Off': Desativada
@@ -2877,6 +2888,7 @@ Context Menu:
   Copy {service} link without playlist: "Copiar ligação do {service} sem lista de reprodução"
   Context Menu: Menu de contexto
   Select All: Selecionar tudo
+  Paste and Search: Colar e pesquisar
   Save Image As…: Guardar imagem como…
   Copy Image: Copiar imagem
   Copy Image Address: Copiar endereço da imagem
@@ -3176,7 +3188,7 @@ Tooltips:
     Upcoming Videos to Preload: "Obtém e guarda em cache os URL de transmissão do yt-dlp de até este número de vídeos que podem ser reproduzidos a seguir. A fila de visualização tem prioridade sobre listas de reprodução e recomendações."
     Upcoming RSS Episodes to Preload: "Obtém e guarda em cache os URL de transmissão do yt-dlp de até este número de episódios RSS que podem ser reproduzidos a seguir a partir da fila de visualização ou de uma lista de reprodução, para que comecem mais depressa. Os serviços de alojamento de podcasts podem contar cada episódio pré-carregado como uma transferência."
     Concurrent Preloads: Valores mais elevados utilizam mais CPU, memória e largura de banda da rede.
-    Ignore System Rotation Lock for Fullscreen: Rode fisicamente o dispositivo para entrar e sair do ecrã inteiro, mesmo quando a rotação automática do Android está desligada.
+    Ignore System Rotation Lock for Fullscreen: Usa o sensor de rotação do dispositivo para entrar e sair do ecrã inteiro.
     Keep Status Bar Hidden in Fullscreen: "Mostra a barra de estado apenas quando desliza a partir da margem do ecrã e volta a ocultá-la após um momento. Tocar no leitor já não a mostra."
     Ask Before Preloading Large Playlists: "Pede confirmação antes de pré-carregar todos os vídeos de uma lista de reprodução com mais de {count} vídeos."
     Pause Preloading on Metered Networks: Coloca em pausa o pré-carregamento dos próximos vídeos e episódios RSS em dados móveis e outras redes limitadas.
@@ -3225,6 +3237,7 @@ Tooltips:
     Blocked Items: Ocultar remove os vídeos, listas de reprodução e canais que correspondem às listas abaixo. Desfocar mostra-os desfocados até os revelar. Em ambos os casos, não enviam notificações. Mostrar ignora as listas.
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
+    Minimum Views in Recommendations: "A reprodução automática também os ignora. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta os vídeos dos canais que subscreve em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
     Hidden Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Tendências, em Mais populares, nas recomendações nem nas subscrições. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
     Hide Playlist Actions: Oculta Adicionar à lista de reprodução, o marcador rápido e os respetivos atalhos, e guardar e copiar listas de reprodução em toda a aplicação. Personalizar navegação mostra ou oculta a página de listas de reprodução.
@@ -3423,12 +3436,15 @@ Downloads:
   Open Downloads: Abrir descargas
   No Downloads: Ainda não há descargas
   No Downloads Description: As descargas que iniciar aparecem aqui.
+  Clean Up List: Limpar a lista
   Clear Failed Canceled Skipped And Missing: Limpar falhadas, canceladas, ignoradas e em falta
   Clear From List: Remover da lista
   Show in Folder: Mostrar na pasta
   Share: Partilhar
   Open With: Abrir com…
   Play Download: Reproduzir descarga
+  Play All: Reproduzir tudo
+  Play From Here: Reproduzir a partir daqui
   Retry Download: Tentar descarga novamente
   Pause Download: Pausar descarga
   Resume Download: Retomar descarga
@@ -3479,6 +3495,7 @@ Downloads:
   Subtitle Languages: Idiomas das legendas
   Subtitle Languages Help: 'Seletores de idioma do yt-dlp separados por vírgulas, por exemplo: en.*,de.*'
   No Subtitles Available: Nenhuma legenda disponível
+  Details Not Loaded: Não foi possível carregar os formatos, os tamanhos dos ficheiros e os idiomas das legendas.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dobrado)'
@@ -3567,6 +3584,14 @@ Downloads:
     Subtitles Format: Legendas - {format}
   Waiting for Unmetered Network: "A aguardar uma rede não limitada"
   Waiting for Charging: "A aguardar um carregador"
+  Select Downloads: 'Selecionar transferências'
+  Remove Files: 'Remover ficheiros'
+  Remove Files Confirmation: 'Remover os ficheiros de {count} transferência? | Remover os ficheiros de {count} de transferências? | Remover os ficheiros de {count} transferências?'
+  Remove Files Choice: 'Mova-os para o Lixo do dispositivo, onde os pode restaurar, ou elimine-os permanentemente.'
+  Remove Files Permanently Warning: 'Os ficheiros descarregados serão eliminados permanentemente.'
+  Downloads Without Removable Files Stay: 'As transferências selecionadas sem ficheiros que a aplicação possa remover permanecem na lista.'
+  Remove Files Failed: 'Não foi possível remover todos os ficheiros.'
+  Cleared Files Stay: 'Os ficheiros descarregados permanecem no seu dispositivo.'
   Remove File Failed: Não foi possível remover o ficheiro transferido.
   Removed Listened Episode: A transferência de "{title}" foi removida depois de a ouvir
   Removed Watched Video: A transferência de "{title}" foi removida depois de o ver
@@ -3748,6 +3773,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Criar um atalho no ambiente de trabalho
+  Play File: 'Reproduzir com {appName}'
+  Queue File: 'Adicionar à fila do {appName}'
 Invidious Fallback Warning: "Este pedido ignora a instância Invidious configurada e liga-se diretamente ao YouTube, expondo o teu endereço IP."
 Automatically unloaded to free memory: "Descarregado automaticamente para libertar memória"
 Home Widgets:
@@ -3821,10 +3848,16 @@ App Update:
   Download Failed: Não foi possível transferir a atualização.
   Verification Failed: A atualização transferida não passou na verificação, por isso não foi instalada.
   Install Failed: 'O Android não conseguiu instalar a atualização: {error}'
+  Preparing: A preparar a atualização…
+  Ready: A atualização está pronta para ser instalada. O OpenTubeX reinicia para a concluir.
+  Restart and Update: Reiniciar e atualizar
+  Prepare Failed: 'Não foi possível preparar a atualização: {error}'
+  Not Installed: A última atualização não foi instalada. Tente novamente ou descarregue-a do site.
 Intel Build on Apple Silicon: 'Está a usar a versão para Intel num Mac com Apple silicon, por isso a aplicação é mais lenta. Instale antes a versão para Apple silicon.'
 Download for Apple Silicon: 'Transferir para Apple silicon'
 x64 Build on Windows on Arm: 'Está a usar a versão x64 num PC com Windows e processador Arm, por isso a aplicação é mais lenta. Instale antes a versão Arm64.'
 Download for Arm64: 'Transferir para Arm64'
+Install OpenTubeX: 'Instale o OpenTubeX para abrir ligações do YouTube.'
 Outdated WebView: 'O Android System WebView {version} é demasiado antigo para o OpenTubeX, pelo que partes da aplicação podem parecer danificadas ou não funcionar. Atualize o Android System WebView para a versão {minimum} ou mais recente, ou escolha uma implementação de WebView mais recente nas Opções de programador.'
 Update WebView: Atualizar
 Donation Notice: 'Gosta do OpenTubeX? É gratuito e não tem anúncios. Um donativo ajuda a financiar o seu desenvolvimento. Esta mensagem é única e não voltará a aparecer depois de a fechar.'
@@ -4185,3 +4218,20 @@ Restart Confirmation:
   Message: 'Ainda está a decorrer uma transferência. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
 Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das subscrições
 Video Shown In Lists Again: Vídeo novamente mostrado na pesquisa, nas recomendações e nas subscrições
+Local Files:
+  No Sound: 'Este ficheiro é reproduzido sem som. O formato de áudio não é suportado.'
+  No Picture: 'Este ficheiro é reproduzido sem imagem. O formato de vídeo não é suportado.'
+  Open File: 'Abrir ficheiro'
+  Description: 'Os ficheiros ficam neste dispositivo e nunca aparecem no seu histórico.'
+  Choose Files: 'Escolher ficheiros'
+  Choose File: 'Escolher ficheiro'
+  Open Folder: 'Abrir pasta'
+  Recent Files: 'Ficheiros recentes'
+  Clear Recent Files: 'Limpar ficheiros recentes'
+  No Media Files: 'Nenhum ficheiro de vídeo ou áudio encontrado'
+  Blocked by Flatpak: 'O ambiente isolado do Flatpak bloqueia o acesso a estes ficheiros. Escolha-os aqui para o permitir.'
+  File Gone: 'Este ficheiro já não está disponível. Escolha-o novamente para continuar a reprodução.'
+  Cannot Play: 'Não é possível reproduzir este ficheiro. O formato pode não ser suportado.'
+  Media Files: 'Ficheiros de vídeo e áudio'
+  All Files: 'Todos os ficheiros'
+  Drop Files: 'Largue ficheiros para os reproduzir'

@@ -92,12 +92,19 @@ export const watchQueueMutations = {
     }
   },
 
-  // Appends many videos as one persisted operation, e.g. a whole playlist.
-  addVideosToWatchQueue(state, { videos, queueItemIds = videos.map(() => createQueueItemId()) }) {
+  // Adds many videos as one persisted operation, e.g. a whole playlist, in
+  // place of the items in `replacedItemIds`.
+  addVideosToWatchQueue(state, { videos, playNext = false, replacedItemIds = [], queueItemIds = videos.map(() => createQueueItemId()) }) {
+    if (replacedItemIds.length > 0) {
+      const replaced = new Set(replacedItemIds)
+      state.items = state.items.filter(item => !replaced.has(item.queueItemId))
+    }
     const existingIds = new Set(state.items.map(item => item.queueItemId))
-    state.items.push(...videos
+    const items = videos
       .map((video, index) => ({ ...video, queueItemId: queueItemIds[index] }))
-      .filter(item => !existingIds.has(item.queueItemId)))
+      .filter(item => !existingIds.has(item.queueItemId))
+    if (playNext) state.items.unshift(...items)
+    else state.items.push(...items)
   },
 
   removeVideoFromWatchQueue(state, queueItemId) {

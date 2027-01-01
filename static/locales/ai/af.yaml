@@ -95,10 +95,16 @@ App Update:
   Download Failed: Kon nie die bywerking aflaai nie.
   Verification Failed: Die afgelaaide bywerking het nie die verifikasie geslaag nie en is nie geïnstalleer nie.
   Install Failed: 'Android kon nie die bywerking installeer nie: {error}'
+  Preparing: Berei die bywerking voor…
+  Ready: Die bywerking is gereed om te installeer. OpenTubeX herbegin om dit te voltooi.
+  Restart and Update: Herbegin en werk by
+  Prepare Failed: 'Kon nie die bywerking voorberei nie: {error}'
+  Not Installed: Die laaste bywerking is nie geïnstalleer nie. Probeer weer, of laai dit van die webwerf af.
 Intel Build on Apple Silicon: 'Jy gebruik die Intel-weergawe op ’n Mac met Apple silicon, dus loop die toep stadiger. Installeer eerder die Apple silicon-weergawe.'
 Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'
 Download for Arm64: 'Laai af vir Arm64'
+Install OpenTubeX: 'Installeer OpenTubeX om YouTube-skakels oop te maak.'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Donation Notice: 'Geniet jy OpenTubeX? Dit is gratis en het geen advertensies nie. ''n Skenking help om die ontwikkeling daarvan te befonds. Hierdie boodskap is eenmalig en kom nie terug nadat jy dit toegemaak het nie.'
@@ -511,6 +517,8 @@ User Playlists:
   Shuffle videos by default: Skommel video’s by verstek
   Remove videos once watched: "Verwyder video's sodra hulle gekyk is"
   Remove videos once watched Tooltip: "Wanneer jy hierdie snitlys speel, word elke video daaruit verwyder sodra dit die verwyderingsdrempel bereik."
+  Also remove videos watched elsewhere: "Verwyder ook wanneer dit buite hierdie snitlys gespeel word"
+  Also remove videos watched elsewhere Tooltip: "Verwyder 'n video uit hierdie snitlys selfs wanneer jy dit van elders af speel, soos uit die geskiedenis, soektog of 'n ander snitlys."
   Use global watched threshold: "Gebruik die globale drempelpersentasie vir gekyk"
   Use global watched threshold Tooltip: "Verwyder video's sodra hulle die drempelpersentasie vir gekyk bereik wat in die privaatheidsinstellings gestel is."
   Removal threshold: "Verwyderingsdrempel"
@@ -794,7 +802,7 @@ Settings:
     Customize: "Pas media-kennisgewing aan"
     Add Button: "Voeg knoppie by"
     Empty: "Geen ekstra knoppies gekies nie"
-    Hint: "Android wys die eerste knoppies wat langs Vorige, Speel en Volgende pas. As 'n video geen vorige of volgende video het nie, neem die eerste knoppies hul plek in. Knoppies verskyn net by video's waarop hulle van toepassing is."
+    Hint: "Android wys die eerste knoppies in hierdie lys wat langs Speel pas. Knoppies verskyn net by video's waarop hulle van toepassing is, soos Vorige en Volgende in 'n speellys of waglys."
     Playlist: "Afspeellys"
     Single Video: "Enkele video"
     Rewind: "Spoel terug"
@@ -1105,6 +1113,10 @@ Settings:
       Tooltip: Beweeg die muis oor ’n duimnael om die gewone tydsduur te sien. As ’n kanaal sy eie gestoorde spoed het, word dié gebruik, en musiek tel teen normale spoed.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
+    Google TV Videos:
+      Label: 'Maak Google TV-video''s in OpenTubeX oop'
+      Description: 'Verwyder die YouTube-app en sy data van hierdie TV en voeg ''n hulpapp by, sodat video''s op die tuisskerm hier oopmaak.'
+      Tooltip: 'As jou TV jou nie toelaat om YouTube te verwyder nie, of ''n ander profiel daarop nog YouTube het, kan jy dit nie aanskakel nie. Om YouTube terug te kry, skakel dit af en installeer YouTube weer.'
     Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
       Language and Region: Taal en streek
@@ -1545,7 +1557,7 @@ Settings:
         Clipboard: Kopieer na knipbord
       Legacy Formats: Verouderde formate
       Modern Formats: Moderne formate
-    Ignore System Rotation Lock for Fullscreen: Ignoreer stelsel se rotasieslot vir volskerm
+    Ignore System Rotation Lock for Fullscreen: Draai na volskerm selfs wanneer outodraai af is
     Keep Status Bar Hidden in Fullscreen: "Hou statusbalk versteek in volskerm"
     Swipe Left or Right to Seek in Fullscreen: Swiep links of regs om in volskerm te spoel
     Show Swipe to Seek Preview: Wys voorskou vir swiep-om-te-spoel
@@ -1556,6 +1568,8 @@ Settings:
     Timestamp Notes:
       Enable: "Aktiveer tydstempelnotas"
       Show Notes: "Wys notas"
+    Fast-Forward Interval: "Vorentoespoelinterval"
+    Rewind Interval: "Terugspoelinterval"
     Double-Tap the Sides to Skip: "Dubbeltik die kante van die video om oor te slaan"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofstukke oor te slaan"
     Player Controls:
@@ -2072,6 +2086,8 @@ Settings:
       Playlist Actions: Afspeellysaksies
     Show Watch Dates: Wys kykdatums
     Minimum Views in Search Results: Minimum kyke in soekresultate
+    Minimum Views in Recommendations: "Minimum kyke in aanbevelings"
+    Minimum Views in Recommendations Description: "Versteek aanbevole video’s met minder kyke op die tuisblad en in Volgende, behalwe van kanale waarop u ingeteken is."
     Level:
       Level: "Versteek afleidings"
       Description: "Lig versteek aanbevelings. Streng versteek ook kommentare, regstreekse klets, die aantal kyke, hou van’s en intekenaars, en kortvideo’s."
@@ -2977,6 +2993,7 @@ Video:
       Positions: '{count} posisie | {count} posisies'
       Nothing to undo: Niks om te ontdoen nie
       Nothing to redo: Niks om oor te doen nie
+      Forget: Vergeet
     Zoom:
       Zoom: Zoem
       'Off': 'Af'
@@ -3236,6 +3253,7 @@ Context Menu:
   Copy {service} link without playlist: Kopieer {service}-skakel sonder afspeellys
   Context Menu: Kontekskieslys
   Select All: Kies alles
+  Paste and Search: Plak en soek
   Save Image As…: Stoor prent as…
   Copy Image: Kopieer prent
   Copy Image Address: Kopieer prentadres
@@ -3536,7 +3554,7 @@ Tooltips:
     Upcoming Videos to Preload: Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel video’s wat volgende kan speel. Die kyktou kry voorrang bo afspeellyste en aanbevelings.
     Upcoming RSS Episodes to Preload: "Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel RSS-episodes wat volgende uit die kyktou of ’n afspeellys kan speel, sodat hulle gouer begin. Podsendinggashere kan elke vooraf gelaaide episode as ’n aflaai tel."
     Concurrent Preloads: Hoër waardes gebruik meer SVE, geheue en netwerkbandwydte.
-    Ignore System Rotation Lock for Fullscreen: Gebruik fisiese toesteldraaiing om volskerm te betree en te verlaat, selfs wanneer Android se outodraai af is.
+    Ignore System Rotation Lock for Fullscreen: Gebruik die toestel se rotasiesensor om volskerm te betree en te verlaat.
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
     Pause Preloading on Metered Networks: Onderbreek die vooraflaai van komende video’s en RSS-episodes op mobiele data en ander gemeterde netwerke.
@@ -3585,6 +3603,7 @@ Tooltips:
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. In albei gevalle stuur hulle geen kennisgewings nie. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
+    Minimum Views in Recommendations: "Outospeel slaan hulle ook oor. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
     Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
     Hidden Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste, aanbevelings en intekeninge nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
     Hide Playlist Actions: Versteek Voeg by afspeellys, Vinnige boekmerk en hul kortpaaie, en die stoor en kopieer van afspeellyste regdeur die toep. Pas navigasie aan wys of versteek die Afspeellyste-bladsy.
@@ -3800,12 +3819,15 @@ Downloads:
   Open Downloads: Maak aflaaie oop
   No Downloads: Nog geen aflaaie nie
   No Downloads Description: Aflaaie wat u begin, sal hier verskyn.
+  Clean Up List: Ruim lys op
   Clear Failed Canceled Skipped And Missing: Wis mislukte, gekanselleerde, oorgeslane en ontbrekende
   Clear From List: Verwyder uit lys
   Show in Folder: Wys in vouer
   Share: Deel
   Open With: Maak oop met…
   Play Download: Speel aflaai
+  Play All: Speel alles
+  Play From Here: Speel van hier af
   Retry Download: Probeer aflaai weer
   Pause Download: Pouseer aflaai
   Resume Download: Hervat aflaai
@@ -3856,6 +3878,7 @@ Downloads:
   Subtitle Languages: Onderskriftale
   Subtitle Languages Help: 'Kommageskeide yt-dlp-taalkeusers, byvoorbeeld: en.*,de.*'
   No Subtitles Available: Geen onderskrifte beskikbaar nie
+  Details Not Loaded: Formate, lêergroottes en onderskriftale kon nie gelaai word nie.
   Audio Track:
     Original: '{language} (oorspronklik)'
     Dubbed: '{language} (oorgeklank)'
@@ -3944,6 +3967,14 @@ Downloads:
     Audio Best: Oudio - Beste kwaliteit
     Audio Format: Oudio - {format}
     Subtitles Format: Onderskrifte - {format}
+  Select Downloads: 'Kies aflaaie'
+  Remove Files: 'Verwyder lêers'
+  Remove Files Confirmation: 'Verwyder die lêers van {count} aflaai? | Verwyder die lêers van {count} aflaaie?'
+  Remove Files Choice: 'Skuif hulle na u toestel se asblik, waar u hulle kan herstel, of skrap hulle permanent.'
+  Remove Files Permanently Warning: 'Dit sal die afgelaaide lêers permanent skrap.'
+  Downloads Without Removable Files Stay: 'Gekose aflaaie sonder lêers wat die toep kan verwyder, bly in die lys.'
+  Remove Files Failed: 'Kon nie al die lêers verwyder nie.'
+  Cleared Files Stay: 'Afgelaaide lêers bly op u toestel.'
   Remove File Failed: Kon nie die afgelaaide lêer verwyder nie.
   Removed Listened Episode: Aflaai van "{title}" verwyder nadat jy daarna geluister het
   Removed Watched Video: Aflaai van "{title}" verwyder nadat jy dit gekyk het
@@ -4088,6 +4119,8 @@ Mobile Navigation:
   notes: "Notas"
 Installer:
   Create Desktop Shortcut: Skep ’n kortpad op die lessenaar
+  Play File: 'Speel met {appName}'
+  Queue File: 'Voeg by {appName}-tou'
 Invidious Fallback Warning: Hierdie versoek omseil u opgestelde Invidious-instansie en koppel direk aan YouTube, wat u IP-adres blootstel.
 Yattee Fallback Warning: Hierdie versoek omseil u opgestelde Yattee-bediener en koppel direk aan YouTube, wat u IP-adres blootstel.
 Automatically unloaded to free memory: Outomaties ontlaai om geheue vry te maak
@@ -4439,3 +4472,20 @@ Restart Confirmation:
   Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
 Video Hidden From Lists: Video versteek uit soektogte, aanbevelings en intekeninge
 Video Shown In Lists Again: Video weer gewys in soektogte, aanbevelings en intekeninge
+Local Files:
+  No Sound: 'Hierdie lêer speel sonder klank. Die oudioformaat word nie ondersteun nie.'
+  No Picture: 'Hierdie lêer speel sonder beeld. Die videoformaat word nie ondersteun nie.'
+  Open File: 'Maak lêer oop'
+  Description: 'Lêers bly op hierdie toestel en verskyn nooit in jou geskiedenis nie.'
+  Choose Files: 'Kies lêers'
+  Choose File: 'Kies lêer'
+  Open Folder: 'Maak vouer oop'
+  Recent Files: 'Onlangse lêers'
+  Clear Recent Files: 'Vee onlangse lêers uit'
+  No Media Files: 'Geen video- of oudiolêers gevind nie'
+  Blocked by Flatpak: 'Die Flatpak-sandbox blokkeer toegang tot hierdie lêers. Kies hulle hier om dit toe te laat.'
+  File Gone: 'Hierdie lêer is nie meer beskikbaar nie. Kies dit weer om verder te speel.'
+  Cannot Play: 'Hierdie lêer kan nie gespeel word nie. Die formaat word dalk nie ondersteun nie.'
+  Media Files: 'Video- en oudiolêers'
+  All Files: 'Alle lêers'
+  Drop Files: 'Los lêers hier om hulle te speel'

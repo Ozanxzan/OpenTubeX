@@ -346,6 +346,8 @@ User Playlists:
   Shuffle videos by default: "Videos standardmäßig zufällig abspielen"
   Remove videos once watched: "Videos nach dem Ansehen entfernen"
   Remove videos once watched Tooltip: "Wenn du diese Playlist abspielst, wird jedes Video daraus entfernt, sobald es die Schwelle zum Entfernen erreicht."
+  Also remove videos watched elsewhere: "Auch bei Wiedergabe außerhalb dieser Playlist entfernen"
+  Also remove videos watched elsewhere Tooltip: "Entfernt ein Video auch dann aus dieser Playlist, wenn du es von woanders abspielst, zum Beispiel aus dem Verlauf, der Suche oder einer anderen Playlist."
   Use global watched threshold: "Globale Prozentschwelle für angesehene Videos verwenden"
   Use global watched threshold Tooltip: "Entfernt Videos, sobald sie die in den Datenschutzeinstellungen festgelegte Prozentschwelle für angesehene Videos erreichen."
   Removal threshold: "Schwelle zum Entfernen"
@@ -742,7 +744,7 @@ Settings:
     Customize: "Medienbenachrichtigung anpassen"
     Add Button: "Schaltfläche hinzufügen"
     Empty: "Keine zusätzlichen Schaltflächen ausgewählt"
-    Hint: "Android zeigt neben Zurück, Wiedergabe und Weiter die ersten Schaltflächen, die Platz haben. Hat ein Video kein vorheriges oder nächstes Video, nehmen die ersten Schaltflächen deren Plätze ein. Schaltflächen erscheinen nur bei Videos, für die sie gelten."
+    Hint: "Android zeigt die ersten Schaltflächen dieser Liste, die neben Wiedergabe Platz haben. Schaltflächen erscheinen nur bei Videos, für die sie gelten, etwa Vorheriges und Weiter in einer Playlist oder Warteschlange."
     Playlist: "Playlist"
     Single Video: "Einzelnes Video"
     Rewind: "Zurückspulen"
@@ -851,6 +853,10 @@ Settings:
     Swipe to refresh: Zum Aktualisieren wischen
     Haptic Feedback: Haptisches Feedback
     Ignore System Haptics Setting: Systemeinstellung für haptisches Feedback ignorieren
+    Google TV Videos:
+      Label: 'Google-TV-Videos in OpenTubeX öffnen'
+      Description: 'Entfernt die YouTube-App samt ihren Daten von diesem Fernseher und installiert eine Hilfs-App, damit Videos vom Startbildschirm hier geöffnet werden.'
+      Tooltip: 'Wenn sich YouTube auf deinem Fernseher nicht deinstallieren lässt oder ein anderes Profil YouTube noch hat, kannst du das nicht einschalten. Um YouTube zurückzubekommen, schalte das aus und installiere YouTube neu.'
     Share Menu Playlist: Playlist für geteilte Videos
     Blur Thumbnails: Vorschaubilder weichzeichnen
     General Settings: Allgemein
@@ -1582,6 +1588,8 @@ Settings:
     Display Play Button In Video Player: Wiedergabetaste im Video-Player anzeigen
     Scroll Volume Over Video Player: Lautstärke durch Scrollen ändern
     Fast-Forward / Rewind Interval: Intervall für Vor-/Zurückspulen
+    Fast-Forward Interval: Vorspulintervall
+    Rewind Interval: Rückspulintervall
     Scroll Playback Rate Over Video Player: Abspielgeschwindigkeit durch Scrollen ändern
     Video Playback Rate Interval: "Schritte der Wiedergabegeschwindigkeit"
     Video Volume Interval: "Lautstärkeschritte"
@@ -1705,7 +1713,7 @@ Settings:
       English: Englisch
       Kazakh: Kasachisch
     Parallel Segment Loading: Paralleles Laden von Segmenten
-    Ignore System Rotation Lock for Fullscreen: System-Drehsperre für Vollbild ignorieren
+    Ignore System Rotation Lock for Fullscreen: Auch bei ausgeschalteter automatischer Drehung durch Drehen zum Vollbild wechseln
     Keep Status Bar Hidden in Fullscreen: Statusleiste im Vollbild ausgeblendet lassen
     Swipe Left or Right to Seek in Fullscreen: Zum Spulen im Vollbild nach links oder rechts wischen
     Show Swipe to Seek Preview: Vorschau beim Wischen zum Spulen anzeigen
@@ -2197,6 +2205,8 @@ Settings:
     Shorten View Counts: Aufrufzahlen, Kommentarzahlen und Kommentar-Likes abkürzen
     Show Watch Dates: Datum des Ansehens anzeigen
     Minimum Views in Search Results: Mindestaufrufe in Suchergebnissen
+    Minimum Views in Recommendations: "Mindestaufrufe in Empfehlungen"
+    Minimum Views in Recommendations Description: "Blendet empfohlene Videos mit weniger Aufrufen auf der Startseite und unter „Nächster Titel“ aus, außer von abonnierten Kanälen."
     Hide Live Chat Replay: Livechat-Wiederholung ausblenden
     Hide End-Screen Annotations: Anmerkungen auf dem Abspann ausblenden
     Hide End-Screen Recommendations: Empfehlungen auf dem Abspann ausblenden
@@ -3257,6 +3267,7 @@ Video:
       Positions: '{count} Position | {count} Positionen'
       Nothing to undo: Nichts zum Rückgängigmachen
       Nothing to redo: Nichts zum Wiederherstellen
+      Forget: Vergessen
     Audio Tracks: Audiospuren
     Up next in {seconds}: Als Nächstes in {seconds}
     Play now: Jetzt abspielen
@@ -3883,10 +3894,16 @@ App Update:
   Download Failed: Das Update konnte nicht heruntergeladen werden.
   Verification Failed: Das heruntergeladene Update hat die Prüfung nicht bestanden und wurde nicht installiert.
   Install Failed: 'Android konnte das Update nicht installieren: {error}'
+  Preparing: Update wird vorbereitet …
+  Ready: Das Update ist bereit. OpenTubeX wird zum Installieren neu gestartet.
+  Restart and Update: Neu starten und aktualisieren
+  Prepare Failed: 'Das Update konnte nicht vorbereitet werden: {error}'
+  Not Installed: Das letzte Update wurde nicht installiert. Versuche es erneut oder lade es von der Website herunter.
 Intel Build on Apple Silicon: Du verwendest die Intel-Version auf einem Mac mit Apple Silicon, daher läuft die App langsamer. Installiere stattdessen die Apple-Silicon-Version.
 Download for Apple Silicon: Für Apple Silicon herunterladen
 x64 Build on Windows on Arm: Du verwendest die x64-Version auf einem Windows-PC mit Arm-Prozessor, daher läuft die App langsamer. Installiere stattdessen die Arm64-Version.
 Download for Arm64: Für Arm64 herunterladen
+Install OpenTubeX: 'Installiere OpenTubeX, um YouTube-Links zu öffnen.'
 Outdated WebView: Android System WebView {version} ist zu alt für OpenTubeX, daher können Teile der App fehlerhaft aussehen oder nicht funktionieren. Aktualisiere Android System WebView auf Version {minimum} oder neuer oder wähle in den Entwickleroptionen eine neuere WebView-Implementierung.
 Update WebView: Aktualisieren
 Donation Notice: Gefällt dir OpenTubeX? Es ist kostenlos und werbefrei. Mit einer Spende hilfst du, die Entwicklung zu finanzieren. Diese Nachricht erscheint nur einmal und kommt nach dem Ausblenden nicht wieder.
@@ -4055,7 +4072,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: Fragt nach einer Bestätigung, bevor alle Videos einer Playlist mit mehr als {count} Videos vorgeladen werden.
     Pause Preloading on Metered Networks: Pausiert das Vorladen anstehender Videos und RSS-Folgen bei mobilen Daten und in anderen getakteten Netzwerken.
     Rotate Wide Videos to Landscape in Fullscreen: Mit „Nur mit Vollbild-Schaltfläche“ öffnet Wischen nach oben das Vollbild im Hochformat. Tippe dort auf die Vollbild-Schaltfläche, um ins Querformat zu drehen.
-    Ignore System Rotation Lock for Fullscreen: Durch Drehen des Geräts zum Vollbild wechseln und es verlassen, auch wenn die automatische Drehung in Android ausgeschaltet ist.
+    Ignore System Rotation Lock for Fullscreen: Nutzt den Drehsensor des Geräts, um zum Vollbild zu wechseln und es zu verlassen.
     Keep Status Bar Hidden in Fullscreen: Die Statusleiste nur beim Wischen vom Bildschirmrand einblenden und nach kurzer Zeit wieder ausblenden. Tippen auf den Player blendet sie nicht mehr ein.
   External Player Settings:
     Custom External Player Arguments: Alle benutzerdefinierten Befehlszeilenargumente, die an den externen Video-Player übergeben werden sollen.
@@ -4116,6 +4133,7 @@ Tooltips:
     Shorten View Counts: "Zeigt Zahlen, die YouTube bereits gerundet hat, gekürzt an, z. B. 1,4 Mio. statt 1.400.000. Genaue Zahlen bleiben vollständig."
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
     Minimum Views in Search Results: "Blendet Videos mit weniger Aufrufen in Suchergebnissen aus. Livestreams, anstehende Premieren und Videos ohne Aufrufzahl bleiben sichtbar."
+    Minimum Views in Recommendations: "Die automatische Wiedergabe überspringt sie ebenfalls. Livestreams, anstehende Premieren und Videos ohne Aufrufzahl bleiben sichtbar."
   SponsorBlock Settings:
     UseDeArrowTitles: Videotitel durch von der Community eingereichte Titel von DeArrow ersetzen.
     UseDeArrowThumbnails: Video-Miniaturansichten durch Miniaturansichten von DeArrow ersetzen.
@@ -4474,6 +4492,7 @@ Context Menu:
   Copy {service} link without playlist: "{service}-Link ohne Playlist kopieren"
   Context Menu: Kontextmenü
   Select All: Alles auswählen
+  Paste and Search: Einfügen und suchen
   Save Image As…: Bild speichern unter…
   Copy Image: Bild kopieren
   Copy Image Address: Bildadresse kopieren
@@ -4729,6 +4748,23 @@ CommandPalette:
     Active Tab: Dies ist der aktive Tab
     Active Profile: Dies ist das aktive Profil
     Video: Öffne zuerst ein Video
+Local Files:
+  No Sound: 'Diese Datei wird ohne Ton abgespielt. Ihr Audioformat wird nicht unterstützt.'
+  No Picture: 'Diese Datei wird ohne Bild abgespielt. Ihr Videoformat wird nicht unterstützt.'
+  Open File: 'Datei öffnen'
+  Description: 'Dateien bleiben auf diesem Gerät und erscheinen nie in deinem Verlauf.'
+  Choose Files: 'Dateien auswählen'
+  Choose File: 'Datei auswählen'
+  Open Folder: 'Ordner öffnen'
+  Recent Files: 'Zuletzt geöffnete Dateien'
+  Clear Recent Files: 'Zuletzt geöffnete Dateien löschen'
+  No Media Files: 'Keine Video- oder Audiodateien gefunden'
+  Blocked by Flatpak: 'Die Flatpak-Sandbox blockiert den Zugriff auf diese Dateien. Wähle sie hier aus, um ihn zu erlauben.'
+  File Gone: 'Diese Datei ist nicht mehr verfügbar. Wähle sie erneut aus, um sie weiter abzuspielen.'
+  Cannot Play: 'Diese Datei kann nicht abgespielt werden. Möglicherweise wird ihr Format nicht unterstützt.'
+  Media Files: 'Video- und Audiodateien'
+  All Files: 'Alle Dateien'
+  Drop Files: 'Dateien zum Abspielen hier ablegen'
 Downloads:
   Unsupported yt-dlp Option: 'Diese yt-dlp-Option ist nicht erlaubt: {option}'
   File Name Template Invalid: 'Verwende einen relativen Pfad im Download-Ordner ohne „..“, „~“, „$“, „%“ oder ein Präfix wie „thumbnail:“.'
@@ -4829,12 +4865,15 @@ Downloads:
   Open Downloads: Downloads öffnen
   No Downloads: Noch keine Downloads
   No Downloads Description: Gestartete Downloads erscheinen hier.
+  Clean Up List: Liste aufräumen
   Clear Failed Canceled Skipped And Missing: Fehlgeschlagene, abgebrochene, übersprungene und fehlende Einträge entfernen
   Clear From List: Aus der Liste entfernen
   Show in Folder: Im Ordner anzeigen
   Share: Teilen
   Open With: Öffnen mit…
   Play Download: Download wiedergeben
+  Play All: Alle wiedergeben
+  Play From Here: Ab hier wiedergeben
   Retry Download: Download erneut versuchen
   Pause Download: Download pausieren
   Stop Recording: Aufnahme beenden
@@ -4844,7 +4883,7 @@ Downloads:
   Move Later: Nach hinten verschieben
   Pause All: Alle pausieren
   Resume All: Alle fortsetzen
-  Retry All: Alle fehlgeschlagenen Downloads erneut versuchen
+  Retry All: Fehlgeschlagene erneut versuchen
   Total Size: 'Gesamtgröße: {size}'
   Local File: Lokale Datei
   Available Offline: Offline verfügbar
@@ -4854,6 +4893,14 @@ Downloads:
   Move to Trash: In den Papierkorb verschieben
   Delete Permanently: Endgültig löschen
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
+  Select Downloads: 'Downloads auswählen'
+  Remove Files: 'Dateien entfernen'
+  Remove Files Confirmation: 'Dateien von {count} Download entfernen? | Dateien von {count} Downloads entfernen?'
+  Remove Files Choice: 'Verschiebe sie in den Papierkorb deines Geräts, wo du sie wiederherstellen kannst, oder lösche sie endgültig.'
+  Remove Files Permanently Warning: 'Die heruntergeladenen Dateien werden dauerhaft gelöscht.'
+  Downloads Without Removable Files Stay: 'Ausgewählte Downloads ohne Dateien, die die App entfernen kann, bleiben in der Liste.'
+  Remove Files Failed: 'Es konnten nicht alle Dateien entfernt werden.'
+  Cleared Files Stay: 'Heruntergeladene Dateien bleiben auf deinem Gerät.'
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
   Removed Listened Episode: 'Download von „{title}“ entfernt, da du die Folge angehört hast'
   Removed Watched Video: 'Download von „{title}“ nach dem Ansehen entfernt'
@@ -4892,6 +4939,7 @@ Downloads:
   Subtitle Languages: Untertitelsprachen
   Subtitle Languages Help: 'Durch Kommas getrennte yt-dlp-Sprachauswahlen, zum Beispiel: en.*,de.*'
   No Subtitles Available: Keine Untertitel verfügbar
+  Details Not Loaded: Formate, Dateigrößen und Untertitelsprachen konnten nicht geladen werden.
   Audio Track:
     Original: '{language} (Original)'
     Dubbed: '{language} (synchronisiert)'
@@ -5164,6 +5212,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Desktop-Verknüpfung erstellen
+  Play File: 'Mit {appName} abspielen'
+  Queue File: 'Zur Warteschlange von {appName} hinzufügen'
 Invidious Fallback Warning: "Diese Anfrage umgeht deine konfigurierte Invidious-Instanz und verbindet sich direkt mit YouTube. Dabei wird deine IP-Adresse offengelegt."
 Yattee Fallback Warning: "Diese Anfrage umgeht deinen konfigurierten Yattee-Server und verbindet sich direkt mit YouTube. Dabei wird deine IP-Adresse offengelegt."
 Automatically unloaded to free memory: "Automatisch entladen, um Speicher freizugeben"

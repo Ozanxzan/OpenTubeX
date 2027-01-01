@@ -389,6 +389,8 @@ User Playlists:
   Shuffle videos by default: "Phát ngẫu nhiên video theo mặc định"
   Remove videos once watched: "Xóa video sau khi đã xem"
   Remove videos once watched Tooltip: "Khi bạn phát danh sách phát này, mỗi video sẽ bị xóa khỏi danh sách ngay khi đạt ngưỡng xóa."
+  Also remove videos watched elsewhere: "Cũng xóa khi phát bên ngoài danh sách phát này"
+  Also remove videos watched elsewhere Tooltip: "Xóa video khỏi danh sách phát này ngay cả khi bạn phát video từ nơi khác, chẳng hạn như lịch sử, tìm kiếm hoặc danh sách phát khác."
   Use global watched threshold: "Dùng ngưỡng phần trăm đã xem chung"
   Use global watched threshold Tooltip: "Xóa video ngay khi đạt ngưỡng phần trăm đã xem được đặt trong cài đặt quyền riêng tư."
   Removal threshold: "Ngưỡng xóa"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Tùy chỉnh thông báo nội dung nghe nhìn"
     Add Button: "Thêm nút"
     Empty: "Chưa chọn nút bổ sung nào"
-    Hint: "Android hiển thị những nút đầu tiên vừa chỗ bên cạnh Trước, Phát và Tiếp theo. Khi video không có video trước đó hoặc tiếp theo, những nút đầu tiên sẽ thế chỗ. Các nút chỉ xuất hiện trên những video phù hợp."
+    Hint: "Android hiển thị những nút đầu tiên trong danh sách này vừa chỗ bên cạnh Phát. Các nút chỉ xuất hiện trên những video phù hợp, chẳng hạn như Trước và Tiếp theo trong danh sách phát hoặc hàng đợi."
     Playlist: "Danh sách phát"
     Single Video: "Video đơn lẻ"
     Rewind: "Tua lại"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Di chuột lên hình thu nhỏ để xem thời lượng thông thường. Nếu kênh có tốc độ riêng đã lưu thì tốc độ đó được dùng, còn nhạc được tính ở tốc độ bình thường.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
+    Google TV Videos:
+      Label: 'Mở video Google TV trong OpenTubeX'
+      Description: 'Xóa ứng dụng YouTube và dữ liệu của ứng dụng khỏi TV này rồi thêm một ứng dụng hỗ trợ, để video trên màn hình chính mở tại đây.'
+      Tooltip: 'Nếu TV của bạn không cho gỡ cài đặt YouTube, hoặc hồ sơ khác trên TV vẫn còn YouTube, bạn không thể bật tùy chọn này. Để dùng lại YouTube, hãy tắt tùy chọn này rồi cài đặt lại YouTube.'
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
     Sections:
       Language and Region: Ngôn ngữ và khu vực
@@ -1297,7 +1303,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Số tập RSS cần tải trước"
     Concurrent Preloads: "Số lượt tải trước đồng thời"
     Concurrent Preloads Description: Số tiến trình yt-dlp tối đa được dùng để tải trước nhiều video và tập RSS cùng lúc.
-    Ignore System Rotation Lock for Fullscreen: Bỏ qua khóa xoay của hệ thống cho toàn màn hình
+    Ignore System Rotation Lock for Fullscreen: Xoay để vào toàn màn hình ngay cả khi tính năng tự động xoay đang tắt
     Keep Status Bar Hidden in Fullscreen: "Giữ thanh trạng thái ẩn khi toàn màn hình"
     Swipe Left or Right to Seek in Fullscreen: Vuốt sang trái hoặc phải để tua khi toàn màn hình
     Show Swipe to Seek Preview: Hiển thị bản xem trước khi vuốt để tua
@@ -1324,6 +1330,8 @@ Settings:
     Timestamp Notes:
       Enable: "Bật ghi chú theo mốc thời gian"
       Show Notes: 'Hiện ghi chú'
+    Fast-Forward Interval: "Khoảng thời gian tua đi"
+    Rewind Interval: "Khoảng thời gian tua lại"
     Double-Tap the Sides to Skip: "Nhấn đúp vào hai bên video để tua"
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay để chuyển chương"
     Player Controls:
@@ -1829,6 +1837,8 @@ Settings:
       Playlist Actions: Thao tác danh sách phát
     Show Watch Dates: Hiển thị ngày xem
     Minimum Views in Search Results: Lượt xem tối thiểu trong kết quả tìm kiếm
+    Minimum Views in Recommendations: "Lượt xem tối thiểu trong đề xuất"
+    Minimum Views in Recommendations Description: "Ẩn các video đề xuất có ít lượt xem hơn trên Trang chủ và trong Tiếp theo, trừ video từ các kênh bạn đã đăng ký."
     Level:
       Level: "Ẩn yếu tố gây xao nhãng"
       Description: "Nhẹ ẩn các đề xuất. Nghiêm ngặt ẩn thêm bình luận, chat trực tiếp, số lượt xem, lượt thích, số người đăng ký và Shorts."
@@ -2654,6 +2664,7 @@ Video:
       Positions: '{count} vị trí'
       Nothing to undo: Không có gì để hoàn tác
       Nothing to redo: Không có gì để làm lại
+      Forget: Xóa
     Zoom:
       Zoom: Thu phóng
       'Off': 'Tắt'
@@ -2942,6 +2953,7 @@ Context Menu:
   Copy {service} link without playlist: "Sao chép liên kết {service} không kèm danh sách phát"
   Context Menu: Menu ngữ cảnh
   Select All: Chọn tất cả
+  Paste and Search: Dán và tìm kiếm
   Save Image As…: Lưu ảnh thành…
   Copy Image: Sao chép ảnh
   Copy Image Address: Sao chép địa chỉ ảnh
@@ -3243,7 +3255,7 @@ Tooltips:
     Upcoming Videos to Preload: "Lấy và lưu đệm URL luồng yt-dlp cho tối đa số video này có thể phát tiếp theo. Hàng đợi xem được ưu tiên hơn danh sách phát và đề xuất."
     Upcoming RSS Episodes to Preload: "Lấy và lưu đệm URL luồng yt-dlp cho tối đa số tập RSS này có thể phát tiếp theo từ hàng đợi xem hoặc danh sách phát, để chúng bắt đầu nhanh hơn. Dịch vụ lưu trữ podcast có thể tính mỗi tập được tải trước là một lượt tải xuống."
     Concurrent Preloads: Giá trị cao hơn sử dụng nhiều CPU, bộ nhớ và băng thông mạng hơn.
-    Ignore System Rotation Lock for Fullscreen: Xoay thiết bị để vào và thoát toàn màn hình ngay cả khi tính năng tự động xoay của Android đang tắt.
+    Ignore System Rotation Lock for Fullscreen: Dùng cảm biến xoay của thiết bị để vào và thoát toàn màn hình.
     Keep Status Bar Hidden in Fullscreen: "Chỉ hiển thị thanh trạng thái khi bạn vuốt từ cạnh màn hình, rồi ẩn lại sau một lát. Chạm vào trình phát sẽ không còn hiển thị nó nữa."
     Ask Before Preloading Large Playlists: "Yêu cầu xác nhận trước khi tải trước tất cả video của danh sách phát có hơn {count} video."
     Pause Preloading on Metered Networks: Tạm dừng tải trước các video và tập RSS sắp tới khi dùng dữ liệu di động và các mạng đo lưu lượng khác.
@@ -3292,6 +3304,7 @@ Tooltips:
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Trong cả hai trường hợp, chúng không gửi thông báo. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
+    Minimum Views in Recommendations: "Tự động phát cũng bỏ qua chúng. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
     Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
     Hidden Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất, đề xuất và mục đăng ký. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
     Hide Playlist Actions: Ẩn Thêm vào danh sách phát, dấu trang nhanh và phím tắt của chúng, cũng như lưu và sao chép danh sách phát trong toàn bộ ứng dụng. Tùy chỉnh điều hướng hiện hoặc ẩn trang Danh sách phát.
@@ -3492,12 +3505,15 @@ Downloads:
   Open Downloads: Mở mục Tải xuống
   No Downloads: Chưa có lượt tải xuống
   No Downloads Description: Các lượt tải bạn bắt đầu sẽ xuất hiện ở đây.
+  Clean Up List: Dọn dẹp danh sách
   Clear Failed Canceled Skipped And Missing: Xóa mục lỗi, đã hủy, bị bỏ qua và bị thiếu
   Clear From List: Xóa khỏi danh sách
   Show in Folder: Hiện trong thư mục
   Share: Chia sẻ
   Open With: Mở bằng…
   Play Download: Phát tệp đã tải
+  Play All: Phát tất cả
+  Play From Here: Phát từ đây
   Retry Download: Tải lại
   Pause Download: Tạm dừng tải
   Resume Download: Tiếp tục tải
@@ -3548,6 +3564,7 @@ Downloads:
   Subtitle Languages: Ngôn ngữ phụ đề
   Subtitle Languages Help: 'Bộ chọn ngôn ngữ yt-dlp phân tách bằng dấu phẩy, ví dụ: en.*,de.*'
   No Subtitles Available: Không có phụ đề
+  Details Not Loaded: Không thể tải các định dạng, kích thước tệp và ngôn ngữ phụ đề.
   Audio Track:
     Original: '{language} (gốc)'
     Dubbed: '{language} (lồng tiếng)'
@@ -3636,6 +3653,14 @@ Downloads:
     Subtitles Format: Phụ đề - {format}
   Waiting for Unmetered Network: "Đang chờ mạng không đo lưu lượng"
   Waiting for Charging: "Đang chờ bộ sạc"
+  Select Downloads: 'Chọn mục tải xuống'
+  Remove Files: 'Xóa tệp'
+  Remove Files Confirmation: 'Xóa tệp của {count} mục tải xuống?'
+  Remove Files Choice: 'Chuyển chúng vào thùng rác của thiết bị để có thể khôi phục, hoặc xóa vĩnh viễn.'
+  Remove Files Permanently Warning: 'Các tệp đã tải xuống sẽ bị xóa vĩnh viễn.'
+  Downloads Without Removable Files Stay: 'Các mục đã chọn không có tệp mà ứng dụng có thể xóa vẫn ở lại trong danh sách.'
+  Remove Files Failed: 'Không thể xóa tất cả các tệp.'
+  Cleared Files Stay: 'Các tệp đã tải xuống vẫn ở lại trên thiết bị của bạn.'
   Remove File Failed: Không thể xóa tệp đã tải xuống.
   Removed Listened Episode: Đã xóa bản tải xuống của "{title}" sau khi bạn nghe
   Removed Watched Video: Đã xóa bản tải xuống của "{title}" sau khi bạn xem
@@ -3819,6 +3844,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Tạo lối tắt trên màn hình nền
+  Play File: 'Phát bằng {appName}'
+  Queue File: 'Thêm vào hàng đợi của {appName}'
 Older Version Changes:
   Title: "Thay đổi từ phiên bản cũ hơn"
   Message: "Các thay đổi bạn đã thực hiện trong phiên bản cũ hơn của OpenTubeX đã được áp dụng cho thư viện của bạn."
@@ -3900,10 +3927,16 @@ App Update:
   Download Failed: Không thể tải bản cập nhật.
   Verification Failed: Bản cập nhật đã tải không vượt qua kiểm tra nên chưa được cài đặt.
   Install Failed: 'Android không thể cài đặt bản cập nhật: {error}'
+  Preparing: Đang chuẩn bị bản cập nhật…
+  Ready: Bản cập nhật đã sẵn sàng để cài đặt. OpenTubeX sẽ khởi động lại để hoàn tất.
+  Restart and Update: Khởi động lại và cập nhật
+  Prepare Failed: 'Không thể chuẩn bị bản cập nhật: {error}'
+  Not Installed: Bản cập nhật gần nhất chưa được cài đặt. Hãy thử lại hoặc tải từ trang web.
 Intel Build on Apple Silicon: 'Bạn đang dùng phiên bản Intel trên máy Mac dùng Apple silicon nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Apple silicon thay thế.'
 Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'
 Download for Arm64: 'Tải xuống cho Arm64'
+Install OpenTubeX: 'Cài đặt OpenTubeX để mở liên kết YouTube.'
 Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
 Update WebView: Cập nhật
 Donation Notice: 'Bạn thích OpenTubeX chứ? Ứng dụng miễn phí và không có quảng cáo. Khoản quyên góp giúp tài trợ cho việc phát triển ứng dụng. Thông báo này chỉ xuất hiện một lần và sẽ không quay lại sau khi bạn đóng.'
@@ -4257,3 +4290,20 @@ Restart Confirmation:
   Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
 Video Hidden From Lists: Đã ẩn video khỏi tìm kiếm, đề xuất và mục đăng ký
 Video Shown In Lists Again: Video đã hiển thị lại trong tìm kiếm, đề xuất và mục đăng ký
+Local Files:
+  No Sound: 'Tệp này phát không có tiếng. Định dạng âm thanh của tệp không được hỗ trợ.'
+  No Picture: 'Tệp này phát không có hình. Định dạng video của tệp không được hỗ trợ.'
+  Open File: 'Mở tệp'
+  Description: 'Tệp ở lại trên thiết bị này và không bao giờ xuất hiện trong lịch sử của bạn.'
+  Choose Files: 'Chọn các tệp'
+  Choose File: 'Chọn tệp'
+  Open Folder: 'Mở thư mục'
+  Recent Files: 'Tệp gần đây'
+  Clear Recent Files: 'Xóa các tệp gần đây'
+  No Media Files: 'Không tìm thấy tệp video hoặc âm thanh nào'
+  Blocked by Flatpak: 'Hộp cát Flatpak chặn quyền truy cập vào các tệp này. Hãy chọn chúng tại đây để cho phép.'
+  File Gone: 'Tệp này không còn khả dụng. Hãy chọn lại để tiếp tục phát.'
+  Cannot Play: 'Không thể phát tệp này. Định dạng của tệp có thể không được hỗ trợ.'
+  Media Files: 'Tệp video và âm thanh'
+  All Files: 'Tất cả tệp'
+  Drop Files: 'Thả tệp để phát'

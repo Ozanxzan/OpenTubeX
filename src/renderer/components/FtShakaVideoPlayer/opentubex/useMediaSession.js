@@ -1,6 +1,7 @@
 import { useId, watch } from 'vue'
 import store from '../../../store/index'
 import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
+import { takesTimestampNotes } from './takesTimestampNotes'
 
 /**
  * The system's media controls: which actions they offer, what these do, and the position they show.
@@ -18,6 +19,7 @@ import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
  * }} options
  */
 export function useMediaSession({
+  props,
   tabId,
   mediaTabId,
   video,
@@ -57,7 +59,7 @@ export function useMediaSession({
       play: (details = {}) => {
         const videoElement = video.value
         if (!videoElement) return
-        playbackIntent.setFormatSwitchPaused(false)
+        playbackIntent.setPauseRequested(false)
         playbackState.backgroundPlayRequested = details.allowBackground === true
         const playPromise = videoElement.play()
         playPromise.catch(() => {
@@ -82,7 +84,7 @@ export function useMediaSession({
         playbackState.mediaSessionStopped = true
         pauseWhenMuted.cancelResume()
         playbackState.initialAutoplayCanceled = true
-        playbackIntent.setFormatSwitchPaused(true)
+        playbackIntent.setPauseRequested(true)
         if (wasPaused) videoElement.autoplay = false
         videoElement.pause()
         // Android stops the session when its paused notification is dismissed,
@@ -95,7 +97,7 @@ export function useMediaSession({
       ...(seekingIsPossible.value
         ? {
             seekbackward: (details = {}) => {
-              seeking.seekBySeconds(-(details.seekOffset ?? store.getters.getDefaultSkipInterval), false, true)
+              seeking.seekBySeconds(-(details.seekOffset ?? store.getters.getDefaultRewindInterval), false, true)
             },
             seekforward: (details = {}) => {
               seeking.seekBySeconds(details.seekOffset ?? store.getters.getDefaultSkipInterval, false, true)
@@ -132,7 +134,7 @@ export function useMediaSession({
         }
       },
       // The Android notification and lock screen offer it while notes are on
-      mark: store.getters.getEnableTimestampNotes && !isLive.value ? addTimestampMarker : null,
+      mark: takesTimestampNotes(props, isLive) ? addTimestampMarker : null,
     })
   }
 

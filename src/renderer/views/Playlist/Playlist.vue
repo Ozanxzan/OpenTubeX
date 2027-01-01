@@ -64,18 +64,39 @@
         :lists-season="listedSeason !== ''"
         :search-video-mode-allowed="shownVideoCount > 1 || playlistInVideoSearchMode"
         :search-query-text="searchQueryTextRequested"
+        :collapse-controls="stackedLayout"
+        :sort-allowed="sortShown || seasonSelectShown"
+        :sort-names="sortBySelectNames"
+        :sort-values="sortBySelectValues"
         :theme="pageLayout === 'list' ? 'base' : 'top-bar'"
         class="playlistInfo"
         @dragstart.prevent
         @enter-edit-mode="playlistInEditMode = true"
         @exit-edit-mode="playlistInEditMode = false"
         @search-video-query-change="handleVideoSearchQueryChange"
+        @sort="updatePlaylistSortOrder"
         @prompt-open="promptOpen = true"
         @prompt-close="promptOpen = false"
         @toggle-playlist-bookmark="togglePlaylistBookmark"
         @preload-playlist="preloadPlaylist"
         @download-video-selection="downloadVideoSelectionOpen = $event"
-      />
+      >
+        <template
+          v-if="seasonSelectShown"
+          #filters
+        >
+          <FtIconButton
+            class="seasonButton"
+            :title="selectedSeason === '' ? t('Playlist.Season') : seasonSelectNames[seasonSelectValues.indexOf(selectedSeason)]"
+            :icon="['fas', 'tv']"
+            :theme="selectedSeason === '' ? 'secondary' : 'primary'"
+            dropdown-portal
+            :dropdown-options="seasonOptions"
+            :mobile-actions="seasonMobileActions"
+            @click="changeSeason"
+          />
+        </template>
+      </PlaylistInfo>
     </div>
 
     <FtCard
@@ -101,10 +122,11 @@
         </button>
       </FtFlexBox>
       <div
-        v-if="seasonSelectShown || ((availablePlaylistItems.length > 0 || moreVideoDataAvailable) && (isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)))"
+        v-if="controlsCollapsed ? loadingPagesForSort : (sortShown || seasonSelectShown)"
         class="sortRow"
       >
         <FtSelect
+          v-if="!controlsCollapsed"
           class="sortSelect"
           :value="sortOrder"
           :select-names="sortBySelectNames"
@@ -114,14 +136,14 @@
           @change="updatePlaylistSortOrder"
         />
         <FtSelect
-          v-if="seasonSelectShown"
+          v-if="seasonSelectShown && !controlsCollapsed"
           class="seasonSelect"
           :value="selectedSeason"
           :select-names="seasonSelectNames"
           :select-values="seasonSelectValues"
           :placeholder="t('Playlist.Season')"
           :icon="['fas', 'tv']"
-          @change="replaceRouteParameter('season', $event)"
+          @change="changeSeason"
         />
         <div
           v-if="loadingPagesForSort"
@@ -182,7 +204,6 @@
             :can-move-video-down="canMoveVideos"
             :playlist-items-length="shownPlaylistItems.length"
             :can-remove-from-playlist="true"
-            :is-video-dragging="isVideoDragging"
             :disable-move-transition="isVideoDragging"
             :video-dragging-possible="videoDraggingPossible"
             @pointerdown.capture="startVideoDrag"
@@ -221,7 +242,6 @@
               :video-index="playlistInVideoSearchMode ? shownPlaylistItemIndex(item) : index"
               :initial-visible-state="index < 10"
               :is-sort-order-custom="isSortOrderCustom"
-              :is-video-dragging="isVideoDragging"
               @move-video-up="moveVideoUp"
               @move-video-down="moveVideoDown"
               @move-video-to-the-top="moveVideoToTheTop"
@@ -231,13 +251,13 @@
           </TransitionGroup>
         </template>
         <FtStatusMessage
-          v-else-if="playlistInVideoSearchMode && !moreVideoDataAvailable"
+          v-else-if="playlistInVideoSearchMode && !nextPageAvailable"
           tone="neutral"
           :icon="['fas', 'magnifying-glass']"
           :message="t(&quot;User Playlists['Empty Search Message']&quot;)"
         />
         <FtStatusMessage
-          v-if="nextPageError && moreVideoDataAvailable && !isLoadingMore"
+          v-if="nextPageError && nextPageAvailable && !isLoadingMore"
           compact
           class="paginationErrorState"
           :message="nextPageError"
@@ -245,7 +265,7 @@
           <FtRetryButton @click="getNextPage" />
         </FtStatusMessage>
         <FtAutoLoadNextPageWrapper
-          v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
+          v-else-if="nextPageAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
           :paused="emptyPages >= MAX_EMPTY_PAGES"
           @load-next-page="getNextPage"
         >
@@ -296,6 +316,7 @@ import PlaylistInfo from '../../components/PlaylistInfo/PlaylistInfo.vue'
 import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
@@ -343,7 +364,7 @@ import {
   parseLocalPlaylistLastUpdated,
   updatePlaylistBookmarkMetadata,
 } from '../../helpers/playlist-bookmarks'
-import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isEndlessMix, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { runAt } from '../../../sharedUtils.js'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -361,6 +382,8 @@ import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '..
 import { keepTabLoaded } from '../../tabs/TabResidency'
 import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { useTabToast } from '../../composables/useTabToast'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 
@@ -515,7 +538,7 @@ const playlistPreloadVideoIds = computed(() => [...new Set(toRaw(playlistItems.v
   .filter(videoId => typeof videoId === 'string' && videoId !== ''))])
 // Remote playlists only load their first page before preloading, so also use their reported total
 const playlistPreloadRequiresConfirmation = computed(() => {
-  return store.getters.getConfirmLargePlaylistPreload && Math.max(videoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
+  return store.getters.getConfirmLargePlaylistPreload && Math.max(shownVideoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
 })
 const playlistPreloadVideoIdsKey = computed(() => playlistPreloadVideoIds.value.join('\0'))
 const ytDlpPlaybackCacheKey = computed(() => buildYtDlpPlaybackCacheKey(store.getters))
@@ -536,7 +559,7 @@ async function refreshPlaylistPreloadComplete() {
   cancelPlaylistPreloadExpiryTimer = null
   const generation = ++playlistPreloadCompleteGeneration
 
-  if (isLoading.value || playlistPreloadHasUnknownVideos.value) {
+  if (isLoading.value || remainingPagesAvailable.value) {
     playlistPreloadComplete.value = false
     return
   }
@@ -615,6 +638,10 @@ const playlistViewType = computed(() => store.getters.getPlaylistViewType)
 // start on the first screen.
 const pageLayout = computed(() => store.getters.getTvLayout || compactLayout.value || playlistViewType.value === 'list' ? 'list' : 'grid')
 
+// Matches the media query in Playlist.scss that puts the playlist info above the videos
+const stackedLayout = usePhoneLayout('(max-width: 850px)')
+const controlsCollapsed = computed(() => stackedLayout.value && !playlistInEditMode.value)
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const userPlaylistsReady = computed(() => store.getters.getPlaylistsReady)
 
@@ -682,7 +709,18 @@ const seasonSelectValues = computed(() => ['', ...showSeasons.value.map(season =
 
 const seasonSelectNames = computed(() => [t('Playlist.All Seasons'), ...showSeasons.value.map(season => season.title)])
 
-const playlistPreloadHasUnknownVideos = computed(() => !isUserPlaylistRequested.value && moreVideoDataAvailable.value)
+/** @param {string} season */
+function changeSeason(season) {
+  replaceRouteParameter('season', season)
+}
+
+const { options: seasonOptions, mobileActions: seasonMobileActions } = useSortMenu(seasonSelectValues, seasonSelectNames, selectedSeason, changeSeason)
+
+const isMix = computed(() => !isUserPlaylistRequested.value && isEndlessMix(playlistId.value))
+
+// The pages that searching, sorting, preloading, and selecting downloads load
+// first. A mix has no last page, so those cover only the videos loaded so far.
+const remainingPagesAvailable = computed(() => !isUserPlaylistRequested.value && !isMix.value && moreVideoDataAvailable.value)
 
 watch(
   [
@@ -690,7 +728,7 @@ watch(
     ytDlpPlaybackCacheKey,
     ytDlpPlaybackUseAuthentication,
     isLoading,
-    playlistPreloadHasUnknownVideos,
+    remainingPagesAvailable,
   ],
   refreshPlaylistPreloadComplete
 )
@@ -782,7 +820,7 @@ async function preloadPlaylist() {
   const preloadRun = { progressOperation }
   playlistPreloadRun = preloadRun
   try {
-    while (!isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES) {
+    while (remainingPagesAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES) {
       if (isLoadingMore.value) {
         await new Promise(resolve => {
           const stop = watch(isLoadingMore, loading => {
@@ -795,14 +833,14 @@ async function preloadPlaylist() {
         if (requestGeneration !== playlistRequestGeneration) return
         // The load waited on may have reached the empty-page pause; calling
         // getNextPage then would restart the count as if the button asked.
-        if (!moreVideoDataAvailable.value || nextPageError.value !== '' || emptyPages.value >= MAX_EMPTY_PAGES) break
+        if (!remainingPagesAvailable.value || nextPageError.value !== '' || emptyPages.value >= MAX_EMPTY_PAGES) break
       }
 
       await getNextPage()
       if (requestGeneration !== playlistRequestGeneration) return
     }
 
-    if (!isUserPlaylistRequested.value && moreVideoDataAvailable.value) {
+    if (remainingPagesAvailable.value) {
       showTabToast({
         message: t('Playlist.Playlist Preload Pagination Failed'),
         icon: ['fas', 'circle-exclamation'],
@@ -958,12 +996,18 @@ const visiblePlaylistItems = computed(() => {
 
 // The search only sees loaded videos, so YouTube playlists load their remaining pages while searching
 const loadingPagesForSearch = computed(() =>
-  playlistInVideoSearchMode.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
+  playlistInVideoSearchMode.value && remainingPagesAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
 )
 
 // Sorting only sees loaded videos, so YouTube playlists load their remaining pages while sorted
 const loadingPagesForSort = computed(() =>
-  !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
+  !isSortOrderCustom.value && remainingPagesAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
+)
+
+// Another page would keep reordering a sorted mix, and a search without results
+// would keep the end of the list in view and load page after page.
+const nextPageAvailable = computed(() =>
+  moreVideoDataAvailable.value && !(isMix.value && (playlistInVideoSearchMode.value || !isSortOrderCustom.value))
 )
 
 const sortLoadingProgress = computed(() => {
@@ -989,11 +1033,18 @@ const sortLoadingProgress = computed(() => {
 // The download prompt's video selection lists every video, so it loads the remaining pages too
 const downloadVideoSelectionOpen = ref(false)
 const loadingPagesForDownload = computed(() =>
-  downloadVideoSelectionOpen.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
+  downloadVideoSelectionOpen.value && remainingPagesAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
 )
 
 watch([loadingPagesForSearch, loadingPagesForSort, loadingPagesForDownload, isLoadingMore, isLoading], () => {
   if ((loadingPagesForSearch.value || loadingPagesForSort.value || loadingPagesForDownload.value) && !isLoadingMore.value && !isLoading.value) getNextPage()
+})
+
+const sortShown = computed(() => {
+  if (availablePlaylistItems.value.length === 0 && !moreVideoDataAvailable.value) return false
+  return isUserPlaylistRequested.value
+    ? shownPlaylistItems.value.length > 1
+    : availablePlaylistItems.value.length > 1 || !isSortOrderCustom.value
 })
 
 const sortOrderIcon = computed(() => getIconForSortPreference(sortOrder.value))
@@ -1091,7 +1142,10 @@ const playlistItemPositions = computed(() => new Map(
 
 const shownPlaylistItemCount = computed(() => shownPlaylistItems.value)
 
-const shownVideoCount = computed(() => isUserPlaylistRequested.value ? shownPlaylistItemCount.value.length : videoCount.value)
+// YouTube doesn't say how many videos a mix has, so the loaded ones count
+const shownVideoCount = computed(() => isUserPlaylistRequested.value || !Number.isFinite(videoCount.value)
+  ? shownPlaylistItemCount.value.length
+  : videoCount.value)
 
 function getPlaylistInfo() {
   isLoading.value = true

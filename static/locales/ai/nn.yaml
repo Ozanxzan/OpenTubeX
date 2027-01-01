@@ -386,6 +386,8 @@ User Playlists:
   Shuffle videos by default: "Spel av videoar i tilfeldig rekkjefølgje som standard"
   Remove videos once watched: "Fjern videoar når dei er sette"
   Remove videos once watched Tooltip: "Når du spelar av denne spelelista, vert kvar video fjerna frå ho så snart han når terskelen for fjerning."
+  Also remove videos watched elsewhere: "Fjern òg ved avspeling utanfor denne spelelista"
+  Also remove videos watched elsewhere Tooltip: "Fjernar ein video frå denne spelelista sjølv når du spelar han av frå ein annan stad, til dømes loggen, søket eller ei anna speleliste."
   Use global watched threshold: "Bruk den globale terskelen for sett prosentdel"
   Use global watched threshold Tooltip: "Fjernar videoar så snart dei når terskelen for sett prosentdel som er sett i personverninnstillingane."
   Removal threshold: "Terskel for fjerning"
@@ -590,7 +592,7 @@ Settings:
     Customize: "Tilpass medievarselet"
     Add Button: "Legg til knapp"
     Empty: "Ingen ekstra knappar valde"
-    Hint: "Android viser dei første knappane som får plass ved sida av Forrige, Spel av og Neste. Når ein video ikkje har nokon førre eller neste video, tek dei første knappane plassen deira. Knappar blir berre viste på videoar dei gjeld for."
+    Hint: "Android viser dei første knappane på denne lista som får plass ved sida av Spel av. Knappar blir berre viste på videoar dei gjeld for, til dømes Forrige og Neste i ei speleliste eller kø."
     Playlist: "Speleliste"
     Single Video: "Enkeltvideo"
     Rewind: "Spol tilbake"
@@ -903,6 +905,10 @@ Settings:
       Tooltip: Hald peikaren over eit miniatyrbilete for å sjå den vanlege varigheita. Dersom ein kanal har sin eigen lagra fart, blir den brukt, og musikk blir rekna ved normal fart.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systeminnstillinga for haptisk tilbakemelding
+    Google TV Videos:
+      Label: 'Opne Google TV-videoar i OpenTubeX'
+      Description: 'Fjernar YouTube-appen og dataa hans frå denne TV-en og legg til ein hjelpeapp, slik at videoar på startskjermen blir opna her.'
+      Tooltip: 'Viss TV-en din ikkje lèt deg avinstallere YouTube, eller ein annan profil på han framleis har YouTube, kan du ikkje slå på dette. Slå av dette og installer YouTube på nytt for å få YouTube tilbake.'
     Share Menu Playlist: Speleliste for delte videoar
     Sections:
       Language and Region: Språk og region
@@ -1039,7 +1045,6 @@ Settings:
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Latte: Catppuccin Latte
       Pastel Pink: Pastel Pink
-      Hot Pink: Hot Pink
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1396,7 +1401,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Talet på RSS-episodar som skal førehandslastast"
     Concurrent Preloads: "Samstundes førehandslasting"
     Concurrent Preloads Description: Det høgaste talet på yt-dlp-prosessar som blir brukte til å førehandslaste videoar og RSS-episodar samstundes.
-    Ignore System Rotation Lock for Fullscreen: Ignorer rotasjonslåsen i systemet for fullskjerm
+    Ignore System Rotation Lock for Fullscreen: Roter til fullskjerm sjølv når automatisk rotasjon er slått av
     Keep Status Bar Hidden in Fullscreen: "Hald statuslinja gøymd i fullskjerm"
     Swipe Left or Right to Seek in Fullscreen: Sveip til venstre eller høgre for å spole i fullskjerm
     Show Swipe to Seek Preview: Vis førehandsvising ved spoling med sveip
@@ -1420,6 +1425,8 @@ Settings:
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotat"
       Show Notes: 'Vis notat'
+    Fast-Forward Interval: "Intervall for framoverspoling"
+    Rewind Interval: "Intervall for bakoverspoling"
     Double-Tap the Sides to Skip: "Dobbelttrykk på sidene av videoen for å spola"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar for å hoppe mellom kapittel"
     Player Controls:
@@ -1967,6 +1974,8 @@ Settings:
       Playlist Actions: Spelelistehandlingar
     Show Watch Dates: Vis sjådatoar
     Minimum Views in Search Results: Minste tal på visingar i søkjeresultat
+    Minimum Views in Recommendations: "Minste tal på visingar i tilrådingar"
+    Minimum Views in Recommendations Description: "Gøymer tilrådde videoar med færre visingar på Heim og i Neste, unnateke frå kanalar du abonnerer på."
     Level:
       Level: "Gøym distraksjonar"
       Description: "Lett gøymer tilrådingar. Streng gøymer òg kommentarar, direktechat, tal på visingar, likarklikk og abonnentar, og Shorts-videoar."
@@ -2882,6 +2891,7 @@ Video:
       Positions: '{count} posisjon | {count} posisjonar'
       Nothing to undo: Ingenting å angre
       Nothing to redo: Ingenting å gjere om
+      Forget: Gløym
     Zoom:
       Zoom: Forstørring
       'Off': 'Av'
@@ -3214,6 +3224,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopier {service}-lenkje utan speleliste"
   Context Menu: Samanhengsmeny
   Select All: Vel alt
+  Paste and Search: Lim inn og søk
   Save Image As…: Lagre biletet som…
   Copy Image: Kopier bilete
   Copy Image Address: Kopier biletadressa
@@ -3524,7 +3535,7 @@ Tooltips:
     Upcoming Videos to Preload: "Hentar og mellomlagrar yt-dlp-straumadresser for opptil så mange videoar som kan spelast av som neste. Sjåkøen har prioritet framfor spelelister og tilrådingar."
     Upcoming RSS Episodes to Preload: "Hentar og mellomlagrar yt-dlp-straumadresser for opptil så mange RSS-episodar som kan spelast av som neste frå sjåkøen eller ei speleliste, slik at dei startar raskare. Podkastvertar kan telje kvar førehandslasta episode som ei nedlasting."
     Concurrent Preloads: Høgare verdiar bruker meir prosessorkraft, minne og nettverksbandbreidd.
-    Ignore System Rotation Lock for Fullscreen: Roter eininga fysisk for å opne og avslutte fullskjerm, sjølv når automatisk rotasjon er slått av i Android.
+    Ignore System Rotation Lock for Fullscreen: Bruker rotasjonssensoren til eininga for å opne og avslutte fullskjerm.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinja berre når du sveipar frå skjermkanten, og gøym ho igjen etter ei lita stund. Å trykkja på avspelaren viser ho ikkje lenger."
     Ask Before Preloading Large Playlists: "Ber om stadfesting før alle videoane i ei speleliste med meir enn {count} videoar vert førehandslasta."
     Pause Preloading on Metered Networks: Set førehandslasting av komande videoar og RSS-episodar på pause på mobildata og andre nettverk med datamåling.
@@ -3578,6 +3589,7 @@ Tooltips:
     Hide Videos on Watch: Gøymer videoar du har sett, frå fanene Videoar, Shorts og Direkte på abonnements- og kanalsidene. Dette påverkar ikkje Heim-fana på kanalsider
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
     Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
+    Minimum Views in Recommendations: "Automatisk avspeling hoppar òg over dei. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
     Hide Subscribed in Up Next: Gøymer videoar frå kanalar du abonnerer på i Neste på avspelingssida, også tilrådingar på sluttskjermen og i fullskjerm. Automatisk avspeling hoppar òg over dei.
     Hidden Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært, tilrådingar og abonnement. Historikk, spelelistene dine og kanalsider viser dei framleis.
     Hide Playlist Actions: Skjuler Legg til i speleliste, hurtigbokmerket og snarvegane deira, og lagring og kopiering av spelelister i heile appen. Tilpass navigasjon viser eller skjuler Spelelister-sida.
@@ -3854,12 +3866,15 @@ Downloads:
   Open Downloads: Opne nedlastingar
   No Downloads: Ingen nedlastingar enno
   No Downloads Description: Nedlastingar du startar, blir viste her.
+  Clean Up List: Rydd opp i lista
   Clear Failed Canceled Skipped And Missing: Fjern mislukka, avbrotne, hoppa over og manglande
   Clear From List: Fjern frå lista
   Show in Folder: Vis i mappe
   Share: Del
   Open With: Opne med…
   Play Download: Spel av nedlastinga
+  Play All: Spel av alle
+  Play From Here: Spel av herifrå
   Retry Download: Prøv nedlastinga på nytt
   Pause Download: Set nedlastinga på pause
   Resume Download: Hald fram nedlastinga
@@ -3910,6 +3925,7 @@ Downloads:
   Subtitle Languages: Undertekstspråk
   Subtitle Languages Help: 'Kommaskilde språkveljarar for yt-dlp, til dømes: en.*,de.*'
   No Subtitles Available: Ingen tekstingar tilgjengelege
+  Details Not Loaded: Klarte ikkje å laste inn format, filstorleikar og undertekstspråk.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dubba)'
@@ -3998,6 +4014,14 @@ Downloads:
     Subtitles Format: Undertekstar - {format}
   Waiting for Unmetered Network: "Ventar på eit nettverk utan datamåling"
   Waiting for Charging: "Ventar på ein ladar"
+  Select Downloads: 'Vel nedlastingar'
+  Remove Files: 'Fjern filer'
+  Remove Files Confirmation: 'Vil du fjerne filene frå {count} nedlasting? | Vil du fjerne filene frå {count} nedlastingar?'
+  Remove Files Choice: 'Flytt dei til papirkorga på eininga di, der du kan gjenopprette dei, eller slett dei for godt.'
+  Remove Files Permanently Warning: 'Dette slettar dei nedlasta filene for godt.'
+  Downloads Without Removable Files Stay: 'Valde nedlastingar utan filer som appen kan fjerne, blir verande i lista.'
+  Remove Files Failed: 'Kunne ikkje fjerne alle filene.'
+  Cleared Files Stay: 'Nedlasta filer blir verande på eininga di.'
   Remove File Failed: Kunne ikkje fjerne den nedlasta fila.
   Removed Listened Episode: Nedlastinga av «{title}» vart fjerna etter at du lytta til han
   Removed Watched Video: Nedlastinga av «{title}» vart fjerna etter at du såg han
@@ -4182,6 +4206,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Opprett ein snarveg på skrivebordet
+  Play File: 'Spel av med {appName}'
+  Queue File: 'Legg til i {appName}-køen'
 Older Version Changes:
   Title: "Endringar frå ein eldre versjon"
   Message: "Endringar du gjorde i ein eldre versjon av OpenTubeX, er tekne i bruk i biblioteket ditt."
@@ -4263,10 +4289,16 @@ App Update:
   Download Failed: Kunne ikkje laste ned oppdateringa.
   Verification Failed: Den nedlasta oppdateringa bestod ikkje kontrollen, så ho vart ikkje installert.
   Install Failed: 'Android kunne ikkje installere oppdateringa: {error}'
+  Preparing: Førebur oppdateringa…
+  Ready: Oppdateringa er klar til å installerast. OpenTubeX startar på nytt for å fullføre ho.
+  Restart and Update: Start på nytt og oppdater
+  Prepare Failed: 'Kunne ikkje førebu oppdateringa: {error}'
+  Not Installed: Den siste oppdateringa vart ikkje installert. Prøv igjen, eller last ho ned frå nettstaden.
 Intel Build on Apple Silicon: 'Du brukar Intel-versjonen på ein Mac med Apple silicon, så appen køyrer saktare. Installer Apple silicon-versjonen i staden.'
 Download for Apple Silicon: 'Last ned for Apple silicon'
 x64 Build on Windows on Arm: 'Du brukar x64-versjonen på ein Windows-PC med Arm-prosessor, så appen køyrer saktare. Installer Arm64-versjonen i staden.'
 Download for Arm64: 'Last ned for Arm64'
+Install OpenTubeX: 'Installer OpenTubeX for å opne YouTube-lenkjer.'
 Outdated WebView: 'Android System WebView {version} er for gammal for OpenTubeX, så delar av appen kan sjå øydelagde ut eller ikkje fungere. Oppdater Android System WebView til versjon {minimum} eller nyare, eller vel ein nyare WebView-implementering i Utviklaralternativ.'
 Update WebView: Oppdater
 Donation Notice: 'Likar du OpenTubeX? Appen er gratis og utan reklame. Ei gåve hjelper til med å finansiere utviklinga. Dette er ei eingongsmelding, og ho kjem ikkje tilbake etter at du har lukka ho.'
@@ -4618,3 +4650,20 @@ Restart Confirmation:
   Message: 'Ei nedlasting går framleis. Starte OpenTubeX på nytt likevel? | Nedlastingar som framleis går: {count}. Starte OpenTubeX på nytt likevel?'
 Video Hidden From Lists: Videoen er gøymd frå søk, tilrådingar og abonnement
 Video Shown In Lists Again: Videoen blir vist igjen i søk, tilrådingar og abonnement
+Local Files:
+  No Sound: 'Denne fila blir spela av utan lyd. Lydformatet er ikkje støtta.'
+  No Picture: 'Denne fila blir spela av utan bilete. Videoformatet er ikkje støtta.'
+  Open File: 'Opne fil'
+  Description: 'Filer blir verande på denne eininga og dukkar aldri opp i historikken din.'
+  Choose Files: 'Vel filer'
+  Choose File: 'Vel fil'
+  Open Folder: 'Opne mappe'
+  Recent Files: 'Nylege filer'
+  Clear Recent Files: 'Fjern nylege filer'
+  No Media Files: 'Fann ingen video- eller lydfiler'
+  Blocked by Flatpak: 'Flatpak-sandkassa blokkerer tilgangen til desse filene. Vel dei her for å tillate han.'
+  File Gone: 'Denne fila er ikkje lenger tilgjengeleg. Vel ho på nytt for å halde fram avspelinga.'
+  Cannot Play: 'Denne fila kan ikkje spelast av. Formatet er kanskje ikkje støtta.'
+  Media Files: 'Video- og lydfiler'
+  All Files: 'Alle filer'
+  Drop Files: 'Slepp filer for å spele dei av'

@@ -141,10 +141,16 @@ App Update:
   Download Failed: Couldn't download the update.
   Verification Failed: The downloaded update didn't pass verification, so it wasn't installed.
   Install Failed: 'Android couldn''t install the update: {error}'
+  Preparing: Preparing the update…
+  Ready: The update is ready to install. OpenTubeX restarts to finish it.
+  Restart and Update: Restart and update
+  Prepare Failed: 'Couldn''t prepare the update: {error}'
+  Not Installed: The last update wasn't installed. Try again, or download it from the website.
 Intel Build on Apple Silicon: You're using the Intel version on a Mac with Apple silicon, so the app runs slower. Install the Apple silicon version instead.
 Download for Apple Silicon: Download for Apple silicon
 x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.
 Download for Arm64: Download for Arm64
+Install OpenTubeX: 'Install OpenTubeX to open YouTube links.'
 Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Update WebView: Update
 Donation Notice: Enjoying OpenTubeX? It's free and has no ads. A donation helps fund its development. This is a one-time message and won't come back after you dismiss it.
@@ -628,6 +634,8 @@ User Playlists:
   Shuffle videos by default: "Shuffle videos by default"
   Remove videos once watched: "Remove videos once watched"
   Remove videos once watched Tooltip: "When you play this playlist, each video is removed from it once it reaches the removal threshold."
+  Also remove videos watched elsewhere: "Also remove when played outside this playlist"
+  Also remove videos watched elsewhere Tooltip: "Removes a video from this playlist even when you play it from somewhere else, such as History, search, or another playlist."
   Use global watched threshold: "Use the global watched threshold"
   Use global watched threshold Tooltip: "Removes videos once they reach the watched percentage threshold set in the Privacy settings."
   Removal threshold: "Removal threshold"
@@ -1037,7 +1045,7 @@ Settings:
     Customize: "Customize media notification"
     Add Button: "Add button"
     Empty: "No extra buttons selected"
-    Hint: "Android shows the first buttons that fit next to Previous, Play, and Next. When a video has no previous or next video, the first buttons take their places. Buttons only appear on videos they apply to."
+    Hint: "Android shows the first buttons in this list that fit next to Play. Buttons only appear on videos they apply to, such as Previous and Next in a playlist or queue."
     Playlist: "Playlist"
     Single Video: "Single video"
     Rewind: "Rewind"
@@ -1255,6 +1263,10 @@ Settings:
     Swipe to refresh: Swipe to refresh
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
+    Google TV Videos:
+      Label: 'Open Google TV videos in OpenTubeX'
+      Description: 'Removes the YouTube app and its data from this TV and adds a helper app, so videos on the home screen open here.'
+      Tooltip: 'If your TV doesn''t let you uninstall YouTube, or another profile on it still has YouTube, you can''t turn this on. To get YouTube back, turn this off, then install it again.'
     Share Menu Playlist: Playlist for shared videos
     Blur Thumbnails: Blur thumbnails
     General Settings: General
@@ -1631,7 +1643,6 @@ Settings:
       Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Pastel Pink
-      Hot Pink: Hot Pink
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1997,7 +2008,8 @@ Settings:
     Concurrent Preloads Description: The maximum number of yt-dlp processes used to preload videos and RSS episodes at once.
     Ask Before Preloading Large Playlists: "Ask before preloading large playlists"
     Pause Preloading on Metered Networks: "Pause preloading on metered networks"
-    Fast-Forward / Rewind Interval: "Fast-forward / rewind interval"
+    Fast-Forward Interval: "Fast-forward interval"
+    Rewind Interval: "Rewind interval"
     Default Volume: "Default volume"
     Remember Playback Speed: "Remember playback speed"
     Remember Playback Speed Description: "Starts videos at the speed you last picked in the player"
@@ -2128,7 +2140,7 @@ Settings:
       Error:
         Forbidden Characters: "Forbidden characters"
         Empty File Name: "Empty file name"
-    Ignore System Rotation Lock for Fullscreen: Ignore system rotation lock for fullscreen
+    Ignore System Rotation Lock for Fullscreen: Rotate to fullscreen even when auto-rotate is off
     Keep Status Bar Hidden in Fullscreen: Keep status bar hidden in fullscreen
     Swipe Left or Right to Seek in Fullscreen: Swipe left or right to seek in fullscreen
     Show Swipe to Seek Preview: Show swipe-to-seek preview
@@ -2626,6 +2638,8 @@ Settings:
     Shorten View Counts: "Shorten view, comment and comment like counts"
     Show Watch Dates: "Show watch dates"
     Minimum Views in Search Results: "Minimum views in search results"
+    Minimum Views in Recommendations: "Minimum views in recommendations"
+    Minimum Views in Recommendations Description: "Hides recommended videos with fewer views on Home and in Up Next, except from channels you subscribe to."
     Hide Video Likes And Dislikes: "Hide video likes and dislikes"
     Hide Channel Subscribers: "Hide channel subscribers"
     Hide Comment Likes: "Hide comment likes"
@@ -3756,6 +3770,7 @@ Video:
       Positions: '{count} position | {count} positions'
       Nothing to undo: Nothing to undo
       Nothing to redo: Nothing to redo
+      Forget: Forget
     Zoom:
       Zoom: Zoom
       Off: 'Off'
@@ -4066,6 +4081,7 @@ Context Menu:
   Copy {service} link without playlist: "Copy {service} link without playlist"
   Context Menu: Context menu
   Select All: Select All
+  Paste and Search: Paste and Search
   Save Image As…: Save Image As…
   Copy Image: Copy Image
   Copy Image Address: Copy Image Address
@@ -4435,7 +4451,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: Asks for confirmation before preloading all videos of a playlist with more than {count} videos.
     Pause Preloading on Metered Networks: Pauses preloading of upcoming videos and RSS episodes on mobile data and other metered networks.
     Rotate Wide Videos to Landscape in Fullscreen: With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.
-    Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
+    Ignore System Rotation Lock for Fullscreen: Uses the device's rotation sensor to enter and exit fullscreen.
     Keep Status Bar Hidden in Fullscreen: Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it.
   External Player Settings:
     External Player: Choosing an external player will display an icon, for opening the
@@ -4490,6 +4506,7 @@ Tooltips:
     Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14K instead of 14,000. Exact counts stay in full."
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
+    Minimum Views in Recommendations: "Autoplay skips them as well. Live streams, upcoming premieres, and videos without a view count stay visible."
     AI Video Summaries: "YouTube provides these summaries, but not for every video."
     Blocked Items: "Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. In both cases, they send no notifications. Show ignores the lists."
     Hide Channels: "Enter a YouTube channel ID or the address of a channel on another site to hide all its videos, playlists and the channel itself from search, trending, most popular, recommended, and the lists of other sites. Channel IDs must match completely and are case sensitive."
@@ -4794,6 +4811,23 @@ CommandPalette:
     Active Tab: This is the active tab
     Active Profile: This is the active profile
     Video: Open a video first
+Local Files:
+  No Sound: 'This file plays without sound. Its audio format isn’t supported.'
+  No Picture: 'This file plays without a picture. Its video format isn’t supported.'
+  Open File: 'Open file'
+  Description: 'Files stay on this device and never appear in your history.'
+  Choose Files: 'Choose files'
+  Choose File: 'Choose file'
+  Open Folder: 'Open folder'
+  Recent Files: 'Recent files'
+  Clear Recent Files: 'Clear recent files'
+  No Media Files: 'No video or audio files found'
+  Blocked by Flatpak: 'The Flatpak sandbox blocks access to these files. Choose them here to allow it.'
+  File Gone: 'This file isn’t available anymore. Choose it again to keep playing.'
+  Cannot Play: 'This file can’t be played. Its format may not be supported.'
+  Media Files: 'Video and audio files'
+  All Files: 'All files'
+  Drop Files: 'Drop files to play them'
 Downloads:
   Unsupported yt-dlp Option: 'This yt-dlp option is not allowed: {option}'
   File Name Template Invalid: 'Use a relative path inside the download folder without "..", "~", "$", "%", or a prefix such as "thumbnail:".'
@@ -4822,12 +4856,15 @@ Downloads:
   Open Downloads: Open Downloads
   No Downloads: No downloads yet
   No Downloads Description: Downloads you start will appear here.
+  Clean Up List: Clean up list
   Clear Failed Canceled Skipped And Missing: Clear failed, canceled, skipped, and missing
   Clear From List: Clear From List
   Show in Folder: Show in Folder
   Share: Share
   Open With: Open With…
   Play Download: Play download
+  Play All: Play all
+  Play From Here: Play from here
   Retry Download: Retry download
   Pause Download: Pause download
   Stop Recording: Stop recording
@@ -4847,6 +4884,14 @@ Downloads:
   Move to Trash: Move to Trash
   Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
+  Select Downloads: 'Select downloads'
+  Remove Files: 'Remove Files'
+  Remove Files Confirmation: 'Remove the files of {count} download? | Remove the files of {count} downloads?'
+  Remove Files Choice: 'Move them to your device trash, where you can restore them, or delete them permanently.'
+  Remove Files Permanently Warning: 'This will permanently delete the downloaded files.'
+  Downloads Without Removable Files Stay: 'Selected downloads without files that the app can remove stay in the list.'
+  Remove Files Failed: 'Could not remove all of the files.'
+  Cleared Files Stay: 'Downloaded files stay on your device.'
   Remove File Failed: Could not remove the downloaded file.
   Removed Listened Episode: 'Removed the download of "{title}" after you listened to it'
   Removed Watched Video: 'Removed the download of "{title}" after you watched it'
@@ -4883,6 +4928,7 @@ Downloads:
   Subtitle Languages: Subtitle Languages
   Subtitle Languages Help: 'Comma-separated yt-dlp language selectors, for example: en.*,de.*'
   No Subtitles Available: No subtitles available
+  Details Not Loaded: Formats, file sizes, and subtitle languages could not be loaded.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dubbed)'
@@ -5145,6 +5191,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Create a desktop shortcut
+  Play File: 'Play with {appName}'
+  Queue File: 'Add to {appName} queue'
 Invidious Fallback Warning: "This request bypasses your configured Invidious instance and connects directly to YouTube, exposing your IP address."
 Yattee Fallback Warning: "This request bypasses your configured Yattee server and connects directly to YouTube, exposing your IP address."
 Automatically unloaded to free memory: "Automatically unloaded to free memory"

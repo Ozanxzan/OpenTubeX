@@ -1,6 +1,7 @@
 import { toRaw } from 'vue'
 import { getContinueWatchingCandidates } from '../../helpers/homeSections'
 import { DBHistoryHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
+import { clearLocalFileRecords } from '../../helpers/localFileRecords'
 import { readLegacyExternalMediaPositions, removeLegacyExternalMediaPositions } from '../../helpers/externalMediaHistory'
 import {
   canMarkHistoryEntryAsWatched,
@@ -9,6 +10,7 @@ import {
   migrateLegacyHistoryRecord,
 } from '../../helpers/history'
 import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
+import { clearSeekHistories, forgetSeekHistories } from '../../helpers/player/seekHistory'
 
 // Skips the datastore's cleanup query when nothing has expired. Records
 // without a watch time never match it.
@@ -408,7 +410,7 @@ const actions = {
     }
   },
 
-  async removeAllHistory({ commit, dispatch, state }) {
+  async removeAllHistory({ commit, dispatch, rootGetters, state }) {
     // Read the scope before waiting, so a profile switch meanwhile can't
     // redirect the deletion.
     const scope = getDataScope()
@@ -418,9 +420,11 @@ const actions = {
       // Positions a failed migration kept would otherwise return on the next
       // start. They belong to the shared history.
       if (scope === null) removeLegacyExternalMediaPositions(readLegacyExternalMediaPositions({}, null).keys)
+      await clearLocalFileRecords(scope, rootGetters.getWatchQueue, rootGetters.getTabs)
       if (scope !== getDataScope()) return true
       commit('setHistoryCacheSorted', [])
       commit('setHistoryCacheById', {})
+      clearSeekHistories()
       return true
     } catch (errMessage) {
       console.error(errMessage)
@@ -601,6 +605,7 @@ const mutations = {
     }
 
     delete state.historyCacheById[videoId]
+    forgetSeekHistories([videoId])
   },
 
   removeMultipleFromHistoryCache(state, videoIds) {
@@ -611,6 +616,7 @@ const mutations = {
     for (const videoId of videoIds) {
       delete state.historyCacheById[videoId]
     }
+    forgetSeekHistories(videoIds)
   },
 
   applyHistorySyncChanges(state, { insertions, updates, deletions }) {
@@ -645,6 +651,7 @@ const mutations = {
     for (const videoId of deletions) {
       delete state.historyCacheById[videoId]
     }
+    forgetSeekHistories(deletions)
     for (const record of upserts) {
       state.historyCacheById[record.videoId] = record
     }

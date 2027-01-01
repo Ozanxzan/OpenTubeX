@@ -40,10 +40,40 @@ function validCompletedAt(download, now) {
   return Number.isFinite(completedAt) && completedAt >= 0 && completedAt <= now + 86400000 ? completedAt : null
 }
 
+/**
+ * The sort orders of completed downloads.
+ * @param {(key: string) => string} t
+ */
+export function downloadSortOrders(t) {
+  return [
+    { value: 'date-desc', label: t('Subscriptions.Newest First') },
+    { value: 'date-asc', label: t('Subscriptions.Oldest First') },
+    { value: 'title-asc', label: t('Playlist.Sort By.VideoTitleAscending') },
+    { value: 'title-desc', label: t('Playlist.Sort By.VideoTitleDescending') },
+    { value: 'channel-asc', label: t('Playlist.Sort By.AuthorAscending') },
+    { value: 'channel-desc', label: t('Playlist.Sort By.AuthorDescending') },
+    { value: 'size-desc', label: t('Downloads.Largest First') },
+    { value: 'size-asc', label: t('Downloads.Smallest First') },
+  ]
+}
+
+function downloadChannel(download) {
+  return downloadFiles(download).find(file => file.author)?.author ?? download.author ?? ''
+}
+
+/** Compares by name, the ones without a name last. */
+function compareNames(a, b, collator, descending) {
+  if (a === '' || b === '') return Number(a === '') - Number(b === '')
+  return descending ? collator.compare(b, a) : collator.compare(a, b)
+}
+
 export function filterCompletedDownloads(downloads, { query, format, period, sort, locale }, now = Date.now()) {
   const search = createLocalSearch(query, { locale })
   const today = new Date(now)
   const start = new Date(today.getFullYear(), period === 'year' ? 0 : today.getMonth(), period === 'week' ? today.getDate() - ((today.getDay() + 6) % 7) : 1).getTime()
+  // Episode 2 comes before episode 10
+  const collator = new Intl.Collator([locale, 'en'].filter(Boolean), { numeric: true })
+  const descending = sort.endsWith('-desc')
   return downloads.filter(download => {
     if (!download || typeof download !== 'object') return false
     if (search !== null && !matchesLocalSearch(search, download, DOWNLOAD_SEARCH_FIELDS)) return false
@@ -56,6 +86,11 @@ export function filterCompletedDownloads(downloads, { query, format, period, sor
   }).sort((a, b) => {
     if (sort === 'size-desc') return (validSize(b) ?? -1) - (validSize(a) ?? -1) || b.id - a.id
     if (sort === 'size-asc') return (validSize(a) ?? Infinity) - (validSize(b) ?? Infinity) || b.id - a.id
+    if (sort.startsWith('title-')) return compareNames(a.title ?? '', b.title ?? '', collator, descending) || b.id - a.id
+    if (sort.startsWith('channel-')) {
+      return compareNames(downloadChannel(a), downloadChannel(b), collator, descending) ||
+        compareNames(a.title ?? '', b.title ?? '', collator, false) || b.id - a.id
+    }
     if (sort === 'date-asc') return (validCompletedAt(a, now) ?? Infinity) - (validCompletedAt(b, now) ?? Infinity) || a.id - b.id
     return (validCompletedAt(b, now) ?? -1) - (validCompletedAt(a, now) ?? -1) || b.id - a.id
   })

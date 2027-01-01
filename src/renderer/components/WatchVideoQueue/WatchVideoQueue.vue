@@ -116,6 +116,7 @@
           </button>
           <FtListVideo
             v-if="isYoutubeVideo(item)"
+            :ref="card => setQueueItemCard(item.queueItemId, card)"
             class="queueVideo"
             :data="queueItemListData(item)"
             appearance="watchPlaylistItem"
@@ -157,6 +158,10 @@
                   :seconds-at-speed="getSecondsAtStartingSpeed(item)"
                 />
               </span>
+              <FtQuickBookmarkBadge
+                v-if="!store.getters.getHidePlaylists && store.getters.getQuickBookmarkVideoIds.has(item.videoId)"
+                class="queueQuickBookmark"
+              />
               <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
               <FtEmbeddedProgress
                 v-if="externalProgress(item) > 0"
@@ -225,6 +230,7 @@ import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
@@ -331,9 +337,10 @@ async function openQueuedMediaInExternalPlayer(queueItemId, event) {
 const touchLayout = usePhoneLayout('(width <= 600px), (pointer: coarse)')
 const queueItemMenuPadding = computed(() => touchLayout.value ? 15 : 6)
 
+const queueItemCards = new Map()
 const queueItemMenuButtons = new Map()
 const openMenuQueueItemId = ref(null)
-// The menu button is optional, so right-click and long-press menus offer these actions too.
+// These lead the menu of YouTube videos, and are the whole menu of other media.
 function queueItemActions(queueItemId) {
   const index = items.value.findIndex(item => item.queueItemId === queueItemId)
   if (index === -1) return []
@@ -361,6 +368,14 @@ function queueItemTitle(queueItemId) {
   return items.value.find(item => item.queueItemId === queueItemId)?.title ?? t('Video.More Options')
 }
 
+function setQueueItemCard(queueItemId, card) {
+  if (card) {
+    queueItemCards.set(queueItemId, card)
+  } else {
+    queueItemCards.delete(queueItemId)
+  }
+}
+
 function setQueueItemMenuButton(queueItemId, component) {
   if (component) {
     queueItemMenuButtons.set(queueItemId, component)
@@ -380,8 +395,14 @@ async function closeReleasedQueueItemMenu(queueItemId) {
 }
 
 function openQueueItemMenu(queueItemId) {
+  const button = queueItemMenuButtons.get(queueItemId).$el.querySelector('button')
+  const card = queueItemCards.get(queueItemId)
+  if (card) {
+    card.openOptionsMenu(button)
+    return
+  }
   openMenuQueueItemId.value = queueItemId
-  openButtonMenu(queueItemMenuButtons.get(queueItemId).$el.querySelector('button'), queueItemMenuItems, queueItemTitle(queueItemId))
+  openButtonMenu(button, queueItemMenuItems, queueItemTitle(queueItemId))
 }
 
 // Media from other sites has no video menu, so a right click or long press opens the queue actions.

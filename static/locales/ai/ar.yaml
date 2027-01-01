@@ -301,6 +301,8 @@ User Playlists:
   Shuffle videos by default: "تشغيل الفيديوهات بترتيب عشوائي افتراضيًا"
   Remove videos once watched: "إزالة مقاطع الفيديو بعد مشاهدتها"
   Remove videos once watched Tooltip: "عند تشغيل قائمة التشغيل هذه، تتم إزالة كل فيديو منها بمجرد وصوله إلى عتبة الإزالة."
+  Also remove videos watched elsewhere: "الإزالة أيضًا عند التشغيل خارج قائمة التشغيل هذه"
+  Also remove videos watched elsewhere Tooltip: "يزيل الفيديو من قائمة التشغيل هذه حتى عند تشغيله من مكان آخر، مثل السجل أو البحث أو قائمة تشغيل أخرى."
   Use global watched threshold: "استخدام عتبة النسبة المئوية المشاهدة العامة"
   Use global watched threshold Tooltip: "تتم إزالة مقاطع الفيديو بمجرد وصولها إلى عتبة النسبة المئوية المشاهدة المحددة في إعدادات الخصوصية."
   Removal threshold: "عتبة الإزالة"
@@ -497,7 +499,7 @@ Settings:
     Customize: "تخصيص إشعار الوسائط"
     Add Button: "إضافة زر"
     Empty: "لم يتم تحديد أزرار إضافية"
-    Hint: "يعرض Android الأزرار الأولى التي تتسع بجانب «السابق» و«تشغيل» و«التالي». عندما لا يكون للفيديو فيديو سابق أو تالٍ، تحل الأزرار الأولى محلها. لا تظهر الأزرار إلا في مقاطع الفيديو التي تنطبق عليها."
+    Hint: "يعرض Android الأزرار الأولى في هذه القائمة التي تتسع بجانب «تشغيل». لا تظهر الأزرار إلا في مقاطع الفيديو التي تنطبق عليها، مثل «السابق» و«التالي» في قائمة تشغيل أو قائمة انتظار."
     Playlist: "قائمة التشغيل"
     Single Video: "فيديو منفرد"
     Rewind: "ترجيع"
@@ -804,6 +806,10 @@ Settings:
       Tooltip: مرّر المؤشر فوق الصورة المصغّرة لرؤية المدة العادية. إذا كانت للقناة سرعة محفوظة خاصة بها، فستُستخدم تلك السرعة، وتُحسب الموسيقى بالسرعة العادية.
     Haptic Feedback: الاهتزاز اللمسي
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
+    Google TV Videos:
+      Label: 'فتح فيديوهات Google TV في OpenTubeX'
+      Description: 'يزيل تطبيق YouTube وبياناته من هذا التلفاز ويضيف تطبيقًا مساعدًا، لتُفتح فيديوهات الشاشة الرئيسية هنا.'
+      Tooltip: 'إذا كان تلفازك لا يسمح بإلغاء تثبيت YouTube، أو كان YouTube لا يزال مثبتًا في ملف شخصي آخر عليه، فلا يمكنك تشغيل هذا الخيار. لاستعادة YouTube، أوقف هذا الخيار ثم ثبّت YouTube من جديد.'
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
       Language and Region: اللغة والمنطقة
@@ -1221,7 +1227,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "عدد حلقات RSS المراد تحميلها مسبقًا"
     Concurrent Preloads: "عمليات التحميل المسبق المتزامنة"
     Concurrent Preloads Description: الحد الأقصى لعدد عمليات yt-dlp المستخدمة لتحميل مقاطع الفيديو وحلقات RSS مسبقًا في الوقت نفسه.
-    Ignore System Rotation Lock for Fullscreen: تجاهل قفل دوران النظام لملء الشاشة
+    Ignore System Rotation Lock for Fullscreen: التدوير إلى ملء الشاشة حتى عند إيقاف التدوير التلقائي
     Keep Status Bar Hidden in Fullscreen: "إبقاء شريط الحالة مخفيًا في وضع ملء الشاشة"
     Swipe Left or Right to Seek in Fullscreen: اسحب إلى اليسار أو اليمين للتقديم أو الترجيع في وضع ملء الشاشة
     Show Swipe to Seek Preview: إظهار معاينة السحب للتقديم أو الترجيع
@@ -1248,6 +1254,8 @@ Settings:
     Timestamp Notes:
       Enable: "تفعيل ملاحظات الطوابع الزمنية"
       Show Notes: "عرض الملاحظات"
+    Fast-Forward Interval: "الفاصل الزمني للتقديم السريع"
+    Rewind Interval: "الفاصل الزمني للترجيع"
     Double-Tap the Sides to Skip: "انقر مرتين على جانبي الفيديو للتخطي"
     Double-Tap With Two Fingers to Skip Chapters: "انقر مرتين بإصبعين لتخطي الفصول"
     Player Controls:
@@ -1755,6 +1763,8 @@ Settings:
       Playlist Actions: إجراءات قوائم التشغيل
     Show Watch Dates: إظهار تواريخ المشاهدة
     Minimum Views in Search Results: الحد الأدنى للمشاهدات في نتائج البحث
+    Minimum Views in Recommendations: "الحد الأدنى للمشاهدات في التوصيات"
+    Minimum Views in Recommendations Description: "يخفي الفيديوهات الموصى بها ذات المشاهدات الأقل في الصفحة الرئيسية وقسم «التالي»، باستثناء القنوات التي اشتركت فيها."
     Level:
       Level: "إخفاء المشتتات"
       Description: "الخفيف يخفي التوصيات. الصارم يخفي أيضًا التعليقات والدردشة المباشرة وأعداد المشاهدات والإعجابات والمشتركين والمقاطع القصيرة."
@@ -2601,6 +2611,7 @@ Video:
       Positions: '{count} موضع | {count} موضع | {count} موضعان | {count} مواضع | {count} موضعًا | {count} موضع'
       Nothing to undo: لا يوجد ما يمكن التراجع عنه
       Nothing to redo: لا يوجد ما يمكن إعادته
+      Forget: نسيان
     Zoom:
       Zoom: تكبير
       Off: عن
@@ -2890,6 +2901,7 @@ Context Menu:
   Copy {service} link without playlist: "نسخ رابط {service} بدون قائمة التشغيل"
   Context Menu: قائمة السياق
   Select All: حدد الكل
+  Paste and Search: لصق وبحث
   Save Image As…: حفظ الصورة باسم...
   Copy Image: نسخ الصورة
   Copy Image Address: نسخ عنوان الصورة
@@ -3199,7 +3211,7 @@ Tooltips:
     Upcoming Videos to Preload: "يجلب روابط بث yt-dlp ويخزنها مؤقتًا لعدد يصل إلى هذا العدد من الفيديوهات التي يمكن تشغيلها تاليًا. لقائمة انتظار المشاهدة الأولوية على قوائم التشغيل والاقتراحات."
     Upcoming RSS Episodes to Preload: "يجلب روابط بث yt-dlp ويخزنها مؤقتًا لعدد يصل إلى هذا العدد من حلقات RSS التي يمكن تشغيلها تاليًا من قائمة انتظار المشاهدة أو من قائمة تشغيل، حتى تبدأ بسرعة أكبر. قد تحتسب خدمات استضافة البودكاست كل حلقة محمّلة مسبقًا على أنها تنزيل."
     Concurrent Preloads: تستخدم القيم الأعلى مزيدًا من وحدة المعالجة المركزية والذاكرة وعرض النطاق الترددي للشبكة.
-    Ignore System Rotation Lock for Fullscreen: استخدم دوران الجهاز الفعلي للدخول إلى ملء الشاشة والخروج منه حتى عند إيقاف التدوير التلقائي في أندرويد.
+    Ignore System Rotation Lock for Fullscreen: يستخدم مستشعر دوران الجهاز للدخول إلى ملء الشاشة والخروج منه.
     Keep Status Bar Hidden in Fullscreen: "إظهار شريط الحالة فقط عند السحب من حافة الشاشة، ثم إخفاؤه مجددًا بعد لحظة. لم يعد النقر على المشغّل يُظهره."
     Ask Before Preloading Large Playlists: "يطلب التأكيد قبل التحميل المسبق لكل فيديوهات قائمة تشغيل تحتوي على أكثر من {count} فيديو."
     Pause Preloading on Metered Networks: يوقف مؤقتًا التحميل المسبق للفيديوهات وحلقات RSS القادمة على بيانات الجوال والشبكات المحدودة الأخرى.
@@ -3248,6 +3260,7 @@ Tooltips:
     Blocked Items: يزيل الإخفاء الفيديوهات وقوائم التشغيل والقنوات المطابقة للقوائم أدناه. يعرضها التمويه مموّهة حتى تكشفها. وفي الحالتين لا تصدر عنها أي إشعارات. يتجاهل الإظهار القوائم.
     Show Watch Dates: يعرض أسفل الفيديوهات المُشاهدة في قوائم الفيديو آخر مرة شاهدتها فيها.
     Minimum Views in Search Results: "يخفي الفيديوهات ذات المشاهدات الأقل من نتائج البحث. يبقى البث المباشر والعروض الأولى القادمة والفيديوهات التي لا يُعرف عدد مشاهداتها ظاهرة."
+    Minimum Views in Recommendations: "ويتخطاها التشغيل التلقائي أيضًا. يبقى البث المباشر والعروض الأولى القادمة والفيديوهات التي لا يُعرف عدد مشاهداتها ظاهرة."
     Hide Subscribed in Up Next: يخفي الفيديوهات من القنوات التي اشتركت فيها في قسم «التالي» بصفحة المشاهدة، بما في ذلك التوصيات في شاشة النهاية وفي وضع ملء الشاشة. ويتخطاها التشغيل التلقائي أيضًا.
     Hidden Videos: الفيديوهات التي تخفيها من قائمتها لا تظهر في نتائج البحث والمحتوى الرائج والأكثر شعبية والتوصيات والاشتراكات. ويظل السجلّ وقوائم التشغيل الخاصة بك وصفحات القنوات تعرضها.
     Hide Playlist Actions: يخفي «أضف إلى قائمة التشغيل» والإشارة المرجعية السريعة واختصاراتهما، وحفظ قوائم التشغيل ونسخها في التطبيق بأكمله. يُظهر «تخصيص التنقل» صفحة قوائم التشغيل أو يخفيها.
@@ -3448,12 +3461,15 @@ Downloads:
   Open Downloads: افتح التنزيلات
   No Downloads: لا التنزيلات بعد
   No Downloads Description: ستظهر هنا التنزيلات التي بدأتها.
+  Clean Up List: تنظيف القائمة
   Clear Failed Canceled Skipped And Missing: مسح الفشل والإلغاء والتخطي والمفقود
   Clear From List: مسح من القائمة
   Show in Folder: عرض في المجلد
   Share: مشاركة
   Open With: فتح باستخدام…
   Play Download: لعب التحميل
+  Play All: تشغيل الكل
+  Play From Here: التشغيل من هنا
   Retry Download: أعد محاولة التنزيل
   Pause Download: وقفة التحميل
   Resume Download: استئناف التنزيل
@@ -3504,6 +3520,7 @@ Downloads:
   Subtitle Languages: لغات الترجمة
   Subtitle Languages Help: 'محددات لغة yt-dlp مفصولة بفواصل، على سبيل المثال: en.*,de.*'
   No Subtitles Available: لا تتوفر ترجمات
+  Details Not Loaded: تعذر تحميل الصيغ وأحجام الملفات ولغات الترجمة.
   Audio Track:
     Original: '{language} (الأصلي)'
     Dubbed: '{language} (مدبلج)'
@@ -3592,6 +3609,14 @@ Downloads:
     Subtitles Format: ترجمات - {format}
   Waiting for Unmetered Network: "في انتظار شبكة غير محدودة"
   Waiting for Charging: "في انتظار الشاحن"
+  Select Downloads: 'تحديد التنزيلات'
+  Remove Files: 'إزالة الملفات'
+  Remove Files Confirmation: 'إزالة ملفات {count} تنزيل؟ | إزالة ملفات تنزيل واحد ({count})؟ | إزالة ملفات تنزيلين ({count})؟ | إزالة ملفات {count} تنزيلات؟ | إزالة ملفات {count} تنزيلًا؟ | إزالة ملفات {count} تنزيل؟'
+  Remove Files Choice: 'انقلها إلى سلة المهملات بجهازك حيث يمكنك استعادتها، أو احذفها نهائيًا.'
+  Remove Files Permanently Warning: 'سيؤدي هذا إلى حذف الملفات التي تم تنزيلها نهائيًا.'
+  Downloads Without Removable Files Stay: 'تبقى في القائمة التنزيلات المحددة التي ليس لها ملفات يمكن للتطبيق إزالتها.'
+  Remove Files Failed: 'تعذرت إزالة كل الملفات.'
+  Cleared Files Stay: 'تبقى الملفات التي تم تنزيلها على جهازك.'
   Remove File Failed: تعذّرت إزالة الملف الذي تم تنزيله.
   Removed Listened Episode: أُزيل تنزيل "{title}" بعد أن استمعت إليه
   Removed Watched Video: أُزيل تنزيل "{title}" بعد أن شاهدته
@@ -3763,6 +3788,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: إنشاء اختصار على سطح المكتب
+  Play File: 'تشغيل باستخدام {appName}'
+  Queue File: 'إضافة إلى قائمة انتظار {appName}'
 Invidious Fallback Warning: "يتجاوز هذا الطلب خادم Invidious الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك."
 Automatically unloaded to free memory: "أُلغي تحميلها تلقائيًا لتحرير الذاكرة"
 Home Widgets:
@@ -4161,3 +4188,27 @@ Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
 Video Hidden From Lists: تم إخفاء الفيديو من البحث والتوصيات والاشتراكات
 Video Shown In Lists Again: عاد الفيديو للظهور في البحث والتوصيات والاشتراكات
+Local Files:
+  No Sound: 'يُشغَّل هذا الملف بدون صوت. تنسيق الصوت فيه غير مدعوم.'
+  No Picture: 'يُشغَّل هذا الملف بدون صورة. تنسيق الفيديو فيه غير مدعوم.'
+  Open File: 'فتح ملف'
+  Description: 'تبقى الملفات على هذا الجهاز ولا تظهر أبدًا في سجلك.'
+  Choose Files: 'اختيار ملفات'
+  Choose File: 'اختيار ملف'
+  Open Folder: 'فتح مجلد'
+  Recent Files: 'الملفات الأخيرة'
+  Clear Recent Files: 'مسح الملفات الأخيرة'
+  No Media Files: 'لم يتم العثور على ملفات فيديو أو صوت'
+  Blocked by Flatpak: 'يمنع صندوق حماية Flatpak الوصول إلى هذه الملفات. اخترها هنا للسماح بذلك.'
+  File Gone: 'لم يعد هذا الملف متاحًا. اختره مرة أخرى لمتابعة التشغيل.'
+  Cannot Play: 'لا يمكن تشغيل هذا الملف. قد يكون تنسيقه غير مدعوم.'
+  Media Files: 'ملفات الفيديو والصوت'
+  All Files: 'كل الملفات'
+  Drop Files: 'أفلت الملفات لتشغيلها'
+App Update:
+  Preparing: جارٍ تحضير التحديث…
+  Ready: التحديث جاهز للتثبيت. سيُعاد تشغيل OpenTubeX لإكماله.
+  Restart and Update: إعادة التشغيل والتحديث
+  Prepare Failed: 'تعذّر تحضير التحديث: {error}'
+  Not Installed: لم يُثبَّت التحديث الأخير. حاول مرة أخرى أو نزّله من الموقع.
+Install OpenTubeX: 'ثبّت OpenTubeX لفتح روابط YouTube.'

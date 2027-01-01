@@ -1,5 +1,5 @@
 // @ts-check
-import { ipcRenderer, webFrame } from 'electron/renderer'
+import { ipcRenderer, webFrame, webUtils } from 'electron/renderer'
 import { DBActions, IpcChannels } from '../constants.js'
 import { SEEN_MARKS_SYNC_EVENT } from '../datastores/opentubex/protocol.js'
 import { sharedSubscription, subscribe } from './ipcSubscriptions.js'
@@ -363,6 +363,25 @@ export default {
    */
   getPackageManagerUpdate: () => {
     return ipcRenderer.invoke(IpcChannels.GET_PACKAGE_MANAGER_UPDATE)
+  },
+
+  /** Updates copies of the app that can update themselves, see src/main/appUpdate.js. */
+  appUpdate: {
+    /**
+     * The release asset that updates this copy, or null when it cannot update
+     * itself, and whether the last update failed, which only one window is told.
+     * @returns {Promise<{ assetSuffix: string, status: import('../main/appUpdate').AppUpdateStatus | null, failed: boolean } | null>}
+     */
+    get: () => ipcRenderer.invoke(IpcChannels.GET_APP_UPDATE),
+    /**
+     * @param {import('../main/appUpdate').AppUpdateRequest} update
+     * @returns {Promise<import('../main/appUpdate').AppUpdateResult>} null once the update is ready to install
+     */
+    download: update => ipcRenderer.invoke(IpcChannels.DOWNLOAD_APP_UPDATE, update),
+    cancel: () => ipcRenderer.send(IpcChannels.CANCEL_APP_UPDATE),
+    /** Quits the app and installs the update. */
+    install: () => ipcRenderer.invoke(IpcChannels.INSTALL_APP_UPDATE),
+    onStatus: handler => subscribe(IpcChannels.APP_UPDATE_STATUS, handler)
   },
 
   /**
@@ -822,11 +841,12 @@ export default {
   },
 
   /**
-   * @param {number} id
+   * @param {number[]} ids
    * @param {boolean} [permanent] Deletes the files instead of moving them to the trash
+   * @returns {Promise<number[]>} those that were removed
    */
-  ytDlpRemoveDownload: (id, permanent = false) => {
-    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id, permanent)
+  ytDlpRemoveDownloads: (ids, permanent = false) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOADS, ids, permanent)
   },
 
   /**
@@ -859,6 +879,41 @@ export default {
    */
   chooseImportedDownloadsFolder: ({ names }) => {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, names)
+  },
+
+  localFiles: {
+    /**
+     * Opens the picker for media files, or for a folder of them.
+     * @param {{ folder?: boolean, multiple?: boolean }} [options]
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile[] | null>} null when it was canceled
+     */
+    choose: (options) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_CHOOSE, options),
+
+    /**
+     * Opens files and folders that the user dropped on the page. Files that a
+     * page made itself have no path.
+     * @param {File[]} files
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile[]>}
+     */
+    add: (files) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_ADD, files.map(file => webUtils.getPathForFile(file))),
+
+    /**
+     * @param {string} id
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile | null>} null when it is gone
+     */
+    get: (id) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_GET, id),
+
+    /**
+     * @param {string[]} ids the files to find again after a restart
+     * @param {string[]} kept other files that must not make room for them
+     */
+    remember: (ids, kept) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_REMEMBER, ids, kept),
+
+    /** @param {string[]} ids the only files to still find then */
+    keepOnly: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_KEEP_ONLY, ids),
+
+    /** @returns {Promise<string[]>} the files in the queues of all profiles and the tabs of all windows */
+    readNeeded: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_NEEDED),
   },
 
   /**
@@ -1192,6 +1247,12 @@ export default {
   }),
 
   /**
+   * @param {() => void} handler
+   * @returns {() => void}
+   */
+  handleShowOpenFilePrompt: handler => subscribe(IpcChannels.SHOW_OPEN_FILE_PROMPT, handler),
+
+  /**
    * @param {(view: 'downloads' | 'profile' | null, toggle: boolean) => void} handler
    * @returns {() => void}
    */
@@ -1206,7 +1267,7 @@ export default {
   handleSyncServerOidcCallback: handler => subscribe(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, handler),
 
   /**
-   * @param {(url: string, tabId?: string) => void} handler
+   * @param {(url: import('../main/openUrl').OpenTarget, tabId?: string | null) => void} handler files instead of a URL when the system opens the app with them
    * @returns {() => void}
    */
   handleOpenUrl: (handler) => {

@@ -257,6 +257,8 @@ User Playlists:
   Shuffle videos by default: "Esita videod vaikimisi juhuslikus järjekorras"
   Remove videos once watched: "Eemalda videod pärast vaatamist"
   Remove videos once watched Tooltip: "Kui esitad seda esitusloendit, eemaldatakse iga video sellest kohe, kui see jõuab eemaldamise lävendini."
+  Also remove videos watched elsewhere: "Eemalda ka siis, kui esitatakse väljaspool seda esitusloendit"
+  Also remove videos watched elsewhere Tooltip: "Eemaldab video sellest esitusloendist ka siis, kui esitad seda mujalt, näiteks ajaloost, otsingust või teisest esitusloendist."
   Use global watched threshold: "Kasuta üldist vaadatuks märkimise lävendit"
   Use global watched threshold Tooltip: "Eemaldab videod kohe, kui need jõuavad privaatsusseadetes määratud vaadatuks märkimise lävendini."
   Removal threshold: "Eemaldamise lävend"
@@ -451,7 +453,7 @@ Settings:
     Customize: "Kohanda meediateavitust"
     Add Button: "Lisa nupp"
     Empty: "Lisanuppe pole valitud"
-    Hint: "Android näitab esimesi nuppe, mis mahuvad nuppude Eelmine, Esita ja Järgmine kõrvale. Kui videol pole eelmist ega järgmist videot, võtavad nende koha esimesed nupud. Nupud kuvatakse ainult videotel, millele need kehtivad."
+    Hint: "Android näitab selle loendi esimesi nuppe, mis mahuvad nupu Esita kõrvale. Nupud kuvatakse ainult videotel, millele need kehtivad, näiteks Eelmine ja Järgmine esitusloendis või järjekorras."
     Playlist: "Esitusloend"
     Single Video: "Üksik video"
     Rewind: "Keri tagasi"
@@ -758,6 +760,10 @@ Settings:
       Tooltip: Tavalise kestuse nägemiseks vii kursor pisipildi kohale. Kui kanalil on oma salvestatud kiirus, kasutatakse seda, ja muusika arvestatakse tavakiirusel.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
+    Google TV Videos:
+      Label: 'Ava Google TV videod OpenTubeX-is'
+      Description: 'Eemaldab sellest telerist YouTube''i rakenduse ja selle andmed ning lisab abirakenduse, et avakuva videod avaneksid siin.'
+      Tooltip: 'Kui sinu teler ei luba YouTube''i eemaldada või mõnel teisel profiilil on YouTube veel alles, ei saa sa seda sisse lülitada. YouTube''i tagasi saamiseks lülita see välja ja paigalda YouTube uuesti.'
     Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
       Language and Region: Keel ja piirkond
@@ -1166,7 +1172,7 @@ Settings:
     Swipe Up or Down to Enter or Exit Fullscreen: 'Täisekraanile minemiseks või sealt väljumiseks nipsa üles või alla'
     Upcoming Videos to Preload: "Eellaaditavate videote arv"
     Upcoming RSS Episodes to Preload: "Eellaaditavate RSS-episoodide arv"
-    Ignore System Rotation Lock for Fullscreen: Eira täisekraani jaoks süsteemi pööramislukku
+    Ignore System Rotation Lock for Fullscreen: Pööra täisekraanile ka siis, kui automaatne pööramine on välja lülitatud
     Keep Status Bar Hidden in Fullscreen: "Hoia olekuriba täisekraanil peidus"
     Swipe Left or Right to Seek in Fullscreen: Täisekraanil kerimiseks pühkige vasakule või paremale
     Show Swipe to Seek Preview: Näita pühkimisega kerimise eelvaadet
@@ -1193,6 +1199,8 @@ Settings:
     Timestamp Notes:
       Enable: "Luba ajatempliga märkmed"
       Show Notes: "Näita märkmeid"
+    Fast-Forward Interval: "Edasikerimise välp"
+    Rewind Interval: "Tagasikerimise välp"
     Double-Tap the Sides to Skip: "Kerimiseks topeltpuuduta video külgi"
     Double-Tap With Two Fingers to Skip Chapters: "Peatükkide vahetamiseks topeltpuuduta kahe sõrmega"
     Player Controls:
@@ -1698,6 +1706,8 @@ Settings:
       Playlist Actions: Esitusloendi toimingud
     Show Watch Dates: Näita vaatamise kuupäevi
     Minimum Views in Search Results: Minimaalne vaatamiste arv otsingutulemustes
+    Minimum Views in Recommendations: "Minimaalne vaatamiste arv soovitustes"
+    Minimum Views in Recommendations Description: "Peidab avalehel ja jaotises Järgmisena vähemate vaatamistega soovitatud videod, välja arvatud tellitud kanalite omad."
     Level:
       Level: "Peida segavad elemendid"
       Description: "Kerge peidab soovitused. Range peidab lisaks kommentaarid, otsevestluse, vaatamiste, meeldimiste ja tellijate arvu ning Shortsid."
@@ -2514,6 +2524,7 @@ Video:
       Positions: '{count} asukoht | {count} asukohta'
       Nothing to undo: Pole midagi tagasi võtta
       Nothing to redo: Pole midagi uuesti teha
+      Forget: Unusta
     Zoom:
       Zoom: Suurendus
       'Off': 'Väljas'
@@ -2798,6 +2809,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopeeri {service} link ilma esitusloendita"
   Context Menu: Kontekstimenüü
   Select All: Vali kõik
+  Paste and Search: Aseta ja otsi
   Save Image As…: Salvesta pilt nimega…
   Copy Image: Kopeeri pilt
   Copy Image Address: Kopeeri pildi aadress
@@ -3099,7 +3111,7 @@ Tooltips:
     Upcoming Videos to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele videotele, mida saab järgmisena esitada. Vaatamisjärjekord on esitusloenditest ja soovitustest tähtsam."
     Upcoming RSS Episodes to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele RSS-episoodidele, mida saab järgmisena vaatamisjärjekorrast või esitusloendist esitada, et need algaksid kiiremini. Taskuhäälingu majutajad võivad iga eellaaditud episoodi lugeda allalaadimiseks."
     Concurrent Preloads: Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet.
-    Ignore System Rotation Lock for Fullscreen: Pööra seadet füüsiliselt täisekraani avamiseks ja sulgemiseks ka siis, kui Androidi automaatne pööramine on välja lülitatud.
+    Ignore System Rotation Lock for Fullscreen: Kasutab täisekraani avamiseks ja sulgemiseks seadme pööramisandurit.
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
     Pause Preloading on Metered Networks: Peatab järgmiste videote ja RSS-episoodide eellaadimise mobiilse andmeside ja muude mahupiiranguga võrkude korral.
@@ -3148,6 +3160,7 @@ Tooltips:
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Mõlemal juhul ei saada need teavitusi. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
+    Minimum Views in Recommendations: "Automaatesitus jätab need samuti vahele. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
     Hidden Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates, soovitustes ega tellimustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
     Hide Playlist Actions: Peidab kogu rakenduses toimingud Lisa esitusloendisse, kiirjärjehoidja ja nende kiirklahvid ning esitusloendite salvestamise ja kopeerimise. Kohanda navigeerimist näitab või peidab esitusloendite lehe.
@@ -3346,12 +3359,15 @@ Downloads:
   Open Downloads: Ava allalaadimised
   No Downloads: Allalaadimisi veel pole
   No Downloads Description: Alustatud allalaadimised kuvatakse siin.
+  Clean Up List: Korrasta loend
   Clear Failed Canceled Skipped And Missing: Eemalda nurjunud, tühistatud, vahele jäetud ja puuduvad allalaadimised
   Clear From List: Eemalda loendist
   Show in Folder: Kuva kaustas
   Share: Jaga
   Open With: Ava rakendusega…
   Play Download: Esita allalaaditud fail
+  Play All: Esita kõik
+  Play From Here: Esita siit alates
   Retry Download: Proovi allalaadimist uuesti
   Pause Download: Peata allalaadimine
   Resume Download: Jätka allalaadimist
@@ -3402,6 +3418,7 @@ Downloads:
   Subtitle Languages: Subtiitrite keeled
   Subtitle Languages Help: 'Komadega eraldatud yt-dlp keelevalijad, näiteks: en.*,de.*'
   No Subtitles Available: Subtiitreid pole saadaval
+  Details Not Loaded: Vorminguid, failisuurusi ja subtiitrite keeli ei saanud laadida.
   Audio Track:
     Original: '{language} (originaal)'
     Dubbed: '{language} (dubleeritud)'
@@ -3490,6 +3507,14 @@ Downloads:
     Subtitles Format: Subtiitrid - {format}
   Waiting for Unmetered Network: "Ootab mahupiiranguta võrku"
   Waiting for Charging: "Ootab laadijat"
+  Select Downloads: 'Vali allalaadimised'
+  Remove Files: 'Eemalda failid'
+  Remove Files Confirmation: 'Kas eemaldada {count} allalaadimise failid? | Kas eemaldada {count} allalaadimise failid?'
+  Remove Files Choice: 'Teisalda need seadme prügikasti, kust saad need taastada, või kustuta jäädavalt.'
+  Remove Files Permanently Warning: 'Allalaaditud failid kustutatakse jäädavalt.'
+  Downloads Without Removable Files Stay: 'Valitud allalaadimised, millel pole faile, mida rakendus saab eemaldada, jäävad loendisse.'
+  Remove Files Failed: 'Kõiki faile ei õnnestunud eemaldada.'
+  Cleared Files Stay: 'Allalaaditud failid jäävad sinu seadmesse.'
   Remove File Failed: Allalaaditud faili eemaldamine nurjus.
   Removed Listened Episode: „{title}“ allalaadimine eemaldati pärast kuulamist
   Removed Watched Video: „{title}“ allalaadimine eemaldati pärast vaatamist
@@ -3659,6 +3684,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Loo töölauale otsetee
+  Play File: 'Esita rakendusega {appName}'
+  Queue File: 'Lisa {appName} järjekorda'
 Older Version Changes:
   Message: "OpenTubeXi vanemas versioonis tehtud muudatused rakendati sinu kogule."
   Backup: "Sinu kogu iga muutunud osa varundati kõigepealt sinu profiilikausta."
@@ -3728,8 +3755,14 @@ Yattee Fallback Warning: See päring läheb sinu seadistatud Yattee serverist m�
 App Update:
   Permission Denied: Uuenduse paigaldamiseks luba OpenTubeX-il tundmatuid rakendusi installida.
   Install Failed: 'Android ei saanud uuendust paigaldada: {error}'
+  Preparing: Uuenduse ettevalmistamine…
+  Ready: Uuendus on paigaldamiseks valmis. OpenTubeX taaskäivitub selle lõpuleviimiseks.
+  Restart and Update: Taaskäivita ja uuenda
+  Prepare Failed: 'Uuendust ei saanud ette valmistada: {error}'
+  Not Installed: Viimast uuendust ei paigaldatud. Proovi uuesti või laadi see alla veebisaidist.
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
+Install OpenTubeX: 'YouTube''i linkide avamiseks paigalda OpenTubeX.'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
 Donation Notice: 'Kas OpenTubeX meeldib teile? See on tasuta ja reklaamivaba. Annetus aitab rahastada selle arendamist. See on ühekordne teade ega ilmu pärast sulgemist uuesti.'
 Native Alpha Notice: 'Proovige uut Androidi omarakendust OpenTubeX Alpha. See paigaldatakse eraldi, nii et saate selle rakenduse alles jätta. Teie tagasiside aitab selle valmis saada.'
@@ -4085,3 +4118,20 @@ Search Bar:
   Playlists Saved: '{count} esitusloend salvestatud | {count} esitusloendit salvestatud'
   Search Platform: Otsi platvormilt {platform} või ava aadress
   Search All Platforms: Otsi kõigilt platvormidelt või ava aadress
+Local Files:
+  No Sound: 'See fail esitatakse ilma helita. Selle helivorming ei ole toetatud.'
+  No Picture: 'See fail esitatakse ilma pildita. Selle videovorming ei ole toetatud.'
+  Open File: 'Ava fail'
+  Description: 'Failid jäävad sellesse seadmesse ega ilmu kunagi sinu ajalukku.'
+  Choose Files: 'Vali failid'
+  Choose File: 'Vali fail'
+  Open Folder: 'Ava kaust'
+  Recent Files: 'Hiljutised failid'
+  Clear Recent Files: 'Tühjenda hiljutised failid'
+  No Media Files: 'Video- ega helifaile ei leitud'
+  Blocked by Flatpak: 'Flatpaki liivakast blokeerib juurdepääsu neile failidele. Vali need siin, et seda lubada.'
+  File Gone: 'See fail pole enam saadaval. Vali see uuesti, et esitust jätkata.'
+  Cannot Play: 'Seda faili ei saa esitada. Selle vorming ei pruugi olla toetatud.'
+  Media Files: 'Video- ja helifailid'
+  All Files: 'Kõik failid'
+  Drop Files: 'Lohista failid siia, et neid esitada'

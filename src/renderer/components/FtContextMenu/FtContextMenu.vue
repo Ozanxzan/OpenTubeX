@@ -568,6 +568,15 @@ async function open(event) {
     const copyIndex = result.items.findIndex(item => /^Context Menu\.Copy (?:YouTube )?Links?$/.test(item.labelKey))
     result.items.splice(copyIndex + 1, 0, deviceMenuItem)
   }
+  if (event.target instanceof Element && event.target.matches('.topNav .searchInput .ft-input')) {
+    const pasteIndex = result.items.findIndex(item => item.labelKey === 'Paste')
+    result.items.splice(pasteIndex + 1, 0, {
+      label: t('Context Menu.Paste and Search'),
+      icon: ['fas', 'magnifying-glass'],
+      enabled: true,
+      run: () => window.dispatchEvent(new Event('opentubex:paste-and-search')),
+    })
+  }
   if (request !== openRequest || (result.items.length === 0 && !channel)) return
 
   touchFriendly.value = false
@@ -933,6 +942,8 @@ async function positionSubmenu(eventOrContainer) {
     ? eventOrContainer
     : eventOrContainer.currentTarget
   const submenu = container.querySelector(':scope > .submenu')
+  // Narrow windows show it below its entry instead, where its rows keep their order.
+  if (getComputedStyle(submenu).position === 'static') return
   const request = openRequest
   const opensAtStart = submenusOpenStart.value
   // Fly-outs follow the pointer's side, physically in both text directions.
@@ -993,6 +1004,7 @@ function positionOpenSubmenu() {
 /**
  * Entries with their own action run it, like the download entry opening the
  * download prompt. Touch has no hover, so a tap opens their submenu instead.
+ * Keys and gamepads, whose clicks have no count, move into the submenu.
  * @param {object} item
  * @param {MouseEvent} event
  */
@@ -1001,7 +1013,15 @@ function openSubmenuOrRun(item, event) {
     execute(item)
     return
   }
-  event.currentTarget.focus()
+  if (event.detail === 0) focusSubmenu(event.currentTarget)
+  else event.currentTarget.focus()
+}
+
+/** @param {HTMLElement} opener The entry that shows the submenu */
+function focusSubmenu(opener) {
+  const submenu = opener.parentElement.querySelector(':scope > .submenu')
+  const target = submenu.querySelector('button[data-near-anchor]:enabled') ?? submenu.querySelector('button:enabled')
+  target?.focus()
 }
 
 async function execute(item) {
@@ -1092,16 +1112,17 @@ function handleKeydown(event) {
   const focused = document.activeElement
   const submenu = focused?.closest('.submenu')
   const rtl = document.body.dir === 'rtl'
-  const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
-  const backward = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')
+  // A TV remote's arrows follow the side that the fly-out shows on.
+  const flyoutSide = store.getters.getTelevision ? focused?.closest('.submenuContainer')?.classList : undefined
+  const opensLeft = flyoutSide?.contains('submenuOpenStart') || (rtl && !flyoutSide?.contains('submenuOpenEnd'))
+  const forward = event.key === (opensLeft ? 'ArrowLeft' : 'ArrowRight')
+  const backward = event.key === (opensLeft ? 'ArrowRight' : 'ArrowLeft')
   if (submenu && backward) {
     submenu.parentElement.querySelector(':scope > button').focus()
     return
   }
   if (forward && menuRef.value?.contains(focused) && focused.getAttribute('aria-haspopup') === 'menu') {
-    const submenuEl = focused.parentElement.querySelector('.submenu')
-    const targetButton = submenuEl?.querySelector('button[data-near-anchor]:enabled')
-    ;(targetButton ?? submenuEl?.querySelector('button:enabled'))?.focus()
+    focusSubmenu(focused)
     return
   }
   const row = focused?.closest('.tabQuickActions, .tabColorPalette')

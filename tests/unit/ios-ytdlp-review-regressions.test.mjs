@@ -9,6 +9,7 @@ import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../../s
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 import { isKickUrl } from '../../src/kickUrls.js'
 import { isVideoId } from '../../src/sharedUtils.js'
+import { addBilibiliStreamMirrors } from '../../src/bilibiliStreamMirrors.js'
 
 const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
@@ -187,6 +188,7 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
+    addBilibiliStreamMirrors,
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
   })
@@ -253,6 +255,7 @@ test('iOS native subtitle registration retains translated and authored track ide
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
+    addBilibiliStreamMirrors,
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
   })
@@ -316,6 +319,7 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
+    addBilibiliStreamMirrors,
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
   })
@@ -371,6 +375,7 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
+    addBilibiliStreamMirrors,
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
   })

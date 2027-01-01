@@ -409,6 +409,8 @@ User Playlists:
   Shuffle videos by default: "پخش تصادفی ویدیوها به‌صورت پیش‌فرض"
   Remove videos once watched: "حذف ویدیوها پس از تماشا"
   Remove videos once watched Tooltip: "وقتی این فهرست پخش را پخش می‌کنید، هر ویدیو به‌محض رسیدن به آستانهٔ حذف از آن حذف می‌شود."
+  Also remove videos watched elsewhere: "حذف هنگام پخش در خارج از این فهرست پخش هم"
+  Also remove videos watched elsewhere Tooltip: "ویدیو را حتی وقتی از جای دیگری مانند تاریخچه، جستجو یا فهرست پخشی دیگر پخش می‌کنید، از این فهرست پخش حذف می‌کند."
   Use global watched threshold: "استفاده از آستانهٔ سراسری درصد تماشاشده"
   Use global watched threshold Tooltip: "ویدیوها را به‌محض رسیدن به آستانهٔ درصد تماشاشدهٔ تعیین‌شده در تنظیمات حریم خصوصی حذف می‌کند."
   Removal threshold: "آستانهٔ حذف"
@@ -607,7 +609,7 @@ Settings:
     Customize: "سفارشی‌سازی اعلان رسانه"
     Add Button: "افزودن دکمه"
     Empty: "هیچ دکمهٔ اضافه‌ای انتخاب نشده است"
-    Hint: "Android نخستین دکمه‌هایی را که کنار «قبلی»، «پخش» و «بعدی» جا می‌شوند نشان می‌دهد. وقتی ویدیو ویدیوی قبلی یا بعدی نداشته باشد، نخستین دکمه‌ها جای آن‌ها را می‌گیرند. دکمه‌ها فقط در ویدیوهایی نمایش داده می‌شوند که به آن‌ها مربوط باشند."
+    Hint: "Android نخستین دکمه‌های این فهرست را که کنار «پخش» جا می‌شوند نشان می‌دهد. دکمه‌ها فقط در ویدیوهایی نمایش داده می‌شوند که به آن‌ها مربوط باشند، مانند «قبلی» و «بعدی» در فهرست پخش یا صف."
     Playlist: "فهرست پخش"
     Single Video: "ویدیوی تکی"
     Rewind: "عقب بردن"
@@ -914,6 +916,10 @@ Settings:
       Tooltip: برای دیدن مدت‌زمان عادی، نشانگر را روی تصویر بندانگشتی ببرید. اگر کانالی سرعت ذخیره‌شدهٔ خودش را داشته باشد، همان به کار می‌رود و موسیقی با سرعت عادی حساب می‌شود.
     Haptic Feedback: بازخورد لمسی
     Ignore System Haptics Setting: نادیده گرفتن تنظیم بازخورد لمسی سیستم
+    Google TV Videos:
+      Label: 'باز کردن ویدیوهای Google TV در OpenTubeX'
+      Description: 'برنامهٔ YouTube و داده‌های آن را از این تلویزیون حذف و یک برنامهٔ کمکی اضافه می‌کند تا ویدیوهای صفحهٔ اصلی اینجا باز شوند.'
+      Tooltip: 'اگر تلویزیون شما اجازهٔ حذف YouTube را نمی‌دهد یا نمایهٔ دیگری در آن هنوز YouTube دارد، نمی‌توانید این را روشن کنید. برای بازگرداندن YouTube، این را خاموش کنید و سپس YouTube را دوباره نصب کنید.'
     Share Menu Playlist: فهرست پخش برای ویدیوهای اشتراک‌گذاری‌شده
     Sections:
       Language and Region: زبان و منطقه
@@ -1341,7 +1347,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "تعداد قسمت‌های RSS برای پیش‌بارگیری"
     Concurrent Preloads: "پیش‌بارگذاری‌های هم‌زمان"
     Concurrent Preloads Description: بیشترین تعداد فرایندهای yt-dlp که برای پیش‌بارگذاری هم‌زمان ویدیوها و قسمت‌های RSS استفاده می‌شوند.
-    Ignore System Rotation Lock for Fullscreen: نادیده گرفتن قفل چرخش سیستم برای تمام‌صفحه
+    Ignore System Rotation Lock for Fullscreen: چرخش به تمام‌صفحه حتی وقتی چرخش خودکار خاموش است
     Keep Status Bar Hidden in Fullscreen: "پنهان نگه داشتن نوار وضعیت در حالت تمام‌صفحه"
     Swipe Left or Right to Seek in Fullscreen: برای جلو یا عقب بردن در حالت تمام‌صفحه، به چپ یا راست بکشید
     Show Swipe to Seek Preview: نمایش پیش‌نمایش هنگام جلو و عقب بردن با کشیدن
@@ -1365,6 +1371,8 @@ Settings:
     Timestamp Notes:
       Enable: "فعال‌سازی یادداشت‌های مهر زمانی"
       Show Notes: "نمایش یادداشت‌ها"
+    Fast-Forward Interval: "بازه زمانی جلو بردن"
+    Rewind Interval: "بازه زمانی عقب بردن"
     Double-Tap the Sides to Skip: "دو ضربه روی کناره‌های ویدیو برای پرش"
     Double-Tap With Two Fingers to Skip Chapters: "دو ضربه با دو انگشت برای رد شدن از فصل‌ها"
     Player Controls:
@@ -1872,6 +1880,8 @@ Settings:
       Playlist Actions: کارهای فهرست پخش
     Show Watch Dates: نمایش تاریخ تماشا
     Minimum Views in Search Results: حداقل بازدید در نتایج جستجو
+    Minimum Views in Recommendations: "حداقل بازدید در پیشنهادها"
+    Minimum Views in Recommendations Description: "ویدیوهای پیشنهادی با بازدید کمتر را در صفحه اصلی و بخش «تا بعدی» پنهان می‌کند، به‌جز ویدیوهای کانال‌های دنبال‌شده."
     Level:
       Level: "پنهان کردن عوامل حواس‌پرتی"
       Description: "«ملایم» پیشنهادها را پنهان می‌کند. «سخت‌گیرانه» همچنین نظرات، گفت‌وگوی زنده، تعداد بازدیدها، پسندها و مشترکان، و Shorts را پنهان می‌کند."
@@ -2731,6 +2741,7 @@ Video:
       Positions: '{count} موقعیت | {count} موقعیت'
       Nothing to undo: چیزی برای واگرد وجود ندارد
       Nothing to redo: چیزی برای ازنو وجود ندارد
+      Forget: فراموش‌کردن
     Zoom:
       Zoom: بزرگ‌نمایی
       'Off': 'خاموش'
@@ -3024,6 +3035,7 @@ Context Menu:
   Copy {service} link without playlist: "کپی پیوند {service} بدون فهرست پخش"
   Context Menu: منوی زمینه
   Select All: انتخاب همه
+  Paste and Search: جای‌گذاری و جست‌وجو
   Save Image As…: ذخیرهٔ تصویر به‌عنوان…
   Copy Image: کپی تصویر
   Copy Image Address: کپی نشانی تصویر
@@ -3328,7 +3340,7 @@ Tooltips:
     Upcoming Videos to Preload: "نشانی‌های جریان yt-dlp را برای حداکثر همین تعداد ویدیویی که می‌توانند بعداً پخش شوند دریافت و ذخیره می‌کند. صف تماشا بر فهرست‌های پخش و پیشنهادها اولویت دارد."
     Upcoming RSS Episodes to Preload: "نشانی‌های جریان yt-dlp را برای حداکثر همین تعداد قسمت RSS که می‌توانند بعداً از صف تماشا یا یک فهرست پخش پخش شوند دریافت و ذخیره می‌کند تا زودتر شروع شوند. میزبان‌های پادکست ممکن است هر قسمت پیش‌بارگیری‌شده را یک بارگیری حساب کنند."
     Concurrent Preloads: مقادیر بالاتر از پردازنده، حافظه و پهنای باند شبکه بیشتری استفاده می‌کنند.
-    Ignore System Rotation Lock for Fullscreen: با چرخاندن فیزیکی دستگاه وارد حالت تمام‌صفحه شوید یا از آن خارج شوید، حتی وقتی چرخش خودکار اندروید خاموش است.
+    Ignore System Rotation Lock for Fullscreen: از حسگر چرخش دستگاه برای ورود به حالت تمام‌صفحه و خروج از آن استفاده می‌کند.
     Keep Status Bar Hidden in Fullscreen: "نوار وضعیت فقط هنگام کشیدن انگشت از لبهٔ صفحه نمایش داده شود و پس از لحظه‌ای دوباره پنهان شود. ضربه زدن روی پخش‌کننده دیگر آن را نشان نمی‌دهد."
     Ask Before Preloading Large Playlists: "پیش از پیش‌بارگیری همهٔ ویدیوهای فهرست پخشی با بیش از {count} ویدیو، تأیید می‌خواهد."
     Pause Preloading on Metered Networks: پیش‌بارگیری ویدیوها و قسمت‌های RSS بعدی را در دادهٔ تلفن همراه و دیگر شبکه‌های محدود متوقف می‌کند.
@@ -3377,6 +3389,7 @@ Tooltips:
     Blocked Items: پنهان کردن ویدیوها، فهرست‌های پخش و کانال‌هایی را که با فهرست‌های زیر مطابقت دارند حذف می‌کند. تار کردن آن‌ها را تا زمانی که نمایانشان کنید تار نشان می‌دهد. در هر دو حالت، اعلانی برای آن‌ها فرستاده نمی‌شود. نمایش فهرست‌ها را نادیده می‌گیرد.
     Show Watch Dates: زیر ویدیوهای دیده‌شده در فهرست‌های ویدیو نشان می‌دهد آخرین بار چه زمانی آن‌ها را تماشا کرده‌اید.
     Minimum Views in Search Results: "ویدیوهای با بازدید کمتر را از نتایج جستجو پنهان می‌کند. پخش‌های زنده، اولین پخش‌های آینده و ویدیوهای بدون تعداد بازدید نمایان می‌مانند."
+    Minimum Views in Recommendations: "پخش خودکار نیز از آن‌ها رد می‌شود. پخش‌های زنده، اولین پخش‌های آینده و ویدیوهای بدون تعداد بازدید نمایان می‌مانند."
     Hide Subscribed in Up Next: ویدیوهای کانال‌هایی را که دنبال می‌کنید از بخش «تا بعدی» در صفحه تماشا پنهان می‌کند، از جمله پیشنهادهای صفحهٔ پایانی و حالت تمام‌صفحه. پخش خودکار نیز از آن‌ها رد می‌شود.
     Hidden Videos: ویدیوهایی که از منوی خودشان پنهان می‌کنید در نتایج جستجو، پربازدید ها، پر طرفدارترین ها، پیشنهادها و اشتراک‌ها نمایش داده نمی‌شوند. تاریخچه، لیست‌های پخش شما و صفحه‌های کانال همچنان آن‌ها را نشان می‌دهند.
     Hide Playlist Actions: «افزودن به فهرست پخش»، نشانک سریع و میان‌برهای آن‌ها، و ذخیره و رونوشت فهرست‌های پخش را در کل برنامه مخفی می‌کند. «سفارشی‌سازی پیمایش» صفحهٔ فهرست‌های پخش را نشان می‌دهد یا مخفی می‌کند.
@@ -3579,12 +3592,15 @@ Downloads:
   Open Downloads: بازکردن بارگیری‌ها
   No Downloads: هنوز بارگیری‌ای نیست
   No Downloads Description: بارگیری‌هایی که آغاز کنید اینجا نمایش داده می‌شوند.
+  Clean Up List: پاک‌سازی فهرست
   Clear Failed Canceled Skipped And Missing: پاک‌کردن موارد ناموفق، لغوشده، ردشده و ناموجود
   Clear From List: حذف از فهرست
   Show in Folder: نمایش در پوشه
   Share: هم‌رسانی
   Open With: باز کردن با…
   Play Download: پخش فایل بارگیری‌شده
+  Play All: پخش همه
+  Play From Here: پخش از اینجا
   Retry Download: تلاش دوباره برای بارگیری
   Pause Download: مکث بارگیری
   Resume Download: ادامه بارگیری
@@ -3635,6 +3651,7 @@ Downloads:
   Subtitle Languages: زبان‌های زیرنویس
   Subtitle Languages Help: 'انتخابگرهای زبان yt-dlp با جداکننده ویرگول، برای مثال: en.*,de.*'
   No Subtitles Available: زیرنویسی در دسترس نیست
+  Details Not Loaded: قالب‌ها، اندازهٔ فایل‌ها و زبان‌های زیرنویس بارگذاری نشدند.
   Audio Track:
     Original: '{language} (اصلی)'
     Dubbed: '{language} (دوبله)'
@@ -3723,6 +3740,14 @@ Downloads:
     Subtitles Format: زیرنویس - {format}
   Waiting for Unmetered Network: "در انتظار شبکهٔ بدون محدودیت"
   Waiting for Charging: "در انتظار شارژر"
+  Select Downloads: 'انتخاب بارگیری‌ها'
+  Remove Files: 'حذف فایل‌ها'
+  Remove Files Confirmation: 'فایل‌های {count} بارگیری حذف شود؟ | فایل‌های {count} بارگیری حذف شود؟'
+  Remove Files Choice: 'آن‌ها را به زباله‌دان دستگاه منتقل کنید تا بتوانید بازیابی‌شان کنید، یا برای همیشه حذفشان کنید.'
+  Remove Files Permanently Warning: 'فایل‌های بارگیری‌شده برای همیشه حذف می‌شوند.'
+  Downloads Without Removable Files Stay: 'بارگیری‌های انتخاب‌شده‌ای که برنامه نمی‌تواند فایلی از آن‌ها حذف کند در فهرست می‌مانند.'
+  Remove Files Failed: 'حذف همهٔ فایل‌ها ممکن نشد.'
+  Cleared Files Stay: 'فایل‌های بارگیری‌شده در دستگاه شما می‌مانند.'
   Remove File Failed: حذف فایل بارگیری‌شده ممکن نشد.
   Removed Listened Episode: دانلود «{title}» پس از گوش دادن به آن حذف شد
   Removed Watched Video: دانلود «{title}» پس از تماشای آن حذف شد
@@ -3894,6 +3919,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: ایجاد میان‌بر روی دسکتاپ
+  Play File: 'پخش با {appName}'
+  Queue File: 'افزودن به صف {appName}'
 Older Version Changes:
   Title: "تغییرات از نسخهٔ قدیمی‌تر"
   Message: "تغییراتی که در نسخهٔ قدیمی‌تر OpenTubeX انجام داده بودید روی کتابخانهٔ شما اعمال شد."
@@ -3975,10 +4002,16 @@ App Update:
   Download Failed: بارگیری به‌روزرسانی ممکن نبود.
   Verification Failed: به‌روزرسانی بارگیری‌شده از بررسی عبور نکرد، بنابراین نصب نشد.
   Install Failed: 'Android نتوانست به‌روزرسانی را نصب کند: {error}'
+  Preparing: در حال آماده‌سازی به‌روزرسانی…
+  Ready: به‌روزرسانی آمادهٔ نصب است. OpenTubeX برای تکمیل آن دوباره راه‌اندازی می‌شود.
+  Restart and Update: راه‌اندازی مجدد و به‌روزرسانی
+  Prepare Failed: 'آماده‌سازی به‌روزرسانی ممکن نبود: {error}'
+  Not Installed: آخرین به‌روزرسانی نصب نشد. دوباره تلاش کنید یا آن را از سایت بارگیری کنید.
 Intel Build on Apple Silicon: 'شما از نسخهٔ Intel روی مک با Apple silicon استفاده می‌کنید، بنابراین برنامه کندتر اجرا می‌شود. به‌جای آن نسخهٔ Apple silicon را نصب کنید.'
 Download for Apple Silicon: 'بارگیری برای Apple silicon'
 x64 Build on Windows on Arm: 'شما از نسخهٔ x64 روی رایانهٔ Windows با پردازندهٔ Arm استفاده می‌کنید، بنابراین برنامه کندتر اجرا می‌شود. به‌جای آن نسخهٔ Arm64 را نصب کنید.'
 Download for Arm64: 'بارگیری برای Arm64'
+Install OpenTubeX: 'برای باز کردن پیوندهای YouTube، OpenTubeX را نصب کنید.'
 Outdated WebView: 'Android System WebView نسخهٔ {version} برای OpenTubeX خیلی قدیمی است، بنابراین ممکن است بخش‌هایی از برنامه خراب به نظر برسند یا کار نکنند. Android System WebView را به نسخهٔ {minimum} یا جدیدتر به‌روزرسانی کنید، یا در گزینه‌های برنامه‌نویسان پیاده‌سازی جدیدتری از WebView انتخاب کنید.'
 Update WebView: به‌روزرسانی
 Donation Notice: 'از OpenTubeX راضی هستید؟ رایگان و بدون تبلیغات است. کمک مالی شما به تأمین هزینهٔ توسعهٔ آن کمک می‌کند. این پیام فقط یک بار نمایش داده می‌شود و پس از بستن آن دیگر برنمی‌گردد.'
@@ -4332,3 +4365,20 @@ Restart Confirmation:
   Message: 'دانلودهای در حال اجرا: {count}. با این حال OpenTubeX دوباره راه‌اندازی شود؟ | دانلودهای در حال اجرا: {count}. با این حال OpenTubeX دوباره راه‌اندازی شود؟'
 Video Hidden From Lists: ویدیو از جستجو، پیشنهادها و اشتراک‌ها پنهان شد
 Video Shown In Lists Again: ویدیو دوباره در جستجو، پیشنهادها و اشتراک‌ها نمایش داده می‌شود
+Local Files:
+  No Sound: 'این فایل بدون صدا پخش می‌شود. قالب صوتی آن پشتیبانی نمی‌شود.'
+  No Picture: 'این فایل بدون تصویر پخش می‌شود. قالب ویدیویی آن پشتیبانی نمی‌شود.'
+  Open File: 'باز کردن فایل'
+  Description: 'فایل‌ها در همین دستگاه می‌مانند و هرگز در تاریخچهٔ شما نمایش داده نمی‌شوند.'
+  Choose Files: 'انتخاب فایل‌ها'
+  Choose File: 'انتخاب فایل'
+  Open Folder: 'باز کردن پوشه'
+  Recent Files: 'فایل‌های اخیر'
+  Clear Recent Files: 'پاک کردن فایل‌های اخیر'
+  No Media Files: 'هیچ فایل ویدیویی یا صوتی پیدا نشد'
+  Blocked by Flatpak: 'محیط ایزولهٔ Flatpak دسترسی به این فایل‌ها را مسدود می‌کند. برای اجازه دادن، آن‌ها را اینجا انتخاب کنید.'
+  File Gone: 'این فایل دیگر در دسترس نیست. برای ادامهٔ پخش دوباره آن را انتخاب کنید.'
+  Cannot Play: 'این فایل قابل پخش نیست. شاید قالب آن پشتیبانی نشود.'
+  Media Files: 'فایل‌های ویدیویی و صوتی'
+  All Files: 'همهٔ فایل‌ها'
+  Drop Files: 'فایل‌ها را برای پخش اینجا رها کنید'

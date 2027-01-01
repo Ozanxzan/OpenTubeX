@@ -4,7 +4,7 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
 import { boundedText, continuationPage, count, decodeEntities, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
-import { platformFetch, readPlatformResponse } from './request.js'
+import { PlatformChannelNotFoundError, platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
 
@@ -259,30 +259,32 @@ function liveItem(status) {
  * @param {PlatformFetch} fetch
  * @param {string[]} ids
  * @param {AbortSignal} [signal]
- * @returns {Promise<{ rooms: Map<string, any>, failed: Set<string> }>} `failed` holds the
- * channels whose lookup failed, which may be live
+ * @returns {Promise<{ rooms: Map<string, any>, failed: Map<string, unknown> }>} `failed` has the
+ * errors of the channels whose lookup failed, which may be live, by ID
  */
 async function liveStatuses(fetch, ids, signal) {
   /** @type {Map<string, any>} */
   const rooms = new Map()
-  /** @type {Set<string>} */
-  const failed = new Set()
+  /** @type {Map<string, unknown>} */
+  const failed = new Map()
   const batches = []
   for (let start = 0; start < ids.length; start += LIVE_STATUS_BATCH) batches.push(ids.slice(start, start + LIVE_STATUS_BATCH))
   // Bounded like the feed's uploads: thousands of subscriptions would
   // otherwise fire every batch at the live API at once.
   await mapConcurrently(batches, FEED_CONCURRENCY, async (batch) => {
     const query = new URLSearchParams(batch.map(id => ['uids[]', id]))
-    let data
+    let data = null
+    /** @type {unknown} */
+    let failure = new Error('Bilibili returned no live rooms')
     try {
       data = await request(fetch, `${LIVE_API_URL}/room/v1/Room/get_status_info_by_uids?${query}`, signal)
     } catch (error) {
       if (signal?.aborted) throw error
-      data = null
+      failure = error
     }
     // An answer without data is no list of rooms either
     if (data === null) {
-      for (const id of batch) failed.add(id)
+      for (const id of batch) failed.set(id, failure)
       return
     }
     const wanted = new Set(batch)
@@ -727,9 +729,9 @@ const bilibili = {
     const current = []
     /** @type {PlatformItem[]} */
     const items = []
-    /** @type {string[]} */
-    const failed = channels.filter(channel => !isMid(channel.id) || unknownRooms.has(channel.id)).map(channel => channel.id)
-    await mapConcurrently(channels.filter(channel => isMid(channel.id) && !unknownRooms.has(channel.id)), FEED_CONCURRENCY, async (followed) => {
+    const failed = new Map(unknownRooms)
+    for (const { id } of channels) if (!isMid(id)) failed.set(id, new PlatformChannelNotFoundError('Bilibili'))
+    await mapConcurrently(channels.filter(channel => !failed.has(channel.id)), FEED_CONCURRENCY, async (followed) => {
       const room = rooms.get(followed.id)
       const name = boundedText(room?.uname, MAX_DISPLAY_NAME_LENGTH)
       const avatar = image(room?.face, AVATAR_SIZE)
@@ -745,7 +747,7 @@ const bilibili = {
         if (name) current.push(channel)
       } catch (error) {
         if (signal?.aborted) throw error
-        failed.push(followed.id)
+        failed.set(followed.id, error)
       }
     })
     return { channels: current, items, clips: [], failed }

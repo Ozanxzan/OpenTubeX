@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "ערבוב סרטונים כברירת מחדל"
   Remove videos once watched: "הסרת סרטונים לאחר צפייה"
   Remove videos once watched Tooltip: "כשמפעילים את הפלייליסט הזה, כל סרטון מוסר ממנו ברגע שהוא מגיע לסף ההסרה."
+  Also remove videos watched elsewhere: "הסרה גם בהפעלה מחוץ לפלייליסט הזה"
+  Also remove videos watched elsewhere Tooltip: "מסיר סרטון מהפלייליסט הזה גם כשמפעילים אותו ממקום אחר, כמו ההיסטוריה, החיפוש או פלייליסט אחר."
   Use global watched threshold: "שימוש בסף אחוזי הצפייה הכללי"
   Use global watched threshold Tooltip: "מסיר סרטונים ברגע שהם מגיעים לסף אחוזי הצפייה שהוגדר בהגדרות הפרטיות."
   Removal threshold: "סף הסרה"
@@ -584,7 +586,7 @@ Settings:
     Customize: "התאמה אישית של התראת המדיה"
     Add Button: "הוספת כפתור"
     Empty: "לא נבחרו כפתורים נוספים"
-    Hint: "Android מציג את הכפתורים הראשונים שנכנסים לצד ״הקודם״, ״הפעלה״ ו״הבא״. כשאין לסרטון סרטון קודם או הבא, הכפתורים הראשונים תופסים את מקומם. כפתורים מופיעים רק בסרטונים שהם רלוונטיים אליהם."
+    Hint: "Android מציג את הכפתורים הראשונים ברשימה הזו שנכנסים לצד ״הפעלה״. כפתורים מופיעים רק בסרטונים שהם רלוונטיים אליהם, כמו ״הקודם״ ו״הבא״ בפלייליסט או בתור."
     Playlist: "רשימת נגינה"
     Single Video: "סרטון בודד"
     Rewind: "הרצה אחורה"
@@ -891,6 +893,10 @@ Settings:
       Tooltip: יש לרחף מעל תמונה ממוזערת כדי לראות את משך הזמן הרגיל. אם לערוץ יש מהירות שמורה משלו, נעשה שימוש בה, ומוזיקה מחושבת במהירות רגילה.
     Haptic Feedback: משוב רטט
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
+    Google TV Videos:
+      Label: 'פתיחת סרטונים מ-Google TV ב-OpenTubeX'
+      Description: 'מסיר את אפליקציית YouTube ואת הנתונים שלה מהטלוויזיה הזו ומוסיף אפליקציית עזר, כדי שסרטונים ממסך הבית ייפתחו כאן.'
+      Tooltip: 'אם הטלוויזיה שלכם לא מאפשרת להסיר את YouTube, או שבפרופיל אחר בה עדיין יש YouTube, לא ניתן להפעיל זאת. כדי להחזיר את YouTube, כבו זאת והתקינו את YouTube מחדש.'
     Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
     Sections:
       Language and Region: שפה ואזור
@@ -1315,7 +1321,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "מספר פרקי ה־RSS לטעינה מראש"
     Concurrent Preloads: "טעינות מראש במקביל"
     Concurrent Preloads Description: המספר המרבי של תהליכי yt-dlp המשמשים לטעינה מראש של סרטונים ופרקי RSS בו־זמנית.
-    Ignore System Rotation Lock for Fullscreen: התעלמות מנעילת סיבוב המערכת עבור מסך מלא
+    Ignore System Rotation Lock for Fullscreen: סיבוב למסך מלא גם כשהסיבוב האוטומטי כבוי
     Keep Status Bar Hidden in Fullscreen: "השארת שורת המצב מוסתרת במסך מלא"
     Swipe Left or Right to Seek in Fullscreen: החלקה שמאלה או ימינה כדי לדלג במסך מלא
     Show Swipe to Seek Preview: הצגת תצוגה מקדימה בעת דילוג בהחלקה
@@ -1339,6 +1345,8 @@ Settings:
     Timestamp Notes:
       Enable: "הפעלת הערות עם חותמת זמן"
       Show Notes: 'הצגת הערות'
+    Fast-Forward Interval: "משך קפיצה קדימה"
+    Rewind Interval: "משך חזרה אחורה"
     Double-Tap the Sides to Skip: "הקשה כפולה בצדי הסרטון לדילוג"
     Double-Tap With Two Fingers to Skip Chapters: "הקשה כפולה בשתי אצבעות לדילוג בין פרקים"
     Player Controls:
@@ -1846,6 +1854,8 @@ Settings:
       Playlist Actions: פעולות רשימות נגינה
     Show Watch Dates: הצגת תאריכי צפייה
     Minimum Views in Search Results: מספר צפיות מינימלי בתוצאות החיפוש
+    Minimum Views in Recommendations: "מספר צפיות מינימלי בהמלצות"
+    Minimum Views in Recommendations Description: "מסתיר סרטונים מומלצים עם פחות צפיות בדף הבית וב„הסרטון הבא”, למעט סרטונים מערוצים שנרשמת אליהם."
     Level:
       Level: "הסתרת הסחות דעת"
       Description: "קל מסתיר את ההמלצות. מחמיר מסתיר גם את התגובות, הצ׳אט החי, מספרי הצפיות, הלייקים והמנויים, ואת ה־Shorts."
@@ -2694,6 +2704,7 @@ Video:
       Positions: '{count} מיקום | {count} מיקומים | {count} מיקומים'
       Nothing to undo: אין מה לבטל
       Nothing to redo: אין מה לבצע מחדש
+      Forget: הסרה
     Zoom:
       Zoom: תקריב
       'Off': 'כבוי'
@@ -2983,6 +2994,7 @@ Context Menu:
   Copy {service} link without playlist: "העתקת קישור {service} ללא רשימת השמעה"
   Context Menu: תפריט ההקשר
   Select All: בחירת הכול
+  Paste and Search: הדבקה וחיפוש
   Save Image As…: שמירת התמונה בשם…
   Copy Image: העתקת התמונה
   Copy Image Address: העתקת כתובת התמונה
@@ -3284,7 +3296,7 @@ Tooltips:
     Upcoming Videos to Preload: "אחזור ושמירה במטמון של כתובות זרמי yt-dlp עבור עד מספר זה של סרטונים שיכולים להתנגן בהמשך. לתור הצפייה יש עדיפות על רשימות השמעה והמלצות."
     Upcoming RSS Episodes to Preload: "אחזור ושמירה במטמון של כתובות זרמי yt-dlp עבור עד מספר זה של פרקי RSS שיכולים להתנגן בהמשך מתור הצפייה או מרשימת השמעה, כדי שיתחילו מהר יותר. שירותי אחסון פודקאסטים עשויים לספור כל פרק שנטען מראש כהורדה."
     Concurrent Preloads: ערכים גבוהים יותר משתמשים ביותר מעבד, זיכרון ורוחב פס רשת.
-    Ignore System Rotation Lock for Fullscreen: סובבו את המכשיר כדי להיכנס למסך מלא ולצאת ממנו, גם כשהסיבוב האוטומטי של Android כבוי.
+    Ignore System Rotation Lock for Fullscreen: משתמש בחיישן הסיבוב של המכשיר כדי להיכנס למסך מלא ולצאת ממנו.
     Keep Status Bar Hidden in Fullscreen: "הצגת שורת המצב רק בהחלקה מקצה המסך, והסתרתה שוב לאחר רגע. הקשה על הנגן כבר לא מציגה אותה."
     Ask Before Preloading Large Playlists: "מבקש אישור לפני טעינה מראש של כל הסרטונים בפלייליסט עם יותר מ־{count} סרטונים."
     Pause Preloading on Metered Networks: משהה את הטעינה מראש של הסרטונים ופרקי ה־RSS הבאים בחבילת גלישה סלולרית וברשתות אחרות עם הגבלת נתונים.
@@ -3333,6 +3345,7 @@ Tooltips:
     Blocked Items: הסתרה מסירה סרטונים, רשימות השמעה וערוצים שתואמים לרשימות שלהלן. טשטוש מציג אותם מטושטשים עד שחושפים אותם. בשני המקרים לא נשלחות עליהם התראות. הצגה מתעלמת מהרשימות.
     Show Watch Dates: מציג מתחת לסרטונים שנצפו ברשימות הסרטונים מתי צפית בהם לאחרונה.
     Minimum Views in Search Results: "מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
+    Minimum Views in Recommendations: "גם ההפעלה האוטומטית מדלגת עליהם. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
     Hide Subscribed in Up Next: מסתיר סרטונים מערוצים שנרשמת אליהם ב„הסרטון הבא” בדף הצפייה, כולל ההמלצות במסך הסיום ובמסך מלא. גם ההפעלה האוטומטית מדלגת עליהם.
     Hidden Videos: סרטונים שהסתרת מהתפריט שלהם לא מופיעים בתוצאות החיפוש, בסרטונים החמים, ב„הכי פופולרי”, בהמלצות ובמינויים. ההיסטוריה, רשימות ההשמעה שלך ודפי הערוצים עדיין מציגים אותם.
     Hide Playlist Actions: מסתיר את „הוספה לרשימת נגינה”, הסימנייה המהירה וקיצורי המקשים שלהן, וכן שמירה והעתקה של רשימות נגינה בכל היישום. „התאמה אישית של הניווט” מציגה או מסתירה את עמוד רשימות הנגינה.
@@ -3535,12 +3548,15 @@ Downloads:
   Open Downloads: פתיחת ההורדות
   No Downloads: אין הורדות עדיין
   No Downloads Description: הורדות שתתחילו יופיעו כאן.
+  Clean Up List: ניקוי הרשימה
   Clear Failed Canceled Skipped And Missing: ניקוי הורדות שנכשלו, בוטלו, דולגו או חסרות
   Clear From List: הסרה מהרשימה
   Show in Folder: הצגה בתיקייה
   Share: שיתוף
   Open With: פתיחה באמצעות…
   Play Download: הפעלת הקובץ
+  Play All: ניגון הכול
+  Play From Here: ניגון מכאן
   Retry Download: ניסיון הורדה נוסף
   Pause Download: השהיית ההורדה
   Resume Download: המשך ההורדה
@@ -3591,6 +3607,7 @@ Downloads:
   Subtitle Languages: שפות כתוביות
   Subtitle Languages Help: 'בוררי שפה של yt-dlp, מופרדים בפסיקים, לדוגמה: en.*,de.*'
   No Subtitles Available: אין כתוביות זמינות
+  Details Not Loaded: לא ניתן לטעון את הפורמטים, גודלי הקבצים ושפות הכתוביות.
   Audio Track:
     Original: '{language} (מקורי)'
     Dubbed: '{language} (מדובב)'
@@ -3679,6 +3696,14 @@ Downloads:
     Subtitles Format: כתוביות - {format}
   Waiting for Unmetered Network: "ממתין לרשת ללא הגבלת נתונים"
   Waiting for Charging: "ממתין למטען"
+  Select Downloads: 'בחירת הורדות'
+  Remove Files: 'הסרת קבצים'
+  Remove Files Confirmation: 'להסיר את הקבצים של הורדה אחת ({count})? | להסיר את הקבצים של {count} הורדות? | להסיר את הקבצים של {count} הורדות?'
+  Remove Files Choice: 'העבירו אותם לאשפה במכשיר, שממנה אפשר לשחזר אותם, או מחקו אותם לצמיתות.'
+  Remove Files Permanently Warning: 'הקבצים שהורדו יימחקו לצמיתות.'
+  Downloads Without Removable Files Stay: 'הורדות שנבחרו ואין להן קבצים שהאפליקציה יכולה להסיר נשארות ברשימה.'
+  Remove Files Failed: 'לא ניתן היה להסיר את כל הקבצים.'
+  Cleared Files Stay: 'הקבצים שהורדו נשארים במכשיר.'
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
   Removed Listened Episode: ההורדה של "{title}" הוסרה לאחר שהאזנת לו
   Removed Watched Video: ההורדה של "{title}" הוסרה לאחר שצפית בו
@@ -3864,6 +3889,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: יצירת קיצור דרך בשולחן העבודה
+  Play File: 'ניגון באמצעות {appName}'
+  Queue File: 'הוספה לתור של {appName}'
 Older Version Changes:
   Title: "שינויים מגרסה ישנה יותר"
   Message: "שינויים שביצעת בגרסה ישנה יותר של OpenTubeX הוחלו על הספרייה שלך."
@@ -3945,10 +3972,16 @@ App Update:
   Download Failed: לא ניתן היה להוריד את העדכון.
   Verification Failed: העדכון שהורד לא עבר אימות ולכן לא הותקן.
   Install Failed: 'ל־Android לא הייתה אפשרות להתקין את העדכון: {error}'
+  Preparing: העדכון בהכנה…
+  Ready: העדכון מוכן להתקנה. OpenTubeX תופעל מחדש כדי להשלים אותו.
+  Restart and Update: הפעלה מחדש ועדכון
+  Prepare Failed: 'לא ניתן היה להכין את העדכון: {error}'
+  Not Installed: העדכון האחרון לא הותקן. אפשר לנסות שוב או להוריד אותו מהאתר.
 Intel Build on Apple Silicon: 'אתם משתמשים בגרסת Intel ב־Mac עם Apple silicon, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Apple silicon.'
 Download for Apple Silicon: 'הורדה עבור Apple silicon'
 x64 Build on Windows on Arm: 'אתם משתמשים בגרסת x64 במחשב Windows עם מעבד Arm, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Arm64.'
 Download for Arm64: 'הורדה עבור Arm64'
+Install OpenTubeX: 'התקינו את OpenTubeX כדי לפתוח קישורי YouTube.'
 Outdated WebView: 'Android System WebView {version} ישן מדי עבור OpenTubeX, ולכן חלקים מהאפליקציה עלולים להיראות שבורים או לא לעבוד. יש לעדכן את Android System WebView לגרסה {minimum} ומעלה, או לבחור הטמעת WebView חדשה יותר באפשרויות למפתחים.'
 Update WebView: עדכון
 Donation Notice: 'נהנים מ-OpenTubeX? האפליקציה חינמית וללא פרסומות. תרומה עוזרת לממן את הפיתוח שלה. זוהי הודעה חד־פעמית והיא לא תחזור אחרי שתסגרו אותה.'
@@ -4302,3 +4335,20 @@ Restart Confirmation:
   Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'
 Video Hidden From Lists: הסרטון הוסתר מהחיפוש, מההמלצות ומהמינויים
 Video Shown In Lists Again: הסרטון מוצג שוב בחיפוש, בהמלצות ובמינויים
+Local Files:
+  No Sound: 'הקובץ הזה מתנגן ללא קול. פורמט השמע שלו לא נתמך.'
+  No Picture: 'הקובץ הזה מתנגן ללא תמונה. פורמט הווידאו שלו לא נתמך.'
+  Open File: 'פתיחת קובץ'
+  Description: 'הקבצים נשארים במכשיר הזה ואף פעם לא מופיעים בהיסטוריה שלך.'
+  Choose Files: 'בחירת קבצים'
+  Choose File: 'בחירת קובץ'
+  Open Folder: 'פתיחת תיקייה'
+  Recent Files: 'קבצים אחרונים'
+  Clear Recent Files: 'ניקוי הקבצים האחרונים'
+  No Media Files: 'לא נמצאו קובצי וידאו או שמע'
+  Blocked by Flatpak: 'ארגז החול של Flatpak חוסם את הגישה לקבצים האלה. יש לבחור אותם כאן כדי לאפשר אותה.'
+  File Gone: 'הקובץ הזה כבר לא זמין. יש לבחור אותו שוב כדי להמשיך בניגון.'
+  Cannot Play: 'אי אפשר לנגן את הקובץ הזה. ייתכן שהפורמט שלו לא נתמך.'
+  Media Files: 'קובצי וידאו ושמע'
+  All Files: 'כל הקבצים'
+  Drop Files: 'יש לשחרר קבצים כאן כדי לנגן אותם'

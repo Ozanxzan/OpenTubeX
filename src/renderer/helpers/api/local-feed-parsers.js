@@ -6,6 +6,7 @@ import { isCollaborativeVideoAuthor, parseLocalCollaboratorItems } from '../vide
 import { getThumbnailPreviewUrl } from '../thumbnailPreview.js'
 import { removeTrackingParameters } from '../../../trackingParameters.js'
 import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
+import { isEndlessMix } from '../playlists.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
 import { boundEntryTextValue, boundInvidiousEntryText, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers.js'
 import { MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
@@ -1133,7 +1134,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
         // Filter out mixes without playlist pages (we don't support watch page-only mixes)
         // https://wiki.archiveteam.org/index.php/YouTube/Technical_details#Playlists
-        if (!playlistId || (playlistId.startsWith('RD') && !playlistId.startsWith('RDCL'))) {
+        if (!playlistId || isEndlessMix(playlistId)) {
           return null
         }
 

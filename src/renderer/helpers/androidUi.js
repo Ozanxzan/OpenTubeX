@@ -52,8 +52,16 @@ export const observeAndroidDisplayRotation = createAndroidRotationObserver(callb
   ScreenOrientation.addListener('screenOrientationChange', ({ type }) => callback(type.startsWith('landscape')))
 )
 
+let deviceLandscape = null
+
+/** How the device was held at the last reading of observeAndroidDeviceRotation, null before the first one. */
+export const isAndroidDeviceLandscape = () => deviceLandscape
+
 export const observeAndroidDeviceRotation = createAndroidRotationObserver(
-  callback => AndroidUi.addListener('deviceRotationChange', ({ landscape }) => callback(landscape)),
+  callback => AndroidUi.addListener('deviceRotationChange', ({ landscape }) => {
+    deviceLandscape = landscape
+    callback(landscape)
+  }),
   enabled => AndroidUi.setDeviceRotationEnabled({ enabled })
 )
 
@@ -388,6 +396,19 @@ export function changeAndroidBatteryExemption(exempt) {
 }
 
 /**
+ * Whether the bridge app takes the place of the YouTube app for TVs, and whether it can, see YouTubeBridgeActivity.java.
+ * @returns {Promise<{ installed: boolean, available: boolean }>}
+ */
+export function getAndroidYouTubeBridge() {
+  return AndroidUi.getYouTubeBridge()
+}
+
+/** Opens the system's dialogs, where the user decides. */
+export function changeAndroidYouTubeBridge(enabled) {
+  return AndroidUi.changeYouTubeBridge({ enabled })
+}
+
+/**
  * Whether Android runs on a TV or a TV box whose remote has been used, see Television.java.
  * @returns {Promise<boolean>}
  */
@@ -549,4 +570,13 @@ export function setAndroidSystemBarsBackground(color, followSystem) {
   if (Capacitor.getPlatform() !== 'android') return Promise.resolve()
   const hex = color.replace(/^#([\da-f])([\da-f])([\da-f])$/i, '#$1$1$2$2$3$3')
   return AndroidUi?.setSystemBarsBackground({ color: hex, followSystem }) ?? Promise.resolve()
+}
+
+/**
+ * Keeps the theme's primary color for notifications, in both color schemes of the system.
+ * @param {string} light a hex color
+ * @param {string} dark a hex color
+ */
+export function setAndroidThemeAccent(light, dark) {
+  return AndroidUi?.setThemeAccent({ light, dark }) ?? Promise.resolve()
 }

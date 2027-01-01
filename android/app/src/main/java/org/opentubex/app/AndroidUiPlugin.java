@@ -194,6 +194,19 @@ public class AndroidUiPlugin extends Plugin {
         });
     }
 
+    @PluginMethod
+    public void getYouTubeBridge(PluginCall call) {
+        call.resolve(new JSObject()
+            .put("installed", YouTubeBridgeActivity.isInstalled(getContext()))
+            .put("available", YouTubeBridgeActivity.isAvailable(getContext())));
+    }
+
+    @PluginMethod
+    public void changeYouTubeBridge(PluginCall call) {
+        YouTubeBridgeActivity.change(getActivity(), Boolean.TRUE.equals(call.getBoolean("enabled")));
+        call.resolve();
+    }
+
     /** Also covers a remote first used after the page loaded, but before it listened. */
     @PluginMethod
     public void getTelevision(PluginCall call) {
@@ -455,6 +468,17 @@ public class AndroidUiPlugin extends Plugin {
             StartupBackground.apply(getActivity().getWindow(), color);
             call.resolve();
         });
+    }
+
+    @PluginMethod
+    public void setThemeAccent(PluginCall call) {
+        try {
+            ThemeAccent.save(getContext(), com.getcapacitor.util.WebColor.parseColor(call.getString("light", "")),
+                com.getcapacitor.util.WebColor.parseColor(call.getString("dark", "")));
+            call.resolve();
+        } catch (IllegalArgumentException error) {
+            call.reject("Invalid theme accent color", error);
+        }
     }
 
     @PluginMethod

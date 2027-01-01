@@ -93,7 +93,8 @@ export const SYNC_SETTING_LABELS = {
   defaultPlayback: 'Settings.Player Settings.Default Playback Rate',
   defaultProfile: 'Profile.Make Default Profile',
   defaultQuality: 'Settings.Player Settings.Default Quality.Default Quality',
-  defaultSkipInterval: 'Settings.Player Settings.Fast-Forward / Rewind Interval',
+  defaultRewindInterval: 'Settings.Player Settings.Rewind Interval',
+  defaultSkipInterval: 'Settings.Player Settings.Fast-Forward Interval',
   defaultVideoFormat: 'Settings.Player Settings.Default Media Format.Default Media Format',
   defaultViewingMode: 'Settings.Player Settings.Default Viewing Mode.Default Viewing Mode',
   disableAbRepeat: 'Settings.Distraction Free Settings.Disable A-B Repeat',
@@ -298,7 +299,7 @@ export const SYNC_SETTING_LABELS = {
   sharePlaylistId: 'Settings.General Settings.Share Menu Playlist',
   quickPlaybackSpeedBarOptions: 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
-  mediaNotificationButtons: 'Settings.Media Notification.Title',
+  mediaNotificationControls: 'Settings.Media Notification.Title',
   floatingMiniPlayerControls: 'Settings.Mini Player Controls.Desktop Mini Player',
   phoneMiniPlayerControls: 'Settings.Mini Player Controls.Mobile Mini Player',
   // Older devices still report edits of the switch that this list replaced.
@@ -348,6 +349,7 @@ export const SYNC_SETTING_LABELS = {
   scrollbarTrackClicks: 'Settings.Theme Settings.Click Scrollbar Track to Scroll',
   searchHistoryRetentionDays: ['Settings.Privacy Settings.Automatic History Deletion', 'Settings.Privacy Settings.Search History Retention'],
   searchMinimumViews: 'Settings.Distraction Free Settings.Minimum Views in Search Results',
+  recommendationMinimumViews: 'Settings.Distraction Free Settings.Minimum Views in Recommendations',
   secColor: 'Settings.Theme Settings.Secondary Color Theme',
   seekIntervalMultiplyByPlaybackRate: 'Settings.Player Settings.Multiply Seek Interval by Playback Rate',
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
@@ -497,6 +499,7 @@ export const SYNC_SETTING_LABELS = {
   // Each activity entry names the playlist and the changed preference
   playlistPreferences: 'Playlists',
   playlistWatchedThresholds: 'Playlists',
+  playlistRemoveWatchedElsewhere: 'Playlists',
   playlistAudioOnly: 'Playlists',
   playlistMusicMode: 'Playlists',
   subscriptionFeedAutoRefreshInterval: 'Settings.Subscription Settings.Videos Auto Refresh Interval',
@@ -703,6 +706,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   },
   screenshotMode: { prompt_folder: `${player}Screenshot.Modes.Ask Path`, default_folder: `${player}Screenshot.Modes.Save To Folder`, clipboard: `${player}Screenshot.Modes.Clipboard` },
   searchMinimumViews: { 0: 'Global.Off' },
+  recommendationMinimumViews: { 0: 'Global.Off' },
   startupBehavior: {
     loadAllTabs: `${general}Startup Behavior.Load all tabs`,
     restoreTabLoadState: `${general}Startup Behavior.Load previously loaded tabs`,

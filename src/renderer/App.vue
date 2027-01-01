@@ -178,27 +178,15 @@
         <code dir="ltr">{{ packageManagerUpdate.command }}</code>
       </p>
       <p
-        v-else-if="androidUpdate?.updater"
+        v-else-if="inAppUpdate?.updater"
         class="changeLogUpdateCommand"
       >
-        {{ t('App Update.Updated By App', { app: androidUpdate.updater.label }) }}
+        {{ t('App Update.Updated By App', { app: inAppUpdate.updater.label }) }}
       </p>
-      <div
-        v-if="androidUpdateProgress"
-        class="changeLogUpdateProgress"
-      >
-        <FtLinearProgress
-          :value="androidUpdateProgress.percent"
-          :indeterminate="androidUpdateProgress.state === 'installing'"
-          aria-labelledby="changeLogUpdateProgressText"
-        />
-        <p
-          id="changeLogUpdateProgressText"
-          aria-live="polite"
-        >
-          {{ androidUpdateProgress.state === 'installing' ? t('App Update.Installing') : t('App Update.Downloading', { percent: androidUpdateProgress.percent }) }}
-        </p>
-      </div>
+      <AppUpdateProgress
+        v-if="updateState"
+        :progress="getUpdateProgress"
+      />
       <FtFlexBox>
         <FtButton
           v-if="packageManagerUpdate"
@@ -207,17 +195,17 @@
           @click="copyPackageManagerUpdateCommand"
         />
         <FtButton
-          v-else-if="androidUpdate?.updater"
-          :label="t('App Update.Open App', { app: androidUpdate.updater.label })"
+          v-else-if="inAppUpdate?.updater"
+          :label="t('App Update.Open App', { app: inAppUpdate.updater.label })"
           :icon="['fas', 'arrow-up-right-from-square']"
           @click="openUpdater"
         />
-        <!-- One button that turns into Cancel keeps its focus. -->
+        <!-- One button that turns into the others keeps its focus. -->
         <FtButton
-          v-else-if="androidUpdate?.apk"
-          :label="androidUpdateProgress ? t('Cancel') : t('App Update.Update')"
-          :icon="androidUpdateProgress ? ['fas', 'ban'] : ['fas', 'download']"
-          @click="androidUpdateProgress ? cancelUpdate() : installUpdate()"
+          v-else-if="inAppUpdate?.file"
+          :label="updateButton.label"
+          :icon="updateButton.icon"
+          @click="updateButton.action"
         />
         <FtButton
           v-else
@@ -344,6 +332,11 @@
     <FtCreatePlaylistPrompt
       v-if="showCreatePlaylistPrompt"
     />
+    <OpenFilePrompt
+      v-if="canChooseLocalFiles && store.getters.getShowOpenFilePrompt"
+      @close="store.commit('setShowOpenFilePrompt', false)"
+    />
+    <FileDropTarget v-if="localFiles?.drop" />
     <FtContextMenu v-if="contextMenuMounted" />
     <FtMobileContextMenu
       ref="mobileContextMenu"
@@ -403,12 +396,15 @@ import i18n from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
 
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
+import FileDropTarget from './components/FileDropTarget/FileDropTarget.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
 import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
+import { addLocalFilesToQueue, openLocalFiles } from './helpers/localFiles'
+import { canChooseLocalFiles, localFiles } from './platform/localFiles'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
@@ -416,7 +412,7 @@ import FtFindBar from './components/FtFindBar/FtFindBar.vue'
 import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
-import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue'
+import AppUpdateProgress from './components/AppUpdateProgress/AppUpdateProgress.vue'
 
 import store from './store/index'
 import { defaultGetterId, defaultUpdaterId } from './store/modules/settings'
@@ -435,7 +431,7 @@ import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } f
 import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
-import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
+import { isTypingKey, isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { focusFirstVideo } from './helpers/tileFocus'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
@@ -502,6 +498,7 @@ const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/
 const FtPlaylistAddVideoPrompt = defineAsyncComponent(() => import('./components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue'))
 const FtSubscriptionGroupPrompt = defineAsyncComponent(() => import('./components/FtSubscriptionGroupPrompt/FtSubscriptionGroupPrompt.vue'))
 const FtCreatePlaylistPrompt = defineAsyncComponent(() => import('./components/FtCreatePlaylistPrompt/FtCreatePlaylistPrompt.vue'))
+const OpenFilePrompt = defineAsyncComponent(() => import('./components/OpenFilePrompt/OpenFilePrompt.vue'))
 const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearchFilters/FtSearchFilters.vue'))
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
@@ -1529,10 +1526,11 @@ const {
   updateChangelog,
   changeLogAlertIconStyle,
   packageManagerUpdate,
-  androidUpdate,
-  androidUpdateProgress,
+  inAppUpdate,
+  updateProgress,
   installUpdate,
   cancelUpdate,
+  restartToUpdate,
   openUpdater,
   runningUnderArm64Translation,
   getArm64DownloadLabel,
@@ -1544,6 +1542,18 @@ const {
   openDownloadsPage,
   openDonatePage,
 } = useAppUpdates({ store, t, handleExternalLink })
+const updateState = computed(() => updateProgress.value?.state ?? null)
+// A getter, as the percentage would render the whole app template again
+function getUpdateProgress() {
+  return updateProgress.value
+}
+const updateButton = computed(() => {
+  switch (updateState.value) {
+    case null: return { label: t('App Update.Update'), icon: ['fas', 'download'], action: installUpdate }
+    case 'ready': return { label: t('App Update.Restart and Update'), icon: ['fas', 'arrows-rotate'], action: restartToUpdate }
+    default: return { label: t('Cancel'), icon: ['fas', 'ban'], action: cancelUpdate }
+  }
+})
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const outlinesHidden = computed(() => store.getters.getOutlinesHidden)
@@ -1747,10 +1757,12 @@ function handleGamepadBack() {
 }
 
 async function focusFirstVideoOfPage() {
+  const focused = document.activeElement
   const { getNavigationRoot } = await loadGamepadNavigation()
   // Focus can reach a text field while the module loads. Open menus, dialogs
   // and full window videos cover the page.
-  if (!isTypingTarget(document.activeElement) && getNavigationRoot() === document) focusFirstVideo()
+  if ((document.activeElement === focused || !isTypingTarget(document.activeElement)) &&
+    getNavigationRoot() === document) focusFirstVideo()
 }
 
 /**
@@ -1779,7 +1791,7 @@ function handleKeyboardShortcuts(event) {
 
   if (isElectron && !commandPaletteOpen.value &&
     matchesKeyboardShortcut(event, shortcuts.OPEN_TAB_ORGANIZER) &&
-    (tabOrganizerOpen.value || !isTypingTarget(event.target))) {
+    (tabOrganizerOpen.value || !isTypingKey(event))) {
     event.preventDefault()
     if (event.repeat) return
     if (tabOrganizerOpen.value) closeTabOrganizer()
@@ -1790,7 +1802,7 @@ function handleKeyboardShortcuts(event) {
   if (commandPaletteOpen.value || tabOrganizerOpen.value || newGroupTabIds.value !== null) return
 
   if (matchesKeyboardShortcut(event, shortcuts.REFRESH_SUBSCRIPTIONS) &&
-    !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
+    !isAnyPromptOpen.value && !isTypingKey(event)) {
     event.preventDefault()
     if (!event.repeat) window.dispatchEvent(new CustomEvent(REFRESH_SUBSCRIPTIONS_EVENT))
     return
@@ -1798,7 +1810,7 @@ function handleKeyboardShortcuts(event) {
 
   // Tiles handle the arrow keys first, which can also be assigned here.
   if (!event.defaultPrevented && matchesKeyboardShortcut(event, shortcuts.FOCUS_FIRST_VIDEO) &&
-    !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
+    !isAnyPromptOpen.value && !isTypingKey(event)) {
     event.preventDefault()
     if (!event.repeat) focusFirstVideoOfPage()
     return
@@ -1828,6 +1840,12 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
+  if (canChooseLocalFiles.value && matchesKeyboardShortcut(event, shortcuts.OPEN_FILE)) {
+    event.preventDefault()
+    store.commit('setShowOpenFilePrompt', true)
+    return
+  }
+
   if (findbarVisible.value && findBar.value.handleNavigationShortcut(event)) {
     return
   }
@@ -1851,7 +1869,7 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (matchesKeyboardShortcut(event, shortcuts.SHOW_SHORTCUTS) && !isTypingTarget(event.target)) {
+  if (matchesKeyboardShortcut(event, shortcuts.SHOW_SHORTCUTS) && !isTypingKey(event)) {
     event.preventDefault()
     store.dispatch(isKeyboardShortcutPromptShown.value && settingsWindowOpen.value && !isPageCovered()
       ? 'hideSettingsWindow'
@@ -1869,7 +1887,7 @@ function handleKeyboardShortcuts(event) {
   if (process.env.IS_ELECTRON || (isCapacitor && tabsEnabled && !isAnyPromptOpen.value)) {
     // Ctrl+1..9: Switch to tab by number
     if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.SWITCH_TO_TAB)) {
-      if (!isTypingTarget(event.target)) {
+      if (!isTypingKey(event)) {
         const index = parseInt(event.key, 10) - 1
         const tabs = store.state.tabs.tabs
         if (index < tabs.length) {
@@ -1881,7 +1899,7 @@ function handleKeyboardShortcuts(event) {
     }
 
     // F1: Toggle between horizontal and vertical tabs
-    if (process.env.IS_ELECTRON && tabsEnabled && matchesKeyboardShortcut(event, shortcuts.TOGGLE_TAB_ORIENTATION) && !isTypingTarget(event.target)) {
+    if (process.env.IS_ELECTRON && tabsEnabled && matchesKeyboardShortcut(event, shortcuts.TOGGLE_TAB_ORIENTATION) && !isTypingKey(event)) {
       event.preventDefault()
       cycleTabLayout()
       return
@@ -2753,6 +2771,14 @@ async function handleYoutubeLink(href, {
 function enableOpenUrl() {
   const removeOpenUrl = window.ftElectron.handleOpenUrl(async (url, tabId) => {
     if (!url) return
+    if (Array.isArray(url)) {
+      await openLocalFiles(url, tabId)
+      return
+    }
+    if (typeof url === 'object') {
+      addLocalFilesToQueue(url.queue)
+      return
+    }
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video
     if (supportsYtDlp && shouldOpenExternalMediaUrl(url, store.getters.getCurrentInvidiousInstanceUrl)) {
       const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')
@@ -2922,6 +2948,7 @@ const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCa
       handleYoutubeLink,
       handleExternalLink,
       openExternalMedia,
+      openLocalFiles,
       handleSharedText,
       handleAndroidBack,
       getAndroidBackPreview,

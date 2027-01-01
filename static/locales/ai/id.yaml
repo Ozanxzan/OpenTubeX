@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Acak video secara default"
   Remove videos once watched: "Hapus video setelah ditonton"
   Remove videos once watched Tooltip: "Saat Anda memutar playlist ini, setiap video dihapus darinya begitu mencapai ambang penghapusan."
+  Also remove videos watched elsewhere: "Hapus juga saat diputar di luar playlist ini"
+  Also remove videos watched elsewhere Tooltip: "Menghapus video dari playlist ini meskipun Anda memutarnya dari tempat lain, seperti riwayat, pencarian, atau playlist lain."
   Use global watched threshold: "Gunakan ambang persentase sudah ditonton global"
   Use global watched threshold Tooltip: "Menghapus video begitu mencapai ambang persentase sudah ditonton yang diatur di pengaturan privasi."
   Removal threshold: "Ambang penghapusan"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Sesuaikan notifikasi media"
     Add Button: "Tambahkan tombol"
     Empty: "Tidak ada tombol tambahan yang dipilih"
-    Hint: "Android menampilkan tombol pertama yang muat di samping Sebelumnya, Putar, dan Berikutnya. Jika video tidak memiliki video sebelumnya atau berikutnya, tombol pertama akan menggantikan posisinya. Tombol hanya muncul di video yang relevan."
+    Hint: "Android menampilkan tombol pertama dalam daftar ini yang muat di samping Putar. Tombol hanya muncul di video yang relevan, seperti Sebelumnya dan Berikutnya dalam playlist atau antrean."
     Playlist: "Daftar putar"
     Single Video: "Video tunggal"
     Rewind: "Mundur"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Arahkan kursor ke gambar mini untuk melihat durasi biasa. Jika sebuah kanal memiliki kecepatan tersimpan sendiri, kecepatan itulah yang dipakai, dan musik dihitung pada kecepatan normal.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
+    Google TV Videos:
+      Label: 'Buka video Google TV di OpenTubeX'
+      Description: 'Menghapus aplikasi YouTube dan datanya dari TV ini dan menambahkan aplikasi pembantu, agar video di layar utama terbuka di sini.'
+      Tooltip: 'Jika TV Anda tidak mengizinkan YouTube dihapus, atau profil lain di TV masih memiliki YouTube, Anda tidak dapat menyalakan ini. Untuk mengembalikan YouTube, matikan ini, lalu instal YouTube lagi.'
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
     Sections:
       Language and Region: Bahasa dan wilayah
@@ -1297,7 +1303,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Jumlah episode RSS yang dipramuat"
     Concurrent Preloads: "Prapemuatan serentak"
     Concurrent Preloads Description: Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video dan episode RSS secara bersamaan.
-    Ignore System Rotation Lock for Fullscreen: Abaikan kunci rotasi sistem untuk layar penuh
+    Ignore System Rotation Lock for Fullscreen: Putar ke layar penuh meskipun rotasi otomatis dimatikan
     Keep Status Bar Hidden in Fullscreen: "Tetap sembunyikan bilah status dalam layar penuh"
     Swipe Left or Right to Seek in Fullscreen: Geser ke kiri atau kanan untuk mencari posisi dalam layar penuh
     Show Swipe to Seek Preview: Tampilkan pratinjau saat menggeser untuk mencari posisi
@@ -1324,6 +1330,8 @@ Settings:
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
       Show Notes: 'Tampilkan catatan'
+    Fast-Forward Interval: "Interval maju cepat"
+    Rewind Interval: "Interval mundur"
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi video untuk melompat"
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari untuk melompati bab"
     Player Controls:
@@ -1829,6 +1837,8 @@ Settings:
       Playlist Actions: Tindakan daftar putar
     Show Watch Dates: Tampilkan Tanggal Ditonton
     Minimum Views in Search Results: Penayangan minimum di hasil pencarian
+    Minimum Views in Recommendations: "Penayangan minimum di rekomendasi"
+    Minimum Views in Recommendations Description: "Menyembunyikan video rekomendasi dengan penayangan lebih sedikit di Beranda dan Akan Datang, kecuali dari saluran yang Anda langgan."
     Level:
       Level: "Sembunyikan gangguan"
       Description: "Ringan menyembunyikan rekomendasi. Ketat juga menyembunyikan komentar, obrolan langsung, jumlah tayangan, suka, dan pelanggan, serta Video Singkat."
@@ -2654,6 +2664,7 @@ Video:
       Positions: '{count} posisi'
       Nothing to undo: Tidak ada yang bisa diurungkan
       Nothing to redo: Tidak ada yang bisa diulangi
+      Forget: Lupakan
     Zoom:
       Zoom: Zoom
       'Off': 'Nonaktif'
@@ -2942,6 +2953,7 @@ Context Menu:
   Copy {service} link without playlist: "Salin tautan {service} tanpa playlist"
   Context Menu: Menu konteks
   Select All: Pilih Semua
+  Paste and Search: Tempel dan cari
   Save Image As…: Simpan Gambar Sebagai…
   Copy Image: Salin Gambar
   Copy Image Address: Salin Alamat Gambar
@@ -3242,7 +3254,7 @@ Tooltips:
     Upcoming Videos to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini video yang dapat diputar berikutnya. Antrean tontonan didahulukan dari daftar putar dan rekomendasi."
     Upcoming RSS Episodes to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini episode RSS yang dapat diputar berikutnya dari antrean tontonan atau daftar putar, agar dapat dimulai lebih cepat. Penyedia hosting podcast mungkin menghitung setiap episode yang dipramuat sebagai satu unduhan."
     Concurrent Preloads: Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan.
-    Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
+    Ignore System Rotation Lock for Fullscreen: Menggunakan sensor rotasi perangkat untuk masuk dan keluar layar penuh.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
     Pause Preloading on Metered Networks: Menjeda pramuat video dan episode RSS berikutnya pada data seluler dan jaringan terukur lainnya.
@@ -3291,6 +3303,7 @@ Tooltips:
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Dalam kedua kasus, tidak ada notifikasi yang dikirim. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
+    Minimum Views in Recommendations: "Putar otomatis juga melewatinya. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
     Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
     Hidden Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, rekomendasi, dan langganan. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
     Hide Playlist Actions: Menyembunyikan Tambahkan ke Daftar Putar, Bookmark Cepat dan pintasannya, serta menyimpan dan menyalin daftar putar di seluruh aplikasi. Sesuaikan navigasi menampilkan atau menyembunyikan halaman Daftar Putar.
@@ -3489,12 +3502,15 @@ Downloads:
   Open Downloads: Buka Unduhan
   No Downloads: Belum ada unduhan
   No Downloads Description: Unduhan yang Anda mulai akan muncul di sini.
+  Clean Up List: Rapikan daftar
   Clear Failed Canceled Skipped And Missing: Bersihkan yang gagal, dibatalkan, dilewati, dan hilang
   Clear From List: Hapus dari Daftar
   Show in Folder: Tampilkan di Folder
   Share: Bagikan
   Open With: Buka dengan…
   Play Download: Putar unduhan
+  Play All: Putar semua
+  Play From Here: Putar dari sini
   Retry Download: Coba lagi unduhan
   Pause Download: Jeda unduhan
   Resume Download: Lanjutkan unduhan
@@ -3545,6 +3561,7 @@ Downloads:
   Subtitle Languages: Bahasa Takarir
   Subtitle Languages Help: 'Pemilih bahasa yt-dlp yang dipisahkan koma, misalnya: en.*,de.*'
   No Subtitles Available: Tidak ada subtitle yang tersedia
+  Details Not Loaded: Format, ukuran file, dan bahasa takarir tidak dapat dimuat.
   Audio Track:
     Original: '{language} (asli)'
     Dubbed: '{language} (sulih suara)'
@@ -3633,6 +3650,14 @@ Downloads:
     Subtitles Format: Takarir - {format}
   Waiting for Unmetered Network: "Menunggu jaringan tidak terukur"
   Waiting for Charging: "Menunggu pengisi daya"
+  Select Downloads: 'Pilih unduhan'
+  Remove Files: 'Hapus Berkas'
+  Remove Files Confirmation: 'Hapus berkas dari {count} unduhan?'
+  Remove Files Choice: 'Pindahkan ke tempat sampah perangkat agar dapat dipulihkan, atau hapus secara permanen.'
+  Remove Files Permanently Warning: 'Berkas yang diunduh akan dihapus secara permanen.'
+  Downloads Without Removable Files Stay: 'Unduhan terpilih tanpa berkas yang dapat dihapus aplikasi tetap ada di daftar.'
+  Remove Files Failed: 'Tidak dapat menghapus semua berkas.'
+  Cleared Files Stay: 'Berkas yang diunduh tetap ada di perangkat Anda.'
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
   Removed Listened Episode: Unduhan "{title}" dihapus setelah Anda mendengarkannya
   Removed Watched Video: Unduhan "{title}" dihapus setelah Anda menontonnya
@@ -3817,6 +3842,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Buat pintasan desktop
+  Play File: 'Putar dengan {appName}'
+  Queue File: 'Tambahkan ke antrean {appName}'
 Older Version Changes:
   Title: "Perubahan dari versi lama"
   Message: "Perubahan yang Anda buat di versi lama OpenTubeX telah diterapkan ke pustaka Anda."
@@ -3898,10 +3925,16 @@ App Update:
   Download Failed: Tidak dapat mengunduh pembaruan.
   Verification Failed: Pembaruan yang diunduh tidak lolos verifikasi, jadi tidak dipasang.
   Install Failed: 'Android tidak dapat memasang pembaruan: {error}'
+  Preparing: Menyiapkan pembaruan…
+  Ready: Pembaruan siap dipasang. OpenTubeX dimulai ulang untuk menyelesaikannya.
+  Restart and Update: Mulai ulang dan perbarui
+  Prepare Failed: 'Tidak dapat menyiapkan pembaruan: {error}'
+  Not Installed: Pembaruan terakhir tidak terpasang. Coba lagi, atau unduh dari situs web.
 Intel Build on Apple Silicon: 'Anda menggunakan versi Intel di Mac dengan Apple silicon, sehingga aplikasi berjalan lebih lambat. Pasang versi Apple silicon sebagai gantinya.'
 Download for Apple Silicon: 'Unduh untuk Apple silicon'
 x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan prosesor Arm, sehingga aplikasi berjalan lebih lambat. Pasang versi Arm64 sebagai gantinya.'
 Download for Arm64: 'Unduh untuk Arm64'
+Install OpenTubeX: 'Instal OpenTubeX untuk membuka tautan YouTube.'
 Outdated WebView: 'Android System WebView {version} terlalu lama untuk OpenTubeX, sehingga beberapa bagian aplikasi mungkin terlihat rusak atau tidak berfungsi. Perbarui Android System WebView ke versi {minimum} atau yang lebih baru, atau pilih implementasi WebView yang lebih baru di Opsi developer.'
 Update WebView: Perbarui
 Donation Notice: 'Suka OpenTubeX? Aplikasi ini gratis dan tanpa iklan. Donasi membantu mendanai pengembangannya. Pesan ini hanya muncul sekali dan tidak akan muncul lagi setelah ditutup.'
@@ -4255,3 +4288,20 @@ Restart Confirmation:
   Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'
 Video Hidden From Lists: Video disembunyikan dari pencarian, rekomendasi, dan langganan
 Video Shown In Lists Again: Video ditampilkan lagi di pencarian, rekomendasi, dan langganan
+Local Files:
+  No Sound: 'Berkas ini diputar tanpa suara. Format audionya tidak didukung.'
+  No Picture: 'Berkas ini diputar tanpa gambar. Format videonya tidak didukung.'
+  Open File: 'Buka berkas'
+  Description: 'Berkas tetap di perangkat ini dan tidak pernah muncul di riwayat Anda.'
+  Choose Files: 'Pilih berkas'
+  Choose File: 'Pilih berkas'
+  Open Folder: 'Buka folder'
+  Recent Files: 'Berkas terbaru'
+  Clear Recent Files: 'Hapus daftar berkas terbaru'
+  No Media Files: 'Tidak ada berkas video atau audio yang ditemukan'
+  Blocked by Flatpak: 'Sandbox Flatpak memblokir akses ke berkas ini. Pilih berkasnya di sini untuk mengizinkannya.'
+  File Gone: 'Berkas ini tidak lagi tersedia. Pilih lagi untuk melanjutkan pemutaran.'
+  Cannot Play: 'Berkas ini tidak dapat diputar. Formatnya mungkin tidak didukung.'
+  Media Files: 'Berkas video dan audio'
+  All Files: 'Semua berkas'
+  Drop Files: 'Lepaskan berkas untuk memutarnya'

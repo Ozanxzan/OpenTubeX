@@ -3,7 +3,6 @@ package org.opentubex.app.platforms.media
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -45,6 +44,7 @@ import kotlinx.serialization.json.put
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.CoreTransport
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtCard
 import org.opentubex.app.design.FtStatusMessage
 import org.opentubex.app.design.Otx
@@ -152,7 +152,7 @@ private fun PlayerArea(page: PageState, state: MediaState?, modifier: Modifier =
     val room = modifier.widthIn(max = Otx.window.height * 0.8f * VIDEO_RATIO).fillMaxWidth()
     val place = room.aspectRatio(VIDEO_RATIO)
     when {
-        state == null || state.loading != null -> LoadingBox(state?.loading, place)
+        state == null || state.loading != null -> LoadingBox(state?.loading?.origin, page.route.isLocalFile, place)
         state.upcoming != null -> UpcomingBox(state.upcoming, place)
         else -> MediaPlayer.content(page, WatchSessions.handle(page.tabId)?.let { room.playerSize(it) } ?: place)
     }

@@ -35,7 +35,7 @@ import { normalizeYouTubeCaptionLanguageCode, YOUTUBE_CAPTION_LANGUAGE_FALLBACK_
 import { getFollowedChannels, requestCapacitorNotificationPermission } from '../../renderer/helpers/platformFeed'
 import { normalizeRemoveWatchedVideosThreshold } from '../../renderer/helpers/playlist-preferences-sync.js'
 import { profileMenuDescription } from '../../renderer/helpers/profileSwitching.js'
-import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../renderer/helpers/search-minimum-views.js'
+import { MINIMUM_VIEWS_VALUES } from '../../renderer/helpers/minimum-views.js'
 import { getSharePlaylistId } from '../../renderer/helpers/sharePlaylist'
 import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../renderer/helpers/subscription-settings-sync.js'
 import { SYNC_SETTING_VALUE_LABELS } from '../../renderer/helpers/sync-setting-labels.js'
@@ -334,6 +334,16 @@ function timeOfDay(key) {
   }
 }
 
+/** @param {string} key */
+function minimumViews(key) {
+  return {
+    value: setting(key),
+    options: MINIMUM_VIEWS_VALUES.map(value => ({
+      value, label: value === 0 ? t('Global.Off') : t('Global.Counts.View Count', { count: formatNumber(value) }, value),
+    })),
+  }
+}
+
 /**
  * @param {string} key
  * @param {readonly number[]} values
@@ -530,12 +540,8 @@ const CHOICES = {
         .map(feed => ({ value: feed, label: FEED_NAMES()[feed], disabled: /** @type {string[]} */ (unavailable).includes(feed) })),
     }
   },
-  searchMinimumViews: () => ({
-    value: setting('searchMinimumViews'),
-    options: SEARCH_MINIMUM_VIEWS_VALUES.map(value => ({
-      value, label: value === 0 ? t('Global.Off') : t('Global.Counts.View Count', { count: formatNumber(value) }, value),
-    })),
-  }),
+  searchMinimumViews: () => minimumViews('searchMinimumViews'),
+  recommendationMinimumViews: () => minimumViews('recommendationMinimumViews'),
   thumbnailPreference: () => {
     const preference = setting('thumbnailPreference')
     return {
@@ -767,9 +773,8 @@ export const settingRowsApi = {
    */
   'settings.setSynced': async ({ settings, synced }) => {
     const keys = settings.filter(isSettingSyncable)
-    const excluded = Array.isArray(setting('syncServerSettingsExcluded')) ? setting('syncServerSettingsExcluded') : []
-    await update('syncServerSettingsExcluded', synced
-      ? excluded.filter((/** @type {string} */ key) => !keys.includes(key))
+    await update('syncServerSettingsExcluded', (/** @type {string[]} */ excluded) => synced
+      ? excluded.filter(key => !keys.includes(key))
       : [...new Set([...excluded, ...keys])])
     if (synced) for (const reason of new Set(keys.map(settingSyncReason))) store.dispatch('scheduleSyncServer', reason)
   },

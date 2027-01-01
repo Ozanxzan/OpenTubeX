@@ -6,10 +6,10 @@ import { resolveIconifyId } from '../icons/resolveIconifyId.js'
 import { cancelAndroidUpdate, filterAndroidReleases, findAndroidUpdate, installAndroidUpdate, installedReleaseVersion, openAndroidUpdater } from '../helpers/androidAppUpdate'
 import { recordNotification, removeOverNotifications, setUpdateNotificationHandler } from '../helpers/notificationHistory'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
-import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from '../helpers/releaseUpdates'
+import { fetchReleasePages, findUpdateFile, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from '../helpers/releaseUpdates'
 import { copyToClipboard, showToast } from '../helpers/utils'
 import { useScrollClamp } from './useScrollClamp'
-import { getSessionStorageItem, setSessionStorageItem } from '../helpers/safeLocalStorage'
+import { getSessionStorageItem, removeSessionStorageItem, setSessionStorageItem } from '../helpers/safeLocalStorage'
 
 /**
  * Checks for app updates, announces them in a toast and the notification
@@ -51,12 +51,16 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   /** @type {import('vue').Ref<{ packageManager: string, command: string } | null>} */
   const packageManagerUpdate = ref(null)
   /**
-   * How Android can install the update, see findAndroidUpdate
+   * How the app can install the update, see findAndroidUpdate and findWindowsUpdate
    * @type {import('vue').Ref<Awaited<ReturnType<typeof findAndroidUpdate>>>}
    */
-  const androidUpdate = ref(null)
-  /** @type {import('vue').Ref<{ state: 'downloading' | 'installing', percent: number } | null>} */
-  const androidUpdateProgress = ref(null)
+  const inAppUpdate = ref(null)
+  /**
+   * Android installs a download right away. On Windows, it is `ready` until
+   * the user restarts the app.
+   * @type {import('vue').Ref<{ state: 'downloading' | 'preparing' | 'installing' | 'ready', percent: number } | null>}
+   */
+  const updateProgress = ref(null)
   useScrollClamp(useTemplateRef('changeLogScroller'), useTemplateRef('changeLogContent'))
   const DISMISSED_UPDATE_VERSION_STORAGE_KEY = 'opentubex-dismissed-update-version'
   /** @type {{ tagName: string, versionNumber: string } | null} */
@@ -94,11 +98,12 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     // A later check can find a newer release while the older one's toast is open
     availableUpdateToast?.abort()
     availableUpdateToast = new AbortController()
+    const ready = updateProgress.value?.state === 'ready'
     showToast({
       abortSignal: availableUpdateToast.signal,
-      message: t('Version {versionNumber} is now available.', {
-        versionNumber: update.versionNumber
-      }),
+      message: ready
+        ? t('App Update.Ready')
+        : t('Version {versionNumber} is now available.', { versionNumber: update.versionNumber }),
       time: Infinity,
       dismissible: false,
       icon: ['fas', 'arrows-rotate'],
@@ -109,12 +114,19 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
           icon: ['fas', 'xmark'],
           action: dismissAvailableUpdate
         },
-        {
-          label: t('See changes and update'),
-          icon: ['fas', 'file-lines'],
-          primary: true,
-          action: openAvailableUpdate
-        }
+        ready
+          ? {
+              label: t('App Update.Restart and Update'),
+              icon: ['fas', 'arrows-rotate'],
+              primary: true,
+              action: restartToUpdate
+            }
+          : {
+              label: t('See changes and update'),
+              icon: ['fas', 'file-lines'],
+              primary: true,
+              action: openAvailableUpdate
+            }
       ]
     })
   }
@@ -139,6 +151,27 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     }
   }
   setUpdateNotificationHandler(openUpdateNotification)
+
+  /** @type {import('../../main/appUpdate').AppUpdateStatus | null} */
+  let windowsUpdateStatus = null
+
+  /** Every window shows the download that one of them started. */
+  function showWindowsUpdateStatus() {
+    updateProgress.value = windowsUpdateStatus?.tagName === availableUpdate?.tagName ? windowsUpdateStatus : null
+  }
+
+  /**
+   * Like findAndroidUpdate, for the setup or archive that updates this copy of
+   * the app on Windows.
+   * @param {import('../helpers/releaseUpdates').Release} release
+   */
+  async function findWindowsUpdate(release) {
+    const update = await window.ftElectron?.appUpdate.get()
+    if (!update) return null
+    windowsUpdateStatus = update.status
+    const file = findUpdateFile(release, `opentubex-${release.tag_name.replace(/^v/, '')}-${update.assetSuffix}`)
+    return file && { updater: null, file }
+  }
 
   async function checkForNewUpdates() {
     // An announced update is over once it is installed, also with update checks off.
@@ -180,21 +213,21 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
         // Shorten pull request links to #1234
         .replaceAll(/https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/pull\/(\d+)/g, '[#$1]($&)')
 
-      const [{ createReleaseNotesMarkdown, resolvePictureColorScheme }, packageManager, androidInstall] = await Promise.all([
+      const [{ createReleaseNotesMarkdown, resolvePictureColorScheme }, packageManager, installable] = await Promise.all([
         import('../helpers/releaseNotesMarkdown'),
         window.ftElectron?.getPackageManagerUpdate() ?? null,
-        findAndroidUpdate(release).catch((error) => {
+        (process.env.IS_ELECTRON ? findWindowsUpdate(release) : findAndroidUpdate(release)).catch((error) => {
           console.error('could not find how to install the update', error)
           return null
         })
       ])
       // The setting can change during the request, and an open prompt or
       // running installation keeps its update
-      if (!checkForUpdates.value || showReleaseNotes.value || androidUpdateProgress.value !== null) {
+      if (!checkForUpdates.value || showReleaseNotes.value || updateProgress.value !== null) {
         return
       }
       packageManagerUpdate.value = packageManager
-      androidUpdate.value = androidInstall
+      inAppUpdate.value = installable
       const changelogHtml = createReleaseNotesMarkdown().parse(changelog)
       // Pick screenshots for the app theme when the prompt opens, because the
       // theme can change after this check. The OS color scheme can differ from it.
@@ -204,6 +237,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
       }
       changeLogTitle.value = t('Update to {version}', { version: release.name ?? tagName })
       availableUpdate = { tagName, versionNumber }
+      showWindowsUpdateStatus()
       showAvailableUpdateToast()
       recordNotification({
         kind: 'app-update',
@@ -222,37 +256,79 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     showAvailableUpdateToast()
   }
 
+  /** @param {string} message */
+  function showUpdateFailure(message) {
+    showToast({
+      message,
+      time: 10000,
+      icon: ['fas', 'triangle-exclamation'],
+      buttons: [{ label: t('Download From Site'), icon: ['fas', 'download'], action: openDownloadsPage }]
+    })
+  }
+
   async function installUpdate() {
-    const apk = androidUpdate.value?.apk
-    if (!apk || androidUpdateProgress.value !== null) return
-    androidUpdateProgress.value = { state: 'downloading', percent: 0 }
+    const file = inAppUpdate.value?.file
+    if (!file || updateProgress.value !== null) return
+    updateProgress.value = { state: 'downloading', percent: 0 }
     try {
-      await installAndroidUpdate(apk, ({ state, downloaded = 0, total = 0 }) => {
-        androidUpdateProgress.value = { state, percent: total > 0 ? Math.floor(downloaded / total * 100) : 0 }
+      if (process.env.IS_ELECTRON) {
+        await downloadWindowsUpdate(file)
+        return
+      }
+      await installAndroidUpdate(file, ({ state, downloaded = 0, total = 0 }) => {
+        updateProgress.value = { state, percent: total > 0 ? Math.floor(downloaded / total * 100) : 0 }
       })
+      updateProgress.value = null
     } catch (error) {
+      updateProgress.value = null
       if (error?.code === 'canceled') return
       console.error('could not install the update', error)
-      const message = {
+      const reason = { error: error?.message ?? String(error) }
+      showUpdateFailure({
         permission: t('App Update.Permission Denied'),
         storage: t('App Update.Not Enough Storage'),
         download: t('App Update.Download Failed'),
         verification: t('App Update.Verification Failed'),
-      }[error?.code] ?? t('App Update.Install Failed', { error: error?.message ?? String(error) })
-      showToast({
-        message,
-        time: 10000,
-        icon: ['fas', 'triangle-exclamation'],
-        buttons: [{ label: t('Download From Site'), icon: ['fas', 'download'], action: openDownloadsPage }]
-      })
-    } finally {
-      androidUpdateProgress.value = null
+      }[error?.code] ?? (process.env.IS_ELECTRON ? t('App Update.Prepare Failed', reason) : t('App Update.Install Failed', reason)))
+    }
+  }
+
+  /** @param {import('../helpers/releaseUpdates').UpdateFile} file */
+  async function downloadWindowsUpdate({ digest, size }) {
+    const failure = await window.ftElectron.appUpdate.download({ tagName: availableUpdate.tagName, digest, size })
+    if (failure !== null) throw Object.assign(new Error(failure.message), { code: failure.error })
+    if (showReleaseNotes.value) return
+    // The user closed the release notes during the download.
+    removeSessionStorageItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY)
+    showAvailableUpdateToast()
+  }
+
+  async function restartToUpdate() {
+    try {
+      // Downloads in progress can keep the app open
+      if (await window.ftElectron.confirmRestart()) {
+        await window.ftElectron.appUpdate.install()
+      } else if (!showReleaseNotes.value) {
+        showAvailableUpdateToast()
+      }
+    } catch (error) {
+      console.error('could not install the update', error)
+      showUpdateFailure(t('App Update.Prepare Failed', { error: error?.message ?? String(error) }))
     }
   }
 
   function cancelUpdate() {
-    cancelAndroidUpdate().catch(error => console.error('could not cancel the update', error))
+    if (process.env.IS_ELECTRON) {
+      window.ftElectron.appUpdate.cancel()
+    } else {
+      cancelAndroidUpdate().catch(error => console.error('could not cancel the update', error))
+    }
   }
+
+  const stopUpdateStatus = window.ftElectron?.appUpdate.onStatus((status) => {
+    windowsUpdateStatus = status
+    showWindowsUpdateStatus()
+  })
 
   function openUpdater() {
     openAndroidUpdater().catch((error) => {
@@ -326,7 +402,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   function openDownloadsPage() {
     handleExternalLink(runningUnderArm64Translation
       ? getArm64DownloadUrl(availableUpdate?.tagName ?? null)
-      : androidUpdate.value?.downloadPage ?? 'https://opentubex.org/downloads/')
+      : inAppUpdate.value?.downloadPage ?? 'https://opentubex.org/downloads/')
     // Keep the update reachable unless the link opened right away
     if (externalLinkHandling.value !== '') return
     dismissAvailableUpdate()
@@ -337,12 +413,22 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     handleExternalLink('https://opentubex.org/donate/')
   }
 
+  /** Also works offline and with update checks off, as the app forgets the failure after this start. */
+  async function reportFailedUpdate() {
+    const update = await window.ftElectron?.appUpdate.get()
+    if (update?.failed) showUpdateFailure(t('App Update.Not Installed'))
+  }
+
   /** Checks for updates periodically, see scheduleUpdateChecks. */
   function startUpdateChecks() {
+    reportFailedUpdate().catch(error => console.error('could not read the result of the last update', error))
     stopUpdateChecks = scheduleUpdateChecks(checkForNewUpdates, UPDATE_CHECK_INTERVAL, document)
   }
 
-  onBeforeUnmount(() => stopUpdateChecks?.())
+  onBeforeUnmount(() => {
+    stopUpdateChecks?.()
+    stopUpdateStatus?.()
+  })
 
   return {
     showReleaseNotes,
@@ -350,10 +436,11 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     updateChangelog,
     changeLogAlertIconStyle,
     packageManagerUpdate,
-    androidUpdate,
-    androidUpdateProgress,
+    inAppUpdate,
+    updateProgress,
     installUpdate,
     cancelUpdate,
+    restartToUpdate,
     openUpdater,
     runningUnderArm64Translation,
     getArm64DownloadLabel,

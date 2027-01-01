@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,6 +61,7 @@ import org.opentubex.app.core.Translations
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
 import org.opentubex.app.design.BesideField
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FieldVariant
 import org.opentubex.app.design.FtSelect
 import org.opentubex.app.design.FtSlider
@@ -162,12 +162,18 @@ private fun Shortcuts(tab: Tab, overflows: Boolean, close: () -> Unit) {
         openCommandPalette(tab)
     }, size = size, iconSize = iconSize)
     if (status.manualSync != null && (overflows || !Settings.get("moveSyncToAppHeader", false))) SyncButton(status, size, iconSize)
-    if (BuildConfig.BUNDLES_YT_DLP && Settings.get("enableDownloads", true) && (overflows || !Settings.get("moveDownloadsToAppHeader", false))) {
+    val hasDownloads = BuildConfig.BUNDLES_YT_DLP && Settings.get("enableDownloads", true)
+    if (hasDownloads && (overflows || !Settings.get("moveDownloadsToAppHeader", false))) {
         ShellIconButton("download", t("Settings.Download Settings.Download Settings"), {
             close()
             SettingsWindow.open(SettingsTarget("downloads"))
         }, size = size, iconSize = iconSize)
     }
+    // Elsewhere, the downloads have a button for it.
+    if (!hasDownloads && rememberSlice("shell.canOpenFiles", false)) ShellIconButton("folder-open", t("Local Files.Open File"), {
+        close()
+        Core.launch("shell.openFile", NoInput())
+    }, size = size, iconSize = iconSize)
     if (overflows || !Settings.get("moveSettingsToAppHeader", true)) ShellIconButton("gear", t("Settings.Quick Settings.All Settings"), {
         close()
         SettingsWindow.open()

@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "デフォルトで動画をシャッフル再生"
   Remove videos once watched: "視聴後に動画を削除"
   Remove videos once watched Tooltip: "この再生リストを再生すると、各動画は削除のしきい値に達した時点でリストから削除されます。"
+  Also remove videos watched elsewhere: "この再生リスト以外での再生時も削除"
+  Also remove videos watched elsewhere Tooltip: "履歴、検索、別の再生リストなど、ほかの場所から動画を再生した場合も、この再生リストから削除します。"
   Use global watched threshold: "全体の「視聴済みとする割合」を使用"
   Use global watched threshold Tooltip: "プライバシー設定で指定した「視聴済みとする割合」に達した時点で動画を削除します。"
   Removal threshold: "削除のしきい値"
@@ -579,7 +581,7 @@ Settings:
     Customize: "メディア通知をカスタマイズ"
     Add Button: "ボタンを追加"
     Empty: "追加のボタンが選択されていません"
-    Hint: "Android では、「前へ」「再生」「次へ」の横に収まる最初のボタンが表示されます。前または次の動画がない場合は、最初のボタンがその位置に表示されます。ボタンは対象となる動画でのみ表示されます。"
+    Hint: "Android では、このリストの先頭から「再生」の横に収まる分のボタンが表示されます。ボタンは対象となる動画でのみ表示されます。たとえば「前へ」と「次へ」は、再生リストやキューで表示されます。"
     Playlist: "再生リスト"
     Single Video: "単一の動画"
     Rewind: "巻き戻し"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: サムネイルにカーソルを合わせると、通常の長さが表示されます。チャンネルに保存された速度がある場合はその速度を使い、音楽は通常の速度で計算します。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
+    Google TV Videos:
+      Label: 'Google TV の動画を OpenTubeX で開く'
+      Description: 'このテレビから YouTube アプリとそのデータを削除して補助アプリを追加し、ホーム画面の動画をここで開けるようにします。'
+      Tooltip: 'テレビで YouTube をアンインストールできない場合や、別のプロフィールに YouTube が残っている場合は、オンにできません。YouTube を元に戻すには、これをオフにしてから YouTube を再インストールしてください。'
     Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
       Language and Region: 言語と地域
@@ -1296,7 +1302,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "先読みする RSS エピソード数"
     Concurrent Preloads: "同時先読み数"
     Concurrent Preloads Description: 動画や RSS エピソードの先読みに同時使用する yt-dlp プロセスの最大数です。
-    Ignore System Rotation Lock for Fullscreen: 全画面表示ではシステムの回転ロックを無視する
+    Ignore System Rotation Lock for Fullscreen: 自動回転がオフでも端末の回転で全画面表示にする
     Keep Status Bar Hidden in Fullscreen: "全画面表示でステータスバーを非表示のままにする"
     Swipe Left or Right to Seek in Fullscreen: 全画面で左右にスワイプしてシーク
     Show Swipe to Seek Preview: スワイプでシークするときにプレビューを表示
@@ -1323,6 +1329,8 @@ Settings:
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
       Show Notes: 'メモを表示'
+    Fast-Forward Interval: "早送り間隔"
+    Rewind Interval: "巻き戻し間隔"
     Double-Tap the Sides to Skip: "動画の左右をダブルタップしてスキップ"
     Double-Tap With Two Fingers to Skip Chapters: "2本指でダブルタップしてチャプターを移動"
     Player Controls:
@@ -1827,6 +1835,8 @@ Settings:
       Playlist Actions: 再生リストの操作
     Show Watch Dates: 視聴日を表示
     Minimum Views in Search Results: 検索結果の最低視聴回数
+    Minimum Views in Recommendations: "おすすめの最低視聴回数"
+    Minimum Views in Recommendations Description: "ホームと「次の動画」で、視聴回数がこれより少ないおすすめ動画を非表示にします。登録チャンネルの動画は除きます。"
     Level:
       Level: "気が散る要素を非表示"
       Description: "「弱」はおすすめを非表示にします。「強」はさらにコメント、ライブチャット、再生回数・高評価数・登録者数、ショート動画も非表示にします。"
@@ -2641,6 +2651,7 @@ Video:
       Positions: '{count} 件の位置'
       Nothing to undo: 元に戻す操作はありません
       Nothing to redo: やり直す操作はありません
+      Forget: 削除
     Zoom:
       Zoom: ズーム
       'Off': 'オフ'
@@ -2925,6 +2936,7 @@ Context Menu:
   Copy {service} link without playlist: "再生リストを含めずに{service}のリンクをコピー"
   Context Menu: コンテキストメニュー
   Select All: すべて選択
+  Paste and Search: 貼り付けて検索
   Save Image As…: 名前を付けて画像を保存…
   Copy Image: 画像をコピー
   Copy Image Address: 画像のアドレスをコピー
@@ -3225,7 +3237,7 @@ Tooltips:
     Upcoming Videos to Preload: "次に再生可能な動画のうち、この数までの yt-dlp ストリーム URL を取得してキャッシュします。視聴キューは再生リストやおすすめより優先されます。"
     Upcoming RSS Episodes to Preload: "視聴キューや再生リストから次に再生可能な RSS エピソードのうち、この数までの yt-dlp ストリーム URL を取得してキャッシュし、再生をすばやく開始できるようにします。ポッドキャストのホストは、先読みしたエピソードごとにダウンロードとしてカウントする場合があります。"
     Concurrent Preloads: 値を大きくすると、CPU、メモリ、ネットワーク帯域をより多く使用します。
-    Ignore System Rotation Lock for Fullscreen: Androidの自動回転がオフでも、端末を実際に回転させることで全画面表示の開始と終了を切り替えます。
+    Ignore System Rotation Lock for Fullscreen: 端末の回転センサーを使って全画面表示の開始と終了を切り替えます。
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
     Pause Preloading on Metered Networks: モバイルデータやその他の従量制ネットワークでは、次の動画や RSS エピソードの先読みを一時停止します。
@@ -3274,6 +3286,7 @@ Tooltips:
     Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。どちらの場合も通知は届きません。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
+    Minimum Views in Recommendations: "自動再生でもスキップされます。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
     Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
     Hidden Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめ、登録チャンネルに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
     Hide Playlist Actions: アプリ全体で「再生リストに追加」、クイックブックマークとそれらのショートカット、再生リストの保存とコピーを非表示にします。再生リストのページは「ナビゲーションをカスタマイズ」で表示・非表示を切り替えます。
@@ -3472,12 +3485,15 @@ Downloads:
   Open Downloads: ダウンロードを開く
   No Downloads: ダウンロードはまだありません
   No Downloads Description: 開始したダウンロードがここに表示されます。
+  Clean Up List: 一覧を整理
   Clear Failed Canceled Skipped And Missing: 失敗、キャンセル、スキップ、不明の項目を消去
   Clear From List: 一覧から消去
   Show in Folder: フォルダーで表示
   Share: 共有
   Open With: アプリで開く…
   Play Download: ダウンロードしたファイルを再生
+  Play All: すべて再生
+  Play From Here: ここから再生
   Retry Download: ダウンロードを再試行
   Pause Download: ダウンロードを一時停止
   Resume Download: ダウンロードを再開
@@ -3528,6 +3544,7 @@ Downloads:
   Subtitle Languages: 字幕言語
   Subtitle Languages Help: 'コンマ区切りのyt-dlp言語セレクター。例: en.*,de.*'
   No Subtitles Available: 利用できる字幕はありません
+  Details Not Loaded: 形式、ファイルサイズ、字幕言語を読み込めませんでした。
   Audio Track:
     Original: '{language}（オリジナル）'
     Dubbed: '{language}（吹き替え）'
@@ -3616,6 +3633,14 @@ Downloads:
     Subtitles Format: 字幕 - {format}
   Waiting for Unmetered Network: "従量制ではないネットワークを待機中"
   Waiting for Charging: "充電器の接続を待機中"
+  Select Downloads: 'ダウンロードを選択'
+  Remove Files: 'ファイルを削除'
+  Remove Files Confirmation: '{count} 件のダウンロードのファイルを削除しますか？'
+  Remove Files Choice: '復元可能なデバイスのごみ箱へ移動するか、完全に削除します。'
+  Remove Files Permanently Warning: 'ダウンロード済みのファイルは完全に削除されます。'
+  Downloads Without Removable Files Stay: 'アプリが削除できるファイルのない選択済みのダウンロードは、一覧に残ります。'
+  Remove Files Failed: '一部のファイルを削除できませんでした。'
+  Cleared Files Stay: 'ダウンロード済みのファイルはデバイスに残ります。'
   Remove File Failed: ダウンロードしたファイルを削除できませんでした。
   Removed Listened Episode: 聴き終えた「{title}」のダウンロードを削除しました
   Removed Watched Video: 視聴した「{title}」のダウンロードを削除しました
@@ -3800,6 +3825,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: デスクトップにショートカットを作成
+  Play File: '{appName} で再生'
+  Queue File: '{appName} のキューに追加'
 Older Version Changes:
   Title: "以前のバージョンでの変更"
   Message: "以前のバージョンの OpenTubeX で行った変更をライブラリに反映しました。"
@@ -3881,10 +3908,16 @@ App Update:
   Download Failed: アップデートをダウンロードできませんでした。
   Verification Failed: ダウンロードしたアップデートは検証に失敗したため、インストールされませんでした。
   Install Failed: 'Android はアップデートをインストールできませんでした: {error}'
+  Preparing: アップデートを準備中…
+  Ready: アップデートをインストールする準備ができました。完了するために OpenTubeX が再起動します。
+  Restart and Update: 再起動してアップデート
+  Prepare Failed: 'アップデートを準備できませんでした: {error}'
+  Not Installed: 前回のアップデートはインストールされませんでした。もう一度試すか、サイトからダウンロードしてください。
 Intel Build on Apple Silicon: 'Apple シリコン搭載の Mac で Intel 版を使用しているため、アプリの動作が遅くなっています。代わりに Apple シリコン版をインストールしてください。'
 Download for Apple Silicon: 'Apple シリコン版をダウンロード'
 x64 Build on Windows on Arm: 'Arm プロセッサ搭載の Windows PC で x64 版を使用しているため、アプリの動作が遅くなっています。代わりに Arm64 版をインストールしてください。'
 Download for Arm64: 'Arm64 版をダウンロード'
+Install OpenTubeX: 'YouTube のリンクを開くには OpenTubeX をインストールしてください。'
 Outdated WebView: 'Android System WebView {version} は OpenTubeX には古すぎるため、アプリの一部が正しく表示されなかったり動作しなかったりする場合があります。Android System WebView をバージョン {minimum} 以降に更新するか、開発者向けオプションで新しい WebView 実装を選択してください。'
 Update WebView: 更新
 Donation Notice: 'OpenTubeX を気に入っていただけましたか？無料で広告もありません。寄付は開発資金の支えになります。このメッセージは一度限りで、閉じると再び表示されることはありません。'
@@ -4238,3 +4271,20 @@ Restart Confirmation:
   Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'
 Video Hidden From Lists: 動画を検索、おすすめ、登録チャンネルに表示しないようにしました
 Video Shown In Lists Again: 動画を検索、おすすめ、登録チャンネルに再び表示するようにしました
+Local Files:
+  No Sound: 'このファイルは音声なしで再生されます。音声形式に対応していません。'
+  No Picture: 'このファイルは映像なしで再生されます。動画形式に対応していません。'
+  Open File: 'ファイルを開く'
+  Description: 'ファイルはこのデバイスに残り、履歴に表示されることはありません。'
+  Choose Files: 'ファイルを選択'
+  Choose File: 'ファイルを選択'
+  Open Folder: 'フォルダーを開く'
+  Recent Files: '最近のファイル'
+  Clear Recent Files: '最近のファイルを消去'
+  No Media Files: '動画または音声のファイルが見つかりませんでした'
+  Blocked by Flatpak: 'Flatpakのサンドボックスがこれらのファイルへのアクセスをブロックしています。許可するには、ここで選択してください。'
+  File Gone: 'このファイルは利用できなくなりました。再生を続けるには、もう一度選択してください。'
+  Cannot Play: 'このファイルは再生できません。対応していない形式の可能性があります。'
+  Media Files: '動画と音声のファイル'
+  All Files: 'すべてのファイル'
+  Drop Files: 'ファイルをドロップして再生'

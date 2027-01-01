@@ -387,6 +387,8 @@ User Playlists:
   Shuffle videos by default: "Prema zadanim postavkama reproduciraj videozapise nasumično"
   Remove videos once watched: "Ukloni videozapise nakon gledanja"
   Remove videos once watched Tooltip: "Kada reproduciraš ovaj popis za reprodukciju, svaki se videozapis uklanja s njega čim dosegne prag za uklanjanje."
+  Also remove videos watched elsewhere: "Ukloni i pri reprodukciji izvan ovog popisa"
+  Also remove videos watched elsewhere Tooltip: "Uklanja videozapis s ovog popisa za reprodukciju čak i kada ga reproduciraš s drugog mjesta, primjerice iz povijesti, pretrage ili drugog popisa za reprodukciju."
   Use global watched threshold: "Koristi globalni prag postotka gledanja"
   Use global watched threshold Tooltip: "Uklanja videozapise čim dosegnu prag postotka gledanja postavljen u postavkama privatnosti."
   Removal threshold: "Prag za uklanjanje"
@@ -581,7 +583,7 @@ Settings:
     Customize: "Prilagodi obavijest o medijima"
     Add Button: "Dodaj gumb"
     Empty: "Nisu odabrani dodatni gumbi"
-    Hint: "Android prikazuje prve gumbe koji stanu pored gumba Prethodno, Reproduciraj i Dalje. Kad videozapis nema prethodni ili sljedeći videozapis, prvi gumbi zauzimaju njihova mjesta. Gumbi se prikazuju samo na videozapisima na koje se odnose."
+    Hint: "Android prikazuje prve gumbe s ovog popisa koji stanu pored gumba Reproduciraj. Gumbi se prikazuju samo na videozapisima na koje se odnose, primjerice Prethodno i Dalje u playlisti ili redu čekanja."
     Playlist: "Zbirka"
     Single Video: "Pojedinačni videozapis"
     Rewind: "Premotaj natrag"
@@ -888,6 +890,10 @@ Settings:
       Tooltip: Prijeđi pokazivačem preko minijature za prikaz uobičajenog trajanja. Ako kanal ima vlastitu spremljenu brzinu, koristi se ona, a glazba se računa pri normalnoj brzini.
     Haptic Feedback: Haptička povratna informacija
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
+    Google TV Videos:
+      Label: 'Otvaraj videozapise s Google TV-a u OpenTubeXu'
+      Description: 'Uklanja aplikaciju YouTube i njezine podatke s ovog televizora i dodaje pomoćnu aplikaciju kako bi se videozapisi s početnog zaslona otvarali ovdje.'
+      Tooltip: 'Ako vaš televizor ne dopušta deinstaliranje YouTubea ili drugi profil na njemu još ima YouTube, ovo ne možete uključiti. Za povratak YouTubea isključite ovo, a zatim ponovno instalirajte YouTube.'
     Share Menu Playlist: Zbirka za dijeljene videozapise
     Sections:
       Language and Region: Jezik i regija
@@ -1299,7 +1305,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Broj RSS epizoda za predučitavanje"
     Concurrent Preloads: "Istodobna predučitavanja"
     Concurrent Preloads Description: Najveći broj yt-dlp procesa koji se koriste za istodobno predučitavanje videozapisa i RSS epizoda.
-    Ignore System Rotation Lock for Fullscreen: Zanemari zaključavanje rotacije sustava za cijeli zaslon
+    Ignore System Rotation Lock for Fullscreen: Okreni na cijeli zaslon čak i kada je automatska rotacija isključena
     Keep Status Bar Hidden in Fullscreen: "Zadrži traku stanja skrivenom na cijelom zaslonu"
     Swipe Left or Right to Seek in Fullscreen: Povucite ulijevo ili udesno za premotavanje na cijelom zaslonu
     Show Swipe to Seek Preview: Prikaži pretpregled pri premotavanju povlačenjem
@@ -1326,6 +1332,8 @@ Settings:
     Timestamp Notes:
       Enable: "Omogući bilješke s vremenskim oznakama"
       Show Notes: 'Prikaži bilješke'
+    Fast-Forward Interval: "Interval premotavanja naprijed"
+    Rewind Interval: "Interval premotavanja natrag"
     Double-Tap the Sides to Skip: "Dvostruki dodir sa strane videozapisa za premotavanje"
     Double-Tap With Two Fingers to Skip Chapters: "Dvostruki dodir s dva prsta za preskakanje poglavlja"
     Player Controls:
@@ -1833,6 +1841,8 @@ Settings:
       Playlist Actions: Radnje zbirki
     Show Watch Dates: Prikaži datume gledanja
     Minimum Views in Search Results: Minimalni broj pregleda u rezultatima pretrage
+    Minimum Views in Recommendations: "Minimalni broj pregleda u preporukama"
+    Minimum Views in Recommendations Description: "Skriva preporučene videozapise s manje pregleda na početnoj stranici i u odjeljku Sljedeći, osim onih s pretplaćenih kanala."
     Level:
       Level: "Sakrij ometajuće sadržaje"
       Description: "Blago skriva preporuke. Strogo dodatno skriva komentare, razgovor uživo, broj pregleda, sviđanja i pretplatnika te kratka videa."
@@ -2669,6 +2679,7 @@ Video:
       Positions: '{count} položaj | {count} položaja | {count} položaja'
       Nothing to undo: Nema ništa za poništavanje
       Nothing to redo: Nema ništa za ponavljanje
+      Forget: Zaboravi
     Zoom:
       Zoom: Zumiranje
       'Off': 'Isključeno'
@@ -2958,6 +2969,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopiraj poveznicu za {service} bez popisa za reprodukciju"
   Context Menu: Kontekstni izbornik
   Select All: Odaberi sve
+  Paste and Search: Umetni i pretraži
   Save Image As…: Spremi sliku kao…
   Copy Image: Kopiraj sliku
   Copy Image Address: Kopiraj adresu slike
@@ -3259,7 +3271,7 @@ Tooltips:
     Upcoming Videos to Preload: "Dohvaća i sprema yt-dlp adrese streamova za najviše ovoliko videozapisa koji se mogu reproducirati sljedeći. Red gledanja ima prednost pred popisima za reprodukciju i preporukama."
     Upcoming RSS Episodes to Preload: "Dohvaća i sprema yt-dlp adrese streamova za najviše ovoliko RSS epizoda koje se mogu reproducirati sljedeće iz reda gledanja ili popisa za reprodukciju, kako bi brže započele. Usluge za hosting podcasta mogu svaku predučitanu epizodu brojati kao preuzimanje."
     Concurrent Preloads: Veće vrijednosti koriste više procesora, memorije i mrežne propusnosti.
-    Ignore System Rotation Lock for Fullscreen: Fizički okrenite uređaj za ulazak i izlazak iz cijelog zaslona, čak i kada je automatska rotacija u Androidu isključena.
+    Ignore System Rotation Lock for Fullscreen: Koristi senzor rotacije uređaja za ulazak i izlazak iz cijelog zaslona.
     Keep Status Bar Hidden in Fullscreen: "Prikaži traku stanja samo kada povučeš od ruba zaslona i ponovno je sakrij nakon trenutka. Dodir playera je više ne prikazuje."
     Ask Before Preloading Large Playlists: "Traži potvrdu prije predučitavanja svih videozapisa s popisa za reprodukciju s više od {count} videozapisa."
     Pause Preloading on Metered Networks: Pauzira predučitavanje nadolazećih videozapisa i RSS epizoda na mobilnim podacima i drugim mrežama s ograničenjem podataka.
@@ -3308,6 +3320,7 @@ Tooltips:
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. U oba slučaja ne šalju obavijesti. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
+    Minimum Views in Recommendations: "Automatska reprodukcija ih također preskače. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
     Hide Subscribed in Up Next: Skriva videozapise s kanala na koje ste pretplaćeni iz odjeljka Sljedeći na stranici gledanja, uključujući preporuke na završnom zaslonu i u cijelom zaslonu. Automatska reprodukcija ih također preskače.
     Hidden Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima, preporukama ni pretplatama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
     Hide Playlist Actions: Skriva Dodaj u zbirku, brze zabilješke i njihove prečace te spremanje i kopiranje zbirki u cijeloj aplikaciji. Prilagodi navigaciju prikazuje ili skriva stranicu sa zbirkama.
@@ -3508,12 +3521,15 @@ Downloads:
   Open Downloads: Otvori preuzimanja
   No Downloads: Još nema preuzimanja
   No Downloads Description: Preuzimanja koja pokrenete prikazat će se ovdje.
+  Clean Up List: Počisti popis
   Clear Failed Canceled Skipped And Missing: Očisti neuspjela, otkazana, preskočena i nedostupna preuzimanja
   Clear From List: Ukloni s popisa
   Show in Folder: Prikaži u mapi
   Share: Podijeli
   Open With: Otvori pomoću…
   Play Download: Reproduciraj preuzetu datoteku
+  Play All: Reproduciraj sve
+  Play From Here: Reproduciraj odavde
   Retry Download: Ponovi preuzimanje
   Pause Download: Pauziraj preuzimanje
   Resume Download: Nastavi preuzimanje
@@ -3564,6 +3580,7 @@ Downloads:
   Subtitle Languages: Jezici titlova
   Subtitle Languages Help: 'Odabirnici jezika za yt-dlp odvojeni zarezima, primjerice: en.*,de.*'
   No Subtitles Available: Nema dostupnih titlova
+  Details Not Loaded: Formate, veličine datoteka i jezike titlova nije moguće učitati.
   Audio Track:
     Original: '{language} (izvornik)'
     Dubbed: '{language} (sinkronizirano)'
@@ -3652,6 +3669,14 @@ Downloads:
     Subtitles Format: Titlovi - {format}
   Waiting for Unmetered Network: "Čeka se mreža bez ograničenja podataka"
   Waiting for Charging: "Čeka se punjač"
+  Select Downloads: 'Odaberi preuzimanja'
+  Remove Files: 'Ukloni datoteke'
+  Remove Files Confirmation: 'Ukloniti datoteke {count} preuzimanja? | Ukloniti datoteke {count} preuzimanja? | Ukloniti datoteke {count} preuzimanja?'
+  Remove Files Choice: 'Premjestite ih u smeće uređaja, odakle ih možete vratiti, ili ih trajno izbrišite.'
+  Remove Files Permanently Warning: 'Preuzete datoteke bit će trajno izbrisane.'
+  Downloads Without Removable Files Stay: 'Odabrana preuzimanja bez datoteka koje aplikacija može ukloniti ostaju na popisu.'
+  Remove Files Failed: 'Nije bilo moguće ukloniti sve datoteke.'
+  Cleared Files Stay: 'Preuzete datoteke ostaju na uređaju.'
   Remove File Failed: Nije moguće ukloniti preuzetu datoteku.
   Removed Listened Episode: Preuzimanje „{title}” uklonjeno je nakon slušanja
   Removed Watched Video: Preuzimanje „{title}” uklonjeno je nakon gledanja
@@ -3835,6 +3860,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Stvori prečac na radnoj površini
+  Play File: 'Reproduciraj pomoću {appName}'
+  Queue File: 'Dodaj u red čekanja aplikacije {appName}'
 Older Version Changes:
   Title: "Promjene iz starije verzije"
   Message: "Promjene koje ste napravili u starijoj verziji OpenTubeXa primijenjene su na vašu biblioteku."
@@ -3916,10 +3943,16 @@ App Update:
   Download Failed: Ažuriranje nije moguće preuzeti.
   Verification Failed: Preuzeto ažuriranje nije prošlo provjeru pa nije instalirano.
   Install Failed: 'Android nije mogao instalirati ažuriranje: {error}'
+  Preparing: Priprema ažuriranja…
+  Ready: Ažuriranje je spremno za instalaciju. OpenTubeX se ponovno pokreće kako bi ga dovršio.
+  Restart and Update: Ponovno pokreni i ažuriraj
+  Prepare Failed: 'Ažuriranje nije moguće pripremiti: {error}'
+  Not Installed: Posljednje ažuriranje nije instalirano. Pokušaj ponovno ili ga preuzmi s web-stranice.
 Intel Build on Apple Silicon: 'Koristite verziju za Intel na Macu s Apple siliconom, pa aplikacija radi sporije. Umjesto nje instalirajte verziju za Apple silicon.'
 Download for Apple Silicon: 'Preuzmi za Apple silicon'
 x64 Build on Windows on Arm: 'Koristite x64 verziju na Windows računalu s Arm procesorom, pa aplikacija radi sporije. Umjesto nje instalirajte Arm64 verziju.'
 Download for Arm64: 'Preuzmi za Arm64'
+Install OpenTubeX: 'Instalirajte OpenTubeX za otvaranje YouTube poveznica.'
 Outdated WebView: 'Android System WebView {version} prestar je za OpenTubeX, pa dijelovi aplikacije mogu izgledati neispravno ili ne raditi. Ažurirajte Android System WebView na verziju {minimum} ili noviju ili odaberite noviju implementaciju WebViewa u Opcijama za razvojne programere.'
 Update WebView: Ažuriraj
 Donation Notice: 'Sviđa vam se OpenTubeX? Besplatan je i nema oglasa. Donacija pomaže financirati njegov razvoj. Ovo je jednokratna poruka i neće se ponovno pojaviti nakon što je zatvorite.'
@@ -4273,3 +4306,20 @@ Restart Confirmation:
   Message: 'Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX?'
 Video Hidden From Lists: Video je skriven iz pretraživanja, preporuka i pretplata
 Video Shown In Lists Again: Video se ponovno prikazuje u pretraživanju, preporukama i pretplatama
+Local Files:
+  No Sound: 'Ova se datoteka reproducira bez zvuka. Njezin audioformat nije podržan.'
+  No Picture: 'Ova se datoteka reproducira bez slike. Njezin videoformat nije podržan.'
+  Open File: 'Otvori datoteku'
+  Description: 'Datoteke ostaju na ovom uređaju i nikada se ne pojavljuju u tvojoj povijesti.'
+  Choose Files: 'Odaberi datoteke'
+  Choose File: 'Odaberi datoteku'
+  Open Folder: 'Otvori mapu'
+  Recent Files: 'Nedavne datoteke'
+  Clear Recent Files: 'Izbriši nedavne datoteke'
+  No Media Files: 'Nije pronađena nijedna video ili audio datoteka'
+  Blocked by Flatpak: 'Flatpakovo izolirano okruženje blokira pristup ovim datotekama. Odaberi ih ovdje za dopuštanje pristupa.'
+  File Gone: 'Ova datoteka više nije dostupna. Odaberi je ponovno za nastavak reprodukcije.'
+  Cannot Play: 'Ova se datoteka ne može reproducirati. Njezin format možda nije podržan.'
+  Media Files: 'Video i audio datoteke'
+  All Files: 'Sve datoteke'
+  Drop Files: 'Ispusti datoteke za reprodukciju'

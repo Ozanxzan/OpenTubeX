@@ -6,18 +6,26 @@ const { Capacitor } = globalThis
 const { nativePromise } = Capacitor
 /** What the plugin removes from its list. @type {(ids: number[]) => void} */
 let clear = () => {}
+/** Which downloads the plugin deletes with their files. @type {(ids: number[]) => number[]} */
+let remove = ids => ids
 /** Answers a request to download. @type {(payload: any) => object} */
 let download = () => ({})
 /** What yt-dlp prints for a video. @type {object} */
 let extracted = {}
-Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure', 'download', 'extract'].map(name => ({ name, rtype: 'promise' })) })
+/** What yt-dlp prints when it fails. @type {string | null} */
+let extractionError = null
+/** Its warnings when it succeeds. */
+let warnings = ''
+Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'remove', 'list', 'info', 'configure', 'download', 'extract'].map(name => ({ name, rtype: 'promise' })) })
 Capacitor.PluginHeaders.push({ name: 'LocalNotifications', methods: [{ name: 'checkPermissions', rtype: 'promise' }] })
 Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin === 'LocalNotifications') return { display: 'granted' }
   if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
   if (method === 'clear') clear(options.ids)
+  if (method === 'remove') return { ids: remove(options.ids) }
   if (method === 'download') return download(options.payload)
-  if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: '' }
+  if (method === 'extract' && extractionError !== null) throw new Error(extractionError)
+  if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: warnings }
   return { ok: true, downloads: [], ytDlp: { version: '2026.12.12' } }
 }
 
@@ -25,6 +33,8 @@ const { default: store } = await import('../../src/renderer/store/index.js')
 const { downloadsApi, downloadSlices } = await import('../../src/nativeCore/api/downloads.js')
 const { playlistSlices } = await import('../../src/nativeCore/api/playlists.js')
 const { menuApi } = await import('../../src/nativeCore/actions/menus.js')
+const { resolveRoute } = await import('../../src/nativeCore/watch/router.js')
+const { takeQueuedPlayback } = await import('../../src/renderer/helpers/queuedPlayback.js')
 const core = await connectNativeCore({ ...downloadsApi, ...menuApi })
 
 test('a template never replaces another one with the name it is saved under', async () => {
@@ -150,6 +160,46 @@ test('only the chosen chapters download, and another try leaves out those that s
   assert.equal(prompt.read().canStart, false)
 })
 
+test('the prompt tells why the formats are missing and loads them on another try', async () => {
+  extractionError = 'WARNING: Retrying\nERROR: [generic] video-1: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)\n'
+  const input = { page: 'retry', videoId: '', externalUrl: 'https://media.example/retry', title: 'Video' }
+  const prompt = downloadSlices['downloads.prompt'].open(input)
+  const set = (option, value) => core.call('downloads.prompt.set', { ...input, option, value })
+  await set('mode', 'video')
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().lookupError, 'Unable to download webpage: HTTP Error 429: Too Many Requests')
+  assert.equal(prompt.read().options.qualities[0].size, undefined)
+
+  // YouTube's bot check only leaves the formats out.
+  extractionError = null
+  extracted = { formats: [] }
+  warnings = 'WARNING: [youtube] Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication.\nWARNING: No video formats found!'
+  await core.call('downloads.prompt.retryLookup', input)
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().lookupError, 'Sign in to confirm you’re not a bot.')
+
+  warnings = ''
+  extracted = {
+    duration: 180,
+    formats: [{ format_id: '360p', protocol: 'https', url: 'https://media.example/360p.mp4', ext: 'mp4', vcodec: 'avc1.4D401E', acodec: 'mp4a.40.2', width: 640, height: 360, filesize: 10000000 }],
+  }
+  await core.call('downloads.prompt.retryLookup', input)
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().lookupError, null)
+  const { size } = prompt.read().options.qualities[0]
+  assert.ok(size)
+
+  // Arguments that keep the streams keep their sizes, and those for the container only hide that.
+  await set('customArgs', '--write-description --sub-langs "en.*,-live_chat"')
+  assert.deepEqual([prompt.read().options.qualities[0].size, prompt.read().options.containers[0].detail], [size, 'MP4'])
+  await set('customArgs', '--remux-video mkv')
+  assert.deepEqual([prompt.read().options.qualities[0].size, prompt.read().options.containers[0].detail], [size, undefined])
+  for (const args of ['-f best', '-Sres:480', '--download-sections=*0-10', '-kx']) {
+    await set('customArgs', args)
+    assert.equal(prompt.read().options.qualities[0].size, undefined, args)
+  }
+})
+
 test('chapters that only the feed of an episode lists are cut out, as yt-dlp cannot split the file at them', async () => {
   const chapters = [{ startSeconds: 0, endSeconds: 600, title: 'Welcome' }, { startSeconds: 600, endSeconds: 1700, title: 'Main topic' }]
   const input = {
@@ -240,4 +290,66 @@ test('swipes save and link what a download is of, also without its files', async
   // A user playlist has no address, also when only one of its videos was downloaded, and a running one lacks some of its videos.
   assert.equal(await swipe('share', downloads.own), null)
   assert.equal(await swipe('addToPlaylist', downloads.running), null)
+})
+
+test('plays the list as it is filtered and sorted, all of it or from one download on', async () => {
+  const { ytDlp } = await import('../../src/renderer/helpers/ytDlp.js')
+  const listDownloads = ytDlp.ytDlpListDownloads
+  ytDlp.ytDlpListDownloads = async (ids = []) => ids.map(id => store.getters.getYtDlpDownloads[id])
+  for (const id of Object.keys(store.getters.getYtDlpDownloads)) store.commit('removeYtDlpDownload', Number(id))
+  store.commit('clearWatchQueue')
+  for (const [id, title] of [[101, 'Song B'], [102, 'Song A'], [103, 'Talk'], [104, 'Song C']]) {
+    store.commit('upsertYtDlpDownload', { id, title, videoId: `orderly${id}`, status: 'completed', mode: 'video', sizeBytes: 1, files: [{ videoId: `orderly${id}`, path: `content://documents/tree/root%2F${id}.mp4`, extension: 'mp4' }] })
+  }
+  const input = { page: 'playAll' }
+  const page = downloadSlices['downloads.page'].open(input)
+  await core.call('downloads.setFilter', { ...input, query: 'song', sort: 'title-asc' })
+  assert.ok(page.read().playAll)
+  const queued = () => store.getters.getWatchQueue.map(({ title }) => title)
+  const { route } = await core.call('downloads.playAll', input)
+  assert.match(route, /^\/watch\/orderly102\?/)
+  // Its Watch page starts for the address it is opened with, whose file has characters that addresses encode
+  assert.equal(takeQueuedPlayback(store.getters.getPresentedTabId ?? store.getters.getActiveTabId, resolveRoute(route).fullPath), true)
+  assert.deepEqual(queued(), ['Song B', 'Song C'])
+  const menu = await core.call('downloads.menu', { ...input, id: 101 })
+  const item = menu.items.find(({ label }) => label === 'Play from here')
+  assert.match((await core.call('menu.run', { menu: menu.id, item: item.id })).route, /^\/watch\/orderly101\?/)
+  assert.deepEqual(queued(), ['Song C'])
+  ytDlp.ytDlpListDownloads = listDownloads
+})
+
+test('removes only the files of selected downloads that the filters show and the app saved', async () => {
+  for (const id of Object.keys(store.getters.getYtDlpDownloads)) store.commit('removeYtDlpDownload', Number(id))
+  const saved = { status: 'completed', mode: 'video', destination: '/file.mp4', availability: 'available', files: [] }
+  for (const download of [
+    { id: 1, title: 'Birds one' },
+    { id: 2, title: 'Birds two' },
+    { id: 3, title: 'Birds of the user', imported: true },
+    { id: 4, title: 'Birds without a file', availability: 'missing' },
+    { id: 5, title: 'Birds not selected' },
+    { id: 6, title: 'Hidden by the search' },
+  ]) store.commit('upsertYtDlpDownload', { ...saved, ...download })
+  const input = { page: 'selection' }
+  const page = downloadSlices['downloads.page'].open(input)
+  await core.call('downloads.setSelecting', { ...input, selecting: true })
+  await core.call('downloads.toggleAllSelected', input)
+  await core.call('downloads.toggleSelected', { ...input, id: 5 })
+  await core.call('downloads.setFilter', { ...input, query: 'birds' })
+  assert.equal(page.read().selection.all, 'mixed')
+
+  const question = await core.call('downloads.runSelected', { ...input, action: 'remove' })
+  assert.deepEqual(question.input.ids.toSorted(), [1, 2])
+  const requests = []
+  remove = ids => {
+    requests.push(ids.toSorted())
+    return [2]
+  }
+  await core.call(question.method, question.input)
+  assert.deepEqual(requests, [[1, 2]])
+  // The one that could not be removed stays, and doesn't keep the other
+  assert.deepEqual(Object.keys(store.getters.getYtDlpDownloads), ['1', '3', '4', '5', '6'])
+  assert.notEqual(page.read().selection, null)
+
+  const clearing = await core.call('downloads.runSelected', { ...input, action: 'clear' })
+  assert.deepEqual(clearing.input.ids.toSorted(), [1, 3, 4])
 })

@@ -1,7 +1,7 @@
 <template>
   <div
     class="playlistInfo"
-    :class="{ [theme]: true }"
+    :class="{ [theme]: true, controlsCollapsed }"
   >
     <div
       v-if="!editMode"
@@ -123,8 +123,15 @@
             />
             <div
               v-if="newRemoveWatchedVideos"
-              class="removalThresholdOptions"
+              class="removalOptions"
             >
+              <FtToggleSwitch
+                :label="t('User Playlists.Also remove videos watched elsewhere')"
+                :tooltip="t('User Playlists.Also remove videos watched elsewhere Tooltip')"
+                :default-value="newRemoveWatchedVideosElsewhere"
+                :sync-setting-keys="watchedElsewhereSyncKeys"
+                @change="newRemoveWatchedVideosElsewhere = $event"
+              />
               <FtToggleSwitch
                 :label="t('User Playlists.Use global watched threshold')"
                 :tooltip="t('User Playlists.Use global watched threshold Tooltip')"
@@ -160,8 +167,39 @@
       </div>
     </div>
     <template v-else>
+      <FtLibraryHeader
+        v-if="controlsCollapsed"
+        class="playlistHeader"
+        :search-label="t('User Playlists.SinglePlaylistView.Search for Videos')"
+        :query="query"
+        :maxlength="255"
+        :searchable="searchVideoModeAllowed"
+        :sortable="sortAllowed"
+        :sort-by="sortOrder"
+        :sort-names="sortNames"
+        :sort-values="sortValues"
+        @sort="emit('sort', $event)"
+        @input="updateQuery"
+      >
+        <template #title>
+          <h2
+            class="playlistTitle"
+            dir="auto"
+            tabindex="-1"
+          >
+            {{ title }}
+          </h2>
+        </template>
+        <template
+          v-if="$slots.filters"
+          #filters
+        >
+          <slot name="filters" />
+        </template>
+      </FtLibraryHeader>
       <div class="playlistStats">
         <h2
+          v-if="!controlsCollapsed"
           class="playlistTitle"
           dir="auto"
         >
@@ -191,7 +229,7 @@
                 {{ durationPrefix }}<FtVideoDuration
                   :seconds="totalPlaylistDuration"
                   :seconds-at-speed="totalPlaylistDurationAtSpeed"
-                />{{ durationSuffix }}
+                />{{ unloadedVideosSuffix }}
               </template>
             </I18nT>
           </template>
@@ -417,9 +455,9 @@
       />
       <WatchVideoDownloadPrompt
         v-if="enableDownloads && showDownloadPrompt"
-        :playlist-id="isUserPlaylist ? '' : id"
+        :playlist-id="usesListedVideos ? '' : id"
         :playlist-key="id"
-        :video-ids="isUserPlaylist ? downloadableVideos.map(video => video.videoId) : []"
+        :video-ids="usesListedVideos ? downloadableVideos.map(video => video.videoId) : []"
         :is-playlist="true"
         :video-count="downloadVideoCount"
         :title="title"
@@ -432,7 +470,7 @@
       />
     </div>
     <div
-      v-if="searchVideoModeAllowed"
+      v-if="searchVideoModeAllowed && !controlsCollapsed"
       class="searchInputsRow"
     >
       <FtInput
@@ -445,7 +483,7 @@
         :show-action-button="false"
         :value="query"
         :maxlength="255"
-        @input="updateQueryDebounced"
+        @input="updateQuery"
       />
     </div>
   </div>
@@ -462,6 +500,7 @@ import { FtIcon } from '@opentubex/icons'
 import FtButton from '../FtButton/FtButton.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 import FtInput from '../FtInput/FtInput.vue'
+import FtLibraryHeader from '../FtLibraryHeader.vue'
 import ExportTypePrompt from '../ExportTypePrompt/ExportTypePrompt.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
@@ -487,13 +526,14 @@ import {
   getSavedVideoThumbnailUrl,
 } from '../../helpers/utils'
 import { addingMissingVideos, addMissingPlaylistVideos, addNewSourceVideosToPlaylist, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
-import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, isEndlessMix, SORT_BY_VALUES } from '../../helpers/playlists'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
 import {
   PLAYLIST_AUDIO_ONLY_SYNC_KEY,
   PLAYLIST_MUSIC_MODE_SYNC_KEY,
   PLAYLIST_PREFERENCES_SYNC_KEY,
+  PLAYLIST_WATCHED_ELSEWHERE_SYNC_KEY,
   PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY,
   normalizeRemoveWatchedVideosThreshold
 } from '../../helpers/playlist-preferences-sync'
@@ -602,6 +642,23 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  // Shows search and sort as buttons beside the title, unless its form replaces it
+  collapseControls: {
+    type: Boolean,
+    required: true,
+  },
+  sortAllowed: {
+    type: Boolean,
+    required: true,
+  },
+  sortNames: {
+    type: Array,
+    required: true,
+  },
+  sortValues: {
+    type: Array,
+    required: true,
+  },
   isPlaylistBookmarked: {
     type: Boolean,
     required: true,
@@ -638,13 +695,14 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
+const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'sort', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
 
 const { t, locale } = useI18n()
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
 
 const query = ref('')
 const editMode = ref(false)
+const controlsCollapsed = computed(() => props.collapseControls && !editMode.value)
 const showDeletePlaylistPrompt = ref(false)
 const showRemoveVideosOnWatchPrompt = ref(false)
 const showRemoveDuplicateVideosPrompt = ref(false)
@@ -659,10 +717,12 @@ const newShuffleByDefault = ref(false)
 const newAudioOnly = ref(false)
 const newMusicMode = ref(false)
 const newRemoveWatchedVideos = ref(false)
+const newRemoveWatchedVideosElsewhere = ref(false)
 /** @type {import('vue').Ref<number | null>} null uses the global watched percentage threshold */
 const newRemoveWatchedVideosThreshold = ref(null)
 // Preferences sync with the playlists
 const preferencesSyncKeys = [PLAYLIST_PREFERENCES_SYNC_KEY]
+const watchedElsewhereSyncKeys = [PLAYLIST_WATCHED_ELSEWHERE_SYNC_KEY]
 const thresholdSyncKeys = [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY]
 const audioOnlySyncKeys = [PLAYLIST_AUDIO_ONLY_SYNC_KEY]
 const musicModeSyncKeys = [PLAYLIST_MUSIC_MODE_SYNC_KEY]
@@ -683,7 +743,7 @@ if (props.videoCount > 0) {
 }
 
 const durationPrefix = computed(() => props.isDurationApproximate ? '~' : '')
-const durationSuffix = computed(() => props.moreVideoDataAvailable && !isUserPlaylist.value ? '+' : '')
+const unloadedVideosSuffix = computed(() => props.moreVideoDataAvailable && !isUserPlaylist.value ? '+' : '')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
@@ -724,7 +784,7 @@ const firstVideoIdExists = computed(() => props.firstVideoId !== '')
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
 const parsedViewCount = computed(() => formatViewCount(props.viewCount, shortenViewCounts.value))
-const parsedVideoCount = computed(() => formatNumber(props.videoCount))
+const parsedVideoCount = computed(() => formatNumber(props.videoCount) + (isEndlessMix(props.id) ? unloadedVideosSuffix.value : ''))
 
 /** @type {import('vue').ComputedRef<string>} */
 const thumbnail = computed(() => {
@@ -762,6 +822,9 @@ const defaultThumbnail = computed(() => {
 })
 
 const isUserPlaylist = computed(() => props.infoSource === 'user')
+// Actions on a user playlist or an endless mix take the videos the page lists,
+// while those on other playlists load the whole playlist
+const usesListedVideos = computed(() => isUserPlaylist.value || isEndlessMix(props.id))
 const videoPlaylistType = computed(() => isUserPlaylist.value ? 'user' : '')
 
 const shuffledStartVideo = ref(null)
@@ -862,16 +925,19 @@ function togglePinnedToTop() {
 }
 
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
-const downloadableVideos = computed(() => isUserPlaylist.value ? props.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : props.videos)
-const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : props.videoCount)
+const downloadableVideos = computed(() => {
+  if (isUserPlaylist.value) return props.videos.filter(video => !isExternalMediaHistoryId(video.videoId))
+  return usesListedVideos.value ? props.sortedVideos : props.videos
+})
+const downloadVideoCount = computed(() => usesListedVideos.value ? downloadableVideos.value.length : props.videoCount)
 const downloadThumbnail = computed(() => isUserPlaylist.value && thumbnailPreference.value !== 'hidden' ? defaultThumbnail.value : thumbnail.value)
 
 /** The download menus start downloads of the prompt's playlist with a template. */
 const downloadMenu = {
   target: () => ({
-    playlistId: isUserPlaylist.value ? '' : props.id,
+    playlistId: usesListedVideos.value ? '' : props.id,
     playlistKey: props.id,
-    videoIds: isUserPlaylist.value ? downloadableVideos.value.map(video => video.videoId) : [],
+    videoIds: usesListedVideos.value ? downloadableVideos.value.map(video => video.videoId) : [],
     isPlaylist: true,
     videoCount: downloadVideoCount.value,
     title: props.title,
@@ -1161,8 +1227,10 @@ function copyPlaylist() {
     description: props.description,
     sourcePlaylistId: isUserPlaylist.value ? selectedUserPlaylist.value?.sourcePlaylistId : props.id,
   }
-  if (isUserPlaylist.value) {
-    store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: props.videos, newPlaylistDefaultProperties })
+  if (usesListedVideos.value) {
+    // Without the members-only videos that the page hides in a mix
+    const videos = isUserPlaylist.value ? props.videos : props.sortedVideos
+    store.dispatch('showAddToPlaylistPromptForManyVideos', { videos, newPlaylistDefaultProperties })
     return
   }
 
@@ -1181,7 +1249,7 @@ async function addPlaylistToQueue() {
   if (queueSnapshotPending.value) return
   // Queue playlists in their displayed sort order.
   let videos = props.sortedVideos
-  if (!isUserPlaylist.value) {
+  if (!usesListedVideos.value) {
     queueSnapshotPending.value = true
     queueSnapshot = loadPlaylistVideos(props.id, {
       icon: ['fas', 'add-to-queue'],
@@ -1223,6 +1291,7 @@ function getEditedPlaylistInfo() {
     audioOnly: newAudioOnly.value,
     musicMode: newMusicMode.value,
     removeWatchedVideos: newRemoveWatchedVideos.value,
+    removeWatchedVideosElsewhere: newRemoveWatchedVideosElsewhere.value,
     removeWatchedVideosThreshold: newRemoveWatchedVideosThreshold.value,
     quickBookmarkIcon: newQuickBookmarkIcon.value,
     customThumbnail: newCustomThumbnail.value,
@@ -1269,6 +1338,7 @@ function enterEditMode() {
   newAudioOnly.value = selectedUserPlaylist.value.audioOnly === true
   newMusicMode.value = selectedUserPlaylist.value.musicMode === true
   newRemoveWatchedVideos.value = selectedUserPlaylist.value.removeWatchedVideos === true
+  newRemoveWatchedVideosElsewhere.value = selectedUserPlaylist.value.removeWatchedVideosElsewhere === true
   newRemoveWatchedVideosThreshold.value = normalizeRemoveWatchedVideosThreshold(selectedUserPlaylist.value.removeWatchedVideosThreshold)
   newQuickBookmarkIcon.value = getQuickBookmarkIconValue(selectedUserPlaylist.value)
   newCustomThumbnail.value = selectedUserPlaylist.value.customThumbnail || ''
@@ -1622,10 +1692,12 @@ function enableQuickBookmarkForThisPlaylist() {
   }
 }
 
-const updateQueryDebounced = debounce((newQuery) => {
+const emitQueryDebounced = debounce((newQuery) => emit('search-video-query-change', newQuery), 250)
+
+function updateQuery(newQuery) {
   query.value = newQuery
-  emit('search-video-query-change', newQuery)
-}, 250)
+  emitQueryDebounced(newQuery)
+}
 
 const searchInput = useTemplateRef('searchInput')
 

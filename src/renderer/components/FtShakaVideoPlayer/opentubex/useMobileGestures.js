@@ -148,10 +148,9 @@ export function useMobileGestures({
     isScrollMiniPlayerActive: () => scrollMiniPlayer.scrollMiniPlayerActive.value,
     isShortsPlayer: () => props.shortsPlayer,
     togglePlayback: playbackIntent.togglePlayback,
-    seekOnDoubleTap: seconds => {
+    seekOnDoubleTap: direction => {
       if (!seeking.canSeek()) return 0
-      const multiplier = store.getters.getSeekIntervalMultiplyByPlaybackRate ? playbackSpeed.getCurrentPlaybackRate() : 1
-      const distance = seconds * multiplier
+      const distance = seeking.getSkipDistance(direction)
       seeking.seekBySeconds(distance, true, false, false, 'touch')
       return distance
     },
@@ -199,6 +198,7 @@ export function useMobileGestures({
         // Only the mobile apps rotate the screen, so elsewhere the fullscreen button exits.
         fullscreenOrientation.swipePortraitFullscreen.value = !!process.env.IS_CAPACITOR && store.getters.getFullscreenLandscapeRotation === 'button'
         fullscreenOrientation.chosenFullscreenOrientation.value = null
+        fullscreenOrientation.deviceTurnedLandscape.value = false
       }
       try {
         await controls.toggleFullScreen()

@@ -112,6 +112,16 @@
               </p>
             </section>
           </details>
+          <FtStatusMessage
+            v-if="lookupError !== null"
+            class="lookupError"
+            compact
+            role="alert"
+            :message="t('Downloads.Details Not Loaded')"
+            :description="lookupError"
+          >
+            <FtRetryButton @click="lookUp(lookupId)" />
+          </FtStatusMessage>
           <section class="optionSection optionGrid">
             <FtSelect
               :placeholder="t('Downloads.Media Type')"
@@ -458,7 +468,9 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLinearProgress from '../FtLinearProgress/FtLinearProgress.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import FtRetryButton from '../FtRetryButton.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import store from '../../store/index'
 import {
   baseDownloadOptions,
@@ -468,7 +480,7 @@ import {
   normalizeDownloadOptions,
   parseCustomDownloadTemplates
 } from '../../helpers/downloadTemplates'
-import { chaptersSizeRange, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../helpers/downloadSize'
+import { chaptersSizeRange, customArgumentEffects, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { deleteDownloadTemplate, saveDownloadTemplate } from '../../helpers/saveDownloadTemplates'
@@ -477,7 +489,7 @@ import { showToast } from '../../helpers/utils'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { recordingStatusText } from '../../helpers/downloadRecording'
 import { canStopRecording, downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
-import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
+import { downloadErrorMessage, downloadLookupError, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { formatDownloadTimestamp, isSafeDownloadFilenameTemplate, parseDownloadTimestamp, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 import { isVideoId } from '../../../sharedUtils.js'
 import { parseTwitchVodId } from '../../../twitchUrls'
@@ -660,8 +672,9 @@ async function deleteTemplate() {
 const selectableVideos = computed(() => props.isPlaylist
   ? props.videos.map((video, index) => {
       const position = props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
-      // Positions change with the user's own playlists, whose entries have an ID
-      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+      // Positions change with the user's own playlists, whose entries have an ID, and with the
+      // order of a mix, whose videos have an index
+      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? video.index ?? position }
     })
       .filter(video => typeof video.videoId === 'string' && video.videoId !== '')
   : [])
@@ -720,18 +733,23 @@ const downloadId = ref(runningDownload?.id ?? null)
 const qualities = ['', '2160', '1440', '1080', '720', '480', '360']
 // The lookup lists the sizes and subtitle languages of a single video
 const canLookUp = computed(() => downloadId.value === null && !props.isPlaylist)
-const canEstimate = computed(() => canLookUp.value && !subtitlesOnly.value &&
-  !options.customArgs && !store.getters.getYtDlpDownloadCustomArgs)
+const argumentEffects = computed(() => customArgumentEffects([store.getters.getYtDlpDownloadCustomArgs, options.customArgs]))
+const canEstimate = computed(() => canLookUp.value && !subtitlesOnly.value && !argumentEffects.value.streams)
 const lookup = shallowRef(null)
 const lookupPending = computed(() => props.mediaInfo === null && lookup.value?.pending === true)
 const loadingSizes = computed(() => canEstimate.value && lookupPending.value)
 const lookupId = computed(() => props.externalUrl || (isVideoId(props.videoId) ? props.videoId : ''))
+const lookupError = computed(() => props.mediaInfo !== null || lookup.value === null || lookup.value.pending
+  ? null
+  : downloadLookupError(lookup.value.info, t))
 // The page of external media supplies the formats that it loaded
-watch([lookupId, () => canLookUp.value && props.mediaInfo === null], async ([id, enabled]) => {
+watch([lookupId, () => canLookUp.value && props.mediaInfo === null], ([id, enabled]) => {
   if (lookup.value?.id === id) return
   lookup.value = null
-  if (!enabled || id === '') return
+  if (enabled && id !== '') lookUp(id)
+}, { immediate: true })
 
+async function lookUp(id) {
   const request = { id, pending: true }
   lookup.value = request
   // Downloads of external media never use the cookies
@@ -741,10 +759,9 @@ watch([lookupId, () => canLookUp.value && props.mediaInfo === null], async ([id,
     const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, true, false, false, true)
     if (lookup.value === request) lookup.value = { id, info }
   } catch {
-    // Keep the choices usable if the metadata lookup fails.
-    if (lookup.value === request) lookup.value = null
+    if (lookup.value === request) lookup.value = { id, info: null }
   }
-}, { immediate: true })
+}
 
 const playbackInfo = computed(() => canEstimate.value ? props.mediaInfo ?? lookup.value?.info : null)
 // The options that pick the streams, including the audio tracks
@@ -782,7 +799,7 @@ const automaticCodec = computed(() => {
   const video = selectDownloadVideo(playbackInfo.value, { ...streamOptions.value, videoCodec: '' }, options.quality)
   return video ? describeVideoFormat(video).codec : ''
 })
-const automaticContainer = computed(() => playbackInfo.value
+const automaticContainer = computed(() => playbackInfo.value && !argumentEffects.value.container
   ? selectDownloadContainer(playbackInfo.value, { ...streamOptions.value, videoFormat: '' }, options.quality)
   : '')
 

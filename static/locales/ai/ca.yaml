@@ -476,6 +476,8 @@ User Playlists:
   Shuffle videos by default: "Reprodueix els vídeos en ordre aleatori per defecte"
   Remove videos once watched: "Elimina els vídeos un cop vistos"
   Remove videos once watched Tooltip: "Quan reprodueixes aquesta llista de reproducció, cada vídeo se n'elimina en arribar al llindar d'eliminació."
+  Also remove videos watched elsewhere: "Elimina'ls també quan es reprodueixin fora d'aquesta llista"
+  Also remove videos watched elsewhere Tooltip: "Elimina un vídeo d'aquesta llista de reproducció encara que el reprodueixis des d'un altre lloc, com ara l'historial, la cerca o una altra llista de reproducció."
   Use global watched threshold: "Utilitza el llindar global de percentatge vist"
   Use global watched threshold Tooltip: "Elimina els vídeos en arribar al llindar de percentatge vist definit a la configuració de privadesa."
   Removal threshold: "Llindar d'eliminació"
@@ -744,7 +746,7 @@ Settings:
     Customize: "Personalitza la notificació multimèdia"
     Add Button: "Afegeix un botó"
     Empty: "No s’ha seleccionat cap botó addicional"
-    Hint: "Android mostra els primers botons que hi caben al costat d’Anterior, Reprodueix i Següent. Quan un vídeo no té vídeo anterior o següent, els primers botons n’ocupen el lloc. Els botons només apareixen als vídeos als quals s’apliquen."
+    Hint: "Android mostra els primers botons d’aquesta llista que hi caben al costat de Reprodueix. Els botons només apareixen als vídeos als quals s’apliquen, com ara Anterior i Següent en una llista de reproducció o cua."
     Playlist: "Llista de reproducció"
     Single Video: "Vídeo individual"
     Rewind: "Retrocedeix"
@@ -1057,6 +1059,10 @@ Settings:
       Tooltip: Passeu el cursor per sobre d’una miniatura per veure’n la durada normal. Si un canal té una velocitat desada pròpia, s’utilitza aquesta, i la música compta a velocitat normal.
     Haptic Feedback: Resposta hàptica
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
+    Google TV Videos:
+      Label: 'Obre els vídeos de Google TV a l''OpenTubeX'
+      Description: 'Elimina l''aplicació de YouTube i les seves dades d''aquest televisor i n''afegeix una d''auxiliar, perquè els vídeos de la pantalla d''inici s''obrin aquí.'
+      Tooltip: 'Si el teu televisor no et deixa desinstal·lar YouTube, o un altre perfil encara té YouTube, no pots activar-ho. Per recuperar YouTube, desactiva-ho i torna a instal·lar YouTube.'
     Share Menu Playlist: Llista de reproducció per als vídeos compartits
     Sections:
       Language and Region: Llengua i regió
@@ -1195,7 +1201,6 @@ Settings:
       Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Rosa pastel
-      Hot Pink: Rosa intens
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1579,7 +1584,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Episodis RSS següents per precarregar"
     Concurrent Preloads: "Precàrregues simultànies"
     Concurrent Preloads Description: El nombre màxim de processos yt-dlp que s'utilitzen per precarregar vídeos i episodis RSS alhora.
-    Ignore System Rotation Lock for Fullscreen: Ignora el bloqueig de rotació del sistema per a la pantalla completa
+    Ignore System Rotation Lock for Fullscreen: Gira a pantalla completa encara que la rotació automàtica estigui desactivada
     Keep Status Bar Hidden in Fullscreen: "Mantén la barra d'estat amagada a pantalla completa"
     Swipe Left or Right to Seek in Fullscreen: Llisca cap a l’esquerra o la dreta per avançar o retrocedir a pantalla completa
     Show Swipe to Seek Preview: Mostra la previsualització en lliscar per cercar
@@ -1603,6 +1608,8 @@ Settings:
     Timestamp Notes:
       Enable: "Activa les notes amb marca de temps"
       Show Notes: "Mostra les notes"
+    Fast-Forward Interval: "Interval d'avançament"
+    Rewind Interval: "Interval de retrocés"
     Double-Tap the Sides to Skip: "Toc doble als costats del vídeo per saltar"
     Double-Tap With Two Fingers to Skip Chapters: "Toc doble amb dos dits per saltar capítols"
     Player Controls:
@@ -2161,6 +2168,8 @@ Settings:
       Playlist Actions: Accions de les llistes
     Show Watch Dates: Mostra les dates de visualització
     Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
+    Minimum Views in Recommendations: "Visualitzacions mínimes a les recomanacions"
+    Minimum Views in Recommendations Description: "Oculta els vídeos recomanats amb menys visualitzacions a l’Inici i a A continuació, excepte els dels canals subscrits."
     Level:
       Level: "Amaga les distraccions"
       Description: "Lleuger amaga les recomanacions. Estricte també amaga els comentaris, el xat en directe, els recomptes de visualitzacions, de m'agrada i de subscriptors, i els curts."
@@ -3129,6 +3138,7 @@ Video:
       Positions: '{count} posició | {count} de posicions | {count} posicions'
       Nothing to undo: No hi ha res per desfer
       Nothing to redo: No hi ha res per refer
+      Forget: Oblida
     Zoom:
       Zoom: Zoom
       'Off': Desactivat
@@ -3459,6 +3469,7 @@ Context Menu:
   Copy {service} link without playlist: "Copia l’enllaç de {service} sense la llista de reproducció"
   Context Menu: Menú contextual
   Select All: Selecciona-ho tot
+  Paste and Search: Enganxa i cerca
   Save Image As…: Desa la imatge com a…
   Copy Image: Copia la imatge
   Copy Image Address: Copia l'adreça de la imatge
@@ -3795,7 +3806,7 @@ Tooltips:
     Upcoming Videos to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre de vídeos que es poden reproduir a continuació. La cua de visualització té prioritat sobre les llistes de reproducció i les recomanacions."
     Upcoming RSS Episodes to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre d'episodis RSS que es poden reproduir a continuació des de la cua de visualització o una llista de reproducció, perquè comencin abans. Els allotjaments de pòdcasts poden comptar cada episodi precarregat com una baixada."
     Concurrent Preloads: Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa.
-    Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
+    Ignore System Rotation Lock for Fullscreen: Utilitza el sensor de rotació del dispositiu per entrar i sortir de la pantalla completa.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
     Pause Preloading on Metered Networks: Posa en pausa la precàrrega dels vídeos i episodis RSS següents amb dades mòbils i altres xarxes amb límit de dades.
@@ -3855,6 +3866,7 @@ Tooltips:
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
+    Minimum Views in Recommendations: "La reproducció automàtica també se’ls salta. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
     Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
     Hidden Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars, a les recomanacions ni a les subscripcions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
     Hide Playlist Actions: Amaga «Afegeix a una llista de reproducció», l'adreça d'interès ràpida i les seves dreceres, i desar i copiar llistes de reproducció a tota l'aplicació. «Personalitza la navegació» mostra o amaga la pàgina de llistes de reproducció.
@@ -4153,12 +4165,15 @@ Downloads:
   Open Downloads: Obre les baixades
   No Downloads: Encara no hi ha baixades
   No Downloads Description: Les baixades que inicieu apareixeran aquí.
+  Clean Up List: Endreça la llista
   Clear Failed Canceled Skipped And Missing: Neteja les fallides, cancel·lades, omeses i absents
   Clear From List: Treu de la llista
   Show in Folder: Mostra a la carpeta
   Share: Comparteix
   Open With: Obre amb…
   Play Download: Reprodueix la baixada
+  Play All: Reprodueix-ho tot
+  Play From Here: Reprodueix des d’aquí
   Retry Download: Torna a provar la baixada
   Pause Download: Posa la baixada en pausa
   Resume Download: Reprèn la baixada
@@ -4209,6 +4224,7 @@ Downloads:
   Subtitle Languages: Llengües dels subtítols
   Subtitle Languages Help: 'Selectors de llengua de yt-dlp separats per comes, per exemple: en.*,de.*'
   No Subtitles Available: No hi ha subtítols disponibles
+  Details Not Loaded: 'No s''han pogut carregar els formats, les mides dels fitxers ni les llengües dels subtítols.'
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (doblat)'
@@ -4297,6 +4313,14 @@ Downloads:
     Subtitles Format: Subtítols - {format}
   Waiting for Unmetered Network: "S'està esperant una xarxa sense límit de dades"
   Waiting for Charging: "S'està esperant un carregador"
+  Select Downloads: 'Selecciona baixades'
+  Remove Files: 'Suprimeix els fitxers'
+  Remove Files Confirmation: 'Voleu suprimir els fitxers de {count} baixada? | Voleu suprimir els fitxers de {count} de baixades? | Voleu suprimir els fitxers de {count} baixades?'
+  Remove Files Choice: 'Mou-los a la paperera del dispositiu, on els pots restaurar, o suprimeix-los permanentment.'
+  Remove Files Permanently Warning: 'Els fitxers baixats se suprimiran permanentment.'
+  Downloads Without Removable Files Stay: 'Les baixades seleccionades sense fitxers que l’aplicació pugui suprimir es queden a la llista.'
+  Remove Files Failed: 'No s’han pogut suprimir tots els fitxers.'
+  Cleared Files Stay: 'Els fitxers baixats es queden al dispositiu.'
   Remove File Failed: No s’ha pogut eliminar el fitxer baixat.
   Removed Listened Episode: S'ha eliminat la baixada de «{title}» després d'escoltar-lo
   Removed Watched Video: S'ha eliminat la baixada de «{title}» després de mirar-lo
@@ -4429,6 +4453,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Crea una drecera a l’escriptori
+  Play File: 'Reprodueix amb {appName}'
+  Queue File: 'Afegeix a la cua de {appName}'
 Older Version Changes:
   Title: "Canvis d'una versió anterior"
   Message: "Els canvis que vau fer en una versió anterior d'OpenTubeX s'han aplicat a la vostra biblioteca."
@@ -4510,10 +4536,16 @@ App Update:
   Download Failed: No s'ha pogut baixar l'actualització.
   Verification Failed: L'actualització baixada no ha superat la verificació, així que no s'ha instal·lat.
   Install Failed: 'Android no ha pogut instal·lar l''actualització: {error}'
+  Preparing: S'està preparant l'actualització…
+  Ready: L'actualització està a punt per instal·lar-se. OpenTubeX es reinicia per completar-la.
+  Restart and Update: Reinicia i actualitza
+  Prepare Failed: 'No s''ha pogut preparar l''actualització: {error}'
+  Not Installed: L'última actualització no s'ha instal·lat. Torneu-ho a provar o baixeu-la del web.
 Intel Build on Apple Silicon: 'Esteu utilitzant la versió per a Intel en un Mac amb Apple silicon, per això l’aplicació funciona més lenta. Instal·leu la versió per a Apple silicon.'
 Download for Apple Silicon: 'Baixa per a Apple silicon'
 x64 Build on Windows on Arm: 'Esteu utilitzant la versió x64 en un PC amb Windows i processador Arm, per això l’aplicació funciona més lenta. Instal·leu la versió Arm64.'
 Download for Arm64: 'Baixa per a Arm64'
+Install OpenTubeX: 'Instal·la l''OpenTubeX per obrir enllaços de YouTube.'
 Outdated WebView: 'L''Android System WebView {version} és massa antic per a OpenTubeX, de manera que algunes parts de l''aplicació poden semblar trencades o no funcionar. Actualitzeu l''Android System WebView a la versió {minimum} o posterior, o trieu una implementació de WebView més nova a les Opcions per a desenvolupadors.'
 Update WebView: Actualitza
 Donation Notice: 'Us agrada l''OpenTubeX? És gratuït i no té anuncis. Una donació ajuda a finançar-ne el desenvolupament. Aquest missatge només surt una vegada i no tornarà a aparèixer quan el tanqueu.'
@@ -4861,3 +4893,20 @@ Restart Confirmation:
   Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
 Video Hidden From Lists: S’ha ocultat el vídeo de la cerca, les recomanacions i les subscripcions
 Video Shown In Lists Again: El vídeo torna a aparèixer a la cerca, les recomanacions i les subscripcions
+Local Files:
+  No Sound: 'Aquest fitxer es reprodueix sense so. El seu format d’àudio no és compatible.'
+  No Picture: 'Aquest fitxer es reprodueix sense imatge. El seu format de vídeo no és compatible.'
+  Open File: 'Obre un fitxer'
+  Description: 'Els fitxers es queden en aquest dispositiu i no apareixen mai a l’historial.'
+  Choose Files: 'Tria fitxers'
+  Choose File: 'Tria un fitxer'
+  Open Folder: 'Obre una carpeta'
+  Recent Files: 'Fitxers recents'
+  Clear Recent Files: 'Esborra els fitxers recents'
+  No Media Files: 'No s’han trobat fitxers de vídeo ni d’àudio'
+  Blocked by Flatpak: 'L’entorn aïllat de Flatpak bloqueja l’accés a aquests fitxers. Trieu-los aquí per permetre’l.'
+  File Gone: 'Aquest fitxer ja no està disponible. Torneu-lo a triar per continuar la reproducció.'
+  Cannot Play: 'Aquest fitxer no es pot reproduir. Potser el seu format no és compatible.'
+  Media Files: 'Fitxers de vídeo i àudio'
+  All Files: 'Tots els fitxers'
+  Drop Files: 'Deixeu anar fitxers per reproduir-los'

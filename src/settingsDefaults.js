@@ -137,7 +137,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
     roamingQualityLimit: 'none',
+    // Seconds the skip controls move forward and back
     defaultSkipInterval: 5,
+    defaultRewindInterval: 5,
     // Percentage points the volume shortcuts and scrolling over the player change the volume by
     videoVolumeInterval: 5,
     // Seconds to rewind when playback resumes after a pause, 0 turns it off
@@ -367,6 +369,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideSubscribedInUpNext: false,
     hideSavedInUpNext: 'off',
     searchMinimumViews: 0,
+    recommendationMinimumViews: 0,
     hideUploader: false,
     unsubscriptionPopupStatus: false,
     hideLabelsSideBar: false,
@@ -439,8 +442,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     vimNavigationScrollStep: DEFAULT_VIM_SCROLL_STEP,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
-    // The Android media notification's buttons besides previous, play or pause, and next
-    mediaNotificationButtons: [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
+    // The Android media notification's buttons besides play or pause
+    mediaNotificationControls: [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
     // 0 keeps the dock column's automatic width.
     fullscreenDockWidth: 0,
     controlBarButtons: [...DEFAULT_CONTROL_BAR_BUTTONS],

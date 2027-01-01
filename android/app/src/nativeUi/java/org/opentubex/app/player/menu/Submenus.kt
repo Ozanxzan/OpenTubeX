@@ -109,7 +109,17 @@ internal object Submenus {
         in CaptionStyleSetting.IDS -> CaptionStyleSetting.valueOf(id).let { setting -> Page(t("$APPEARANCE.${setting.label}")) { CaptionStyleChoices(setting) } }
         "audioTracks" -> Page(t("Video.Player.Audio Tracks")) { AudioTracks(model, state) }
         "sleepTimer" -> Page(t("Video.Player.Sleep Timer.Sleep Timer")) { SleepTimerMenu(model, state) }
-        "seekHistory" -> Page(t("Video.Player.Seek History.Seek History"), startsAtTop = true) { SeekHistoryMenu(model, state, storyboard) }
+        "seekHistory" -> Page(
+            t("Video.Player.Seek History.Seek History"),
+            // Removing the video from the watch history can empty the open list.
+            action = if (state.seekHistory.listed.isEmpty()) null else ({
+                HeaderButton("trash", t("Video.Player.Seek History.Forget")) {
+                    model.controls.closeSubmenu()
+                    state.videoId?.let { model.controller.forgetSeekHistories(listOf(it)) }
+                }
+            }),
+            isActionWide = true, startsAtTop = true,
+        ) { SeekHistoryMenu(model, state, storyboard) }
         "videoZoom" -> Page(t("Video.Player.Zoom.Zoom")) {
             ScaleMenu(t("Video.Player.Zoom.Zoom"), model.options.zoom.coerceAtMost(3f), 1f..3f, 0.05f, PictureGeometry.ZOOM_LEVELS, ::zoomName) { model.setOption("zoom", it) }
         }
@@ -250,7 +260,10 @@ private fun Captions(model: PlayerModel) {
 private fun CaptionActions(model: PlayerModel) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.captions.loadFile(context.contentResolver, uri, model.controls::closeMenu) }
-    CaptionAction("folder-open", t("Video.Player.Subtitle File.Load")) { picker.launch(arrayOf("application/x-subrip", "text/vtt", "text/plain", "application/octet-stream", "text/*")) }
+    CaptionAction("folder-open", t("Video.Player.Subtitle File.Load")) {
+        // Android takes .ass files for sound
+        picker.launch(arrayOf("application/x-subrip", "text/vtt", "text/plain", "application/octet-stream", "text/*", "audio/aac"))
+    }
     CaptionAction("clock", t("Video.Player.Caption Timing.Adjust Timing"), Modifier.menuStart("captionTiming")) { model.controls.openSubmenu("captionTiming") }
 }
 

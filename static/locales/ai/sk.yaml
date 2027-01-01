@@ -389,6 +389,8 @@ User Playlists:
   Shuffle videos by default: "Predvolene prehrávať videá náhodne"
   Remove videos once watched: "Odstraňovať videá po pozretí"
   Remove videos once watched Tooltip: "Keď prehrávate tento zoznam skladieb, každé video sa z neho odstráni, hneď ako dosiahne prah na odstránenie."
+  Also remove videos watched elsewhere: "Odstrániť aj pri prehraní mimo tohto zoznamu"
+  Also remove videos watched elsewhere Tooltip: "Odstráni video z tohto zoznamu skladieb, aj keď ho prehráte odinakiaľ, napríklad z histórie, vyhľadávania alebo iného zoznamu skladieb."
   Use global watched threshold: "Použiť globálnu percentuálnu hranicu pozretia"
   Use global watched threshold Tooltip: "Odstraňuje videá, hneď ako dosiahnu percentuálnu hranicu pozretia nastavenú v nastaveniach súkromia."
   Removal threshold: "Prah na odstránenie"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Prispôsobiť oznámenie médií"
     Add Button: "Pridať tlačidlo"
     Empty: "Nie sú vybrané žiadne ďalšie tlačidlá"
-    Hint: "Android zobrazí prvé tlačidlá, ktoré sa zmestia vedľa tlačidiel Predchádzajúce, Prehrať a Ďalšie. Keď video nemá predchádzajúce ani nasledujúce video, ich miesto zaujmú prvé tlačidlá. Tlačidlá sa zobrazujú len pri videách, na ktoré sa vzťahujú."
+    Hint: "Android zobrazí prvé tlačidlá z tohto zoznamu, ktoré sa zmestia vedľa tlačidla Prehrať. Tlačidlá sa zobrazujú len pri videách, na ktoré sa vzťahujú, napríklad Predchádzajúce a Ďalšie v playliste alebo vo fronte."
     Playlist: "Playlist"
     Single Video: "Jednotlivé video"
     Rewind: "Pretočiť späť"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Prejdením kurzorom nad miniatúru zobrazíte bežné trvanie. Ak má kanál vlastnú uloženú rýchlosť, použije sa tá, a hudba sa počíta pri normálnej rýchlosti.
     Haptic Feedback: Haptická odozva
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
+    Google TV Videos:
+      Label: 'Otvárať videá z Google TV v OpenTubeX'
+      Description: 'Odstráni z tohto televízora aplikáciu YouTube aj jej údaje a pridá pomocnú aplikáciu, aby sa videá z domovskej obrazovky otvárali tu.'
+      Tooltip: 'Ak váš televízor nedovolí YouTube odinštalovať alebo má YouTube stále iný profil, nemôžete toto zapnúť. Ak chcete YouTube späť, toto vypnite a YouTube znova nainštalujte.'
     Share Menu Playlist: Playlist pre zdieľané videá
     Sections:
       Language and Region: Jazyk a oblasť
@@ -1296,7 +1302,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Počet epizód RSS na prednačítanie"
     Concurrent Preloads: "Súbežné prednačítania"
     Concurrent Preloads Description: Maximálny počet procesov yt-dlp použitých na súbežné prednačítanie videí a epizód RSS.
-    Ignore System Rotation Lock for Fullscreen: Ignorovať systémový zámok otáčania pre celú obrazovku
+    Ignore System Rotation Lock for Fullscreen: Otočením prejsť na celú obrazovku aj pri vypnutom automatickom otáčaní
     Keep Status Bar Hidden in Fullscreen: "Ponechať stavový riadok skrytý na celej obrazovke"
     Swipe Left or Right to Seek in Fullscreen: Potiahnutím doľava alebo doprava posúvať prehrávanie na celej obrazovke
     Show Swipe to Seek Preview: Zobraziť náhľad pri pretáčaní potiahnutím
@@ -1323,6 +1329,8 @@ Settings:
     Timestamp Notes:
       Enable: "Povoliť poznámky s časovými pečiatkami"
       Show Notes: 'Zobraziť poznámky'
+    Fast-Forward Interval: "Interval posunu dopredu"
+    Rewind Interval: "Interval posunu dozadu"
     Double-Tap the Sides to Skip: "Dvojitým ťuknutím na strany videa posúvať"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami preskakovať kapitoly"
     Player Controls:
@@ -1827,6 +1835,8 @@ Settings:
       Playlist Actions: Akcie s playlistmi
     Show Watch Dates: Zobrazovať dátumy pozretia
     Minimum Views in Search Results: Minimálny počet zhliadnutí vo výsledkoch vyhľadávania
+    Minimum Views in Recommendations: "Minimálny počet zhliadnutí v odporúčaniach"
+    Minimum Views in Recommendations Description: "Skryje odporúčané videá s menším počtom zhliadnutí na domovskej stránke a v časti Ďalšie, okrem videí z odoberaných kanálov."
     Level:
       Level: "Skryť rušivé prvky"
       Description: "Mierne skryje odporúčania. Prísne skryje aj komentáre, živý chat, počty zhliadnutí, páči sa mi a odberateľov a Shorts."
@@ -2641,6 +2651,7 @@ Video:
       Positions: '{count} pozícia | {count} pozície | {count} pozícií'
       Nothing to undo: Nie je čo vrátiť späť
       Nothing to redo: Nie je čo zopakovať
+      Forget: Zabudnúť
     Zoom:
       Zoom: Priblíženie
       'Off': 'Vypnuté'
@@ -2925,6 +2936,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopírovať odkaz na {service} bez zoznamu videí"
   Context Menu: Kontextová ponuka
   Select All: Vybrať všetko
+  Paste and Search: Vložiť a hľadať
   Save Image As…: Uložiť obrázok ako…
   Copy Image: Kopírovať obrázok
   Copy Image Address: Kopírovať adresu obrázka
@@ -3225,7 +3237,7 @@ Tooltips:
     Upcoming Videos to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet videí, ktoré sa môžu prehrať ako ďalšie. Front pozerania má prednosť pred zoznamami skladieb a odporúčaniami."
     Upcoming RSS Episodes to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet epizód RSS, ktoré sa môžu prehrať ako ďalšie z frontu pozerania alebo zoznamu skladieb, aby sa spustili rýchlejšie. Hostingy podcastov môžu každú prednačítanú epizódu započítať ako stiahnutie."
     Concurrent Preloads: Vyššie hodnoty využívajú viac procesora, pamäte a šírky pásma siete.
-    Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zariadenia zapnete a vypnete celú obrazovku, aj keď je automatické otáčanie v Androide vypnuté.
+    Ignore System Rotation Lock for Fullscreen: Na zapnutie a vypnutie celej obrazovky používa senzor otočenia zariadenia.
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
     Pause Preloading on Metered Networks: Pozastaví prednačítanie nadchádzajúcich videí a epizód RSS na mobilných dátach a v iných meraných sieťach.
@@ -3274,6 +3286,7 @@ Tooltips:
     Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. V oboch prípadoch neposielajú upozornenia. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
+    Minimum Views in Recommendations: "Automatické prehrávanie ich tiež preskočí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
     Hide Subscribed in Up Next: Skryje videá z kanálov, ktoré odoberáte, z časti Ďalšie na stránke prehrávania vrátane odporúčaní na záverečnej obrazovke a na celej obrazovke. Automatické prehrávanie ich tiež preskočí.
     Hidden Videos: Videá, ktoré skryjete z ich ponuky, sa nezobrazujú vo výsledkoch vyhľadávania, trendoch, najpopulárnejších, odporúčaniach ani odberoch. História, vaše playlisty a stránky kanálov ich zobrazujú aj naďalej.
     Hide Playlist Actions: V celej aplikácii skryje Pridať do playlistu, rýchle záložky a ich klávesové skratky a tiež ukladanie a kopírovanie playlistov. Prispôsobiť navigáciu zobrazí alebo skryje stránku Playlisty.
@@ -3472,12 +3485,15 @@ Downloads:
   Open Downloads: Otvoriť sťahovanie
   No Downloads: Zatiaľ žiadne sťahovania
   No Downloads Description: Spustené sťahovania sa zobrazia tu.
+  Clean Up List: Vyčistiť zoznam
   Clear Failed Canceled Skipped And Missing: Vymazať neúspešné, zrušené, preskočené a chýbajúce
   Clear From List: Odstrániť zo zoznamu
   Show in Folder: Zobraziť v priečinku
   Share: Zdieľať
   Open With: Otvoriť pomocou…
   Play Download: Prehrať stiahnutý súbor
+  Play All: Prehrať všetko
+  Play From Here: Prehrať odtiaľto
   Retry Download: Zopakovať sťahovanie
   Pause Download: Pozastaviť sťahovanie
   Resume Download: Pokračovať v sťahovaní
@@ -3528,6 +3544,7 @@ Downloads:
   Subtitle Languages: Jazyky titulkov
   Subtitle Languages Help: 'Selektory jazykov yt-dlp oddeľte čiarkami, napríklad: en.*,de.*'
   No Subtitles Available: Nie sú k dispozícii žiadne titulky
+  Details Not Loaded: Formáty, veľkosti súborov a jazyky titulkov sa nepodarilo načítať.
   Audio Track:
     Original: '{language} (originál)'
     Dubbed: '{language} (dabing)'
@@ -3616,6 +3633,14 @@ Downloads:
     Subtitles Format: Titulky – {format}
   Waiting for Unmetered Network: "Čaká sa na nemeranú sieť"
   Waiting for Charging: "Čaká sa na nabíjačku"
+  Select Downloads: 'Vybrať stiahnuté položky'
+  Remove Files: 'Odstrániť súbory'
+  Remove Files Confirmation: 'Odstrániť súbory {count} stiahnutej položky? | Odstrániť súbory {count} stiahnutých položiek? | Odstrániť súbory {count} stiahnutých položiek?'
+  Remove Files Choice: 'Presuňte ich do koša zariadenia, odkiaľ ich môžete obnoviť, alebo ich natrvalo odstráňte.'
+  Remove Files Permanently Warning: 'Stiahnuté súbory sa natrvalo odstránia.'
+  Downloads Without Removable Files Stay: 'Vybrané položky bez súborov, ktoré môže aplikácia odstrániť, zostanú v zozname.'
+  Remove Files Failed: 'Nepodarilo sa odstrániť všetky súbory.'
+  Cleared Files Stay: 'Stiahnuté súbory zostanú vo vašom zariadení.'
   Remove File Failed: Stiahnutý súbor sa nepodarilo odstrániť.
   Removed Listened Episode: Stiahnutie „{title}“ bolo po vypočutí odstránené
   Removed Watched Video: Stiahnutie „{title}“ bolo po pozretí odstránené
@@ -3800,6 +3825,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Vytvoriť odkaz na pracovnej ploche
+  Play File: 'Prehrať pomocou {appName}'
+  Queue File: 'Pridať do poradia {appName}'
 Older Version Changes:
   Title: "Zmeny zo staršej verzie"
   Message: "Zmeny, ktoré ste urobili v staršej verzii OpenTubeX, boli použité vo vašej knižnici."
@@ -3881,10 +3908,16 @@ App Update:
   Download Failed: Aktualizáciu sa nepodarilo stiahnuť.
   Verification Failed: Stiahnutá aktualizácia neprešla overením, preto nebola nainštalovaná.
   Install Failed: 'Android nemohol nainštalovať aktualizáciu: {error}'
+  Preparing: Pripravuje sa aktualizácia…
+  Ready: Aktualizácia je pripravená na inštaláciu. OpenTubeX sa na jej dokončenie reštartuje.
+  Restart and Update: Reštartovať a aktualizovať
+  Prepare Failed: 'Aktualizáciu sa nepodarilo pripraviť: {error}'
+  Not Installed: Posledná aktualizácia nebola nainštalovaná. Skúste to znova alebo ju stiahnite zo stránky.
 Intel Build on Apple Silicon: 'Používate verziu pre Intel na Macu s Apple silicon, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu pre Apple silicon.'
 Download for Apple Silicon: 'Stiahnuť pre Apple silicon'
 x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a procesorom Arm, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu Arm64.'
 Download for Arm64: 'Stiahnuť pre Arm64'
+Install OpenTubeX: 'Na otváranie odkazov YouTube nainštalujte OpenTubeX.'
 Outdated WebView: 'Android System WebView {version} je pre OpenTubeX príliš starý, takže časti aplikácie môžu vyzerať pokazené alebo nefungovať. Aktualizujte Android System WebView na verziu {minimum} alebo novšiu, prípadne v Možnostiach pre vývojárov vyberte novšiu implementáciu WebView.'
 Update WebView: Aktualizovať
 Donation Notice: 'Páči sa vám OpenTubeX? Je zadarmo a bez reklám. Dar pomáha financovať jeho vývoj. Táto správa je jednorazová a po zatvorení sa už neobjaví.'
@@ -4238,3 +4271,20 @@ Restart Confirmation:
   Message: 'Sťahovanie stále prebieha. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX?'
 Video Hidden From Lists: Video skryté z vyhľadávania, odporúčaní a odberov
 Video Shown In Lists Again: Video sa znova zobrazuje vo vyhľadávaní, odporúčaniach a odberoch
+Local Files:
+  No Sound: 'Tento súbor sa prehráva bez zvuku. Jeho formát zvuku nie je podporovaný.'
+  No Picture: 'Tento súbor sa prehráva bez obrazu. Jeho formát videa nie je podporovaný.'
+  Open File: 'Otvoriť súbor'
+  Description: 'Súbory zostávajú v tomto zariadení a nikdy sa nezobrazia v histórii.'
+  Choose Files: 'Vybrať súbory'
+  Choose File: 'Vybrať súbor'
+  Open Folder: 'Otvoriť priečinok'
+  Recent Files: 'Nedávne súbory'
+  Clear Recent Files: 'Vymazať nedávne súbory'
+  No Media Files: 'Nenašli sa žiadne video ani zvukové súbory'
+  Blocked by Flatpak: 'Sandbox Flatpaku blokuje prístup k týmto súborom. Vyberte ich tu, aby ste ho povolili.'
+  File Gone: 'Tento súbor už nie je dostupný. Vyberte ho znova, aby ste mohli pokračovať v prehrávaní.'
+  Cannot Play: 'Tento súbor sa nedá prehrať. Jeho formát možno nie je podporovaný.'
+  Media Files: 'Video a zvukové súbory'
+  All Files: 'Všetky súbory'
+  Drop Files: 'Presuňte sem súbory na prehratie'

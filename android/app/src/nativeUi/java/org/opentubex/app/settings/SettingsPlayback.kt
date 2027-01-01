@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -60,6 +59,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -340,6 +340,22 @@ internal fun BatteryExemptionRow(row: SettingsRow) {
     var isExempt by remember { mutableStateOf(SettingsSystem.isBatteryExempt(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isExempt = SettingsSystem.isBatteryExempt(context) }
     SwitchRow(row, isExempt, activity != null) { SettingsSystem.changeBatteryExemption(activity!!, it) }
+}
+
+// --- Google TV videos
+
+/** Android installs and uninstalls the bridge app in its own dialogs, so the row reads it again when they close. */
+@Composable
+internal fun YouTubeBridgeRow(row: SettingsRow) {
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    var isInstalled by remember { mutableStateOf(SettingsSystem.isYouTubeBridgeInstalled(context)) }
+    var isAvailable by remember { mutableStateOf(SettingsSystem.isYouTubeBridgeAvailable(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        isInstalled = SettingsSystem.isYouTubeBridgeInstalled(context)
+        isAvailable = SettingsSystem.isYouTubeBridgeAvailable(context)
+    }
+    SwitchRow(row, isInstalled, activity != null && isAvailable) { SettingsSystem.changeYouTubeBridge(activity!!, it) }
 }
 
 // --- File names

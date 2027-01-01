@@ -74,6 +74,7 @@ import org.opentubex.app.player.engine.tracks.QualityChoice
 import org.opentubex.app.player.engine.tracks.TrackPolicy
 import org.opentubex.app.player.engine.tracks.VideoFormats
 import org.opentubex.app.player.engine.tracks.VideoStream
+import org.opentubex.app.shell.LOCAL_FILE_PREFIX
 
 /**
  * The player of the app. There is one, as starting a video in one tab pauses
@@ -557,6 +558,16 @@ class PlayerController private constructor(private val application: Application)
     /** The viewer picks a place, which is a jump of its own however soon it follows the last seek. */
     fun startJump() = seekHistories.startJump()
 
+    fun forgetSeekHistories(videoIds: Collection<String>) {
+        seekHistories.forget(videoIds)
+        publish()
+    }
+
+    fun clearSeekHistories() {
+        seekHistories.clear()
+        publish()
+    }
+
     /** Something that [onPosition] waits for. It also ends with the video. */
     fun interface Marker {
         fun remove()
@@ -852,8 +863,8 @@ class PlayerController private constructor(private val application: Application)
             else -> {}
         }
         when (action) {
-            MediaAction.REWIND -> seekBy(-settings.seekSeconds)
-            MediaAction.FAST_FORWARD -> seekBy(settings.seekSeconds)
+            MediaAction.REWIND -> seekBy(-settings.seekBackSeconds)
+            MediaAction.FAST_FORWARD -> seekBy(settings.seekForwardSeconds)
             MediaAction.PREVIOUS_CHAPTER -> seekToChapter(ChapterStep.PREVIOUS)
             MediaAction.NEXT_CHAPTER -> seekToChapter(ChapterStep.NEXT)
             MediaAction.ENABLE_LOOP, MediaAction.DISABLE_LOOP -> toggleLoop()
@@ -964,7 +975,14 @@ class PlayerController private constructor(private val application: Application)
         video?.decoderRetries = 0
         if (hasLoaded) return
         hasLoaded = true
-        emit { key -> PlayerEvent.Loaded(key, player.duration.takeIf { it != C.TIME_UNSET }?.div(1000.0)) }
+        emit { key -> PlayerEvent.Loaded(key, player.duration.takeIf { it != C.TIME_UNSET }?.div(1000.0), undecodedTrack()) }
+    }
+
+    /** ExoPlayer plays the rest of the file without telling. */
+    private fun undecodedTrack(): String? {
+        val tracks = player.currentTracks
+        fun isUndecoded(type: Int) = tracks.containsType(type) && !tracks.isTypeSupported(type, true)
+        return if (isUndecoded(C.TRACK_TYPE_VIDEO)) "picture" else if (isUndecoded(C.TRACK_TYPE_AUDIO)) "sound" else null
     }
 
     private fun onEnded() {
@@ -1037,7 +1055,7 @@ class PlayerController private constructor(private val application: Application)
     private fun publish() {
         val next = stateReader.read(video, PlayerStateReader.Progress(hasLoaded, hasFirstFrame, wait, error, isUnseen()))
         mutableState.value = next
-        mediaActions.value = shownExpected?.takeIf { it.video != null }?.let { stateReader.skips(it.info) } ?: stateReader.actions(next, settings.takesNotes)
+        mediaActions.value = shownExpected?.takeIf { it.video != null }?.let { stateReader.skips(it.info) } ?: stateReader.actions(next, settings.takesNotes && video?.videoId?.startsWith(LOCAL_FILE_PREFIX) != true)
     }
 
     companion object {

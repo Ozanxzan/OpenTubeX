@@ -375,6 +375,8 @@ User Playlists:
   Shuffle videos by default: "Video’s standaard in willekeurige volgorde afspelen"
   Remove videos once watched: "Video's verwijderen zodra ze bekeken zijn"
   Remove videos once watched Tooltip: "Wanneer je deze afspeellijst afspeelt, wordt elke video eruit verwijderd zodra die de verwijderdrempel bereikt."
+  Also remove videos watched elsewhere: "Ook verwijderen bij afspelen buiten deze afspeellijst"
+  Also remove videos watched elsewhere Tooltip: "Verwijdert een video ook uit deze afspeellijst als je die ergens anders vandaan afspeelt, zoals uit de geschiedenis, zoekresultaten of een andere afspeellijst."
   Use global watched threshold: "Algemene drempel voor percentage bekeken gebruiken"
   Use global watched threshold Tooltip: "Verwijdert video's zodra ze de drempel voor het percentage bekeken uit de privacyinstellingen bereiken."
   Removal threshold: "Verwijderdrempel"
@@ -571,7 +573,7 @@ Settings:
     Customize: "Mediamelding aanpassen"
     Add Button: "Knop toevoegen"
     Empty: "Geen extra knoppen geselecteerd"
-    Hint: "Android toont de eerste knoppen die passen naast Vorige, Afspelen en Volgende. Als een video geen vorige of volgende video heeft, nemen de eerste knoppen hun plaats in. Knoppen verschijnen alleen bij video's waarvoor ze gelden."
+    Hint: "Android toont de eerste knoppen in deze lijst die naast Afspelen passen. Knoppen verschijnen alleen bij video's waarvoor ze gelden, zoals Vorige en Volgende in een afspeellijst of wachtrij."
     Playlist: "Afspeellijst"
     Single Video: "Losse video"
     Rewind: "Terugspoelen"
@@ -878,6 +880,10 @@ Settings:
       Tooltip: Beweeg de muis over een miniatuur om de gewone tijdsduur te zien. Als een kanaal een eigen opgeslagen snelheid heeft, wordt die gebruikt, en muziek telt op normale snelheid.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
+    Google TV Videos:
+      Label: 'Google TV-video''s openen in OpenTubeX'
+      Description: 'Verwijdert de YouTube-app en de gegevens ervan van deze tv en voegt een hulpapp toe, zodat video''s op het startscherm hier openen.'
+      Tooltip: 'Als je YouTube niet van je tv kunt verwijderen, of een ander profiel erop nog YouTube heeft, kun je dit niet aanzetten. Om YouTube terug te krijgen, zet je dit uit en installeer je YouTube opnieuw.'
     Share Menu Playlist: Afspeellijst voor gedeelde video’s
     Sections:
       Language and Region: Taal en regio
@@ -1302,7 +1308,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Aantal vooraf te laden RSS-afleveringen"
     Concurrent Preloads: "Gelijktijdige voorladingen"
     Concurrent Preloads Description: Het maximale aantal yt-dlp-processen dat wordt gebruikt om video's en RSS-afleveringen tegelijk vooraf te laden.
-    Ignore System Rotation Lock for Fullscreen: Negeer de rotatievergrendeling van het systeem voor volledig scherm
+    Ignore System Rotation Lock for Fullscreen: Draaien naar volledig scherm, ook als automatisch draaien uitstaat
     Keep Status Bar Hidden in Fullscreen: "Statusbalk verborgen houden in volledig scherm"
     Swipe Left or Right to Seek in Fullscreen: Veeg naar links of rechts om te spoelen op volledig scherm
     Show Swipe to Seek Preview: Voorbeeld tonen bij vegen om te spoelen
@@ -1326,6 +1332,8 @@ Settings:
     Timestamp Notes:
       Enable: "Notities met tijdstempel inschakelen"
       Show Notes: 'Notities tonen'
+    Fast-Forward Interval: "Interval voor vooruitspoelen"
+    Rewind Interval: "Interval voor terugspoelen"
     Double-Tap the Sides to Skip: "Dubbeltik op de zijkanten van de video om te spoelen"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofdstukken over te slaan"
     Player Controls:
@@ -1833,6 +1841,8 @@ Settings:
       Playlist Actions: Afspeellijstacties
     Show Watch Dates: Kijkdatums weergeven
     Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
+    Minimum Views in Recommendations: "Minimaal aantal weergaven in aanbevelingen"
+    Minimum Views in Recommendations Description: "Verbergt aanbevolen video’s met minder weergaven op de startpagina en bij Volgende, behalve van kanalen waarop je geabonneerd bent."
     Level:
       Level: "Afleidingen verbergen"
       Description: "Licht verbergt aanbevelingen. Streng verbergt ook reacties, livechat, het aantal weergaven, likes en abonnees, en Shorts."
@@ -2684,6 +2694,7 @@ Video:
       Positions: '{count} positie | {count} posities'
       Nothing to undo: Niets om ongedaan te maken
       Nothing to redo: Niets om opnieuw uit te voeren
+      Forget: Vergeten
     Zoom:
       Zoom: Zoom
       'Off': Uit
@@ -2976,6 +2987,7 @@ Context Menu:
   Copy {service} link without playlist: "{service}-link zonder afspeellijst kopiëren"
   Context Menu: Contextmenu
   Select All: Alles selecteren
+  Paste and Search: Plakken en zoeken
   Save Image As…: Afbeelding opslaan als…
   Copy Image: Afbeelding kopiëren
   Copy Image Address: Afbeeldingsadres kopiëren
@@ -3277,7 +3289,7 @@ Tooltips:
     Upcoming Videos to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal video’s die hierna kunnen worden afgespeeld en bewaart ze in de cache. De kijkwachtrij heeft voorrang op afspeellijsten en aanbevelingen."
     Upcoming RSS Episodes to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal RSS-afleveringen die hierna vanuit de kijkwachtrij of een afspeellijst kunnen worden afgespeeld en bewaart ze in de cache, zodat ze sneller starten. Podcasthosts kunnen elke vooraf geladen aflevering als een download tellen."
     Concurrent Preloads: Hogere waarden gebruiken meer CPU, geheugen en netwerkbandbreedte.
-    Ignore System Rotation Lock for Fullscreen: Draai het apparaat om volledig scherm te openen en te sluiten, ook als automatisch draaien in Android uitstaat.
+    Ignore System Rotation Lock for Fullscreen: Gebruikt de rotatiesensor van het apparaat om volledig scherm te openen en te sluiten.
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
     Pause Preloading on Metered Networks: Pauzeert het vooraf laden van komende video’s en RSS-afleveringen op mobiele data en andere netwerken met een datalimiet.
@@ -3326,6 +3338,7 @@ Tooltips:
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. In beide gevallen sturen ze geen meldingen. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
+    Minimum Views in Recommendations: "Automatisch afspelen slaat ze ook over. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
     Hidden Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste, aanbevelingen en abonnementen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
     Hide Playlist Actions: Verbergt Toevoegen aan afspeellijst, de snelle bladwijzer en hun sneltoetsen, en het opslaan en kopiëren van afspeellijsten in de hele app. Navigatie aanpassen toont of verbergt de pagina Afspeellijsten.
@@ -3528,12 +3541,15 @@ Downloads:
   Open Downloads: Downloads openen
   No Downloads: Nog geen downloads
   No Downloads Description: Downloads die je start verschijnen hier.
+  Clean Up List: Lijst opschonen
   Clear Failed Canceled Skipped And Missing: Mislukte, geannuleerde, overgeslagen en ontbrekende items wissen
   Clear From List: Uit lijst verwijderen
   Show in Folder: In map tonen
   Share: Delen
   Open With: Openen met…
   Play Download: Download afspelen
+  Play All: Alles afspelen
+  Play From Here: Vanaf hier afspelen
   Retry Download: Download opnieuw proberen
   Pause Download: Download pauzeren
   Resume Download: Download hervatten
@@ -3584,6 +3600,7 @@ Downloads:
   Subtitle Languages: Ondertitelingstalen
   Subtitle Languages Help: 'Door komma''s gescheiden yt-dlp-taalselectoren, bijvoorbeeld: en.*,de.*'
   No Subtitles Available: Geen ondertiteling beschikbaar
+  Details Not Loaded: Formaten, bestandsgroottes en ondertitelingstalen konden niet worden geladen.
   Audio Track:
     Original: '{language} (origineel)'
     Dubbed: '{language} (nagesynchroniseerd)'
@@ -3672,6 +3689,14 @@ Downloads:
     Subtitles Format: Ondertiteling - {format}
   Waiting for Unmetered Network: "Wachten op een netwerk zonder datalimiet"
   Waiting for Charging: "Wachten op een oplader"
+  Select Downloads: 'Downloads selecteren'
+  Remove Files: 'Bestanden verwijderen'
+  Remove Files Confirmation: 'Bestanden van {count} download verwijderen? | Bestanden van {count} downloads verwijderen?'
+  Remove Files Choice: 'Verplaats ze naar de prullenbak van je apparaat, waar je ze kunt herstellen, of verwijder ze definitief.'
+  Remove Files Permanently Warning: 'De gedownloade bestanden worden definitief verwijderd.'
+  Downloads Without Removable Files Stay: 'Geselecteerde downloads zonder bestanden die de app kan verwijderen, blijven in de lijst.'
+  Remove Files Failed: 'Niet alle bestanden konden worden verwijderd.'
+  Cleared Files Stay: 'Gedownloade bestanden blijven op je apparaat.'
   Remove File Failed: Kan het gedownloade bestand niet verwijderen.
   Removed Listened Episode: Download van ‘{title}’ verwijderd nadat je ernaar hebt geluisterd
   Removed Watched Video: Download van ‘{title}’ verwijderd nadat je ernaar hebt gekeken
@@ -3857,6 +3882,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Een snelkoppeling op het bureaublad maken
+  Play File: 'Afspelen met {appName}'
+  Queue File: 'Aan wachtrij van {appName} toevoegen'
 Older Version Changes:
   Title: "Wijzigingen uit een oudere versie"
   Message: "Wijzigingen die je in een oudere versie van OpenTubeX hebt gemaakt, zijn in je bibliotheek doorgevoerd."
@@ -3938,10 +3965,16 @@ App Update:
   Download Failed: Kan de update niet downloaden.
   Verification Failed: De gedownloade update heeft de verificatie niet doorstaan en is daarom niet geïnstalleerd.
   Install Failed: 'Android kon de update niet installeren: {error}'
+  Preparing: Update voorbereiden…
+  Ready: De update is klaar om te installeren. OpenTubeX start opnieuw op om deze te voltooien.
+  Restart and Update: Opnieuw opstarten en bijwerken
+  Prepare Failed: 'Kan de update niet voorbereiden: {error}'
+  Not Installed: De laatste update is niet geïnstalleerd. Probeer het opnieuw of download deze van de website.
 Intel Build on Apple Silicon: 'Je gebruikt de Intel-versie op een Mac met Apple silicon, waardoor de app trager werkt. Installeer in plaats daarvan de Apple silicon-versie.'
 Download for Apple Silicon: 'Downloaden voor Apple silicon'
 x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met een Arm-processor, waardoor de app trager werkt. Installeer in plaats daarvan de Arm64-versie.'
 Download for Arm64: 'Downloaden voor Arm64'
+Install OpenTubeX: 'Installeer OpenTubeX om YouTube-links te openen.'
 Outdated WebView: 'Android System WebView {version} is te oud voor OpenTubeX, waardoor delen van de app kapot kunnen lijken of niet werken. Werk Android System WebView bij naar versie {minimum} of nieuwer, of kies een nieuwere WebView-implementatie in de Ontwikkelaarsopties.'
 Update WebView: Bijwerken
 Donation Notice: 'Bevalt OpenTubeX je? Het is gratis en zonder advertenties. Een donatie helpt de ontwikkeling te bekostigen. Dit is een eenmalig bericht en het komt niet terug nadat je het hebt gesloten.'
@@ -4285,3 +4318,20 @@ Restart Confirmation:
   Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'
 Video Hidden From Lists: Video verborgen in zoekresultaten, aanbevelingen en abonnementen
 Video Shown In Lists Again: Video weer zichtbaar in zoekresultaten, aanbevelingen en abonnementen
+Local Files:
+  No Sound: 'Dit bestand wordt zonder geluid afgespeeld. Het audioformaat wordt niet ondersteund.'
+  No Picture: 'Dit bestand wordt zonder beeld afgespeeld. Het videoformaat wordt niet ondersteund.'
+  Open File: 'Bestand openen'
+  Description: 'Bestanden blijven op dit apparaat en verschijnen nooit in je geschiedenis.'
+  Choose Files: 'Bestanden kiezen'
+  Choose File: 'Bestand kiezen'
+  Open Folder: 'Map openen'
+  Recent Files: 'Recente bestanden'
+  Clear Recent Files: 'Recente bestanden wissen'
+  No Media Files: 'Geen video- of audiobestanden gevonden'
+  Blocked by Flatpak: 'De Flatpak-sandbox blokkeert de toegang tot deze bestanden. Kies ze hier om die toe te staan.'
+  File Gone: 'Dit bestand is niet meer beschikbaar. Kies het opnieuw om verder te spelen.'
+  Cannot Play: 'Dit bestand kan niet worden afgespeeld. Het formaat wordt mogelijk niet ondersteund.'
+  Media Files: 'Video- en audiobestanden'
+  All Files: 'Alle bestanden'
+  Drop Files: 'Zet bestanden neer om ze af te spelen'

@@ -17,6 +17,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 import androidx.work.WorkRequest;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -65,8 +66,9 @@ final class YtDlpDownloads {
     private static final int MAX_REMOVED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
+    static final String TWITCH_CHAT_STEP = "OpenTubeXTwitchChat";
     /** The post-processors that ask servers for chats, captions and segments */
-    private static final List<String> NETWORK_STEPS = asList("OpenTubeXTwitchChat", "OpenTubeXCaptionTranslation", "SponsorBlock");
+    private static final List<String> NETWORK_STEPS = asList(TWITCH_CHAT_STEP, "OpenTubeXCaptionTranslation", "SponsorBlock");
     static final long STOP_UNANSWERED_MS = 10_000;
     private static final long PROGRESS_SAVE_INTERVAL_MS = 30_000;
     private static final String STAGING_NAME = "yt-dlp-downloads";
@@ -94,6 +96,8 @@ final class YtDlpDownloads {
     private final LinkedHashMap<Long, ArrayDeque<String>> logs = new LinkedHashMap<>();
     // Downloads whose throttled progress waits for a delayed publish
     private final Set<Long> pendingPublishes = new HashSet<>();
+    /** The active downloads when the user swiped their notification away, guarded by this lock. Later ones show it again. */
+    final Set<Long> dismissed = new HashSet<>();
     private static final java.util.concurrent.ScheduledExecutorService DELAYED_PUBLISHES =
         java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
     private long counter;
@@ -305,6 +309,8 @@ final class YtDlpDownloads {
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
         records.put(id, record);
         publish(record);
+        // The worker can have noticed a dismissal only now, which was before this download
+        dismissed.remove(id);
         save();
         refreshWaiting();
         wake();
@@ -818,35 +824,42 @@ final class YtDlpDownloads {
         return record.optBoolean("imported") ? asList(record.optString("destination"), record.optString("chatFile")) : List.of();
     }
 
-    /** Gives up the permissions for the added files that no record uses, once the saved list doesn't either. */
-    private void releaseImportedFiles(List<String> files) {
-        Set<String> paths = new HashSet<>(files);
-        for (JSONObject record : records.values()) importedFiles(record).forEach(paths::remove);
-        for (String path : paths) {
-            try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
-            catch (SecurityException ignored) { /* It was revoked already. */ }
+    /**
+     * Gives up the permissions for the files and folders of other apps that neither a record, once
+     * it is saved, nor {@link LocalFiles} uses. The app may write to its other folders.
+     */
+    synchronized void releaseUnused(Set<Uri> uris) {
+        Set<Uri> unused = new HashSet<>(uris);
+        for (JSONObject record : records.values()) {
+            if (unused.isEmpty()) return;
+            for (String file : importedFiles(record)) unused.remove(Uri.parse(file));
+            JSONArray destinations = record.optJSONArray("destinations");
+            for (int i = 0; destinations != null && i < destinations.length(); i++) {
+                Uri file = Uri.parse(destinations.optString(i));
+                if (DocumentsContract.isTreeUri(file)) unused.remove(folderOf(file));
+            }
         }
+        for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
+            if (unused.contains(permission.getUri()) && !permission.isWritePermission()) LocalFiles.get(context).releaseAccess(permission.getUri());
+        }
+    }
+
+    private void releaseImportedFiles(List<String> files) {
+        Set<Uri> uris = new HashSet<>();
+        for (String file : files) uris.add(Uri.parse(file));
+        releaseUnused(uris);
     }
 
     private static Uri folderOf(Uri file) {
         return DocumentsContract.buildTreeDocumentUri(file.getAuthority(), DocumentsContract.getTreeDocumentId(file));
     }
 
-    /** Gives up the permissions for the folders of imported downloads that no record uses. The app may write to its other folders. */
     private void releaseImportedFolders() {
-        Set<Uri> used = new HashSet<>();
-        for (JSONObject record : records.values()) {
-            JSONArray destinations = record.optJSONArray("destinations");
-            for (int i = 0; destinations != null && i < destinations.length(); i++) {
-                Uri file = Uri.parse(destinations.optString(i));
-                if (DocumentsContract.isTreeUri(file)) used.add(folderOf(file));
-            }
-        }
+        Set<Uri> folders = new HashSet<>();
         for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
-            Uri folder = permission.getUri();
-            if (!DocumentsContract.isTreeUri(folder) || permission.isWritePermission() || used.contains(folder)) continue;
-            context.getContentResolver().releasePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (DocumentsContract.isTreeUri(permission.getUri())) folders.add(permission.getUri());
         }
+        releaseUnused(folders);
     }
 
     /**
@@ -1101,7 +1114,7 @@ final class YtDlpDownloads {
         return effectiveEnd - effectiveStart;
     }
 
-    private static Object formatDownloadEta(double seconds) {
+    static Object formatDownloadEta(double seconds) {
         if (!Double.isFinite(seconds) || seconds < 0) return JSONObject.NULL;
         long total = Math.round(seconds);
         long hours = total / 3600;
@@ -1398,7 +1411,7 @@ final class YtDlpDownloads {
         if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
     }
 
-    private List<Long> activeIds() {
+    synchronized List<Long> activeIds() {
         List<Long> ids = new ArrayList<>();
         for (Map.Entry<Long, JSONObject> entry : records.entrySet()) {
             if (ACTIVE.contains(entry.getValue().optString("status"))) ids.add(entry.getKey());
@@ -1619,7 +1632,21 @@ final class YtDlpDownloads {
         return paths;
     }
 
-    synchronized boolean remove(long id) throws Exception {
+    /** Deletes downloads with their files, and returns the IDs of those whose files are all gone. */
+    JSONArray remove(JSONArray ids) throws Exception {
+        JSONArray deleted = new JSONArray();
+        for (int i = 0; i < ids.length(); i++) {
+            long id = ids.getLong(i);
+            try {
+                if (deleteFiles(id)) deleted.put(id);
+            } catch (JSONException | RuntimeException error) {
+                Log.w("YtDlpDownloads", "Could not delete the files of download " + id, error);
+            }
+        }
+        return deleted.length() == 0 ? deleted : clear(deleted);
+    }
+
+    private synchronized boolean deleteFiles(long id) throws JSONException {
         JSONObject record = records.get(id);
         // The files the user added are theirs, so the list only forgets them
         if (record == null || record.optBoolean("imported") || ACTIVE.contains(record.optString("status")) || running.contains(id)) return false;
@@ -1628,7 +1655,6 @@ final class YtDlpDownloads {
             DocumentFile document = DocumentFile.fromSingleUri(context, Uri.parse(paths.getString(i)));
             if (document != null && document.exists() && !document.delete()) return false;
         }
-        clear(new JSONArray().put(id));
         return true;
     }
 
@@ -1643,6 +1669,8 @@ final class YtDlpDownloads {
     }
 
     private void publish(JSONObject record) throws Exception {
+        // Trying it again counts as a later download
+        if (!ACTIVE.contains(record.optString("status"))) dismissed.remove(record.optLong("id"));
         if (listeners.isEmpty()) return;
         JSONObject copy = snapshot(record);
         for (Consumer<JSONObject> listener : listeners) listener.accept(copy);

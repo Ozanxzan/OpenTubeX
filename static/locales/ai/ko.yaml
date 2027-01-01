@@ -406,6 +406,8 @@ User Playlists:
   Shuffle videos by default: "기본적으로 동영상 셔플 재생"
   Remove videos once watched: "시청한 동영상 삭제"
   Remove videos once watched Tooltip: "이 재생목록을 재생하면 각 동영상이 삭제 기준에 도달하는 즉시 재생목록에서 삭제됩니다."
+  Also remove videos watched elsewhere: "이 재생목록 밖에서 재생해도 삭제"
+  Also remove videos watched elsewhere Tooltip: "시청 기록, 검색, 다른 재생목록 등 다른 곳에서 동영상을 재생해도 이 재생목록에서 삭제합니다."
   Use global watched threshold: "전역 시청함 처리 기준 비율 사용"
   Use global watched threshold Tooltip: "개인정보 설정에서 지정한 시청함 처리 기준 비율에 도달하는 즉시 동영상을 삭제합니다."
   Removal threshold: "삭제 기준"
@@ -673,7 +675,7 @@ Settings:
     Customize: "미디어 알림 사용자 지정"
     Add Button: "버튼 추가"
     Empty: "선택된 추가 버튼 없음"
-    Hint: "Android는 이전, 재생, 다음 옆에 들어가는 첫 번째 버튼들을 표시합니다. 동영상에 이전 또는 다음 동영상이 없으면 첫 번째 버튼들이 그 자리를 대신합니다. 버튼은 해당되는 동영상에서만 표시됩니다."
+    Hint: "Android는 이 목록에서 재생 옆에 들어가는 만큼의 버튼을 앞에서부터 표시합니다. 버튼은 해당되는 동영상에서만 표시됩니다. 예를 들어 이전과 다음은 재생목록이나 대기열에서 표시됩니다."
     Playlist: "재생 목록"
     Single Video: "단일 동영상"
     Rewind: "되감기"
@@ -986,6 +988,10 @@ Settings:
       Tooltip: 섬네일 위에 마우스를 올리면 원래 길이가 표시됩니다. 채널에 따로 저장된 속도가 있으면 그 속도를 사용하고, 음악은 일반 속도로 계산합니다.
     Haptic Feedback: 햅틱 피드백
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
+    Google TV Videos:
+      Label: 'Google TV 동영상을 OpenTubeX에서 열기'
+      Description: '이 TV에서 YouTube 앱과 해당 데이터를 삭제하고 도우미 앱을 추가하여 홈 화면의 동영상이 여기에서 열리게 합니다.'
+      Tooltip: 'TV에서 YouTube를 제거할 수 없거나 다른 프로필에 YouTube가 남아 있으면 켤 수 없습니다. YouTube를 다시 사용하려면 이 설정을 끈 다음 YouTube를 다시 설치하세요.'
     Share Menu Playlist: 공유한 동영상을 저장할 재생목록
     Sections:
       Language and Region: 언어 및 지역
@@ -1122,7 +1128,6 @@ Settings:
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Latte: Catppuccin Latte
       Pastel Pink: 파스텔 핑크
-      Hot Pink: 핫 핑크
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1479,7 +1484,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "미리 불러올 RSS 에피소드 수"
     Concurrent Preloads: "동시 미리 로드 수"
     Concurrent Preloads Description: 동시에 동영상과 RSS 에피소드를 미리 로드하는 데 사용할 yt-dlp 프로세스의 최대 개수입니다.
-    Ignore System Rotation Lock for Fullscreen: 전체 화면에서 시스템 회전 잠금 무시
+    Ignore System Rotation Lock for Fullscreen: 자동 회전이 꺼져 있어도 기기를 돌려 전체 화면으로 전환
     Keep Status Bar Hidden in Fullscreen: "전체 화면에서 상태 표시줄 숨김 유지"
     Swipe Left or Right to Seek in Fullscreen: 전체 화면에서 좌우로 스와이프하여 탐색
     Show Swipe to Seek Preview: 스와이프로 탐색할 때 미리보기 표시
@@ -1503,6 +1508,8 @@ Settings:
     Timestamp Notes:
       Enable: "타임스탬프 메모 사용"
       Show Notes: '메모 표시'
+    Fast-Forward Interval: "빨리 감기 간격"
+    Rewind Interval: "되감기 간격"
     Double-Tap the Sides to Skip: "동영상 양쪽을 두 번 탭하여 건너뛰기"
     Double-Tap With Two Fingers to Skip Chapters: "두 손가락으로 두 번 탭하여 챕터 건너뛰기"
     Player Controls:
@@ -2050,6 +2057,8 @@ Settings:
       Playlist Actions: 재생목록 작업
     Show Watch Dates: 시청 날짜 표시
     Minimum Views in Search Results: 검색 결과의 최소 조회수
+    Minimum Views in Recommendations: "추천의 최소 조회수"
+    Minimum Views in Recommendations Description: "홈과 다음 동영상에서 조회수가 이보다 적은 추천 동영상을 숨깁니다. 구독 채널의 동영상은 제외됩니다."
     Level:
       Level: "방해 요소 숨기기"
       Description: "약함은 추천을 숨깁니다. 엄격함은 댓글, 실시간 채팅, 조회수·좋아요 수·구독자 수, 쇼츠도 숨깁니다."
@@ -2960,6 +2969,7 @@ Video:
       Positions: 위치 {count}개
       Nothing to undo: 실행 취소할 항목이 없습니다
       Nothing to redo: 다시 실행할 항목이 없습니다
+      Forget: 삭제
     Zoom:
       Zoom: 확대/축소
       'Off': 끄기
@@ -3292,6 +3302,7 @@ Context Menu:
   Copy {service} link without playlist: "재생목록 없이 {service} 링크 복사"
   Context Menu: 상황에 맞는 메뉴
   Select All: 모두 선택
+  Paste and Search: 붙여넣고 검색
   Save Image As…: 다른 이름으로 이미지 저장…
   Copy Image: 이미지 복사
   Copy Image Address: 이미지 주소 복사
@@ -3602,7 +3613,7 @@ Tooltips:
     Upcoming Videos to Preload: "다음에 재생할 수 있는 동영상 중 최대 이 개수만큼 yt-dlp 스트림 URL을 가져와 캐시합니다. 시청 대기열이 재생목록과 추천보다 우선합니다."
     Upcoming RSS Episodes to Preload: "시청 대기열이나 재생목록에서 다음에 재생할 수 있는 RSS 에피소드 중 최대 이 개수만큼 yt-dlp 스트림 URL을 가져와 캐시하여 더 빨리 시작되도록 합니다. 팟캐스트 호스트는 미리 불러온 각 에피소드를 다운로드로 집계할 수 있습니다."
     Concurrent Preloads: 값이 높을수록 CPU, 메모리 및 네트워크 대역폭을 더 많이 사용합니다.
-    Ignore System Rotation Lock for Fullscreen: Android 자동 회전이 꺼져 있어도 기기를 직접 회전하여 전체 화면으로 전환하거나 종료합니다.
+    Ignore System Rotation Lock for Fullscreen: 기기의 회전 센서를 사용하여 전체 화면으로 전환하거나 종료합니다.
     Keep Status Bar Hidden in Fullscreen: "화면 가장자리에서 스와이프할 때만 상태 표시줄을 표시하고 잠시 후 다시 숨깁니다. 플레이어를 탭해도 더 이상 표시되지 않습니다."
     Ask Before Preloading Large Playlists: "동영상이 {count}개를 넘는 재생목록의 모든 동영상을 미리 불러오기 전에 확인을 요청합니다."
     Pause Preloading on Metered Networks: 모바일 데이터와 기타 종량제 네트워크에서는 다음 동영상과 RSS 에피소드를 미리 불러오는 것을 일시 중지합니다.
@@ -3656,6 +3667,7 @@ Tooltips:
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
     Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
+    Minimum Views in Recommendations: "자동 재생도 이 동영상을 건너뜁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
     Hide Subscribed in Up Next: 시청 페이지의 다음 동영상에서 종료 화면과 전체 화면 추천을 포함해 구독한 채널의 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다.
     Hidden Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천, 구독에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
     Hide Playlist Actions: 앱 전체에서 재생목록에 추가, 빠른 북마크와 그 단축키, 재생목록 저장 및 복사를 숨깁니다. 재생목록 페이지는 탐색 맞춤 설정에서 표시하거나 숨깁니다.
@@ -3925,12 +3937,15 @@ Downloads:
   Open Downloads: 다운로드 열기
   No Downloads: 아직 다운로드가 없습니다
   No Downloads Description: 시작한 다운로드가 여기에 표시됩니다.
+  Clean Up List: 목록 정리
   Clear Failed Canceled Skipped And Missing: 실패, 취소, 건너뜀 및 누락 항목 지우기
   Clear From List: 목록에서 지우기
   Show in Folder: 폴더에 표시
   Share: 공유
   Open With: 다른 앱으로 열기…
   Play Download: 다운로드 재생
+  Play All: 모두 재생
+  Play From Here: 여기부터 재생
   Retry Download: 다운로드 다시 시도
   Pause Download: 다운로드 일시 정지
   Resume Download: 다운로드 계속
@@ -3981,6 +3996,7 @@ Downloads:
   Subtitle Languages: 자막 언어
   Subtitle Languages Help: '쉼표로 구분한 yt-dlp 언어 선택자. 예: en.*,de.*'
   No Subtitles Available: 사용 가능한 자막 없음
+  Details Not Loaded: 형식, 파일 크기, 자막 언어를 불러올 수 없습니다.
   Audio Track:
     Original: '{language} (원본)'
     Dubbed: '{language} (더빙)'
@@ -4069,6 +4085,14 @@ Downloads:
     Subtitles Format: 자막 - {format}
   Waiting for Unmetered Network: "종량제가 아닌 네트워크를 기다리는 중"
   Waiting for Charging: "충전기를 기다리는 중"
+  Select Downloads: '다운로드 선택'
+  Remove Files: '파일 제거'
+  Remove Files Confirmation: '다운로드 {count}개의 파일을 제거하시겠습니까?'
+  Remove Files Choice: '복원할 수 있는 기기의 휴지통으로 이동하거나 영구적으로 삭제합니다.'
+  Remove Files Permanently Warning: '다운로드한 파일이 영구적으로 삭제됩니다.'
+  Downloads Without Removable Files Stay: '선택한 다운로드 중 앱이 제거할 수 있는 파일이 없는 항목은 목록에 남습니다.'
+  Remove Files Failed: '일부 파일을 제거할 수 없습니다.'
+  Cleared Files Stay: '다운로드한 파일은 기기에 남아 있습니다.'
   Remove File Failed: 다운로드한 파일을 제거할 수 없습니다.
   Removed Listened Episode: '"{title}"을(를) 들은 후 다운로드를 삭제했습니다'
   Removed Watched Video: '"{title}"을(를) 시청한 후 다운로드를 삭제했습니다'
@@ -4240,6 +4264,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: 바탕 화면 바로 가기 만들기
+  Play File: '{appName}(으)로 재생'
+  Queue File: '{appName} 대기열에 추가'
 Older Version Changes:
   Title: "이전 버전의 변경 사항"
   Message: "이전 버전의 OpenTubeX에서 변경한 내용이 라이브러리에 적용되었습니다."
@@ -4321,10 +4347,16 @@ App Update:
   Download Failed: 업데이트를 다운로드하지 못했습니다.
   Verification Failed: 다운로드한 업데이트가 검증을 통과하지 못해 설치되지 않았습니다.
   Install Failed: 'Android에서 업데이트를 설치하지 못했습니다: {error}'
+  Preparing: 업데이트를 준비하는 중…
+  Ready: 업데이트를 설치할 준비가 되었습니다. 완료하기 위해 OpenTubeX가 다시 시작됩니다.
+  Restart and Update: 다시 시작하고 업데이트
+  Prepare Failed: '업데이트를 준비하지 못했습니다: {error}'
+  Not Installed: 마지막 업데이트가 설치되지 않았습니다. 다시 시도하거나 웹사이트에서 다운로드하세요.
 Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Apple 실리콘 버전을 설치하세요.'
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'
 Download for Arm64: 'Arm64용 다운로드'
+Install OpenTubeX: 'YouTube 링크를 열려면 OpenTubeX를 설치하세요.'
 Outdated WebView: 'Android System WebView {version}은(는) OpenTubeX에 비해 너무 오래되어 앱 일부가 깨져 보이거나 작동하지 않을 수 있습니다. Android System WebView를 {minimum} 이상 버전으로 업데이트하거나 개발자 옵션에서 더 최신 WebView 구현을 선택하세요.'
 Update WebView: 업데이트
 Donation Notice: 'OpenTubeX가 마음에 드시나요? 무료이며 광고가 없습니다. 기부는 개발 자금에 도움이 됩니다. 이 메시지는 한 번만 표시되며 닫으면 다시 나타나지 않습니다.'
@@ -4676,3 +4708,20 @@ Restart Confirmation:
   Message: '아직 다운로드 {count}개가 진행 중입니다. 그래도 OpenTubeX를 다시 시작하시겠습니까?'
 Video Hidden From Lists: 검색, 추천 및 구독에서 동영상을 숨겼습니다
 Video Shown In Lists Again: 검색, 추천 및 구독에 동영상을 다시 표시합니다
+Local Files:
+  No Sound: '이 파일은 소리 없이 재생됩니다. 지원되지 않는 오디오 형식입니다.'
+  No Picture: '이 파일은 화면 없이 재생됩니다. 지원되지 않는 동영상 형식입니다.'
+  Open File: '파일 열기'
+  Description: '파일은 이 기기에만 남으며 기록에 절대 표시되지 않습니다.'
+  Choose Files: '파일 선택'
+  Choose File: '파일 선택'
+  Open Folder: '폴더 열기'
+  Recent Files: '최근 파일'
+  Clear Recent Files: '최근 파일 지우기'
+  No Media Files: '동영상 또는 오디오 파일을 찾을 수 없습니다'
+  Blocked by Flatpak: 'Flatpak 샌드박스가 이 파일에 대한 접근을 차단합니다. 허용하려면 여기에서 파일을 선택하세요.'
+  File Gone: '이 파일을 더 이상 사용할 수 없습니다. 계속 재생하려면 다시 선택하세요.'
+  Cannot Play: '이 파일을 재생할 수 없습니다. 지원되지 않는 형식일 수 있습니다.'
+  Media Files: '동영상 및 오디오 파일'
+  All Files: '모든 파일'
+  Drop Files: '파일을 놓아 재생하기'

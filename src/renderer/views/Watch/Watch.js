@@ -94,7 +94,7 @@ import {
   pickLocalStoryboard,
   showToast,
 } from '../../helpers/utils'
-import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
+import { createWatchedElsewhereRemovals, removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import {
   areLocalCommentsDisabled,
   generateAudioTrackField,
@@ -366,6 +366,7 @@ export default defineComponent({
       startNextVideoInFullscreen: false,
       startNextVideoInPortraitFullscreen: false,
       startNextVideoInFullscreenOrientation: null,
+      startNextVideoInDeviceLandscape: false,
       startNextVideoInFullwindow: false,
       startNextVideoInPip: false,
       miniPlayerStartHeight: 0,
@@ -618,6 +619,7 @@ export default defineComponent({
       watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
+      takeWatchedElsewhereRemovals: createWatchedElsewhereRemovals(),
     }
   },
   computed: {
@@ -836,7 +838,7 @@ export default defineComponent({
       return this.isLive && !this.localFilePlayback
     },
     autoplayEnabled: function () {
-      if (this.isStandaloneShort) { return this.autoplaysNextShort }
+      if (this.isStandaloneShort && !this.queueContinuesAfterShort) { return this.autoplaysNextShort }
       return !!this.nextQueuedVideo || this.autoplayToggleEnabled
     },
     thumbnailPreference: function () {
@@ -1142,6 +1144,8 @@ export default defineComponent({
     },
     errorMessage(error) {
       if (error) {
+        // The error removes the player, but recovery or a retry can still reload the video
+        this.keepPlayerStateForNextPlayer()
         // The route stands in for the title of a video that is still loading
         if (this.videoTitle === this.tabRoute.fullPath) this.videoTitle = ''
         if (!this.videoTitle) this.updateTitle()
@@ -1347,9 +1351,15 @@ export default defineComponent({
     },
     // Playing the open video from the queue loads no page that takes the item.
     '$store.state.watchQueue.playedVideo'(video) {
-      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      if (video?.videoId !== this.videoId) return
+      // Downloads also plays the file that is open, even from behind another page
+      const plays = takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)
+      if (!plays && !this.isCurrentlyPresented()) return
       this.$store.commit('setPlayedQueueVideo', null)
       this.handleQueuedReplay(video)
+      if (!plays) return
+      if (this.videoPlayerLoaded) this.$refs.player?.play()
+      else this.queuedPlaybackVideoId = this.videoId
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1584,7 +1594,8 @@ export default defineComponent({
         this.pendingLastViewedPlaylist = null
         this.$store.commit('setCurrentWatchTimestamp', { tabId: this.tabId, value: null })
       }
-      if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
+      if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) this.queuedPlaybackVideoId = requestedVideoId
+      else if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
       // Opening anything but the route the queue opened, even the same video from
       // another playlist, leaves the interrupted playlist behind. Before the first
       // await, so a skip during the load cannot go back to it.
@@ -1634,6 +1645,7 @@ export default defineComponent({
         if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
           this.watchedPlaylistVideoRemoval = null
+          this.takeWatchedElsewhereRemovals = createWatchedElsewhereRemovals()
           this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
@@ -4135,6 +4147,7 @@ export default defineComponent({
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
         this.startNextVideoInPortraitFullscreen = uiState.startNextVideoInPortraitFullscreen
         this.startNextVideoInFullscreenOrientation = uiState.startNextVideoInFullscreenOrientation
+        this.startNextVideoInDeviceLandscape = uiState.startNextVideoInDeviceLandscape
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip
         this.miniPlayerStartHeight = miniPlayerStartHeight

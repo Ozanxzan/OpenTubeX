@@ -353,6 +353,7 @@
         :chapters-kind="chaptersKind"
         :current-chapter-index="currentChapterIndex"
         :thumbnail="thumbnail"
+        :hide-links="getLocalFileId(externalUrl) !== null"
       />
       <PlayerStatsOverlay
         :player-stats="playerStats"
@@ -472,6 +473,7 @@ import LightsOffOverlay from './LightsOffOverlay.vue'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { showToast } from '../../helpers/utils'
+import { getLocalFileId } from '../../../localFiles.js'
 import { lockCurrentOrientation, setLandscapeOrientation } from '../../helpers/capacitorUi'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
 import { GAMEPAD_ACTION_EVENT } from '../../helpers/gamepadNavigation'
@@ -543,7 +545,7 @@ import { useQualitySelection } from './opentubex/useQualitySelection'
 import { usePlayerStats } from './opentubex/usePlayerStats'
 import { useScreenshots } from './opentubex/useScreenshots'
 import { useTimestampNotes } from './opentubex/useTimestampNotes'
-import { findMatchingTextTrack, useCaptionTracks } from './opentubex/useCaptionTracks'
+import { useCaptionTracks } from './opentubex/useCaptionTracks'
 import { useCaptionDisplay } from './opentubex/useCaptionDisplay'
 import { useShortsControls } from './opentubex/useShortsControls'
 import { isFullscreenDockTarget, useControlsKeptForNavigation } from './opentubex/useControlsKeptForNavigation'
@@ -878,6 +880,11 @@ const props = defineProps({
     type: String,
     default: null
   },
+  // The previous player's fullscreen that turned to landscape with the device continues so.
+  startInDeviceLandscape: {
+    type: Boolean,
+    default: false
+  },
   startInFullwindow: {
     type: Boolean,
     default: false
@@ -1160,10 +1167,7 @@ const sleepTimer = useSleepTimer({
   isPaused: () => video.value?.paused ?? true,
   isSeeking: () => video.value?.seeking ?? false,
   onExpired: () => showToast({ message: t('Video.Player.Sleep Timer.Timer ended'), icon: ['fas', 'clock'], important: true }),
-  pausePlayback: () => {
-    pauseWhenMuted.cancelResume()
-    video.value?.pause()
-  },
+  pausePlayback: () => playbackIntent.pause(),
   seekTo: seconds => { if (video.value) seeking.setCurrentTime(seconds) },
   tabId,
 })
@@ -1479,19 +1483,8 @@ const secondaryCaptions = useSecondaryCaptions({
 })
 const { secondaryCaptionsBox, secondaryCaptionText } = secondaryCaptions
 
-/** @type {import('vue').ComputedRef<number>} */
-const defaultSkipInterval = computed(() => {
-  return store.getters.getDefaultSkipInterval
-})
-
 const showPlaybackRateAdjustedTimestamp = computed(() => {
   return store.getters.getShowPlaybackRateAdjustedTimestamp
-})
-
-watch(defaultSkipInterval, (newValue) => {
-  uiConfiguration.configurePlayerControls(() => ui.configure({
-    tapSeekDistance: newValue
-  }))
 })
 
 watch(showPlaybackRateAdjustedTimestamp, () => {
@@ -1612,7 +1605,7 @@ const captionTracks = useCaptionTracks({
   shortsControls,
   handleError: (...args) => errors.handleError(...args),
   getLoadGeneration: () => playbackSource.getLoadGeneration(),
-  setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
+  handleCaptionsPicked: shown => playbackSource.handleCaptionsPicked(shown),
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })
 
@@ -1641,7 +1634,7 @@ const playerConfig = usePlayerConfig({
   captionTracks,
   networkQuality,
   playerVisible,
-  getRestoreCaptionIndex: () => playbackSource.getRestoreCaptionIndex(),
+  hasCaptionToRestore: () => playbackSource.hasCaptionToRestore(),
 })
 const { useVrMode } = playerConfig
 
@@ -1731,6 +1724,7 @@ const containerClicks = useControlsContainerClicks({
   getFullscreenTitleOverlay: () => fullscreenTitle.getFullscreenTitleOverlay(),
   getResetPlaybackRate: () => playbackSpeed.getResetPlaybackRate(),
   getMobileTapDirection: (...args) => gestures.getMobileTapDirection(...args),
+  getSkipDistance: (...args) => seeking.getSkipDistance(...args),
   setPlaybackRate: (...args) => playbackSpeed.setPlaybackRate(...args),
 })
 const { handlePlayerControlDoubleClick } = containerClicks
@@ -1740,6 +1734,7 @@ const seeking = useSeeking({
   playbackState,
   abRepeat,
   valueChangePopup,
+  getCurrentPlaybackRate: () => playbackSpeed.getCurrentPlaybackRate(),
   noteSeekHistoryJump: (...args) => seekHistoryNavigation.noteSeekHistoryJump(...args),
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })
@@ -1940,6 +1935,7 @@ const rotationFullscreen = useAndroidRotationFullscreen({
   getFullWindowListenerReady: () => fullWindow.getFullWindowListenerReady(),
   mobileAdjustmentsVisible,
   pictureInPictureActive,
+  setStartInFullscreen: value => presentationModes.setStartInFullscreen(value),
   setStartInFullwindow: value => presentationModes.setStartInFullwindow(value),
   syncFullscreenButtonState: (...args) => fullscreenButtonSync.syncFullscreenButtonState(...args),
 })
@@ -2459,7 +2455,7 @@ onMounted(async () => {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
   }
   // Before Shaka's listener, which would recover by decoding the same packet again
-  videoElement.addEventListener('error', playbackSource.skipUndecodablePacket, { capture: true })
+  videoElement.addEventListener('error', playbackSource.handleMediaError, { capture: true })
   if (process.env.IS_CAPACITOR) {
     // The Watch view survives video changes, so its fullscreen element can
     // remain mounted while the Shaka player is replaced.
@@ -2552,6 +2548,7 @@ onMounted(async () => {
   const controls = ui.getControls()
   captionDisplay.bindCaptionLayout(videoElement)
   platformFullscreen.bindPlatformFullscreen(controls, videoElement)
+  rotationFullscreen.applyMissedDeviceRotation()
 
   player = controls.getPlayer()
   // Its text displayer settings apply before following the configuration,
@@ -2686,6 +2683,8 @@ onMounted(async () => {
   // iOS fullscreen is full-window, which a next video already restored above,
   // before this listener heard of it.
   if (process.env.IS_IOS && presentation.fullWindowEnabled.value) presentationModes.fullscreenChangeHandler()
+  // Turning the device back can end the previous video's fullscreen before this listener.
+  if (process.env.IS_ANDROID && presentation.isFullscreen.value && !presentation.isNativeFullscreenActive()) presentationModes.fullscreenChangeHandler()
   window.addEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility, { signal })
   // Use event delegation on document with capture phase to catch events before shaka-no-propagation stops them from bubbling
   document.addEventListener('click', menuClicks.handlePlaybackRateMenuClick, { capture: true, signal })
@@ -2726,7 +2725,7 @@ onMounted(async () => {
 onUnmounted(() => {
   releasePlaybackStartup()
   unbindAndroidMediaErrors?.()
-  video.value?.removeEventListener('error', playbackSource.skipUndecodablePacket, { capture: true })
+  video.value?.removeEventListener('error', playbackSource.handleMediaError, { capture: true })
   waitCountdown.clearSabrBackoffTimer()
   waitCountdown.clearPreRollTimer()
   sponsorBlock.cancelSponsorBlockSkipSchedule()
@@ -2914,9 +2913,7 @@ function isRepeating() {
 
 function getActiveCaption() {
   const active = player?.getTextTracks().find(track => track.active)
-  if (!active) return null
-  return captionTracks.captionSources.get(player)?.get(active.id) ??
-    props.captions.find(caption => findMatchingTextTrack([active], caption)) ?? null
+  return active ? captionTracks.captionOfTrack(active) ?? null : null
 }
 
 /** @returns {string | null} the SABR server URL, which redirects can change */
@@ -2930,12 +2927,12 @@ function getPlayerHandoffState() {
   // autoplay through recovery unless the user canceled it.
   const pendingAutoplay = video.value?.autoplay === true &&
     video.value.played.length === 0 && !playbackState.initialAutoplayCanceled
-  const captionIndex = player?.getTextTracks().findIndex(caption => caption.active) ?? -1
 
   return {
     // A source switch pauses the element while it loads, also one that then fails
     wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
-    captionIndex: captionIndex >= 0 ? captionIndex : null,
+    caption: playbackSource.getCaptionToRestore(),
+    captionsTurnedOff: playbackSource.getCaptionsTurnedOff(),
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,
     playbackRate: playbackSpeed.getCurrentPlaybackRate(),
@@ -2981,6 +2978,7 @@ let playerDestruction = null
  *   startNextVideoInFullscreen: boolean,
  *   startNextVideoInPortraitFullscreen: boolean,
  *   startNextVideoInFullscreenOrientation: 'portrait' | 'landscape' | null,
+ *   startNextVideoInDeviceLandscape: boolean,
  *   startNextVideoInFullwindow: boolean,
  *   startNextVideoInPip: boolean,
  *   autoPictureInPictureState: object | null,
@@ -3033,6 +3031,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
     startNextVideoInFullscreen: false,
     startNextVideoInPortraitFullscreen: false,
     startNextVideoInFullscreenOrientation: null,
+    startNextVideoInDeviceLandscape: false,
     startNextVideoInFullwindow: false,
     startNextVideoInPip: false,
     autoPictureInPictureState: null,
@@ -3052,6 +3051,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         startNextVideoInFullscreenOrientation: presentation.isFullscreen.value || rotationFullscreen.androidRotationFullscreenShown.value
           ? fullscreenOrientation.chosenFullscreenOrientation.value
           : null,
+        startNextVideoInDeviceLandscape: presentation.isFullscreen.value && fullscreenOrientation.deviceTurnedLandscape.value,
         startNextVideoInFullwindow: presentation.fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

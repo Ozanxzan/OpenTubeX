@@ -272,6 +272,7 @@ import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewport
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { clipboard } from '../../platform/clipboard'
+import store from '../../store/index'
 
 const props = defineProps({
   modelValue: {
@@ -518,6 +519,9 @@ function cancelSaturationValue() {
  * @param {'saturation' | 'value'} axis the axis of the slider the key reached
  */
 function adjustSaturationValue(event, axis) {
+  // A TV remote moves past the area until it is selected, see gamepadNavigation.js.
+  // Remotes have no Shift key, so with it, a keyboard still takes the larger steps.
+  if (event.isTrusted && !event.shiftKey && store.getters.getTelevision) return
   if (event.ctrlKey || event.altKey || event.metaKey) return
   // Shift+Home/End extends a text selection or is a shortcut, as on other
   // sliders; Shift+arrows and Shift+page keys still step.
@@ -1006,12 +1010,25 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
+/* A gamepad or TV remote moves what it selected until it lets go of it again. */
+.saturationValue[data-gamepad-active='true'] .saturationValueThumb {
+  inline-size: 20px;
+  block-size: 20px;
+  box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--primary-color);
+}
+
 .sliderField {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px 8px;
   font-size: 0.82rem;
+}
+
+.sliderField:has(input[data-gamepad-active='true']) {
+  border-radius: var(--shape-corner-extra-small);
+  outline: 2px solid var(--primary-color);
+  outline-offset: 4px;
 }
 
 .sliderField input[type='range'] {

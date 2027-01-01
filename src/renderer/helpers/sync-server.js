@@ -50,6 +50,7 @@ import { canHaveOwnSettings, isFormerSettingOfReset, isProfileSettingsId, ownSet
 import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
 import { repairSystemThemeSettings } from './customThemeSync'
+import { resolveBaseTheme } from '../../appearanceSettings.js'
 import { generateRandomUniqueId, isPlaylistSortOrder } from './playlists'
 import { isExternalMediaHistoryId, isValidExternalMediaId } from './externalMediaHistory.js'
 import { normalizePlaylistThumbnail } from './playlist-thumbnails'
@@ -2088,7 +2089,7 @@ async function repairCustomThemeReferences(store, previousThemes, themes) {
       await store.dispatch('repairShownSetting', { settingId: 'secColor', value: deletedTheme.secondaryColor })
     }
     if (!stillNamed()) continue
-    await store.dispatch('repairShownSetting', { settingId: key, value: deletedTheme?.basedOn ?? defaultTheme })
+    await store.dispatch('repairShownSetting', { settingId: key, value: resolveBaseTheme(deletedTheme?.basedOn, defaultTheme) })
   }
 
   await repairSystemThemeSettings(store, themes)
@@ -2535,9 +2536,13 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   // Devices read a setting that replaced an older one, such as Auto Load
   // Comments, from the older setting's entry until a device shares it. Share
   // the untouched default with that entry, so they keep the default instead.
+  // The same goes for profiles' own values of the older setting.
   const derived = migrateLegacySyncedSettings(merged)
+  const derivedInProfiles = new Set(Object.keys(derived)
+    .filter(key => isProfileSettingsId(key) && derived[key] !== merged[key])
+    .flatMap(key => Object.keys(derived[key].value).filter(settingId => !Object.hasOwn(merged[key].value, settingId))))
   for (const key of Object.keys(untouchedDefaults)) {
-    if (Object.hasOwn(derived, key) && !Object.hasOwn(merged, key)) merged[key] = untouchedDefaults[key]
+    if ((Object.hasOwn(derived, key) || derivedInProfiles.has(key)) && !Object.hasOwn(merged, key)) merged[key] = untouchedDefaults[key]
   }
 
   onRetryBaseline?.(() => Object.fromEntries(Object.keys(local).filter(mergesAgainstLists).flatMap(key => {

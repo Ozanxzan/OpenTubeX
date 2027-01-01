@@ -386,6 +386,8 @@ User Playlists:
   Shuffle videos by default: "Cymysgu fideos yn ddiofyn"
   Remove videos once watched: "Tynnu fideos ar ôl eu gwylio"
   Remove videos once watched Tooltip: "Pan fyddwch yn chwarae'r rhestr chwarae hon, caiff pob fideo ei dynnu ohoni cyn gynted ag y bydd yn cyrraedd y trothwy tynnu."
+  Also remove videos watched elsewhere: "Tynnu hefyd wrth chwarae y tu allan i'r rhestr chwarae hon"
+  Also remove videos watched elsewhere Tooltip: "Mae'n tynnu fideo o'r rhestr chwarae hon hyd yn oed pan fyddwch yn ei chwarae o rywle arall, fel yr hanes, y chwiliad neu restr chwarae arall."
   Use global watched threshold: "Defnyddio'r trothwy canran gwylio byd-eang"
   Use global watched threshold Tooltip: "Yn tynnu fideos cyn gynted ag y byddant yn cyrraedd y trothwy canran gwylio a osodwyd yn y gosodiadau preifatrwydd."
   Removal threshold: "Trothwy tynnu"
@@ -580,7 +582,7 @@ Settings:
     Customize: "Addasu’r hysbysiad cyfryngau"
     Add Button: "Ychwanegu botwm"
     Empty: "Dim botymau ychwanegol wedi’u dewis"
-    Hint: "Mae Android yn dangos y botymau cyntaf sy’n ffitio wrth ymyl Blaenorol, Chwarae a Nesaf. Pan nad oes gan fideo fideo blaenorol neu nesaf, mae’r botymau cyntaf yn cymryd eu lle. Dim ond ar fideos y maen nhw’n berthnasol iddyn nhw y mae botymau’n ymddangos."
+    Hint: "Mae Android yn dangos y botymau cyntaf yn y rhestr hon sy’n ffitio wrth ymyl Chwarae. Dim ond ar fideos y maen nhw’n berthnasol iddyn nhw y mae botymau’n ymddangos, fel Blaenorol a Nesaf mewn rhestr chwarae neu giw."
     Playlist: "Rhestr chwarae"
     Single Video: "Fideo unigol"
     Rewind: "Weindio’n ôl"
@@ -887,6 +889,10 @@ Settings:
       Tooltip: Hofrwch dros fân-lun i weld yr hyd arferol. Os oes gan sianel ei chyflymder ei hun wedi’i gadw, defnyddir hwnnw, ac mae cerddoriaeth yn cyfrif ar gyflymder arferol.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
+    Google TV Videos:
+      Label: 'Agor fideos Google TV yn OpenTubeX'
+      Description: 'Yn tynnu''r ap YouTube a''i ddata o''r teledu hwn ac yn ychwanegu ap cynorthwyol, fel bod fideos ar y sgrin gartref yn agor yma.'
+      Tooltip: 'Os nad yw eich teledu''n gadael i chi ddadosod YouTube, neu os oes gan broffil arall arno YouTube o hyd, allwch chi ddim troi hwn ymlaen. I gael YouTube yn ôl, diffoddwch hwn, yna gosodwch YouTube eto.'
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
       Language and Region: Iaith a rhanbarth
@@ -1300,7 +1306,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Nifer y penodau RSS i’w rhaglwytho"
     Concurrent Preloads: "Rhaglwythiadau cydamserol"
     Concurrent Preloads Description: Uchafswm nifer y prosesau yt-dlp a ddefnyddir i raglwytho fideos a phenodau RSS ar yr un pryd.
-    Ignore System Rotation Lock for Fullscreen: Anwybyddu clo cylchdroi’r system ar gyfer sgrin lawn
+    Ignore System Rotation Lock for Fullscreen: Cylchdroi i sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig wedi’i ddiffodd
     Keep Status Bar Hidden in Fullscreen: "Cadw'r bar statws yn gudd ar sgrin lawn"
     Swipe Left or Right to Seek in Fullscreen: Sychwch i’r chwith neu’r dde i symud drwy’r fideo ar sgrin lawn
     Show Swipe to Seek Preview: Dangos rhagolwg wrth lithro i symud drwy’r fideo
@@ -1327,6 +1333,8 @@ Settings:
     Timestamp Notes:
       Enable: "Galluogi Nodiadau Stamp Amser"
       Show Notes: "Dangos nodiadau"
+    Fast-Forward Interval: "Ysbaid mynd ymlaen"
+    Rewind Interval: "Ysbaid mynd nôl"
     Double-Tap the Sides to Skip: "Tapio ddwywaith ar ochrau'r fideo i neidio"
     Double-Tap With Two Fingers to Skip Chapters: "Tapio ddwywaith â dau fys i neidio rhwng penodau"
     Player Controls:
@@ -1832,6 +1840,8 @@ Settings:
       Playlist Actions: Gweithredoedd rhestrau chwarae
     Show Watch Dates: Dangos dyddiadau gwylio
     Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
+    Minimum Views in Recommendations: "Isafswm golygon mewn argymhellion"
+    Minimum Views in Recommendations Description: "Yn cuddio fideos a argymhellir â llai o olygon ar y Cartref ac yn Nesaf, ac eithrio o sianeli rydych wedi tanysgrifio iddynt."
     Level:
       Level: "Cuddio pethau sy’n tynnu sylw"
       Description: "Mae Ysgafn yn cuddio argymhellion. Mae Llym hefyd yn cuddio sylwadau, sgwrsio byw, niferoedd golygon, hoffi a thanysgrifwyr, a Byrion."
@@ -2673,6 +2683,7 @@ Video:
       Positions: '{count} safle | {count} safle | {count} safle | {count} safle | {count} safle | {count} safle'
       Nothing to undo: Dim i'w ddadwneud
       Nothing to redo: Dim i'w ail-wneud
+      Forget: Anghofio
     Zoom:
       Zoom: Chwyddo
       'Off': 'I ffwrdd'
@@ -2962,6 +2973,7 @@ Context Menu:
   Copy {service} link without playlist: "Copïo dolen {service} heb restr chwarae"
   Context Menu: Dewislen cyd-destun
   Select All: Dewis y cyfan
+  Paste and Search: Gludo a chwilio
   Save Image As…: Cadw'r ddelwedd fel…
   Copy Image: Copïo'r ddelwedd
   Copy Image Address: Copïo cyfeiriad y ddelwedd
@@ -3263,7 +3275,7 @@ Tooltips:
     Upcoming Videos to Preload: "Mae’n nôl ac yn storio URLau ffrydiau yt-dlp ar gyfer hyd at y nifer hwn o fideos a all chwarae nesaf. Mae’r ciw gwylio yn cael blaenoriaeth dros restrau chwarae ac argymhellion."
     Upcoming RSS Episodes to Preload: "Mae’n nôl ac yn storio URLau ffrydiau yt-dlp ar gyfer hyd at y nifer hwn o benodau RSS a all chwarae nesaf o’r ciw gwylio neu restr chwarae, fel eu bod yn dechrau’n gynt. Gall gwesteiwyr podlediadau gyfrif pob pennod a raglwythwyd fel llwytho i lawr."
     Concurrent Preloads: Mae gwerthoedd uwch yn defnyddio mwy o CPU, cof a lled band rhwydwaith.
-    Ignore System Rotation Lock for Fullscreen: Cylchdrowch y ddyfais yn gorfforol i agor a chau sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig Android wedi’i ddiffodd.
+    Ignore System Rotation Lock for Fullscreen: Yn defnyddio synhwyrydd cylchdroi’r ddyfais i agor a chau sgrin lawn.
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
     Pause Preloading on Metered Networks: Mae’n oedi rhaglwytho fideos a phenodau RSS sydd i ddod ar ddata symudol a rhwydweithiau eraill â mesurydd.
@@ -3312,6 +3324,7 @@ Tooltips:
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Yn y ddau achos, nid ydynt yn anfon hysbysiadau. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
+    Minimum Views in Recommendations: "Mae chwarae awtomatig yn eu hepgor hefyd. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
     Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
     Hidden Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd, argymhellion na thanysgrifiadau. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
     Hide Playlist Actions: Yn cuddio Ychwanegu at y rhestr chwarae, Nod tudalen cyflym a'u llwybrau byr, a chadw a chopïo rhestrau chwarae drwy'r ap i gyd. Mae Addasu'r llywio yn dangos neu'n cuddio'r dudalen Rhestrau chwarae.
@@ -3512,12 +3525,15 @@ Downloads:
   Open Downloads: Agor Lawrlwythiadau
   No Downloads: Dim lawrlwythiadau eto
   No Downloads Description: Bydd lawrlwythiadau rydych yn eu dechrau yn ymddangos yma.
+  Clean Up List: Tacluso’r rhestr
   Clear Failed Canceled Skipped And Missing: Clirio rhai sydd wedi methu, wedi'u canslo, wedi'u hepgor neu ar goll
   Clear From List: Clirio o'r rhestr
   Show in Folder: Dangos yn y ffolder
   Share: Rhannu
   Open With: Agor gyda…
   Play Download: Chwarae'r lawrlwythiad
+  Play All: Chwarae popeth
+  Play From Here: Chwarae o’r fan hon
   Retry Download: Rhoi cynnig arall ar y lawrlwythiad
   Pause Download: Oedi'r lawrlwythiad
   Resume Download: Ailafael yn y lawrlwythiad
@@ -3568,6 +3584,7 @@ Downloads:
   Subtitle Languages: Ieithoedd isdeitlau
   Subtitle Languages Help: 'Dewisyddion iaith yt-dlp wedi''u gwahanu â choma, er enghraifft: en.*,de.*'
   No Subtitles Available: Does dim isdeitlau ar gael
+  Details Not Loaded: 'Nid oedd modd llwytho''r fformatau, meintiau''r ffeiliau ac ieithoedd yr isdeitlau.'
   Audio Track:
     Original: '{language} (gwreiddiol)'
     Dubbed: '{language} (wedi''i drosleisio)'
@@ -3656,6 +3673,14 @@ Downloads:
     Subtitles Format: Isdeitlau - {format}
   Waiting for Unmetered Network: "Yn aros am rwydwaith heb fesurydd"
   Waiting for Charging: "Yn aros am wefrydd"
+  Select Downloads: 'Dewis lawrlwythiadau'
+  Remove Files: 'Tynnu''r ffeiliau'
+  Remove Files Confirmation: 'Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad?'
+  Remove Files Choice: 'Symudwch nhw i fin sbwriel eich dyfais, lle gallwch eu hadfer, neu eu dileu yn barhaol.'
+  Remove Files Permanently Warning: 'Bydd hyn yn dileu''r ffeiliau a lawrlwythwyd yn barhaol.'
+  Downloads Without Removable Files Stay: 'Mae lawrlwythiadau a ddewiswyd heb ffeiliau y gall yr ap eu tynnu yn aros yn y rhestr.'
+  Remove Files Failed: 'Methwyd tynnu''r holl ffeiliau.'
+  Cleared Files Stay: 'Mae ffeiliau a lawrlwythwyd yn aros ar eich dyfais.'
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
   Removed Listened Episode: Wedi tynnu llwythiad "{title}" ar ôl i chi wrando arno
   Removed Watched Video: Wedi tynnu llwythiad "{title}" ar ôl i chi ei wylio
@@ -3839,6 +3864,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Creu llwybr byr ar y bwrdd gwaith
+  Play File: 'Chwarae gyda {appName}'
+  Queue File: 'Ychwanegu at giw {appName}'
 Older Version Changes:
   Title: "Newidiadau o fersiwn hŷn"
   Message: "Mae'r newidiadau a wnaethoch mewn fersiwn hŷn o OpenTubeX wedi'u rhoi ar waith yn eich llyfrgell."
@@ -3920,10 +3947,16 @@ App Update:
   Download Failed: Methu llwytho'r diweddariad i lawr.
   Verification Failed: Methodd y diweddariad a lwythwyd i lawr y gwiriad, felly ni chafodd ei osod.
   Install Failed: 'Methodd Android osod y diweddariad: {error}'
+  Preparing: Yn paratoi'r diweddariad…
+  Ready: Mae'r diweddariad yn barod i'w osod. Mae OpenTubeX yn ailgychwyn i'w gwblhau.
+  Restart and Update: Ailgychwyn a diweddaru
+  Prepare Failed: 'Methu paratoi''r diweddariad: {error}'
+  Not Installed: Ni chafodd y diweddariad diwethaf ei osod. Rhowch gynnig arall arni, neu ei lwytho i lawr o'r wefan.
 Intel Build on Apple Silicon: 'Rydych chi’n defnyddio’r fersiwn Intel ar Mac gydag Apple silicon, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Apple silicon yn lle hynny.'
 Download for Apple Silicon: 'Llwytho i lawr ar gyfer Apple silicon'
 x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrifiadur Windows gyda phrosesydd Arm, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Arm64 yn lle hynny.'
 Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
+Install OpenTubeX: 'Gosodwch OpenTubeX i agor dolenni YouTube.'
 Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
 Update WebView: Diweddaru
 Donation Notice: 'Mwynhau OpenTubeX? Mae am ddim a heb hysbysebion. Mae cyfraniad yn helpu i ariannu ei ddatblygiad. Neges untro yw hon ac ni fydd yn dod yn ôl ar ôl i chi ei chau.'
@@ -4277,3 +4310,20 @@ Restart Confirmation:
   Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'
 Video Hidden From Lists: Fideo wedi’i guddio o chwiliadau, argymhellion a thanysgrifiadau
 Video Shown In Lists Again: Fideo i’w weld eto mewn chwiliadau, argymhellion a thanysgrifiadau
+Local Files:
+  No Sound: 'Mae’r ffeil hon yn chwarae heb sain. Nid yw ei fformat sain yn cael ei gefnogi.'
+  No Picture: 'Mae’r ffeil hon yn chwarae heb lun. Nid yw ei fformat fideo yn cael ei gefnogi.'
+  Open File: 'Agor ffeil'
+  Description: 'Mae ffeiliau’n aros ar y ddyfais hon ac nid ydynt byth yn ymddangos yn eich hanes.'
+  Choose Files: 'Dewis ffeiliau'
+  Choose File: 'Dewis ffeil'
+  Open Folder: 'Agor ffolder'
+  Recent Files: 'Ffeiliau diweddar'
+  Clear Recent Files: 'Clirio ffeiliau diweddar'
+  No Media Files: 'Ni chanfuwyd ffeiliau fideo na sain'
+  Blocked by Flatpak: 'Mae blwch tywod Flatpak yn rhwystro mynediad at y ffeiliau hyn. Dewiswch nhw yma i’w ganiatáu.'
+  File Gone: 'Nid yw’r ffeil hon ar gael mwyach. Dewiswch hi eto i barhau i chwarae.'
+  Cannot Play: 'Nid oes modd chwarae’r ffeil hon. Efallai nad yw ei fformat yn cael ei gefnogi.'
+  Media Files: 'Ffeiliau fideo a sain'
+  All Files: 'Pob ffeil'
+  Drop Files: 'Gollyngwch ffeiliau i’w chwarae'

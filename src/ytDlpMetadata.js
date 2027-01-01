@@ -105,7 +105,7 @@ export function parseYtDlpPlaybackInfo(stdout, stderr = '') {
  */
 function getNoFormatsReason(stderr) {
   const lines = stderr.split(/\r?\n/).map(line => line.trim())
-  const end = lines.findIndex(line => /^WARNING: (?:No video formats found!|This video is DRM protected)$/.test(line))
+  const end = lines.findIndex(line => /^WARNING: (?:No video formats found!$|This video is DRM protected$|Only images are available for download\.)/.test(line))
   if (end === -1) return null
   if (lines[end].endsWith('DRM protected')) return lines[end].slice('WARNING: '.length)
   return lines.slice(0, end).findLast(line => /^WARNING: \[[^\]]+\] /.test(line))?.slice('WARNING: '.length) ?? null
@@ -239,7 +239,7 @@ export function getRequestedSubtitleValues(requestedSubtitles) {
 
 /**
  * The requests of external media whose headers and cookies the app adds to
- * the player's requests: its formats, storyboard and subtitles.
+ * the player's requests: its formats with their mirrors, storyboard and subtitles.
  * @param {Record<string, any>} info yt-dlp's playback metadata
  * @returns {Record<string, any>[]}
  */
@@ -247,7 +247,8 @@ export function getExternalStreamRequests(info) {
   const storyboard = info.storyboard?.protocol === 'mhtml'
     ? [{ ...info.storyboard, url: info.storyboard.fragments?.[0]?.url }]
     : []
-  const formats = limitMediaList(info.formats, MAX_MEDIA_FORMATS)
+  const formats = limitMediaList(info.formats, MAX_MEDIA_FORMATS).flatMap(format =>
+    format && typeof format === 'object' && format.mirror_url ? [format, { ...format, url: format.mirror_url }] : format && typeof format === 'object' ? [format] : [])
   const subtitles = getRequestedSubtitleValues(info.requested_subtitles)
     .filter(subtitle => subtitle && typeof subtitle === 'object')
   return [...storyboard, ...formats, ...subtitles]
@@ -326,6 +327,7 @@ export function mapPlaybackFormat(format) {
   return {
     formatId: String(format.format_id),
     url: boundedMediaUrl(format.url),
+    ...(boundedMediaUrl(format.mirror_url) ? { mirrorUrl: boundedMediaUrl(format.mirror_url) } : {}),
     manifestUrl: boundedMediaUrl(format.manifest_url),
     protocol: typeof format.protocol === 'string' ? format.protocol : '',
     ext: getPlaybackFormatExtension(format),

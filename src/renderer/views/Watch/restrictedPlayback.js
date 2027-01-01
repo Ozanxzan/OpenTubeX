@@ -334,7 +334,7 @@ export const restrictedPlaybackMethods = {
       time: longToastDurationMs,
       icon: ['fas', 'arrows-rotate'],
     })
-    await this.reloadView()
+    await this.reloadViewAtPlaybackPosition()
     return true
   },
 }

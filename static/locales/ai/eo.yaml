@@ -93,10 +93,16 @@ App Update:
   Download Failed: Ne eblis elŝuti la ĝisdatigon.
   Verification Failed: La elŝutita ĝisdatigo ne trapasis la kontrolon, do ĝi ne estis instalita.
   Install Failed: 'Android ne povis instali la ĝisdatigon: {error}'
+  Preparing: Preparante la ĝisdatigon…
+  Ready: La ĝisdatigo estas preta por instalado. OpenTubeX relanĉiĝas por fini ĝin.
+  Restart and Update: Relanĉi kaj ĝisdatigi
+  Prepare Failed: 'Ne eblis prepari la ĝisdatigon: {error}'
+  Not Installed: La lasta ĝisdatigo ne estis instalita. Provu denove aŭ elŝutu ĝin el la retejo.
 Intel Build on Apple Silicon: 'Vi uzas la Intel-version en Mac kun Apple silicon, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Apple silicon-version.'
 Download for Apple Silicon: 'Elŝuti por Apple silicon'
 x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Arm-procesoro, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Arm64-version.'
 Download for Arm64: 'Elŝuti por Arm64'
+Install OpenTubeX: 'Instalu OpenTubeX por malfermi ligilojn de YouTube.'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
@@ -480,6 +486,8 @@ User Playlists:
   Shuffle videos by default: Defaŭlte miksi videaĵojn
   Remove videos once watched: "Forigi videojn post spektado"
   Remove videos once watched Tooltip: "Kiam vi ludas ĉi tiun ludliston, ĉiu video estas forigita el ĝi tuj kiam ĝi atingas la sojlon de forigo."
+  Also remove videos watched elsewhere: "Forigi ankaŭ ĉe ludado ekster ĉi tiu ludlisto"
+  Also remove videos watched elsewhere Tooltip: "Forigas videon el ĉi tiu ludlisto eĉ kiam vi ludas ĝin de aliloke, ekzemple el la historio, la serĉo aŭ alia ludlisto."
   Use global watched threshold: "Uzi la ĝeneralan procentan sojlon de spektado"
   Use global watched threshold Tooltip: "Forigas videojn tuj kiam ili atingas la procentan sojlon de spektado agorditan en la privatecaj agordoj."
   Removal threshold: "Sojlo de forigo"
@@ -678,7 +686,7 @@ Settings:
     Customize: "Adapti aŭdvidaĵan sciigon"
     Add Button: "Aldoni butonon"
     Empty: "Neniuj aldonaj butonoj elektitaj"
-    Hint: "Android montras la unuajn butonojn, kiuj trovas lokon apud Malsekva, Ludi kaj Sekva. Kiam video ne havas antaŭan aŭ sekvan videon, la unuaj butonoj prenas ilian lokon. Butonoj aperas nur ĉe videoj, al kiuj ili rilatas."
+    Hint: "Android montras la unuajn butonojn de ĉi tiu listo, kiuj trovas lokon apud Ludi. Butonoj aperas nur ĉe videoj, al kiuj ili rilatas, ekzemple Malsekva kaj Sekva en ludlisto aŭ atendovico."
     Playlist: "Ludlisto"
     Single Video: "Unuopa video"
     Rewind: "Revolvi"
@@ -985,6 +993,10 @@ Settings:
       Tooltip: Ŝvebigu la musmontrilon super bildeto por vidi la ordinaran daŭron. Se kanalo havas propran konservitan rapidon, tiu estas uzata, kaj muziko kalkuliĝas je normala rapido.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
+    Google TV Videos:
+      Label: 'Malfermi filmetojn de Google TV en OpenTubeX'
+      Description: 'Forigas la aplikaĵon YouTube kaj ĝiajn datumojn de ĉi tiu televidilo kaj aldonas helpan aplikaĵon, por ke filmetoj de la hejmekrano malfermiĝu ĉi tie.'
+      Tooltip: 'Se via televidilo ne permesas malinstali YouTube, aŭ alia profilo en ĝi ankoraŭ havas YouTube, vi ne povas ŝalti ĉi tion. Por rehavi YouTube, malŝaltu ĉi tion kaj reinstalu YouTube.'
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
     Sections:
       Language and Region: Lingvo kaj regiono
@@ -1411,7 +1423,7 @@ Settings:
     Screenshot:
       Legacy Formats: Heredaĵaj formoj
       Modern Formats: Modernaj formoj
-    Ignore System Rotation Lock for Fullscreen: Ignori sisteman rotacian ŝloson por plenekrana reĝimo
+    Ignore System Rotation Lock for Fullscreen: Turni al plenekrana reĝimo eĉ kiam aŭtomata rotacio estas malŝaltita
     Keep Status Bar Hidden in Fullscreen: "Teni la statobreton kaŝita en plenekrana reĝimo"
     Swipe Left or Right to Seek in Fullscreen: Ŝovi maldekstren aŭ dekstren por salti en plenekrana reĝimo
     Show Swipe to Seek Preview: Montri antaŭrigardon de saltado per ŝovo
@@ -1422,6 +1434,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ŝalti tempomarkajn notojn"
       Show Notes: "Montri notojn"
+    Fast-Forward Interval: "Rapidpluiga intervalo"
+    Rewind Interval: "Revolva intervalo"
     Double-Tap the Sides to Skip: "Duoble tuŝeti la flankojn de la video por salti"
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝeti per du fingroj por salti ĉapitrojn"
     Player Controls:
@@ -1926,6 +1940,8 @@ Settings:
       Playlist Actions: Ludlistaj agoj
     Show Watch Dates: Montri datojn de spektado
     Minimum Views in Search Results: Minimuma nombro de spektoj en serĉrezultoj
+    Minimum Views in Recommendations: "Minimuma nombro de spektoj en rekomendoj"
+    Minimum Views in Recommendations Description: "Kaŝas rekomenditajn videaĵojn kun malpli da spektoj en la Hejmo kaj en Sekve, krom tiuj de abonitaj kanaloj."
     Level:
       Level: "Kaŝi distraĵojn"
       Description: "Malpeza kaŝas rekomendojn. Strikta ankaŭ kaŝas komentojn, tujelsendan babilejon, nombrojn de spektoj, ŝatoj kaj abonantoj, kaj videaĵetojn."
@@ -2786,6 +2802,7 @@ Video:
       Positions: '{count} pozicio | {count} pozicioj'
       Nothing to undo: Nenio malfarebla
       Nothing to redo: Nenio refarebla
+      Forget: Forgesi
     Zoom:
       Zoom: Zomo
       'Off': 'Malŝaltita'
@@ -3038,6 +3055,7 @@ Context Menu:
   Copy {service} link without playlist: Kopii ligilon de {service} sen ludlisto
   Context Menu: Kunteksta menuo
   Select All: Elekti ĉion
+  Paste and Search: Alglui kaj serĉi
   Save Image As…: Konservi bildon kiel…
   Copy Image: Kopii bildon
   Copy Image Address: Kopii adreson de bildo
@@ -3338,7 +3356,7 @@ Tooltips:
     Upcoming Videos to Preload: Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da videaĵoj, kiuj povas ludiĝi sekve. La spektovico havas prioritaton super ludlistoj kaj rekomendoj.
     Upcoming RSS Episodes to Preload: "Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da RSS-epizodoj, kiuj povas ludiĝi sekve el la spektovico aŭ ludlisto, por ke ili komenciĝu pli rapide. Podkastaj gastigantoj eble kalkulos ĉiun antaŭŝargitan epizodon kiel elŝuton."
     Concurrent Preloads: Pli altaj valoroj uzas pli da CPU, memoro kaj reta kapacito.
-    Ignore System Rotation Lock for Fullscreen: Uzi fizikan rotacion de la aparato por eniri kaj eliri el plenekrana reĝimo eĉ kiam la aŭtomata rotacio de Android estas malŝaltita.
+    Ignore System Rotation Lock for Fullscreen: Uzas la rotacian sensilon de la aparato por eniri kaj eliri el plenekrana reĝimo.
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
     Pause Preloading on Metered Networks: Paŭzigas antaŭŝargadon de venontaj videaĵoj kaj RSS-epizodoj ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj.
@@ -3387,6 +3405,7 @@ Tooltips:
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. En ambaŭ kazoj ili ne sendas sciigojn. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
+    Minimum Views in Recommendations: "Aŭtomata ludado ankaŭ preterlasas ilin. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
     Hide Subscribed in Up Next: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, el Sekve en la spekta paĝo, inkluzive de la rekomendoj en la finekrano kaj en plenekrana reĝimo. Aŭtomata ludado ankaŭ preterlasas ilin.
     Hidden Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj, rekomendoj kaj abonoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
     Hide Playlist Actions: Kaŝas «Aldoni al ludlisto», rapidan legosignon kaj iliajn klavkombinojn, kaj konservadon kaj kopiadon de ludlistoj en la tuta aplikaĵo. «Personecigi navigadon» montras aŭ kaŝas la paĝon de ludlistoj.
@@ -3598,12 +3617,15 @@ Downloads:
   Open Downloads: Malfermi elŝutojn
   No Downloads: Ankoraŭ neniuj elŝutoj
   No Downloads Description: Elŝutoj, kiujn vi komencas, aperos ĉi tie.
+  Clean Up List: Purigi la liston
   Clear Failed Canceled Skipped And Missing: Viŝi malsukcesintajn, nuligitajn, saltitajn kaj mankantajn
   Clear From List: Viŝi el la listo
   Show in Folder: Montri en dosierujo
   Share: Kunhavigi
   Open With: Malfermi per…
   Play Download: Ludi elŝuton
+  Play All: Ludi ĉion
+  Play From Here: Ludi de ĉi tie
   Retry Download: Reprovi elŝuton
   Pause Download: Paŭzigi elŝuton
   Resume Download: Daŭrigi elŝuton
@@ -3654,6 +3676,7 @@ Downloads:
   Subtitle Languages: Subtekstaj lingvoj
   Subtitle Languages Help: 'Komo-apartigitaj lingvoelektiloj de yt-dlp, ekzemple: en.*,de.*'
   No Subtitles Available: Neniuj subtekstoj disponeblas
+  Details Not Loaded: Ne eblis ŝargi la formatojn, dosiergrandojn kaj subtekstajn lingvojn.
   Audio Track:
     Original: '{language} (originala)'
     Dubbed: '{language} (dublita)'
@@ -3742,6 +3765,14 @@ Downloads:
     Audio Best: Sono - Plej bona kvalito
     Audio Format: Sono - {format}
     Subtitles Format: Subtekstoj - {format}
+  Select Downloads: 'Elekti elŝutojn'
+  Remove Files: 'Forigi dosierojn'
+  Remove Files Confirmation: 'Ĉu forigi la dosierojn de {count} elŝuto? | Ĉu forigi la dosierojn de {count} elŝutoj?'
+  Remove Files Choice: 'Movu ilin al la rubujo de via aparato, el kie vi povas restarigi ilin, aŭ forigu ilin definitive.'
+  Remove Files Permanently Warning: 'Tio definitive forigos la elŝutitajn dosierojn.'
+  Downloads Without Removable Files Stay: 'Elektitaj elŝutoj sen dosieroj, kiujn la aplikaĵo povas forigi, restas en la listo.'
+  Remove Files Failed: 'Ne eblis forigi ĉiujn dosierojn.'
+  Cleared Files Stay: 'Elŝutitaj dosieroj restas en via aparato.'
   Remove File Failed: Ne eblis forigi la elŝutitan dosieron.
   Removed Listened Episode: La elŝuto de "{title}" estis forigita post kiam vi aŭskultis ĝin
   Removed Watched Video: La elŝuto de "{title}" estis forigita post kiam vi spektis ĝin
@@ -3886,6 +3917,8 @@ Mobile Navigation:
   notes: "Notoj"
 Installer:
   Create Desktop Shortcut: Krei labortablan ligilon
+  Play File: 'Ludi per {appName}'
+  Queue File: 'Aldoni al la vico de {appName}'
 Invidious Fallback Warning: Ĉi tiu peto preterpasas vian agorditan Invidious-servilon kaj konektiĝas rekte al YouTube, malkaŝante vian IP-adreson.
 Yattee Fallback Warning: Ĉi tiu peto preterpasas vian agorditan Yattee-servilon kaj konektiĝas rekte al YouTube, malkaŝante vian IP-adreson.
 Automatically unloaded to free memory: Aŭtomate malŝargita por liberigi memoron
@@ -4237,3 +4270,20 @@ Restart Confirmation:
   Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'
 Video Hidden From Lists: Videaĵo kaŝita el serĉo, rekomendoj kaj abonoj
 Video Shown In Lists Again: Videaĵo denove montrata en serĉo, rekomendoj kaj abonoj
+Local Files:
+  No Sound: 'Ĉi tiu dosiero ludiĝas sen sono. Ĝia sonformato ne estas subtenata.'
+  No Picture: 'Ĉi tiu dosiero ludiĝas sen bildo. Ĝia videoformato ne estas subtenata.'
+  Open File: 'Malfermi dosieron'
+  Description: 'Dosieroj restas en ĉi tiu aparato kaj neniam aperas en via historio.'
+  Choose Files: 'Elekti dosierojn'
+  Choose File: 'Elekti dosieron'
+  Open Folder: 'Malfermi dosierujon'
+  Recent Files: 'Lastaj dosieroj'
+  Clear Recent Files: 'Forviŝi lastajn dosierojn'
+  No Media Files: 'Neniuj videaj aŭ sonaj dosieroj trovitaj'
+  Blocked by Flatpak: 'La izolejo de Flatpak blokas la aliron al ĉi tiuj dosieroj. Elektu ilin ĉi tie por permesi ĝin.'
+  File Gone: 'Ĉi tiu dosiero ne plu disponeblas. Elektu ĝin denove por daŭrigi la ludadon.'
+  Cannot Play: 'Ĉi tiu dosiero ne povas esti ludata. Eble ĝia formato ne estas subtenata.'
+  Media Files: 'Videaj kaj sonaj dosieroj'
+  All Files: 'Ĉiuj dosieroj'
+  Drop Files: 'Demetu dosierojn por ludi ilin'

@@ -12,6 +12,7 @@ import {
   boundedLocalCaptions,
   createLocalCaption,
   decodeLocalCaption,
+  isLocalCaptionUrl,
   LOCAL_CAPTION_FILE_TYPES,
   MAX_LOCAL_CAPTION_FILE_SIZE,
   MAX_LOCAL_CAPTIONS,
@@ -51,13 +52,38 @@ function toNativeCaptionUrl(captionUrl) {
 }
 
 /**
+ * What a track element loads, which can't be a data URL in WebKit.
+ * @param {string} text the captions as WebVTT
+ */
+function createTrackUrl(text) {
+  return URL.createObjectURL(new Blob([text], { type: 'text/vtt' }))
+}
+
+/** @param {HTMLTrackElement} element @param {string} url see `createTrackUrl` */
+function revokeTrackUrlOnceRead(element, url) {
+  for (const type of ['load', 'error']) element.addEventListener(type, () => URL.revokeObjectURL(url), { once: true })
+}
+
+/**
+ * Waits for what a track element is loading, whose event would otherwise
+ * look like the one of the address that replaces it, and revoke that too early.
+ * @param {HTMLTrackElement} element
+ */
+async function finishLoading(element) {
+  if (element.readyState !== HTMLTrackElement.LOADING) return
+  await new Promise(resolve => {
+    for (const type of ['load', 'error']) element.addEventListener(type, resolve, { once: true })
+  })
+}
+
+/**
  * Loads the captions of a native track once it is shown, again after an
  * attempt failed, until the track is removed.
  * @param {HTMLTrackElement} element
- * @param {() => Promise<string>} getSource the URL of the captions
+ * @param {() => Promise<string>} getText the captions as WebVTT
  * @param {string} errorMessage
  */
-function loadNativeTrackWhenShown(element, getSource, errorMessage) {
+function loadNativeTrackWhenShown(element, getText, errorMessage) {
   const textTracks = element.parentElement?.textTracks
   if (!textTracks) return
   let loading = false
@@ -76,7 +102,16 @@ function loadNativeTrackWhenShown(element, getSource, errorMessage) {
     loading = true
     changedWhileLoading = false
     try {
-      element.src = await getSource()
+      const text = await getText()
+      await finishLoading(element)
+      // Another source loaded meanwhile. A removed track never reads the address, which would then stay.
+      if (!element.isConnected) {
+        textTracks.removeEventListener('change', load)
+        return
+      }
+      const url = createTrackUrl(text)
+      revokeTrackUrlOnceRead(element, url)
+      element.src = url
       textTracks.removeEventListener('change', load)
       return
     } catch (error) {
@@ -97,7 +132,7 @@ function loadNativeTrackWhenShown(element, getSource, errorMessage) {
  *   shortsControls: import('./useShortsControls').ShortsControls,
  *   handleError: (error: shaka.util.Error, context: string, details: object | null) => void,
  *   getLoadGeneration: () => number,
- *   setRestoreCaptionIndex: (value: number | null) => void,
+ *   handleCaptionsPicked: (shown: boolean) => void,
  *   showOverlayControls: () => void,
  * }} options
  */
@@ -113,7 +148,7 @@ export function useCaptionTracks({
   shortsControls,
   handleError,
   getLoadGeneration,
-  setRestoreCaptionIndex,
+  handleCaptionsPicked,
   showOverlayControls,
 }) {
   // Retained Shorts players share the page's value with the other players
@@ -170,7 +205,7 @@ export function useCaptionTracks({
       if (isUserAction) {
         // A caption chosen while the tracks are still being added must not be replaced by the restored one,
         // nor by an auto-translation picked earlier that is still translating.
-        setRestoreCaptionIndex(null)
+        handleCaptionsPicked(track !== null)
         captionTranslationSelectionGeneration++
 
         // For videos played from a URL, Shaka applies the preferred captions only after the first frame
@@ -269,7 +304,6 @@ export function useCaptionTracks({
   // Whether the user picked the shown captions, rather than a default or a restored choice, which
   // decides whether translating them counts as automatic, see `translationModelDownloads`.
   let captionsChosenByUser = false
-  let nextNativeCaptionPlaceholder = 0
 
   /**
    * The URLs of translated captions that were shown without translating them, as they would have needed
@@ -353,18 +387,18 @@ export function useCaptionTracks({
     const translated = isTranslatedCaptionUrl(caption.url)
     // Shaka parses YouTube's styled format itself, while track elements only read WebVTT
     const styledUrl = toStyledYouTubeCaptionUrl(caption.url)
-    // Shaka would load other formats of native tracks right away, so a translation or styled captions
-    // start as an empty WebVTT track, which they replace once they are shown.
-    const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url)
+    // Shaka would load other formats of native tracks right away, so a translation, styled captions and
+    // those in a local file start as an empty WebVTT track, which they replace once they are shown.
+    const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url || isLocalCaptionUrl(caption.url))
     const url = nativeTrack
-      ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextNativeCaptionPlaceholder}%0A`
+      ? createTrackUrl('WEBVTT\n\n')
       : translated
         ? caption.url
         // Track elements read only WebVTT that the browser parses, while Shaka's parser also reads
         // YouTube's srv3 captions and fixes YouTube's WebVTT in local files, see `CaptionTextParser`.
         // The caption keeps its text, as a later source can play with Shaka's parser again.
         : captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && caption.url.startsWith('data:text/vtt')
-          ? `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(decodeURIComponent(caption.url.slice(caption.url.indexOf(',') + 1))))}`
+          ? createTrackUrl(toNativeWebVtt(decodeURIComponent(caption.url.slice(caption.url.indexOf(',') + 1))))
           : await getSubtitleRequestUrl(styledUrl, store.getters)
     // A source that loaded while the request was authenticated adds its own captions
     if (generation !== getLoadGeneration() || (loaded && !hasLoaded.value)) return null
@@ -380,18 +414,19 @@ export function useCaptionTracks({
     // player. It has no way to remove it again, but it must not be
     // selected, remembered, or mapped to this caption for that video.
     if (generation !== getLoadGeneration()) return null
-    if (nativeTrack) {
-      const element = [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
-      if (element && translated) {
-        const nativeUrl = toNativeCaptionUrl(caption.url)
-        loadNativeTrackWhenShown(element, () => getTranslatedCaptionRequestUrl(nativeUrl, caption.url), 'Failed to translate the captions')
-      } else if (element) {
-        loadNativeTrackWhenShown(element, async () => {
-          const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters), { signal: captionRequests.signal })
-          if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
-          return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)))}`
-        }, 'Failed to load the captions')
-      }
+    const element = url.startsWith('blob:')
+      ? [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
+      : undefined
+    if (element) revokeTrackUrlOnceRead(element, url)
+    if (nativeTrack && element) {
+      loadNativeTrackWhenShown(element, async () => {
+        const source = translated
+          ? await getTranslatedCaptionRequestUrl(toNativeCaptionUrl(caption.url), caption.url)
+          : await getSubtitleRequestUrl(styledUrl, store.getters)
+        const response = await fetch(source, { signal: captionRequests.signal })
+        if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
+        return toNativeWebVtt(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
+      }, translated ? 'Failed to translate the captions' : 'Failed to load the captions')
     }
     if (!captionSources.has(captionPlayer)) captionSources.set(captionPlayer, new Map())
     captionSources.get(captionPlayer).set(track.id, caption)
@@ -487,7 +522,7 @@ export function useCaptionTracks({
   return {
     preferredCaptionLocale,
     getCaptionToEnable,
-    captionSources,
+    captionOfTrack,
     localCaptions,
     wrapTextTrackSelection,
     loadLocalCaption,

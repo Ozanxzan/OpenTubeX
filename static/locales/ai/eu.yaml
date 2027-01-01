@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Erreproduzitu bideoak ausazko ordenan modu lehenetsian"
   Remove videos once watched: "Kendu bideoak ikusi ondoren"
   Remove videos once watched Tooltip: "Erreprodukzio-zerrenda hau erreproduzitzen duzunean, bideo bakoitza zerrendatik kentzen da kentzeko atalasera iristen denean."
+  Also remove videos watched elsewhere: "Kendu erreprodukzio-zerrenda honetatik kanpo erreproduzitzean ere"
+  Also remove videos watched elsewhere Tooltip: "Bideoa erreprodukzio-zerrenda honetatik kentzen du, beste leku batetik erreproduzitzen duzunean ere, hala nola historiatik, bilaketatik edo beste erreprodukzio-zerrenda batetik."
   Use global watched threshold: "Erabili ikusitako ehunekoaren atalase orokorra"
   Use global watched threshold Tooltip: "Bideoak kentzen ditu pribatutasun-ezarpenetan ezarritako ikusitako ehunekoaren atalasera iristen direnean."
   Removal threshold: "Kentzeko atalasea"
@@ -579,7 +581,7 @@ Settings:
     Customize: "Pertsonalizatu multimedia-jakinarazpena"
     Add Button: "Gehitu botoia"
     Empty: "Ez da botoi gehigarririk hautatu"
-    Hint: "Android-ek Aurrekoa, Erreproduzitu eta Hurrengoa botoien ondoan sartzen diren lehen botoiak erakusten ditu. Bideo batek aurreko edo hurrengo bideorik ez duenean, lehen botoiek hartzen dute haien lekua. Botoiak dagozkien bideoetan soilik agertzen dira."
+    Hint: "Android-ek zerrenda honetan Erreproduzitu botoiaren ondoan sartzen diren lehen botoiak erakusten ditu. Botoiak dagozkien bideoetan soilik agertzen dira, adibidez Aurrekoa eta Hurrengoa erreprodukzio-zerrenda edo ilara batean."
     Playlist: "Erreprodukzio-zerrenda"
     Single Video: "Bideo bakarra"
     Rewind: "Atzeratu"
@@ -886,6 +888,10 @@ Settings:
       Tooltip: Jarri kurtsorea koadro txiki baten gainean ohiko iraupena ikusteko. Kanal batek bere abiadura gordeta badu, hori erabiltzen da, eta musika abiadura normalean zenbatzen da.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
+    Google TV Videos:
+      Label: 'Ireki Google TVko bideoak OpenTubeX-en'
+      Description: 'YouTube aplikazioa eta haren datuak telebista honetatik kentzen ditu eta laguntzaile bat gehitzen du, hasierako pantailako bideoak hemen ireki daitezen.'
+      Tooltip: 'Zure telebistak ez badizu YouTube desinstalatzen uzten, edo beste profil batek oraindik YouTube badu, ezin duzu hau aktibatu. YouTube berreskuratzeko, desaktibatu hau eta instalatu YouTube berriro.'
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
       Language and Region: Hizkuntza eta eskualdea
@@ -1296,7 +1302,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Aurrekargatu beharreko RSS atal kopurua"
     Concurrent Preloads: "Aldibereko aurrekargak"
     Concurrent Preloads Description: Bideoak eta RSS atalak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua.
-    Ignore System Rotation Lock for Fullscreen: Ez ikusi sistemaren biraketa-blokeoa pantaila osorako
+    Ignore System Rotation Lock for Fullscreen: Biratu pantaila osora biraketa automatikoa desaktibatuta badago ere
     Keep Status Bar Hidden in Fullscreen: "Mantendu egoera-barra ezkutatuta pantaila osoan"
     Swipe Left or Right to Seek in Fullscreen: Irristatu ezkerrera edo eskuinera pantaila osoan aurrera edo atzera egiteko
     Show Swipe to Seek Preview: Erakutsi aurrebista hatza irristatuz aurrera edo atzera egitean
@@ -1323,6 +1329,8 @@ Settings:
     Timestamp Notes:
       Enable: "Gaitu denbora-zigiludun oharrak"
       Show Notes: "Erakutsi oharrak"
+    Fast-Forward Interval: "Aurrera egiteko tartea"
+    Rewind Interval: "Atzera egiteko tartea"
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren alboak saltatzeko"
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin kapituluak saltatzeko"
     Player Controls:
@@ -1827,6 +1835,8 @@ Settings:
       Playlist Actions: Zerrenden ekintzak
     Show Watch Dates: Erakutsi ikusteko datak
     Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
+    Minimum Views in Recommendations: "Gutxieneko ikustaldiak gomendioetan"
+    Minimum Views in Recommendations Description: "Ikustaldi gutxiago dituzten gomendatutako bideoak ezkutatzen ditu Hasieran eta Hurrengoa atalean, harpidetutako kanaletakoak izan ezik."
     Level:
       Level: "Ezkutatu distrakzioak"
       Description: "Arinak gomendioak ezkutatzen ditu. Zorrotzak, gainera, iruzkinak, zuzeneko txata, ikustaldi, atsegite eta harpidedun kopuruak eta Shorts-ak ezkutatzen ditu."
@@ -2651,6 +2661,7 @@ Video:
       Positions: '{count} posizio | {count} posizio'
       Nothing to undo: Ez dago desegiteko ezer
       Nothing to redo: Ez dago berregiteko ezer
+      Forget: Ahaztu
     Zoom:
       Zoom: Zooma
       'Off': 'Desaktibatuta'
@@ -2935,6 +2946,7 @@ Context Menu:
   Copy {service} link without playlist: "Kopiatu {service} esteka erreprodukzio-zerrendarik gabe"
   Context Menu: Laster-menua
   Select All: Hautatu dena
+  Paste and Search: Itsatsi eta bilatu
   Save Image As…: Gorde irudia honela…
   Copy Image: Kopiatu irudia
   Copy Image Address: Kopiatu irudiaren helbidea
@@ -3235,7 +3247,7 @@ Tooltips:
     Upcoming Videos to Preload: "Hurrengo erreproduzi daitezkeen gehienez horrenbeste bideoren yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu. Ikusteko ilarak lehentasuna du erreprodukzio-zerrenden eta gomendioen aurretik."
     Upcoming RSS Episodes to Preload: "Ikusteko ilaratik edo erreprodukzio-zerrenda batetik hurrengo erreproduzi daitezkeen gehienez horrenbeste RSS atalen yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu, lehenago has daitezen. Podcast ostalariek aurrekargatutako atal bakoitza deskarga gisa zenbatu dezakete."
     Concurrent Preloads: Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute.
-    Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
+    Ignore System Rotation Lock for Fullscreen: Gailuaren biraketa-sentsorea erabiltzen du pantaila osoan sartzeko eta irteteko.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
     Pause Preloading on Metered Networks: Hurrengo bideoen eta RSS atalen aurrekarga pausatzen du datu mugikorretan eta beste sare neurtuetan.
@@ -3284,6 +3296,7 @@ Tooltips:
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Bi kasuetan, ez dute jakinarazpenik bidaltzen. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
+    Minimum Views in Recommendations: "Erreprodukzio automatikoak ere saltatu egiten ditu. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
     Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
     Hidden Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan, gomendioetan eta harpidetzetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
     Hide Playlist Actions: Aplikazio osoan ezkutatzen ditu Gehitu erreprodukzio-zerrendara, laster-marka azkarra eta haien lasterbideak, baita erreprodukzio-zerrendak gordetzea eta kopiatzea ere. Pertsonalizatu nabigazioa aukerak erreprodukzio-zerrenden orria erakutsi edo ezkutatzen du.
@@ -3482,12 +3495,15 @@ Downloads:
   Open Downloads: Ireki Deskargak
   No Downloads: Oraindik ez dago deskargarik
   No Downloads Description: Hasten dituzun deskargak hemen agertuko dira.
+  Clean Up List: Garbitu zerrenda
   Clear Failed Canceled Skipped And Missing: Garbitu huts egindakoak, bertan behera utzitakoak, saltatutakoak eta falta direnak
   Clear From List: Kendu zerrendatik
   Show in Folder: Erakutsi karpetan
   Share: Partekatu
   Open With: Ireki honekin…
   Play Download: Erreproduzitu deskarga
+  Play All: Erreproduzitu dena
+  Play From Here: Erreproduzitu hemendik
   Retry Download: Saiatu berriro deskargatzen
   Pause Download: Pausatu deskarga
   Resume Download: Jarraitu deskargatzen
@@ -3538,6 +3554,7 @@ Downloads:
   Subtitle Languages: Azpitituluen hizkuntzak
   Subtitle Languages Help: 'Komaz bereizitako yt-dlp hizkuntza-hautatzaileak; adibidez: en.*,de.*'
   No Subtitles Available: Ez dago azpititulurik eskuragarri
+  Details Not Loaded: Ezin izan dira formatuak, fitxategien tamainak eta azpitituluen hizkuntzak kargatu.
   Audio Track:
     Original: '{language} (jatorrizkoa)'
     Dubbed: '{language} (bikoiztua)'
@@ -3626,6 +3643,14 @@ Downloads:
     Subtitles Format: Azpitituluak - {format}
   Waiting for Unmetered Network: "Neurtu gabeko sare baten zain"
   Waiting for Charging: "Kargagailu baten zain"
+  Select Downloads: 'Hautatu deskargak'
+  Remove Files: 'Kendu fitxategiak'
+  Remove Files Confirmation: 'Deskarga {count}en fitxategiak kendu? | {count} deskargaren fitxategiak kendu?'
+  Remove Files Choice: 'Eraman gailuko zakarrontzira, han leheneratu ahal izateko, edo ezabatu betiko.'
+  Remove Files Permanently Warning: 'Deskargatutako fitxategiak betiko ezabatuko dira.'
+  Downloads Without Removable Files Stay: 'Aplikazioak ken dezakeen fitxategirik ez duten hautatutako deskargak zerrendan geratzen dira.'
+  Remove Files Failed: 'Ezin izan dira fitxategi guztiak kendu.'
+  Cleared Files Stay: 'Deskargatutako fitxategiak gailuan geratzen dira.'
   Remove File Failed: Ezin izan da deskargatutako fitxategia kendu.
   Removed Listened Episode: '"{title}" atalaren deskarga kendu da entzun ondoren'
   Removed Watched Video: '"{title}" ikusi ondoren, haren deskarga kendu da'
@@ -3810,6 +3835,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Sortu lasterbide bat mahaigainean
+  Play File: 'Erreproduzitu {appName} erabiliz'
+  Queue File: 'Gehitu {appName} aplikazioaren ilarara'
 Older Version Changes:
   Title: "Bertsio zaharrago bateko aldaketak"
   Message: "OpenTubeX-en bertsio zaharrago batean egindako aldaketak zure liburutegian aplikatu dira."
@@ -3891,10 +3918,16 @@ App Update:
   Download Failed: Ezin izan da eguneraketa deskargatu.
   Verification Failed: Deskargatutako eguneraketak ez du egiaztapena gainditu, eta ez da instalatu.
   Install Failed: 'Android-ek ezin izan du eguneraketa instalatu: {error}'
+  Preparing: Eguneraketa prestatzen…
+  Ready: Eguneraketa instalatzeko prest dago. OpenTubeX berrabiarazi egiten da amaitzeko.
+  Restart and Update: Berrabiarazi eta eguneratu
+  Prepare Failed: 'Ezin izan da eguneraketa prestatu: {error}'
+  Not Installed: Azken eguneraketa ez da instalatu. Saiatu berriro edo deskargatu webgunetik.
 Intel Build on Apple Silicon: 'Intelen bertsioa erabiltzen ari zara Apple silicon duen Mac batean, eta horregatik aplikazioa motelago dabil. Instalatu Apple siliconen bertsioa.'
 Download for Apple Silicon: 'Deskargatu Apple siliconentzat'
 x64 Build on Windows on Arm: 'x64 bertsioa erabiltzen ari zara Arm prozesadorea duen Windows ordenagailu batean, eta horregatik aplikazioa motelago dabil. Instalatu Arm64 bertsioa.'
 Download for Arm64: 'Deskargatu Arm64rentzat'
+Install OpenTubeX: 'Instalatu OpenTubeX YouTubeko estekak irekitzeko.'
 Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
 Update WebView: Eguneratu
 Donation Notice: 'OpenTubeX gustatzen zaizu? Doakoa da eta ez du iragarkirik. Dohaintza batek garapena finantzatzen laguntzen du. Mezu hau behin bakarrik agertzen da, eta ez da berriro agertuko itxi ondoren.'
@@ -4248,3 +4281,20 @@ Restart Confirmation:
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
 Video Hidden From Lists: Bideoa bilaketatik, gomendioetatik eta harpidetzetatik ezkutatu da
 Video Shown In Lists Again: Bideoa berriro erakusten da bilaketan, gomendioetan eta harpidetzetan
+Local Files:
+  No Sound: 'Fitxategi hau soinurik gabe erreproduzitzen da. Audio-formatua ez da bateragarria.'
+  No Picture: 'Fitxategi hau irudirik gabe erreproduzitzen da. Bideo-formatua ez da bateragarria.'
+  Open File: 'Ireki fitxategia'
+  Description: 'Fitxategiak gailu honetan geratzen dira eta ez dira inoiz zure historian agertzen.'
+  Choose Files: 'Aukeratu fitxategiak'
+  Choose File: 'Aukeratu fitxategia'
+  Open Folder: 'Ireki karpeta'
+  Recent Files: 'Azken fitxategiak'
+  Clear Recent Files: 'Garbitu azken fitxategiak'
+  No Media Files: 'Ez da bideo- edo audio-fitxategirik aurkitu'
+  Blocked by Flatpak: 'Flatpak-en sandbox-ak fitxategi hauetarako sarbidea blokeatzen du. Aukeratu hemen baimentzeko.'
+  File Gone: 'Fitxategi hau ez dago jada erabilgarri. Aukeratu berriro erreproduzitzen jarraitzeko.'
+  Cannot Play: 'Ezin da fitxategi hau erreproduzitu. Baliteke formatua bateragarria ez izatea.'
+  Media Files: 'Bideo- eta audio-fitxategiak'
+  All Files: 'Fitxategi guztiak'
+  Drop Files: 'Jaregin fitxategiak erreproduzitzeko'

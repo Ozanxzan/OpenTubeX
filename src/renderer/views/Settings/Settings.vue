@@ -202,7 +202,7 @@
         v-overlay-scrollbars
         class="settingsSubpageScroll settingsDownloadsPage"
       >
-        <Downloads />
+        <Downloads ref="downloadsRef" />
       </div>
       <SettingsView
         v-if="hasUnlockedSettings"
@@ -649,6 +649,7 @@ const settingsContentHeaderRef = useTemplateRef('settingsContentHeaderRef')
 const settingsContentRef = useTemplateRef('settingsContentRef')
 const settingsSubpageContentRef = useTemplateRef('settingsSubpageContentRef')
 const standaloneScrollRef = useTemplateRef('standaloneScrollRef')
+const downloadsRef = useTemplateRef('downloadsRef')
 const profileManagerScrollRef = useTemplateRef('profileManagerScrollRef')
 const settingsSearchInputRef = useTemplateRef('settingsSearchInputRef')
 const settingsSearchResultListRef = useTemplateRef('settingsSearchResultListRef')
@@ -2336,6 +2337,7 @@ function handleSettingsEscape(event) {
   if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer, dialog[open]')) return
   event.preventDefault()
   event.stopPropagation()
+  if (downloadsRef.value?.endSelection()) return
   // Escape in the search first clears it, as in a search field, instead of
   // closing the whole window over the results.
   if (settingsSearchQuery.value !== '' &&
@@ -2377,6 +2379,7 @@ function handleSettingsAuxClick(event) {
     }))
     return
   }
+  if (downloadsRef.value?.endSelection()) return
   if (showBackButton.value) goBack()
   else closeSettings()
 }

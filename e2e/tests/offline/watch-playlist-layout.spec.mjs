@@ -150,7 +150,11 @@ test('playlist row menu adds, moves and removes videos while thumbnail shortcuts
   await expectContainedActions()
   // One-tap removal takes the place of Add to Playlist, which moves to the row menu.
   await expect(item.locator('.addToPlaylistIcon, .upArrowIcon, .downArrowIcon')).toHaveCount(0)
+  // The row has a single menu button, which opens the video's own menu with the row actions.
+  await page.evaluate(() => window.$store.dispatch('updateShowVideoMenuButton', true))
+  await expect(item.getByRole('button', { name: 'More options', exact: true })).toHaveCount(1)
   await item.locator('.playlistItemMenu button').click()
+  await expect(page.getByRole('menuitem', { name: 'Play Next', exact: true })).toBeVisible()
   await page.getByRole('menuitem', { name: /^Add to playlist$/i }).click()
   const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your video to', exact: true })
   await expect(prompt.locator('.videoSummaryTitle')).toHaveText('Playlist video 2')
@@ -503,6 +507,24 @@ test('scrolls the watch playlist while a dragged video nears its edge', { tag: '
   const storedIndex = () => page.evaluate(() => window.$store.getters.getPlaylist('layout-playlist').videos.findIndex(video => video.title === 'Playlist video 2'))
   await expect.poll(storedIndex).toBeGreaterThan(3)
   await expect(rows.nth(await storedIndex()).locator('.h3Title')).toHaveText('Playlist video 2')
+
+  // Hidden under the page's header, the list's top edge scrolls from below the header.
+  const headerBottom = await page.locator('.topNav').evaluate(element => element.getBoundingClientRect().bottom)
+  await panel.evaluate((element, top) => {
+    element.scrollTop = element.scrollHeight
+    window.scrollBy({ top: element.getBoundingClientRect().top - top, behavior: 'instant' })
+  }, headerBottom - 100)
+  await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(headerBottom - 90)
+  const lastHandle = await rows.last().locator('.videoIndexArea').boundingBox()
+  const lastTitle = await rows.last().locator('.h3Title').textContent()
+  await page.mouse.move(start.x, lastHandle.y + lastHandle.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(start.x, headerBottom + 10, { steps: 8 })
+  await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBe(0)
+  // The page then reveals the start of the list.
+  await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom - 1)
+  await page.mouse.up()
+  await expect(rows.first().locator('.h3Title')).toHaveText(lastTitle)
   await watch.dispose()
 })
 

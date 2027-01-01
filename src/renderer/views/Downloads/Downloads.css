@@ -42,7 +42,7 @@
   max-inline-size: 100%;
 }
 
-.bulkActions {
+.queueActions {
   display: contents;
 }
 
@@ -77,10 +77,22 @@
   margin-block-start: 28px;
 }
 
-.downloadSectionHeading {
+.downloadSectionHeading,
+.downloadSectionActions {
   align-items: center;
   display: flex;
+}
+
+.downloadSectionHeading {
   justify-content: space-between;
+}
+
+.downloadSectionActions {
+  gap: 8px;
+}
+
+.downloadSectionActions :deep(.btn) {
+  margin: 0;
 }
 
 .downloadSearch {
@@ -143,6 +155,66 @@
 
 .compactRowShell {
   min-block-size: calc(96px * 9 / 16 + 24px);
+}
+
+.downloadRow.selecting {
+  cursor: pointer;
+  user-select: none;
+}
+
+.downloadRow.selected {
+  background: color-mix(in srgb, var(--primary-color) 12%, var(--secondary-card-bg-color));
+}
+
+/* The shared checkbox gets a touch target, with the box in the middle. Its
+   label names the download for screen readers only. */
+.selectionCheckbox {
+  flex: none;
+  inline-size: 44px;
+  margin-inline: -10px;
+}
+
+.selectionCheckbox.pure-checkbox :deep(label) {
+  min-block-size: 44px;
+  padding: 0;
+}
+
+.selectionCheckbox.pure-checkbox :deep(label::before) {
+  inset-inline-start: calc(50% - 9px);
+}
+
+.selectionCheckbox.pure-checkbox :deep(label::after),
+.selectionCheckbox :deep(.checkboxStateLayer) {
+  inset-inline-start: 50%;
+}
+
+/* Stays in sight while scrolling through the downloads to select */
+.selectionToolbar {
+  position: sticky;
+  inset-block-start: calc(8px - var(--settings-subpage-padding));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 10px;
+  padding-inline: 16px 4px;
+  border-radius: var(--shape-corner-full);
+  background: color-mix(in srgb, var(--primary-color) 28%, var(--card-bg-color));
+}
+
+.selectedCount {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin-inline-start: 10px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectionAction {
+  flex: none;
+  margin: 0;
 }
 
 .downloadMain {
@@ -328,6 +400,17 @@
   grid-area: summary;
 }
 
+/* In place of the actions, so that the rows keep their height */
+.compact .selectionCheckbox {
+  grid-area: actions;
+  align-self: center;
+  margin-inline: 0;
+}
+
+.compact .selectionCheckbox.pure-checkbox :deep(label) {
+  min-block-size: 48px;
+}
+
 .compact .downloadActions {
   align-self: center;
   gap: 4px;
@@ -339,14 +422,33 @@
 }
 
 @container downloads-page (inline-size > 600px) {
-  .bulkMenuButton {
+  .bulkMenuButton.onlyQueueActions,
+  .openFileIconButton {
     display: none;
   }
 }
 
-@container downloads-page (inline-size <= 600px) {
-  .bulkActions {
+@container downloads-page (inline-size <= 860px) {
+  .selectionActionLabel {
     display: none;
+  }
+
+  .selectionToolbar .selectionAction {
+    min-inline-size: 44px;
+    padding-inline: 8px;
+  }
+}
+
+@container downloads-page (inline-size <= 600px) {
+  .queueActions,
+  .openFileButton,
+  .playAllLabel {
+    display: none;
+  }
+
+  .downloadSectionActions .playAllButton {
+    min-inline-size: 44px;
+    padding-inline: 8px;
   }
 
   /* wrapped below the total size, the buttons line up with it */
@@ -358,7 +460,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .downloadRow:not(.compact) {
+  .downloadRow:not(.compact, .selecting) {
     align-items: stretch;
     flex-direction: column;
   }
@@ -374,6 +476,22 @@
 }
 
 @container downloads-page (inline-size <= 420px) {
+  .selectionAction.queue {
+    display: none;
+  }
+
+  .downloadSectionHeading h2 {
+    font-size: 1.25rem;
+  }
+
+  .downloadSectionActions {
+    gap: 4px;
+  }
+
+  .selectionToolbar {
+    gap: 0;
+  }
+
   .downloadFilters {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -5,6 +5,7 @@ import { shallowReactive } from 'vue'
 import { formatDate } from '../../renderer/helpers/dateFormat.js'
 import { describeLocalTwitchVod, readLocalChat, readLocalMedia } from '../../renderer/helpers/localTwitchVod'
 import { createDownloadImport } from '../../renderer/helpers/downloadImport'
+import { removeDownloads } from '../../renderer/helpers/downloadRemoval'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { registerMenu } from '../actions/menus.js'
@@ -12,7 +13,7 @@ import { showError, showToast } from '../actions/toasts.js'
 import { downloadDetails } from '../format/downloads.js'
 import { locale, t } from '../format/text.js'
 import { createDownloadPrompt } from '../pages/downloadPrompt.js'
-import { createDownloadsPage, findDownload, playDownload, refreshDownloads, removeDownload, retryDownload } from '../pages/downloadsPage.js'
+import { clearDownloads, createDownloadsPage, findDownload, playDownload, refreshDownloads, retryDownload } from '../pages/downloadsPage.js'
 import { definePage } from '../pages/registry.js'
 import { pageOf } from './playlists.js'
 
@@ -148,6 +149,8 @@ export const downloadsApi = {
   'downloads.setFilter': input => downloads.get(input).setFilter(input),
   /** @param {PageInput & { action: 'pause-all' | 'resume-all' | 'retry-all' | 'clear' }} input */
   'downloads.bulk': input => downloads.get(input).bulk(input.action),
+  /** Plays the finished downloads as they are filtered and sorted. @param {PageInput} input */
+  'downloads.playAll': input => downloads.get(input).playAll(),
   /** @param {PageInput & Download} input */
   'downloads.menu': input => {
     const menu = downloads.get(input).menu(input.id)
@@ -167,8 +170,21 @@ export const downloadsApi = {
     else await ytDlp.ytDlpControlDownload(download.id, input.action)
     return null
   }),
-  /** Deletes the files of a download, once the user confirmed it. @param {Download} input */
-  'downloads.remove': ({ id }) => removeDownload(id),
+  /** Starts or ends selecting finished downloads. @param {PageInput & { selecting: boolean }} input */
+  'downloads.setSelecting': input => downloads.get(input).setSelecting(input.selecting),
+  /** @param {PageInput & Download} input */
+  'downloads.toggleSelected': input => downloads.get(input).toggleSelected(input.id),
+  /** Selects every shown download, or none of them when all are selected. @param {PageInput} input */
+  'downloads.toggleAllSelected': input => downloads.get(input).toggleAllSelected(),
+  /** @param {PageInput & { action: 'playlist' | 'queue' | 'clear' | 'remove' }} input */
+  'downloads.runSelected': input => downloads.get(input).runSelected(input.action),
+  /** Deletes the files of downloads, once the user confirmed it. @param {{ ids: number[] }} input */
+  'downloads.remove': async ({ ids }) => {
+    const error = await removeDownloads(ids, true, t)
+    if (error !== null) showError(error)
+  },
+  /** Takes downloads off the list, once the user confirmed it. @param {{ ids: number[] }} input */
+  'downloads.clear': ({ ids }) => clearDownloads(ids),
   /** The lines of yt-dlp, null when none were kept. @param {Download} input */
   'downloads.log': ({ id }) => ytDlp.ytDlpGetDownloadLog(id),
   /** Whether an address can be downloaded, as the field for it says. @param {{ url: string }} input */
@@ -178,6 +194,8 @@ export const downloadsApi = {
   'downloads.prompt.selectTemplate': input => prompt.get(input).selectTemplate(input.value),
   /** @param {PageInput & { option: string, value: any }} input */
   'downloads.prompt.set': input => prompt.get(input).set(input.option, input.value),
+  /** @param {PageInput} input */
+  'downloads.prompt.retryLookup': input => prompt.get(input).retryLookup(),
   /** @param {PageInput & { languages: string[] }} input */
   'downloads.prompt.setAudio': input => prompt.get(input).setAudioLanguages(input.languages),
   /** @param {PageInput & { languages: string[] }} input */

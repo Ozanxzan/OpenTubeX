@@ -227,6 +227,7 @@ test('context menu leaves modified keys to the browser and page', () => {
     restoreFocus: () => calls.push('restore'),
     document: { activeElement: focused, body: { dir: 'ltr' } },
     menuRef: { value: { contains: () => true, querySelectorAll: () => buttons } },
+    store: { getters: { getTelevision: false } },
   })
   const press = (key, modifiers = {}) => {
     const event = {
@@ -889,7 +890,7 @@ test('contained Space and Enter leave modified presses to shortcuts', () => {
 
   const source = read('src/renderer/helpers/gamepadInput.js')
   const code = source.slice(source.indexOf('export function stopPlainActivationKey'))
-  const api = vm.runInNewContext(`${code.replace('export ', '')}\n;({ stopPlainActivationKey })`)
+  const api = vm.runInNewContext(`${code.replaceAll('export ', '')}\n;({ stopPlainActivationKey })`)
   const buttonTarget = { closest: selector => (selector.includes('button') ? {} : null) }
   const textTarget = { closest: () => null }
   const press = (key, modifiers = {}, target = buttonTarget) => {
@@ -979,7 +980,7 @@ test('tab playback toggle leaves modified Space and Enter to shortcuts', () => {
     source.indexOf('\n/**\n * Like browsers')
   )
   const api = vm.runInNewContext(
-    `${helperCode.replace('export ', '')}\n${code}\n;({ stopActivationKeys, stopSpaceKeyup })`
+    `${helperCode.replaceAll('export ', '')}\n${code}\n;({ stopActivationKeys, stopSpaceKeyup })`
   )
   const buttonTarget = { closest: selector => (selector.includes('button') ? {} : null) }
   const press = (handler, key, modifiers = {}) => {

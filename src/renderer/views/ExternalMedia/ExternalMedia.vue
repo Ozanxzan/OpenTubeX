@@ -30,7 +30,9 @@
                   inline
                   :tab-loading-indicator="false"
                 />
-                <p>{{ t('Video.Fetching Streams') }}</p>
+                <p v-if="localFileId === null">
+                  {{ t('Video.Fetching Streams') }}
+                </p>
                 <span
                   v-if="hostname"
                   class="externalMediaOrigin"
@@ -47,7 +49,9 @@
                   :icon="['fas', 'circle-exclamation']"
                   class="externalMediaErrorIcon"
                 />
-                <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
+                <h1 dir="auto">
+                  {{ info?.title || hostname || mediaLabel || t('Change Format.Stream Source') }}
+                </h1>
                 <span
                   v-if="info?.title && hostname"
                   class="externalMediaOrigin"
@@ -58,8 +62,23 @@
                 <p v-if="mayBeBlockedProxy(errorMessage, store.getters.getUseProxy)">
                   {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
                 </p>
+                <!-- The access to a file can end, and files can move -->
                 <FtButton
-                  v-if="isYtDlpMediaUrl(mediaUrl)"
+                  v-if="localFileGone && canChooseLocalFiles"
+                  class="externalMediaRetry"
+                  :label="t('Local Files.Choose File')"
+                  :icon="['fas', 'folder-open']"
+                  @click="chooseLocalFileAgain"
+                />
+                <FtButton
+                  v-else-if="localFileId !== null && toolbarActions.externalPlayer.visible"
+                  class="externalMediaRetry"
+                  :label="toolbarActions.externalPlayer.label"
+                  :icon="toolbarActions.externalPlayer.icon"
+                  @click="openInExternalPlayer"
+                />
+                <FtButton
+                  v-else-if="supportsYtDlp && isYtDlpMediaUrl(mediaUrl)"
                   class="externalMediaRetry"
                   :label="t('User Playlists.SinglePlaylistView.Retry')"
                   :icon="['fas', 'arrows-rotate']"
@@ -218,7 +237,7 @@
                   class="videoTitle"
                   dir="auto"
                 >
-                  {{ info.title || mediaUrl }}
+                  {{ info.title || mediaLabel }}
                 </h1>
                 <div
                   v-if="statusBadges.length"
@@ -618,6 +637,7 @@
               :current-chapter-index="currentChapterIndex"
               :fallback-thumbnail="thumbnail"
               :looped-chapter-index="loopedChapterIndex"
+              :hide-links="localFileId !== null"
               @close="setChaptersOpen(false)"
               @timestamp-event="seekTo"
               @copy-timestamp="copyChapterTimestamp"
@@ -822,6 +842,14 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
+import { getLocalFileId } from '../../../localFiles'
+import { isLiteBuild, supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import {
+  describeLocalFile, getLocalFilePosition, getLocalFileTitle, lastOpenedLocalFile, markLocalFilePlayed, openLocalFile, requestLocalFiles, saveLocalFilePosition
+} from '../../helpers/localFiles'
+import { findUndecodedTrack } from '../../helpers/player/undecodedTrack'
+import { canChooseLocalFiles, localFiles } from '../../platform/localFiles'
+import { probeLocalFile } from '../../helpers/localFileProbe'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
 import { isListedInPlaylist } from '../../helpers/playlistVideos'
 import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
@@ -1009,6 +1037,18 @@ let watchedMarkPending = null
  */
 const watchedMarkScopes = new Set()
 const historyId = computed(() => getExternalMediaHistoryId(mediaUrl.value))
+/** The file of this device that the page plays, which never joins the history */
+const localFileId = computed(() => getLocalFileId(mediaUrl.value))
+/** What to call media without a title. The address of a local file says nothing. */
+const mediaLabel = computed(() => localFileId.value === null ? mediaUrl.value : t('Downloads.Local File'))
+/** @type {import('../../helpers/localFiles').PlayedLocalFile | null} */
+let localFile = null
+/** @type {import('../../helpers/localFileDetails').LocalFileDetails | null} */
+let localFileDetails = null
+/** @type {AbortController | null} */
+let undecodedTrackNotice = null
+let localFilePlayedSeconds = 0
+const localFileGone = ref(false)
 const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
 // Media opened from a user playlist continues with its next entry.
 const mediaPlaylist = useMediaPagePlaylist({
@@ -1223,11 +1263,11 @@ const chaptersSheetOpen = computed(() => mobilePanel.value === 'chapters' && isT
 const transcriptCaptions = computed(() => source.value?.captions.filter(caption => caption.mimeType !== 'application/ttml+xml') ?? [])
 const transcriptAvailable = computed(() => transcriptCaptions.value.length > 0 && !source.value.isLive)
 const transcriptPanelOpen = computed(() => transcriptAvailable.value && showTranscript.value)
-const preferredTranscriptCaptionIndex = computed(() => {
-  const captions = transcriptCaptions.value
+const getPreferredCaptionIndex = captions => {
   const caption = getPreferredCaption(captions, store.getters.getPreferredCaptionLocale || locale.value, store.getters.getEnableCaptionTranslations)
   return caption ? captions.indexOf(caption) : 0
-})
+}
+const preferredTranscriptCaptionIndex = computed(() => getPreferredCaptionIndex(transcriptCaptions.value))
 const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
 const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
 const nextInQueueTitle = computed(() => getDeArrowTitle(nextInQueue.value?.videoId) ?? nextInQueue.value?.title)
@@ -1559,7 +1599,7 @@ function safeWebUrl(value) {
     return ''
   }
 }
-const thumbnail = computed(() => safeWebUrl(info.value?.thumbnail))
+const thumbnail = computed(() => safeWebUrl(info.value?.cover) || safeWebUrl(info.value?.thumbnail))
 const metadata = computed(() => info.value?.externalMetadata ?? {})
 /** Whether parental control hides the media, which its site says is for adults */
 const ageRestricted = computed(() => store.getters.getShowFamilyFriendlyOnly && metadata.value.ageLimit > 0)
@@ -1627,7 +1667,7 @@ const creatorLinkAttributes = computed(() => {
   if (creatorFeedLinkAttributes.value) return creatorFeedLinkAttributes.value
   return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
 })
-const hideSharingActions = computed(() => store.getters.getHideSharingActions)
+const hideSharingActions = computed(() => store.getters.getHideSharingActions || localFileId.value !== null)
 const formattedViewCount = computed(() => {
   const count = info.value?.viewCount
   // yt-dlp counts the viewers of a Twitch stream as its views.
@@ -1873,7 +1913,7 @@ function getStartPosition(duration) {
   if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < end)) return startTimestamp
   if (musicMode.value) return null
   if (!store.getters.getRememberHistory || playsSection.value || store.getters.getWatchedProgressSavingMode === 'never') return null
-  const position = historyEntry.value?.watchProgress
+  const position = localFile === null ? historyEntry.value?.watchProgress : getLocalFilePosition(localFile)
   // Like on the watch page, media within two seconds of its end restarts.
   if (!(position > 0) || (Number.isFinite(duration) && position >= duration - 2)) return null
   return position
@@ -2093,13 +2133,18 @@ function saveWatchedMark(watchProgress) {
 function markAsWatchedIfFinished(seconds, isFinished = false) {
   markWatchTimeCompleted(seconds, isFinished)
   // Until both tracks' lengths are known, the threshold would use the shorter video.
-  if (source.value && !source.value.isLive &&
+  // The end of a section isn't the end of the media.
+  if (source.value && !source.value.isLive && !playsSection.value &&
     (isFinished || !source.value.separateAudioUrl || hasCompanionMetadata())) {
-    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), { finished: isFinished, playing: player.value?.isPaused() === false })
+    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), {
+      finished: isFinished,
+      playing: player.value?.isPaused() === false,
+      engaged: historyEngaged || (isFinished && historyPlaybackSeconds > 0),
+    })
   }
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()
-  if (!hasBeenPresented || !savesHistory.value || source.value?.isLive ||
+  if (!hasBeenPresented || !savesHistory.value || historyId.value === null || source.value?.isLive ||
     watchedMarkScopes.has(getDataScope()) || watchedMarkPending) return
   if (!historyEngaged) return
   if (!isFinished && player.value?.isPaused()) return
@@ -2120,7 +2165,7 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
  * @param {boolean} isFinished
  */
 function markWatchTimeCompleted(seconds, isFinished) {
-  if (!source.value || source.value.isLive) return
+  if (!source.value || source.value.isLive || playsSection.value) return
   if (!isFinished && (player.value?.isPaused() !== false ||
     (source.value.separateAudioUrl && !hasCompanionMetadata()) ||
     !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold))) return
@@ -2363,6 +2408,10 @@ function updateCurrentTime(seconds) {
   const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
   // Only natural playback counts towards joining the history, not seeks. Faster playback moves further between time updates.
   const elapsed = position - lastPlaybackPosition
+  if (localFileDetails !== null && media && elapsed > 0 && elapsed <= 2) {
+    localFilePlayedSeconds += elapsed
+    noticeUndecodedTrack(findUndecodedTrack(media, localFileDetails, localFilePlayedSeconds))
+  }
   // Nor does what plays on its own in a background tab, which the user doesn't watch
   if (!historyEngaged && !autoplaysInBackground.value && !seeking.value && media && !media.paused && elapsed > 0 &&
     elapsed <= 2 * Math.max(1, media.playbackRate)) {
@@ -2387,6 +2436,10 @@ function getLivePosition() {
 
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
 function savePosition(whilePlaying = false) {
+  if (localFile !== null) {
+    saveLocalPosition(localFile)
+    return
+  }
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
     loading.value || !source.value || !player.value?.hasPlaybackPosition ||
@@ -2417,6 +2470,17 @@ function savePosition(whilePlaying = false) {
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
   lastSaveWhilePlaying = whilePlaying
+}
+
+/** @param {import('../../helpers/localFiles').PlayedLocalFile} file */
+function saveLocalPosition(file) {
+  if (loading.value || !player.value?.hasPlaybackPosition || !hasBeenPresented ||
+    store.getters.getWatchedProgressSavingMode === 'never') return
+  const position = getPlaybackPosition()
+  if (position === undefined || position === lastSavedPosition) return
+  saveLocalFilePosition(file, { position, duration: getMediaDuration() || null }, isIncognitoTab.value)
+  lastSavedPosition = position
+  lastPositionSave = Date.now()
 }
 
 /** @returns {Promise<unknown>} the watch time write, which quitting the Android app waits for */
@@ -2610,6 +2674,11 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
+  if (localFile !== null) {
+    savePosition()
+    failLocalFile(error)
+    return
+  }
   // A download that was moved or deleted meanwhile streams instead
   if (source.value.localFile) {
     console.warn('The downloaded file could not play, streaming it instead', error)
@@ -2738,7 +2807,6 @@ async function getDownloadedPlayback(url, unavailable = false) {
   const mimeType = downloadedFileMimeType(download, file)
   const duration = Number.isFinite(file.duration) && file.duration > 0 ? file.duration : null
   const audioOnly = download.mode === 'audio' || mimeType.startsWith('audio/')
-  const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
   return {
     downloadId: download.id,
     section: isSectionDownload(download),
@@ -2756,33 +2824,133 @@ async function getDownloadedPlayback(url, unavailable = false) {
       externalMetadata: mapExternalPlaybackMetadata({ duration }),
       downloadTitle: downloadFileTitle(download, file)
     },
-    source: {
-      ...(audioOnly
-        ? { manifestSrc: fileUrl, manifestMimeType: mimeType, legacyFormats: [], audioOnly: true }
-        : {
-            manifestSrc: null,
-            manifestMimeType: mimeType,
-            legacyFormats: [{
-              itag: 0,
-              qualityLabel: hasDimensions ? `${file.width}×${file.height} • ${t('Downloads.Local File')}` : t('Downloads.Local File'),
-              fps: null,
-              bitrate: 0,
-              mimeType,
-              height: file.height ?? 0,
-              width: file.width ?? 0,
-              localFile: true,
-              localFileLabel: t('Downloads.Local File'),
-              url: fileUrl
-            }]
-          }),
-      captions: [],
-      captionTranslations: [],
-      storyboardSrc: null,
-      isLive: false,
-      localFile: true
-    }
+    source: createFileSource(fileUrl, { mimeType, audioOnly, width: file.width, height: file.height })
   }
 }
+
+/**
+ * What the player plays of a file of this device.
+ * @param {string} url
+ * @param {{ mimeType: string, audioOnly: boolean, width?: number, height?: number }} file
+ */
+function createFileSource(url, { mimeType, audioOnly, width, height }, captions = []) {
+  const hasDimensions = Number.isInteger(width) && Number.isInteger(height)
+  return {
+    ...(audioOnly
+      ? { manifestSrc: url, manifestMimeType: mimeType, legacyFormats: [], audioOnly: true }
+      : {
+          manifestSrc: null,
+          manifestMimeType: mimeType,
+          legacyFormats: [{
+            itag: 0,
+            qualityLabel: hasDimensions ? `${width}×${height} • ${t('Downloads.Local File')}` : t('Downloads.Local File'),
+            fps: null,
+            bitrate: 0,
+            mimeType,
+            height: height ?? 0,
+            width: width ?? 0,
+            localFile: true,
+            localFileLabel: t('Downloads.Local File'),
+            url
+          }]
+        }),
+    captions,
+    captionTranslations: [],
+    storyboardSrc: null,
+    isLive: false,
+    localFile: true
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {number} generation
+ */
+async function loadLocalFile(id, generation) {
+  try {
+    const file = await openLocalFile(id)
+    if (generation !== loadGeneration) {
+      file?.release()
+      return
+    }
+    if (file === null) {
+      localFileGone.value = true
+      errorMessage.value = t('Local Files.File Gone')
+      return
+    }
+    openedFiles = file
+    // An error below still names the file
+    info.value = { title: getLocalFileTitle(file.name), webpageUrl: null, liveStatus: 'not_live', externalMetadata: mapExternalPlaybackMetadata({}) }
+    setTabTitle(info.value.title)
+    // Neither waits for the other, so a file that can't be played also releases its details
+    const reading = describeLocalFile(file, locale.value)
+    openedFiles = {
+      release() {
+        file.release()
+        reading.then(read => read?.release())
+      }
+    }
+    const [{ duration, ...media }, details] = await Promise.all([probeLocalFile(file), reading])
+    if (generation !== loadGeneration) return
+    localFileDetails = details
+    // Songs have proper tags. Those of videos often name who released the file.
+    const tags = media.audioOnly ? details : null
+    info.value = {
+      ...info.value,
+      title: tags?.title || info.value.title,
+      channel: tags?.artists.join(', ') || null,
+      cover: details?.cover,
+      duration,
+      externalMetadata: mapExternalPlaybackMetadata({ duration, chapters: details?.chapters, artists: tags?.artists, album: tags?.album, genres: tags?.genres })
+    }
+    setTabTitle(info.value.title)
+    applyChannelPreferences()
+    localFile = file
+    markLocalFilePlayed(file, isIncognitoTab.value)
+    const reloadPosition = getReloadPosition()
+    startTimestamp = reloadPosition ?? getQueryTimestamp()
+    startsAfterReload = reloadPosition !== null
+    startTime.value = getStartPosition(duration)
+    lastSavedPosition = startTime.value ?? 0
+    appliedQueryTimestamp = route.query.timestamp
+    source.value = createFileSource(file.url, media, details?.captions)
+  } catch (error) {
+    if (generation === loadGeneration) failLocalFile(error)
+  }
+}
+
+/** @param {{ code?: number, name?: string }} error whose message can name the file, which logs must not */
+function failLocalFile(error) {
+  console.warn('The local file could not play', error?.code ?? error?.name)
+  tabMediaCoordinator.releasePlaybackStart(tabId)
+  errorMessage.value = t('Local Files.Cannot Play')
+}
+
+/**
+ * Tells once that a file plays without its sound or picture, which would look like a bug of the app.
+ * @param {'sound' | 'picture' | null} track
+ */
+function noticeUndecodedTrack(track) {
+  if (track === null || localFile === null || undecodedTrackNotice !== null) return
+  undecodedTrackNotice = new AbortController()
+  const { visible, label, icon } = toolbarActions.value.externalPlayer
+  showToast({
+    message: track === 'sound' ? t('Local Files.No Sound') : t('Local Files.No Picture'),
+    icon: ['fas', track === 'sound' ? 'volume-xmark' : 'circle-exclamation'],
+    time: 10_000,
+    // Its button would open the next media
+    abortSignal: undecodedTrackNotice.signal,
+    ...(visible ? { buttons: [{ label, icon, action: openInExternalPlayer }] } : {})
+  })
+}
+
+function chooseLocalFileAgain() {
+  return requestLocalFiles(async () => await localFiles?.choose({ multiple: false }) ?? null, { replacesPage: true })
+}
+
+watch(lastOpenedLocalFile, opened => {
+  if (localFileGone.value && opened.tabId === tabId && opened.address === mediaUrl.value) loadMedia(opened.address)
+})
 
 function releaseDownloadedFiles() {
   closeSavedChat()
@@ -2875,6 +3043,12 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
     watchedMarkScopes.clear()
     watchedMarkPending = null
   }
+  localFile = null
+  localFileDetails = null
+  undecodedTrackNotice?.abort()
+  undecodedTrackNotice = null
+  localFilePlayedSeconds = 0
+  localFileGone.value = false
   attemptUsedCookies.value = useCookies
   drmError.value = false
   loading.value = true
@@ -2922,8 +3096,15 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
     mediaHold?.release()
     mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
-  if (!isYtDlpMediaUrl(url)) {
-    errorMessage.value = t('Video.Invalid Media URL')
+  if (localFileId.value !== null) {
+    await loadLocalFile(localFileId.value, generation)
+    if (generation === loadGeneration) finishLoading()
+    return
+  }
+  if (!supportsYtDlp || !isYtDlpMediaUrl(url)) {
+    errorMessage.value = supportsYtDlp
+      ? t('Video.Invalid Media URL')
+      : isLiteBuild ? t('CommandPalette.Unavailable.Build') : t('CommandPalette.Unavailable.Desktop')
     loading.value = false
     tabMediaCoordinator.releasePlaybackStart(tabId)
     return
@@ -3016,14 +3197,16 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
     if (generation !== loadGeneration) return
     errorMessage.value = error.message
   } finally {
-    if (generation === loadGeneration) {
-      loading.value = false
-      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId)
-      // Like on the watch page, the theatre default only applies to media that
-      // loads with a sidebar until a panel opens.
-      useTheatreMode.value &&= theatreTogglePossible.value
-    }
+    if (generation === loadGeneration) finishLoading()
   }
+}
+
+function finishLoading() {
+  loading.value = false
+  if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId)
+  // Like on the watch page, the theatre default only applies to media that
+  // loads with a sidebar until a panel opens.
+  useTheatreMode.value &&= theatreTogglePossible.value
 }
 
 // Media that the queue opens starts even where media doesn't start automatically.
@@ -3050,8 +3233,14 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   takePlayedQueueItem()
 }, { immediate: true })
 // Playing the open media again from the queue or another playlist entry doesn't load it
-watch(() => store.state.watchQueue.playedVideo, () => {
-  if ((isTabPresented?.value ?? true) && takePlayedQueueItem()) saveReplayedPlaylist()
+watch(() => store.state.watchQueue.playedVideo, video => {
+  if (video?.videoId !== historyId.value) return
+  // Downloads also plays the file that is open, even from behind another page
+  const plays = takeQueuedPlayback(tabId, route.fullPath)
+  if ((plays || (isTabPresented?.value ?? true)) && takePlayedQueueItem()) saveReplayedPlaylist()
+  if (!plays) return
+  if (player.value?.hasLoaded) player.value.play()
+  else queuedAutoplay.value = true
 })
 watch([() => route.query.playlistId, () => route.query.playlistItemId], ([playlistId]) => {
   // Playing on its own afterwards keeps this playlist
@@ -3088,6 +3277,7 @@ useTabLifecycle({
   beforeDispose: savePositionOnExit,
 })
 onBeforeUnmount(() => {
+  undecodedTrackNotice?.abort()
   fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
   tabMediaCoordinator.setActionHandlers(tabId, 'playlist', {})

@@ -408,6 +408,8 @@ User Playlists:
   Shuffle videos by default: "Videoları defolt olaraq qarışıq sırada oynat"
   Remove videos once watched: "Videoları baxıldıqdan sonra sil"
   Remove videos once watched Tooltip: "Bu pleylisti oynatdığınız zaman hər video silinmə həddinə çatan kimi ondan silinir."
+  Also remove videos watched elsewhere: "Bu pleylistdən kənarda oynadıldıqda da sil"
+  Also remove videos watched elsewhere Tooltip: "Videonu tarixçə, axtarış və ya başqa pleylist kimi başqa yerdən oynatdığınız zaman da bu pleylistdən silir."
   Use global watched threshold: "Qlobal baxılmış sayılma faizindən istifadə et"
   Use global watched threshold Tooltip: "Videoları Məxfilik ayarlarında təyin edilmiş baxılmış sayılma faizinə çatan kimi silir."
   Removal threshold: "Silinmə həddi"
@@ -601,7 +603,7 @@ Settings:
     Customize: "Media bildirişini fərdiləşdir"
     Add Button: "Düymə əlavə et"
     Empty: "Əlavə düymə seçilməyib"
-    Hint: "Android Əvvəlki, Oynat və Növbəti düymələrinin yanına sığan ilk düymələri göstərir. Videonun əvvəlki və ya növbəti videosu olmadıqda, onların yerini ilk düymələr tutur. Düymələr yalnız aid olduqları videolarda görünür."
+    Hint: "Android bu siyahıdan Oynat düyməsinin yanına sığan ilk düymələri göstərir. Düymələr yalnız aid olduqları videolarda görünür, məsələn, Əvvəlki və Növbəti pleylistdə və ya növbədə."
     Playlist: "Pleylist"
     Single Video: "Tək video"
     Rewind: "Geri çək"
@@ -908,6 +910,10 @@ Settings:
       Tooltip: Adi müddəti görmək üçün kursoru miniatürün üzərinə gətirin. Kanalın öz yadda saxlanmış sürəti varsa, o istifadə olunur, musiqi isə normal sürətlə hesablanır.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
+    Google TV Videos:
+      Label: 'Google TV videolarını OpenTubeX-də aç'
+      Description: 'YouTube tətbiqini və məlumatlarını bu televizordan silir və köməkçi tətbiq əlavə edir ki, ana ekrandakı videolar burada açılsın.'
+      Tooltip: 'Televizorunuz YouTube-u silməyə icazə vermirsə və ya başqa profildə hələ də YouTube varsa, bunu yandıra bilməzsiniz. YouTube-u geri qaytarmaq üçün bunu söndürün və YouTube-u yenidən quraşdırın.'
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
       Language and Region: Dil və bölgə
@@ -1318,7 +1324,7 @@ Settings:
     Reorder Playback Speed: Oynatma sürətinin yerini dəyişmək üçün sürükləyin
     Playback Speed: Oynatma sürəti
     Parallel Segment Loading: Seqmentlərin paralel yüklənməsi
-    Ignore System Rotation Lock for Fullscreen: Tam ekran üçün sistemin fırlanma kilidini nəzərə alma
+    Ignore System Rotation Lock for Fullscreen: Avtomatik fırlanma söndürülsə belə, çevirərək tam ekrana keç
     Keep Status Bar Hidden in Fullscreen: "Tam ekranda status panelini gizli saxla"
     Swipe Left or Right to Seek in Fullscreen: Tam ekranda irəli və ya geri keçmək üçün sola və ya sağa sürüşdürün
     Show Swipe to Seek Preview: Sürüşdürərək keçid önizləməsini göstər
@@ -1345,6 +1351,8 @@ Settings:
     Timestamp Notes:
       Enable: "Zaman nişanlı qeydləri aktivləşdir"
       Show Notes: "Qeydləri göstər"
+    Fast-Forward Interval: "İrəli çəkmə intervalı"
+    Rewind Interval: "Geri çəkmə intervalı"
     Double-Tap the Sides to Skip: "Keçmək üçün videonun kənarlarına iki dəfə toxunun"
     Double-Tap With Two Fingers to Skip Chapters: "Fəsilləri keçmək üçün iki barmaqla iki dəfə toxunun"
     Player Controls:
@@ -1849,6 +1857,8 @@ Settings:
       Playlist Actions: Pleylist fəaliyyətləri
     Show Watch Dates: İzləmə tarixlərini göstər
     Minimum Views in Search Results: Axtarış nəticələrində minimum baxış sayı
+    Minimum Views in Recommendations: "Tövsiyələrdə minimum baxış sayı"
+    Minimum Views in Recommendations Description: "Ana səhifədə və Növbəti bölməsində daha az baxışı olan tövsiyə edilən videoları gizlədir, abunə olduğunuz kanallar istisna olmaqla."
     Level:
       Level: "Diqqəti yayındıranları gizlət"
       Description: "Yüngül tövsiyələri gizlədir. Sərt həmçinin şərhləri, canlı söhbəti, baxış, bəyənmə və abunəçi saylarını, eləcə də Shorts videolarını gizlədir."
@@ -2672,6 +2682,7 @@ Video:
       Positions: '{count} mövqe | {count} mövqe'
       Nothing to undo: Geri qaytarılacaq heç nə yoxdur
       Nothing to redo: Təkrarlanacaq heç nə yoxdur
+      Forget: Unut
     Zoom:
       Zoom: Miqyas
       'Off': 'Bağlı'
@@ -2956,6 +2967,7 @@ Context Menu:
   Copy {service} link without playlist: "{service} keçidini pleylist olmadan kopyala"
   Context Menu: Kontekst menyusu
   Select All: Hamısını seç
+  Paste and Search: Yapışdır və axtar
   Save Image As…: Şəkli fərqli saxla…
   Copy Image: Şəkli köçür
   Copy Image Address: Şəklin ünvanını köçür
@@ -3257,7 +3269,7 @@ Tooltips:
     Upcoming Videos to Preload: Növbəti oynadıla biləcək bu qədər videoya qədər yt-dlp axın URL-lərini alır və keşdə saxlayır. Baxış növbəsinə pleylistlər və tövsiyələrdən daha çox üstünlük verilir.
     Upcoming RSS Episodes to Preload: "Baxış növbəsindən və ya pleylistdən növbəti oynadıla biləcək bu qədər RSS epizoduna qədər yt-dlp axın URL-lərini alır və keşdə saxlayır ki, onlar daha tez başlasın. Podkast hostinqləri əvvəlcədən yüklənmiş hər epizodu bir yükləmə kimi saya bilər."
     Concurrent Preloads: Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir.
-    Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
+    Ignore System Rotation Lock for Fullscreen: Tam ekrana keçmək və çıxmaq üçün cihazın fırlanma sensorundan istifadə edir.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
     Pause Preloading on Metered Networks: Mobil internetdə və digər limitli şəbəkələrdə növbəti videoların və RSS epizodlarının əvvəlcədən yüklənməsini dayandırır.
@@ -3306,6 +3318,7 @@ Tooltips:
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Hər iki halda onlar bildiriş göndərmir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
+    Minimum Views in Recommendations: "Avtomatik oxutma da onları ötürür. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
     Hide Subscribed in Up Next: Baxış səhifəsindəki Növbəti bölməsində, o cümlədən son ekran və tam ekran tövsiyələrində abunə olduğunuz kanalların videolarını gizlədir. Avtomatik oxutma da onları ötürür.
     Hidden Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda, tövsiyələrdə və abunəliklərdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
     Hide Playlist Actions: Bütün tətbiqdə Pleylistə əlavə et, Cəld əlfəcin və onların qısayollarını, həmçinin pleylistlərin saxlanmasını və köçürülməsini gizlədir. Naviqasiyanı fərdiləşdir Pleylistlər səhifəsini göstərir və ya gizlədir.
@@ -3504,12 +3517,15 @@ Downloads:
   Open Downloads: Endirmələri aç
   No Downloads: Hələ endirmə yoxdur
   No Downloads Description: Başlatdığınız endirmələr burada görünəcək.
+  Clean Up List: Siyahını səliqəyə sal
   Clear Failed Canceled Skipped And Missing: Uğursuz, ləğv edilmiş, keçilmiş və çatışmayanları təmizlə
   Clear From List: Siyahıdan təmizlə
   Show in Folder: Qovluqda göstər
   Share: Paylaş
   Open With: Bununla aç…
   Play Download: Endiriləni oynat
+  Play All: Hamısını oynat
+  Play From Here: Buradan oynat
   Retry Download: Endirməni yenidən sına
   Pause Download: Endirməni dayandır
   Resume Download: Endirməni davam etdir
@@ -3560,6 +3576,7 @@ Downloads:
   Subtitle Languages: Titr dilləri
   Subtitle Languages Help: 'Vergüllə ayrılmış yt-dlp dil seçiciləri, məsələn: en.*,de.*'
   No Subtitles Available: Altyazı yoxdur
+  Details Not Loaded: Formatları, fayl ölçülərini və titr dillərini yükləmək mümkün olmadı.
   Audio Track:
     Original: '{language} (orijinal)'
     Dubbed: '{language} (dublyaj)'
@@ -3648,6 +3665,14 @@ Downloads:
     Subtitles Format: Titrlər - {format}
   Waiting for Unmetered Network: "Limitsiz şəbəkə gözlənilir"
   Waiting for Charging: "Şarj cihazı gözlənilir"
+  Select Downloads: 'Endirmələri seç'
+  Remove Files: 'Faylları sil'
+  Remove Files Confirmation: '{count} endirmənin faylları silinsin? | {count} endirmənin faylları silinsin?'
+  Remove Files Choice: 'Onları bərpa edə biləcəyiniz cihaz zibil qutusuna köçürün və ya həmişəlik silin.'
+  Remove Files Permanently Warning: 'Endirilmiş fayllar həmişəlik silinəcək.'
+  Downloads Without Removable Files Stay: 'Tətbiqin silə biləcəyi faylı olmayan seçilmiş endirmələr siyahıda qalır.'
+  Remove Files Failed: 'Bütün faylları silmək mümkün olmadı.'
+  Cleared Files Stay: 'Endirilmiş fayllar cihazınızda qalır.'
   Remove File Failed: Endirilmiş fayl silinə bilmədi.
   Removed Listened Episode: '"{title}" dinlənildikdən sonra yükləməsi silindi'
   Removed Watched Video: '"{title}" baxıldıqdan sonra yükləməsi silindi'
@@ -3808,6 +3833,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: İş masasında qısayol yarat
+  Play File: '{appName} ilə oxut'
+  Queue File: '{appName} növbəsinə əlavə et'
 Older Version Changes:
   Title: "Köhnə versiyadan dəyişikliklər"
   Message: "OpenTubeX-in köhnə versiyasında etdiyiniz dəyişikliklər kitabxananıza tətbiq edildi."
@@ -3889,10 +3916,16 @@ App Update:
   Download Failed: Yeniləməni endirmək mümkün olmadı.
   Verification Failed: Endirilən yeniləmə yoxlamadan keçmədi, ona görə quraşdırılmadı.
   Install Failed: 'Android yeniləməni quraşdıra bilmədi: {error}'
+  Preparing: Yeniləmə hazırlanır…
+  Ready: Yeniləmə quraşdırılmağa hazırdır. Tamamlamaq üçün OpenTubeX yenidən başladılır.
+  Restart and Update: Yenidən başlat və yenilə
+  Prepare Failed: 'Yeniləməni hazırlamaq mümkün olmadı: {error}'
+  Not Installed: Son yeniləmə quraşdırılmadı. Yenidən cəhd edin və ya onu saytdan endirin.
 Intel Build on Apple Silicon: 'Apple silicon olan Mac-da Intel versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Apple silicon versiyasını quraşdırın.'
 Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'
 Download for Arm64: 'Arm64 üçün endir'
+Install OpenTubeX: 'YouTube keçidlərini açmaq üçün OpenTubeX-i quraşdırın.'
 Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
 Update WebView: Yenilə
 Donation Notice: 'OpenTubeX xoşunuza gəlir? O, pulsuzdur və reklamsızdır. İanə onun inkişafını maliyyələşdirməyə kömək edir. Bu, birdəfəlik mesajdır və bağladıqdan sonra bir daha görünməyəcək.'
@@ -4246,3 +4279,20 @@ Restart Confirmation:
   Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'
 Video Hidden From Lists: Video axtarışdan, tövsiyələrdən və abunəliklərdən gizlədildi
 Video Shown In Lists Again: Video yenidən axtarışda, tövsiyələrdə və abunəliklərdə göstərilir
+Local Files:
+  No Sound: 'Bu fayl səssiz oxudulur. Audio formatı dəstəklənmir.'
+  No Picture: 'Bu fayl görüntüsüz oxudulur. Video formatı dəstəklənmir.'
+  Open File: 'Fayl aç'
+  Description: 'Fayllar bu cihazda qalır və heç vaxt tarixçənizdə görünmür.'
+  Choose Files: 'Fayllar seç'
+  Choose File: 'Fayl seç'
+  Open Folder: 'Qovluq aç'
+  Recent Files: 'Son fayllar'
+  Clear Recent Files: 'Son faylları təmizlə'
+  No Media Files: 'Video və ya səs faylı tapılmadı'
+  Blocked by Flatpak: 'Flatpak təcrid mühiti bu fayllara girişi bloklayır. İcazə vermək üçün onları burada seçin.'
+  File Gone: 'Bu fayl artıq əlçatan deyil. Oxutmağa davam etmək üçün onu yenidən seçin.'
+  Cannot Play: 'Bu fayl oxudula bilmir. Formatı dəstəklənməyə bilər.'
+  Media Files: 'Video və səs faylları'
+  All Files: 'Bütün fayllar'
+  Drop Files: 'Oxutmaq üçün faylları bura buraxın'

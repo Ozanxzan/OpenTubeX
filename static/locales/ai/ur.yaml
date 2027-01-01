@@ -93,10 +93,16 @@ App Update:
   Download Failed: اپ ڈیٹ ڈاؤن لوڈ نہیں ہو سکی۔
   Verification Failed: ڈاؤن لوڈ کی گئی اپ ڈیٹ تصدیق میں ناکام رہی، اس لیے انسٹال نہیں کی گئی۔
   Install Failed: 'Android اپ ڈیٹ انسٹال نہیں کر سکا: {error}'
+  Preparing: اپ ڈیٹ تیار کی جا رہی ہے…
+  Ready: اپ ڈیٹ انسٹال ہونے کے لیے تیار ہے۔ اسے مکمل کرنے کے لیے OpenTubeX دوبارہ شروع ہوتا ہے۔
+  Restart and Update: دوبارہ شروع کریں اور اپ ڈیٹ کریں
+  Prepare Failed: 'اپ ڈیٹ تیار نہیں ہو سکی: {error}'
+  Not Installed: آخری اپ ڈیٹ انسٹال نہیں ہوئی۔ دوبارہ کوشش کریں یا اسے سائٹ سے ڈاؤن لوڈ کریں۔
 Intel Build on Apple Silicon: 'آپ Apple silicon والے Mac پر Intel ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Apple silicon ورژن انسٹال کریں۔'
 Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
+Install OpenTubeX: 'YouTube لنکس کھولنے کے لیے OpenTubeX انسٹال کریں۔'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
 Donation Notice: 'OpenTubeX پسند آیا؟ یہ مفت ہے اور اس میں اشتہارات نہیں ہیں۔ عطیہ اس کی تیاری کے اخراجات میں مدد کرتا ہے۔ یہ پیغام صرف ایک بار آتا ہے اور بند کرنے کے بعد دوبارہ نہیں آئے گا۔'
@@ -490,6 +496,8 @@ User Playlists:
   Shuffle videos by default: ڈیفالٹ کے طور پر ویڈیوز شفل کریں
   Remove videos once watched: "دیکھنے کے بعد ویڈیوز ہٹائیں"
   Remove videos once watched Tooltip: "جب آپ یہ پلے لسٹ چلاتے ہیں تو ہر ویڈیو ہٹانے کی حد تک پہنچتے ہی اس سے ہٹا دی جاتی ہے۔"
+  Also remove videos watched elsewhere: "اس پلے لسٹ سے باہر چلانے پر بھی ہٹائیں"
+  Also remove videos watched elsewhere Tooltip: "ویڈیو کو اس پلے لسٹ سے ہٹا دیتا ہے چاہے آپ اسے کہیں اور سے چلائیں، جیسے سرگزشت، تلاش یا کوئی دوسری پلے لسٹ۔"
   Use global watched threshold: "عمومی دیکھی گئی فیصد کی حد استعمال کریں"
   Use global watched threshold Tooltip: "رازداری کی ترتیبات میں مقرر کردہ دیکھی گئی فیصد کی حد تک پہنچتے ہی ویڈیوز ہٹا دیتا ہے۔"
   Removal threshold: "ہٹانے کی حد"
@@ -691,7 +699,7 @@ Settings:
     Customize: "میڈیا اطلاع حسب ضرورت بنائیں"
     Add Button: "بٹن شامل کریں"
     Empty: "کوئی اضافی بٹن منتخب نہیں کیا گیا"
-    Hint: "Android پچھلا، چلائیں اور اگلا کے ساتھ سما جانے والے پہلے بٹن دکھاتا ہے۔ جب کسی ویڈیو کی پچھلی یا اگلی ویڈیو نہ ہو تو پہلے بٹن ان کی جگہ لے لیتے ہیں۔ بٹن صرف ان ویڈیوز پر ظاہر ہوتے ہیں جن پر وہ لاگو ہوتے ہیں۔"
+    Hint: "Android اس فہرست کے وہ پہلے بٹن دکھاتا ہے جو چلائیں کے ساتھ سما جائیں۔ بٹن صرف ان ویڈیوز پر ظاہر ہوتے ہیں جن پر وہ لاگو ہوتے ہیں، جیسے پلے لسٹ یا قطار میں پچھلا اور اگلا۔"
     Playlist: "پلے لسٹ"
     Single Video: "واحد ویڈیو"
     Rewind: "پیچھے کریں"
@@ -998,6 +1006,10 @@ Settings:
       Tooltip: عام دورانیہ دیکھنے کے لیے تھمب نیل پر کرسر لے جائیں۔ اگر کسی چینل کی اپنی محفوظ کردہ رفتار ہو تو وہی استعمال ہوتی ہے، اور موسیقی عام رفتار پر شمار ہوتی ہے۔
     Haptic Feedback: ہیپٹک فیڈبیک
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
+    Google TV Videos:
+      Label: 'Google TV کی ویڈیوز OpenTubeX میں کھولیں'
+      Description: 'اس ٹی وی سے YouTube ایپ اور اس کا ڈیٹا ہٹا کر ایک مددگار ایپ شامل کرتا ہے تاکہ ہوم اسکرین کی ویڈیوز یہاں کھلیں۔'
+      Tooltip: 'اگر آپ کا ٹی وی YouTube کو اَن انسٹال کرنے نہیں دیتا یا اس پر کسی اور پروفائل میں YouTube اب بھی موجود ہے تو آپ اسے آن نہیں کر سکتے۔ YouTube واپس لانے کے لیے اسے بند کریں، پھر YouTube دوبارہ انسٹال کریں۔'
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
       Language and Region: زبان اور خطہ
@@ -1435,7 +1447,7 @@ Settings:
         Clipboard: کلپ بورڈ میں کاپی کریں
       Legacy Formats: پرانے فارمیٹس
       Modern Formats: جدید فارمیٹس
-    Ignore System Rotation Lock for Fullscreen: فل اسکرین کے لیے سسٹم روٹیشن لاک کو نظر انداز کریں
+    Ignore System Rotation Lock for Fullscreen: خودکار گردش بند ہونے پر بھی گھما کر فل اسکرین میں جائیں
     Keep Status Bar Hidden in Fullscreen: "فل اسکرین میں اسٹیٹس بار کو چھپا رکھیں"
     Swipe Left or Right to Seek in Fullscreen: فل اسکرین میں سیک کرنے کے لیے بائیں یا دائیں سوائپ کریں
     Show Swipe to Seek Preview: سوائپ سے سیک کا پیش نظارہ دکھائیں
@@ -1446,6 +1458,8 @@ Settings:
     Timestamp Notes:
       Enable: "ٹائم اسٹیمپ نوٹس فعال کریں"
       Show Notes: 'نوٹس دکھائیں'
+    Fast-Forward Interval: "فاسٹ فارورڈ کا وقفہ"
+    Rewind Interval: "ریوائنڈ کا وقفہ"
     Double-Tap the Sides to Skip: "چھوڑنے کے لیے ویڈیو کے کناروں پر دو بار تھپتھپائیں"
     Double-Tap With Two Fingers to Skip Chapters: "ابواب چھوڑنے کے لیے دو انگلیوں سے دو بار تھپتھپائیں"
     Player Controls:
@@ -1953,6 +1967,8 @@ Settings:
       Playlist Actions: پلے لسٹ ایکشنز
     Show Watch Dates: دیکھنے کی تاریخیں دکھائیں
     Minimum Views in Search Results: تلاش کے نتائج میں کم از کم ویوز
+    Minimum Views in Recommendations: "تجاویز میں کم از کم ویوز"
+    Minimum Views in Recommendations Description: "ہوم اور اگلا میں کم ویوز والی تجویز کردہ ویڈیوز چھپاتا ہے، سوائے ان چینلز کے جنہیں آپ نے سبسکرائب کیا ہے۔"
     Level:
       Level: "توجہ ہٹانے والی چیزیں چھپائیں"
       Description: "ہلکا تجاویز چھپاتا ہے۔ سخت کمنٹس، لائیو چیٹ، ویوز، لائکس اور سبسکرائبرز کی تعداد، اور شارٹس بھی چھپاتا ہے۔"
@@ -2845,6 +2861,7 @@ Video:
       Positions: '{count} مقام | {count} مقامات'
       Nothing to undo: واپس لینے کے لیے کچھ نہیں
       Nothing to redo: دوبارہ کرنے کے لیے کچھ نہیں
+      Forget: بھول جائیں
     Zoom:
       Zoom: زوم
       'Off': 'بند'
@@ -3101,6 +3118,7 @@ Context Menu:
   Copy {service} link without playlist: پلے لسٹ کے بغیر {service} لنک کاپی کریں
   Context Menu: کانٹیکسٹ مینو
   Select All: تمام منتخب کریں
+  Paste and Search: چسپاں کریں اور تلاش کریں
   Save Image As…: تصویر اس طرح محفوظ کریں…
   Copy Image: تصویر کاپی کریں
   Copy Image Address: تصویر کا پتہ کاپی کریں
@@ -3402,7 +3420,7 @@ Tooltips:
     Upcoming Videos to Preload: اگلی چلنے والی زیادہ سے زیادہ اتنی ویڈیوز کے yt-dlp اسٹریم URLs حاصل کر کے کیش کرتا ہے۔ دیکھنے کی قطار کو پلے لسٹس اور تجاویز پر ترجیح حاصل ہے۔
     Upcoming RSS Episodes to Preload: "دیکھنے کی قطار یا کسی پلے لسٹ سے اگلی چلنے والی زیادہ سے زیادہ اتنی RSS اقساط کے yt-dlp اسٹریم URLs حاصل کر کے کیش کرتا ہے، تاکہ وہ جلدی شروع ہوں۔ پوڈکاسٹ ہوسٹس ہر پہلے سے لوڈ کی گئی قسط کو ایک ڈاؤن لوڈ شمار کر سکتے ہیں۔"
     Concurrent Preloads: زیادہ قدریں زیادہ CPU، میموری اور نیٹ ورک بینڈوڈتھ استعمال کرتی ہیں۔
-    Ignore System Rotation Lock for Fullscreen: Android کی خودکار گردش بند ہونے پر بھی فل اسکرین میں جانے اور نکلنے کے لیے ڈیوائس کی جسمانی گردش استعمال کریں۔
+    Ignore System Rotation Lock for Fullscreen: فل اسکرین میں جانے اور نکلنے کے لیے ڈیوائس کا گردش سینسر استعمال کرتا ہے۔
     Keep Status Bar Hidden in Fullscreen: "اسٹیٹس بار صرف اس وقت دکھائیں جب آپ اسکرین کے کنارے سے سوائپ کریں، اور کچھ دیر بعد اسے دوبارہ چھپا دیں۔ پلیئر کو تھپتھپانے سے اب یہ ظاہر نہیں ہوتا۔"
     Ask Before Preloading Large Playlists: "{count} سے زیادہ ویڈیوز والی پلے لسٹ کی تمام ویڈیوز پہلے سے لوڈ کرنے سے پہلے تصدیق مانگتا ہے۔"
     Pause Preloading on Metered Networks: موبائل ڈیٹا اور دیگر میٹرڈ نیٹ ورکس پر آنے والی ویڈیوز اور RSS اقساط کو پہلے سے لوڈ کرنا روک دیتا ہے۔
@@ -3451,6 +3469,7 @@ Tooltips:
     Blocked Items: چھپائیں نیچے دی گئی فہرستوں سے مطابقت رکھنے والی ویڈیوز، پلے لسٹس اور چینلز کو ہٹا دیتا ہے۔ دھندلا کریں انہیں اس وقت تک دھندلا دکھاتا ہے جب تک آپ انہیں ظاہر نہ کریں۔ دونوں صورتوں میں ان کی اطلاعات نہیں آتیں۔ دکھائیں فہرستوں کو نظر انداز کرتا ہے۔
     Show Watch Dates: ویڈیو فہرستوں میں دیکھی گئی ویڈیوز کے نیچے دکھاتا ہے کہ آپ نے انہیں آخری بار کب دیکھا۔
     Minimum Views in Search Results: "کم ویوز والی ویڈیوز کو تلاش کے نتائج سے چھپاتا ہے۔ لائیو اسٹریمز، آنے والے پریمیئرز اور ویو کاؤنٹ کے بغیر ویڈیوز نظر آتی رہتی ہیں۔"
+    Minimum Views in Recommendations: "آٹو پلے بھی انہیں چھوڑ دیتا ہے۔ لائیو اسٹریمز، آنے والے پریمیئرز اور ویو کاؤنٹ کے بغیر ویڈیوز نظر آتی رہتی ہیں۔"
     Hide Subscribed in Up Next: واچ پیج پر اگلا میں ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، بشمول اختتامی اسکرین اور فل اسکرین کی تجاویز۔ آٹو پلے بھی انہیں چھوڑ دیتا ہے۔
     Hidden Videos: جو ویڈیوز آپ ان کے مینو سے چھپاتے ہیں وہ تلاش کے نتائج، ٹرینڈنگ، سب سے زیادہ مقبول، تجاویز اور سبسکرپشنز میں نظر نہیں آتیں۔ ہسٹری، آپ کی پلے لسٹس اور چینل صفحات انہیں اب بھی دکھاتے ہیں۔
     Hide Playlist Actions: پوری ایپ میں پلے لسٹ میں شامل کریں، فوری بک مارک اور ان کے شارٹ کٹس، اور پلے لسٹس محفوظ اور کاپی کرنا چھپاتا ہے۔ نیویگیشن کو حسب ضرورت بنائیں پلے لسٹس کا صفحہ دکھاتا یا چھپاتا ہے۔
@@ -3666,12 +3685,15 @@ Downloads:
   Open Downloads: ڈاؤن لوڈز کھولیں
   No Downloads: ابھی تک کوئی ڈاؤن لوڈ نہیں
   No Downloads Description: آپ کے شروع کردہ ڈاؤن لوڈز یہاں ظاہر ہوں گے۔
+  Clean Up List: فہرست صاف کریں
   Clear Failed Canceled Skipped And Missing: ناکام، منسوخ شدہ، چھوڑے گئے اور گمشدہ صاف کریں
   Clear From List: فہرست سے صاف کریں
   Show in Folder: فولڈر میں دکھائیں
   Share: شیئر کریں
   Open With: اس کے ساتھ کھولیں…
   Play Download: ڈاؤن لوڈ چلائیں
+  Play All: سبھی چلائیں
+  Play From Here: یہاں سے چلائیں
   Retry Download: ڈاؤن لوڈ دوبارہ آزمائیں
   Pause Download: ڈاؤن لوڈ روکیں
   Resume Download: ڈاؤن لوڈ دوبارہ شروع کریں
@@ -3722,6 +3744,7 @@ Downloads:
   Subtitle Languages: سب ٹائٹل زبانیں
   Subtitle Languages Help: 'کوما سے الگ کیے گئے yt-dlp زبان سلیکٹرز، مثلاً: en.*,de.*'
   No Subtitles Available: کوئی سب ٹائٹلز دستیاب نہیں
+  Details Not Loaded: فارمیٹس، فائل کے سائز اور سب ٹائٹل زبانیں لوڈ نہیں ہو سکیں۔
   Audio Track:
     Original: '{language} (اصل)'
     Dubbed: '{language} (ڈب شدہ)'
@@ -3810,6 +3833,14 @@ Downloads:
     Audio Best: آڈیو - بہترین کوالٹی
     Audio Format: آڈیو - {format}
     Subtitles Format: سب ٹائٹلز - {format}
+  Select Downloads: 'ڈاؤن لوڈز منتخب کریں'
+  Remove Files: 'فائلیں ہٹائیں'
+  Remove Files Confirmation: '{count} ڈاؤن لوڈ کی فائلیں ہٹائیں؟ | {count} ڈاؤن لوڈز کی فائلیں ہٹائیں؟'
+  Remove Files Choice: 'انہیں اپنے ڈیوائس کے ردی دان میں منتقل کریں جہاں سے آپ انہیں بحال کر سکتے ہیں، یا مستقل طور پر حذف کریں۔'
+  Remove Files Permanently Warning: 'ڈاؤن لوڈ کی گئی فائلیں مستقل طور پر حذف ہو جائیں گی۔'
+  Downloads Without Removable Files Stay: 'منتخب ڈاؤن لوڈز جن کی کوئی فائل ایپ نہیں ہٹا سکتی، فہرست میں رہتے ہیں۔'
+  Remove Files Failed: 'تمام فائلیں ہٹائی نہیں جا سکیں۔'
+  Cleared Files Stay: 'ڈاؤن لوڈ کی گئی فائلیں آپ کے ڈیوائس پر رہتی ہیں۔'
   Remove File Failed: ڈاؤن لوڈ کی گئی فائل ہٹائی نہیں جا سکی۔
   Removed Listened Episode: '"{title}" سننے کے بعد اس کا ڈاؤن لوڈ ہٹا دیا گیا'
   Removed Watched Video: '"{title}" دیکھنے کے بعد اس کا ڈاؤن لوڈ ہٹا دیا گیا'
@@ -3954,6 +3985,8 @@ Mobile Navigation:
   notes: 'نوٹس'
 Installer:
   Create Desktop Shortcut: ڈیسک ٹاپ شارٹ کٹ بنائیں
+  Play File: '{appName} سے چلائیں'
+  Queue File: '{appName} کی قطار میں شامل کریں'
 Invidious Fallback Warning: یہ درخواست آپ کے ترتیب دیے گئے Invidious انسٹنس کو بائی پاس کر کے براہ راست YouTube سے منسلک ہوتی ہے، جس سے آپ کا IP ایڈریس ظاہر ہو جاتا ہے۔
 Yattee Fallback Warning: یہ درخواست آپ کے ترتیب دیے گئے Yattee سرور کو بائی پاس کر کے براہ راست YouTube سے منسلک ہوتی ہے، جس سے آپ کا IP ایڈریس ظاہر ہو جاتا ہے۔
 Automatically unloaded to free memory: میموری خالی کرنے کے لیے خود بخود ان لوڈ کیا گیا
@@ -4305,3 +4338,20 @@ Restart Confirmation:
   Message: 'ایک ڈاؤن لوڈ ابھی جاری ہے۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟ | ابھی جاری ڈاؤن لوڈز: {count}۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟'
 Video Hidden From Lists: ویڈیو تلاش، تجاویز اور سبسکرپشنز سے چھپا دی گئی
 Video Shown In Lists Again: ویڈیو دوبارہ تلاش، تجاویز اور سبسکرپشنز میں دکھائی جا رہی ہے
+Local Files:
+  No Sound: 'یہ فائل آواز کے بغیر چل رہی ہے۔ اس کا آڈیو فارمیٹ معاون نہیں ہے۔'
+  No Picture: 'یہ فائل تصویر کے بغیر چل رہی ہے۔ اس کا ویڈیو فارمیٹ معاون نہیں ہے۔'
+  Open File: 'فائل کھولیں'
+  Description: 'فائلیں اسی ڈیوائس پر رہتی ہیں اور آپ کی سرگزشت میں کبھی ظاہر نہیں ہوتیں۔'
+  Choose Files: 'فائلیں منتخب کریں'
+  Choose File: 'فائل منتخب کریں'
+  Open Folder: 'فولڈر کھولیں'
+  Recent Files: 'حالیہ فائلیں'
+  Clear Recent Files: 'حالیہ فائلیں صاف کریں'
+  No Media Files: 'کوئی ویڈیو یا آڈیو فائل نہیں ملی'
+  Blocked by Flatpak: 'Flatpak سینڈ باکس ان فائلوں تک رسائی روکتا ہے۔ اجازت دینے کے لیے انہیں یہاں منتخب کریں۔'
+  File Gone: 'یہ فائل اب دستیاب نہیں۔ چلانا جاری رکھنے کے لیے اسے دوبارہ منتخب کریں۔'
+  Cannot Play: 'یہ فائل نہیں چلائی جا سکتی۔ ممکن ہے اس کا فارمیٹ معاون نہ ہو۔'
+  Media Files: 'ویڈیو اور آڈیو فائلیں'
+  All Files: 'تمام فائلیں'
+  Drop Files: 'چلانے کے لیے فائلیں یہاں چھوڑیں'

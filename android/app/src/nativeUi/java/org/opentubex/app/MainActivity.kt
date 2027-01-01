@@ -59,6 +59,7 @@ import org.opentubex.app.player.WatchSessions
 import org.opentubex.app.settings.SettingsFiles
 import org.opentubex.app.shell.CoreRequests
 import org.opentubex.app.shell.HostedOverlays
+import org.opentubex.app.shell.Incoming
 import org.opentubex.app.shell.IncomingIntents
 import org.opentubex.app.shell.NoInput
 import org.opentubex.app.shell.PageSheetSlot
@@ -140,6 +141,8 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         startProcess()
         if (wasClosed) startOver()
         CoreHostActivity.shown = this
+        // An activity that ends in a small window never tells that it left it.
+        PlayerSlot.isInPictureInPicture = isInPictureInPictureMode
         if (savedInstanceState == null) SettingsFiles.cancelRequests() else SettingsFiles.moveRequests(activityResultRegistry)
         CoreRequests.startActivity = ::startActivity
         ShellActions.finishApp = ::exit
@@ -160,7 +163,7 @@ class MainActivity : AppCompatActivity(), ShownActivity {
                 Core.awaitReady()
                 withContext(Dispatchers.Default) { updateShortcuts(this@MainActivity) }
             }
-            SaveStartupBackground()
+            SaveThemeColors()
             TvScreenMargin(isTelevision)
             PrivateInput { ShellRoot(onRetry = { CoreHost.retry(this@MainActivity) }) }
         }
@@ -172,13 +175,16 @@ class MainActivity : AppCompatActivity(), ShownActivity {
 
     /** The next start shows the theme's background before anything can draw, also when the system has changed its color scheme until then. */
     @Composable
-    private fun SaveStartupBackground() {
+    private fun SaveThemeColors() {
         val color = Otx.colors.background.toArgb()
         val backgrounds = Themes.backgrounds
+        val accents = Themes.accents
         val followsSystem = Themes.followsSystem
         val state by Core.state.collectAsState()
         if (state !is Core.State.Ready) return
         LaunchedEffect(color) { StartupBackground.apply(window, color) }
+        // For notifications, which also show while no interface runs
+        if (accents != null) LaunchedEffect(accents) { ThemeAccent.save(this@MainActivity, accents.first.toArgb(), accents.second.toArgb()) }
         if (backgrounds != null) LaunchedEffect(backgrounds, followsSystem) {
             val (light, dark) = backgrounds
             if (!followsSystem) return@LaunchedEffect StartupBackground.save(this@MainActivity, light.toArgb(), false)
@@ -354,7 +360,7 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         UploadNotifications.recordDismissed(this, intent)
         if (intent.action == PEERTUBE_REDIRECT_ACTION) intent.action = Intent.ACTION_VIEW
         if (intent.hasExtra(LOCAL_NOTIFICATION_EXTRA)) CoreHost.deliver(intent)
-        else IncomingIntents.receive(intent)
+        else LocalFiles.getOpenedFile(this, intent)?.let { IncomingIntents.enqueue(Incoming.LocalFile(applicationContext, it)) } ?: IncomingIntents.receive(intent)
     }
 
     override fun startForResult(intent: Intent, onResult: (resultCode: Int, data: Intent?) -> Unit) {

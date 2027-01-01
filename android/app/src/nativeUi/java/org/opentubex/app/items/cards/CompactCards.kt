@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.opentubex.app.core.t
 import org.opentubex.app.core.tCount
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtChannelName
 import org.opentubex.app.design.FtClampedText
 import org.opentubex.app.design.FtIcon
@@ -136,6 +136,8 @@ private fun TileThumbnail(item: ListItem, interactions: InteractionSource, modif
                 }
             }
             overlay()
+            // Not in the corner of the other cards, where long names of the content type reach.
+            item.quickBookmark?.let { SavedBadge(it, Modifier.align(Alignment.BottomStart).padding(4.dp), ThumbnailSize.Compact) }
             // The mark of music videos would cover most of so small a picture.
             item.badge?.let { ThumbnailBadge(it.copy(music = false), interactions, Modifier.align(Alignment.BottomEnd).padding(4.dp), ThumbnailSize.Compact) }
         }
